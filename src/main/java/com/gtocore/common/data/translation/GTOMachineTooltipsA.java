@@ -12,9 +12,7 @@ import com.gregtechceu.gtceu.api.tooltip.TipSlot;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraftforge.fml.loading.FMLEnvironment;
 
 import appeng.api.config.PowerUnits;
 
@@ -413,18 +411,17 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec LargeSteamCrackerTooltips = GTOTips.of("large_steam_cracker", t -> {
         t.feature(t.tr("机器的温度将影响机器的并行与蒸汽裂化程度", "The machine's temperature will affect the machine's parallelism and the degree of steam cracking"));
-        steamCrackerTooltip(t, TipRole.FORMULA, "并行上限 = 向下取整(4^((温度 - %s) / %s))", "並行上限 = 向下取整(4^((溫度 - %s) / %s))",
+        steamCrackerTooltip(t, TipRole.FORMULA, "并行上限 = 向下取整(4^((温度 - %s) / %s))",
                 "Parallel limit = floor(4^((temperature - %s) / %s))",
                 () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.PARALLEL_TEMPERATURE_STEP });
-        steamCrackerTooltip(t, TipRole.FORMULA, "重度裂化产物占比 = (温度 - %s) / %s", "重度裂化產物佔比 = (溫度 - %s) / %s",
+        steamCrackerTooltip(t, TipRole.FORMULA, "重度裂化产物占比 = (温度 - %s) / %s",
                 "Severely cracked product share = (temperature - %s) / %s",
                 () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.maxTemperature() - SteamCrackingPerformance.minTemperature() });
         steamCrackerTooltip(t, TipRole.DETAIL, "计算温度限制在 %s–%s K。达到上限时有 %s 并行，只产出重度裂化产物。",
-                "計算溫度限制在 %s–%s K。達到上限時有 %s 並行，只產出重度裂化產物。",
                 "Calculations clamp temperature to %s–%s K. At the upper limit, the machine runs %s parallels and produces only severely cracked products.",
                 () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.maxTemperature(),
                         SteamCrackingPerformance.parallelLimit(SteamCrackingPerformance.maxTemperature()) });
-        steamCrackerTooltip(t, TipRole.BONUS, "连续完成 %s 批后，原料效率达到 %s%%。", "連續完成 %s 批後，原料效率達到 %s%%。",
+        steamCrackerTooltip(t, TipRole.BONUS, "连续完成 %s 批后，原料效率达到 %s%%。",
                 "After %s consecutive batches, raw material efficiency reaches %s%%.",
                 () -> {
                     int batches = SteamCrackingPerformance.fullEfficiencyBatches();
@@ -433,21 +430,10 @@ public final class GTOMachineTooltipsA {
         t.control(t.tr("（emi显示的基础配方效率为40%）", "(The base recipe efficiency displayed in EMI is 40%)"));
     });
 
-    private static void steamCrackerTooltip(GTOTips tips, TipRole role, String cn, String tw, String en, Supplier<Object[]> arguments) {
+    private static void steamCrackerTooltip(GTOTips tips, TipRole role, String cn, String en, Supplier<Object[]> arguments) {
         String key = TipKeys.key(cn, en, "gtocore.lang.large_steam_cracker." + tips.line());
         var loadedArguments = Suppliers.memoize(arguments);
-        tips.dynamic(role, () -> {
-            // Keep the tooltip localized before the generated language files are refreshed.
-            String fallback = en;
-            if (FMLEnvironment.dist.isClient()) {
-                fallback = switch (Minecraft.getInstance().getLanguageManager().getSelected()) {
-                    case "zh_cn" -> cn;
-                    case "zh_tw" -> tw;
-                    default -> en;
-                };
-            }
-            return Component.translatableWithFallback(key, fallback, loadedArguments.get());
-        });
+        tips.dynamic(role, () -> Component.translatable(key, loadedArguments.get()));
     }
 
     public static final TipSpec ManaFlowAssemblerTooltips = GTOTips.of("mana_flow_assembler", t -> {
