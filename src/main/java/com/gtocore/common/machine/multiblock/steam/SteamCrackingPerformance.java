@@ -1,10 +1,12 @@
 package com.gtocore.common.machine.multiblock.steam;
 
+import com.gtocore.config.GTORules;
+
 final class SteamCrackingPerformance {
 
-    static final int FULL_EFFICIENCY_BATCHES = 20;
-    private static final int MIN_TEMPERATURE = 300;
-    private static final int MAX_TEMPERATURE = 900;
+    static final int FULL_EFFICIENCY_BATCHES = GTORules.RECIPE_TIER.level() * 20;
+    private static final int MIN_TEMPERATURE = GTORules.RECIPE_TIER.level() * 150 + 150;
+    private static final int MAX_TEMPERATURE = GTORules.RECIPE_TIER.level() * 300 + 600;
 
     private SteamCrackingPerformance() {}
 

@@ -362,7 +362,7 @@ public class DataScanningManager {
         }
         if (key instanceof MetaMachineItem mmi && mmi.getDefinition() instanceof MultiblockDefinition d) {
             points.addTo(ResearchTag.MECHANICS, 1);
-            if (d.canWorkInSpaceIndependently()) {
+            if (d.isCanWorkInSpaceIndependently()) {
                 points.addTo(ResearchTag.INTERSTELLAR_ENGINEERING, 3);
             }
         }

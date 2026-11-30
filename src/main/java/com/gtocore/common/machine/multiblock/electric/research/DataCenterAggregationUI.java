@@ -160,11 +160,19 @@ public final class DataCenterAggregationUI {
 
     public static ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player player) {
         var context = new Context(holder, player);
-        var window = TechTreePage.window(new TechTreePage.Options()
-                .home(focus -> new Overview(context, focus))
-                .extra(context::attachResearchSection)
-                .researchingAll(context::researchingNodes));
+        var window = TechTreePage.window(researchOptions(context).home(focus -> new Overview(context, focus)));
         return new ModularUI(176, 166, holder, player).widget(window);
+    }
+
+    public static Widget createPage(HeldItemUIFactory.HeldItemHolder holder, Player player, FancyMachineUIWidget window) {
+        var context = new Context(holder, player);
+        return TechTreePage.inline(window, focus -> new Overview(context, focus), researchOptions(context));
+    }
+
+    private static TechTreePage.Options researchOptions(Context context) {
+        return new TechTreePage.Options()
+                .extra(context::attachResearchSection)
+                .researchingAll(context::researchingNodes);
     }
 
     private enum State {
@@ -306,7 +314,7 @@ public final class DataCenterAggregationUI {
         }
 
         private ItemStack stack() {
-            return holder.held;
+            return holder.getHeld();
         }
 
         private void refresh() {
@@ -404,6 +412,7 @@ public final class DataCenterAggregationUI {
         private void toggleResearch(TechNode node) {
             if (server == null) return;
             invalidate();
+            if (bindings().isEmpty()) return;
             if (researchingCount(node) > 0) {
                 for (var entry : current) {
                     if (entry.machine != null && entry.node == node) entry.machine.cancelResearch(player);
@@ -417,7 +426,7 @@ public final class DataCenterAggregationUI {
 
         private void attachResearchSection(UIElement section, TechNode node) {
             var count = section.addSyncValue(SyncValue.ofInt(() -> researchingCount(node), 0));
-            var recheck = section.addSyncValue(SyncValue.ofBool(() -> DataCenter.canRecheckResearch(player, node)));
+            var recheck = section.addSyncValue(SyncValue.ofBool(() -> !bindings().isEmpty() && DataCenter.canRecheckResearch(player, node)));
             var button = Button.of(LayoutStyle.AUTO).bindClientText(() -> {
                 if (count.getValue() > 0) return Component.translatable(RESEARCHING_ON, count.getValue()).getString();
                 return Component.translatable(recheck.getValue() ? DataCenter.LANG_DATA_ACCESS_RECHECK_RESEARCH : DataCenter.LANG_DATA_ACCESS_LAUNCH_RESEARCH).getString();
@@ -430,7 +439,7 @@ public final class DataCenterAggregationUI {
                     });
             button.disabled(() -> TechTreeSavedData.isUnlocked(TechTreeSavedData.getTeamUUID(player), node), TechNodeDetails.ALREADY_UNLOCKED_TIP);
             var gate = UIElement.column(LayoutStyle.AUTO).addChild(button);
-            gate.disabled(() -> researchingCount(node) == 0 && !DataCenter.canRecheckResearch(player, node) && bestIdle() == null, NO_IDLE);
+            gate.disabled(() -> bindings().isEmpty() || researchingCount(node) == 0 && !DataCenter.canRecheckResearch(player, node) && bestIdle() == null, NO_IDLE);
             section.disabled(() -> researchingCount(node) == 0 && !TechTreeSavedData.isPrerequisitesUnlocked(TechTreeSavedData.getTeamUUID(player), node),
                     DataCenter.LANG_PREREQUISITES_NOT_RESEARCHED);
             section.addChild(gate);

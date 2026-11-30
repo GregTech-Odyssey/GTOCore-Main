@@ -51,6 +51,7 @@ import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
 import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.IItem;
+import com.gtolib.api.item.terminal.UnifiedTerminal;
 import com.gtolib.api.machine.trait.MEStorageCapacityPanel;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.attribute.PlayerAttributes;
@@ -149,6 +150,7 @@ public class CommonProxy {
         MonitorHudEditorFactory.init();
         RecipeEditorUIFactory.init();
         TesseractTargetMarker.init();
+        UnifiedTerminal.init();
         DroneServer.init();
         TravelEvents.init();
         BugReportServer.init();
