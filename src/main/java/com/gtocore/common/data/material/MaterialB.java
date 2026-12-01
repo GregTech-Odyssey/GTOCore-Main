@@ -5847,5 +5847,20 @@ public final class MaterialB {
                 .iconSet(DULL)
                 .flags(GENERATE_ION_MEMBRANE, GENERATE_FOIL, GENERATE_PLATE)
                 .buildAndRegister().setFormula("(C3H4O2)n");
+        SuperP = material("super_p", "超级碳黑")
+                .dust()
+                .color(0x000000)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C");
+        AcetyleneBlack = material("acetylene_black", "乙炔黑")
+                .dust()
+                .color(0x000010)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C");
+        SOGraphite = material("so_graphite", "S-O导电石墨")
+                .dust()
+                .color(0x808080)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C");
     }
 }

@@ -441,6 +441,12 @@ public final class GTOMaterials {
     public static Material HydrogenSaturatedNickelTetracarbonyl;
     // 聚丙烯酸
     public static Material PolyacrylicAcid;
+    // Super P
+    public static Material SuperP;
+    // 乙炔黑
+    public static Material AcetyleneBlack;
+    // S-O导电石墨
+    public static Material SOGraphite;
 
     // 小行星碎渣
     public static Material AsteroidFragment;
