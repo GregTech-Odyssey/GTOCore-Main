@@ -1,0 +1,11 @@
+{
+  "parent": "merequester:block/requester",
+  "textures": {
+    "particle": "merequester:block/wall_active",
+    "side": "merequester:block/wall_active",
+    "top": "merequester:block/wall_active",
+    "bottom": "merequester:block/wall_active",
+    "back": "merequester:block/wall_active",
+    "face": "merequester:block/requester_active"
+  }
+}
