@@ -1522,6 +1522,8 @@ public final class GTOMachineTooltips {
 
     public static final TipSpec IndustrialFlotationCellTooltips = GTOTips.of("industrial_flotation_cell", t -> {
         t.feature(t.tr("工业级浮游选矿池", "Industrial Flotation Mining Pool"));
+        t.heading(ComponentSlang.AfterModuleInstallation);
+        t.supported(t.tr("解锁8线程处理", "Unlock 8-thread processing"));
     });
 
     public static final TipSpec CompoundExtremeCoolingUnitTooltips = GTOTips.of("compound_extreme_cooling_unit", t -> {
