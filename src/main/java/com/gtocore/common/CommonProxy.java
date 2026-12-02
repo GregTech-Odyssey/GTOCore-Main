@@ -235,6 +235,7 @@ public class CommonProxy {
                 wirelessTerminalItem::tryOpen, hostFactory, menuType, wirelessTerminalItem, wut,
                 TextConstants.formatTerminalName(translationKey)));
         terminalNames.add(id);
+        de.mari_023.ae2wtlib.wut.WUTHandler.registerHotkey(id, id + "_locating_service");
     }
 
     private static void initMenu(RegisterEvent event) {
