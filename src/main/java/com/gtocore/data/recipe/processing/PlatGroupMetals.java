@@ -121,7 +121,7 @@ public final class PlatGroupMetals {
                 .inputItems(dust, SodiumRutheniate, 7)
                 .inputFluids(Chlorine, 3000)
                 .outputFluids(RutheniumTetroxide.getFluid(3000))
-                .outputItems(dust, Salt, 12)
+                .outputItems(dust, Salt, 2)
                 .duration(110).EUt(VA[LV]).save();
 
         CRACKING_RECIPES.recipeBuilder("hot_ruthenium_tetroxide")
