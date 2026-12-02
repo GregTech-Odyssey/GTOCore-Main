@@ -182,7 +182,6 @@ final class AssemblerA {
                 .inputItems(TagPrefix.plate, GTMaterials.Steel)
                 .inputItems(GTItems.SENSOR_LV)
                 .inputItems(CustomTags.LV_CIRCUITS)
-                .circuitMeta(1)
                 .outputItems(MonitorRegistries.MACHINE_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
@@ -213,7 +212,6 @@ final class AssemblerA {
                 .inputItems(TagPrefix.plate, GTMaterials.Steel)
                 .inputItems(GTItems.SENSOR_LV)
                 .inputItems(CustomTags.LV_CIRCUITS)
-                .circuitMeta(2)
                 .outputItems(MonitorRegistries.DOWNLOAD_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
@@ -250,10 +248,10 @@ final class AssemblerA {
 
         ASSEMBLER_RECIPES.builder("wood_frame_fix")
                 .inputItems(Items.STICK, 4)
-                .circuitMeta(8)
                 .outputItems(frameGt, Wood, 1)
                 .EUt(7)
                 .duration(64)
+                .circuitMeta(8)
                 .save();
 
         ASSEMBLER_RECIPES.builder("advanced_tesseract_generator")
