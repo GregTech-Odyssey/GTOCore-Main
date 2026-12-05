@@ -1910,8 +1910,7 @@ public final class GTOMachineTooltips {
         t.heading(t.tr("配方拓展舱室", "Recipe Extension Module"));
         t.feature(t.tr("§6被动耗能§r由§b核心舱§r提供，而§6配方耗能§r需由安装在§b此舱§r的§d能源仓§r提供", "§6Passive energy consumption§r is provided by the §bCore Module§r, while §6recipe energy consumption§r needs to be provided by the §dEnergy Input Hatch§r installed in the §bthis module§r"));
         t.requirement(t.tr("无核心舱连接时，无法运行配方", "Cannot run recipes without a linked core module"));
-        t.requirement(t.tr("如果解锁了[激光太空工程]科技节点", "If the [Laser Space Engineering] Node is unlocked"));
-        t.bonus(t.tr("则解锁§d超高安仓§r/§d超频仓§r/§d线程仓§r等高级舱体的使用权限", "The use of advanced modules such as §dHigh-Amp Hatches§r/§dOverclocking Hatches§r/§dThread Hatches§r will be unlocked"));
+        t.requirement(t.tr("使用§d激光靶仓§r、§d超频仓§r或§d线程仓§r需要解锁[激光太空工程]", "Laser Target Hatches, Overclock Hatches, and Thread Hatches require [Laser Space Engineering]."));
     });
 
     public static final TipSpec OrbitalSmeltingFacilityTooltips = GTOTips.of("orbital_smelting_facility", t -> {

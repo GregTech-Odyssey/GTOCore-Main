@@ -669,7 +669,7 @@ public final class GTORecipeTypes {
             .addDataRequirement(Component.translatable("gtocore.recipe.info.grind_ball"), data -> Component.translatable(data.data.getInt(GTORecipeDataKeys.GRINDBALL) == 2 ? "material.gtceu.aluminium" : "material.gtceu.soapstone"));
 
     public static final RecipeType FLOTATING_BENEFICIATION_RECIPES = register("flotating_beneficiation", "浮游选矿", MULTIBLOCK)
-            .setMaxIOSize(2, 0, 1, 1)
+            .setMaxIOSize(2, 0, 2, 1)
             .setEUIO(IO.IN)
             .setProgressBar(GuiTextures.PROGRESS_BAR_BATH, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.CHEMICAL);
