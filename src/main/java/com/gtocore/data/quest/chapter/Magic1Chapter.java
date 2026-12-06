@@ -2026,4 +2026,3 @@ public final class Magic1Chapter {
                 .image(QuestImage.of(QuestTextures.BLAZE_BLOCK, 5, 5.5, 1.68, 1.68)));
     }
 }
-

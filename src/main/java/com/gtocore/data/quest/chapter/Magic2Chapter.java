@@ -1035,4 +1035,3 @@ public final class Magic2Chapter {
                 .link(QuestLink.of(ApotheosisChapter.THE_PRIMORDIAL_RECONSTRUCTOR, 21.875, 9.375)));
     }
 }
-
