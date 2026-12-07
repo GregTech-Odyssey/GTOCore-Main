@@ -727,6 +727,7 @@ public final class MiscRecipe {
         }
 
         BRICK_FURNACE_RECIPES.builder("coke_oven_brick")
+                .circuitMeta(2)
                 .inputItems(ItemTags.COALS)
                 .inputItems(Items.CLAY_BALL, 8)
                 .inputItems(ItemTags.SAND, 8)
@@ -742,6 +743,7 @@ public final class MiscRecipe {
                 .save();
 
         BRICK_FURNACE_RECIPES.builder("brick")
+                .circuitMeta(1)
                 .inputItems(ItemTags.COALS)
                 .inputItems(Items.CLAY_BALL, 8)
                 .outputItems(Blocks.BRICKS.asItem(), 2)
