@@ -246,7 +246,7 @@ public final class PlatGroupMetals {
                 .inputItems(TagPrefix.dust, GTOMaterials.OsmiumOxideMetal, 7)
                 .outputItems(TagPrefix.dust, GTMaterials.OsmiumTetroxide, 4)
                 .inputFluids(GTMaterials.SulfuricAcid, 1000)
-                .outputFluids(GTMaterials.DilutedSulfuricAcid, 2000)
+                .outputFluids(GTMaterials.DilutedSulfuricAcid, 1500)
                 .EUt(30)
                 .duration(140)
                 .save();

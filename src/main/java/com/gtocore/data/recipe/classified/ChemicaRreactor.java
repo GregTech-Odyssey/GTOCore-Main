@@ -673,7 +673,7 @@ final class ChemicaRreactor {
         CHEMICAL_RECIPES.recipeBuilder("sodium_hydroxide_dust")
                 .inputItems(TagPrefix.dust, GTMaterials.Sodium)
                 .inputFluids(GTMaterials.Water, 1000)
-                .outputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 3)
+                .outputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 2)
                 .outputFluids(GTMaterials.Hydrogen, 1000)
                 .EUt(30)
                 .duration(60)
