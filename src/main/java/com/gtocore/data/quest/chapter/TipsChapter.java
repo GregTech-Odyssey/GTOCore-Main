@@ -49,7 +49,7 @@ import com.direwolf20.buildinggadgets2.setup.Registration;
 import com.hepdd.gtmthings.data.CustomItems;
 import de.maxhenkel.easyvillagers.items.ModItems;
 import dev.shadowsoffire.apotheosis.Apoth;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
+import vazkii.botania.common.ExtraBotanyItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -1084,7 +1084,7 @@ public final class TipsChapter {
             .hiddenDependsOn(EATING_AND_GETTING_SICK, TANGIBLE_SMALL_BOARD, WHAT_ARE_THESE_KEYS, DIFFICULTY_AND_MODES, SELF_DISCIPLINE_MODE, FTB_UTIMINE, EMI_MULTIBLOCK_SPECIAL, Q_567EBE02, ORES_AND_VEINS, WE_NEED_TO_COMMUNICATE, EASY_NORMAL_EXPERT_MODE_FEATURE_GUIDE, CHUNK_LOADING, DETECTION_DELAY, GT_TOOL_USER_MANUAL, BUILDING_TIPS, THE_NETHER_THE_END_AND_OTHER, FLIGHT_MODE, ALL_BUTTONS, MAXIMUM_POWER_AND_MAXIMUM_RECIPE_TIER, SINGLE_BLOCK_CONFIG, CHARACTERISTICS_OF_WIRES, BOOST_MECHANISM, OVERCLOCKING, OVERCLOCKING_OVERLOAD, SUPER_OVERCLOCKING, MAGIC_S_LOSSLESS_OVERCLOCKING, FUNCTIONAL_BLOCK_VOLTAGE, MEANS_OF_ACCELERATION, CONFIGURABLE_MAINTENANCE_HATCH, PATCH_SERIES, ACCELERATION_HATCH, THREADING_HATCH, PARALLEL_CONTROL_HATCH, HEATING_COILS_GLASS, SPACE_ELEVATOR_POWER_MODULE, CAN_T_FIT, ALL_TURNED_INTO_WIRELESS_ENERGY_HATCHES, THE_MYSTERIES_OF_RESEARCH, Q_113BFE54)
             .optional()
             .disableToast()
-            .reward(Reward.item(ExtraBotanyItems.heroMedal, 1))
+            .reward(Reward.item(ExtraBotanyItems.HERO_MEDAL.get(), 1))
             .hideUntilDepsComplete());
 
     static {
