@@ -35,7 +35,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "ae2"
 mandatory = true
-versionRange = "[15.2610.29,)"
+versionRange = "[15.2611.26,)"
 ordering = "NONE"
 side = "BOTH"
 
