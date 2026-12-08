@@ -50,6 +50,8 @@ import com.gto.datasynclib.util.holder.LongHolder;
 import com.gto.fastcollection.fastutil.O2LOpenCacheHashMap;
 import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
+import com.glodblock.github.extendedae.network.EPPNetworkHandler;
+import com.glodblock.github.glodium.network.packet.SGenericPacket;
 import com.google.common.collect.Multimaps;
 import com.google.common.collect.SetMultimap;
 import it.unimi.dsi.fastutil.objects.*;
@@ -926,10 +928,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 if (waitingCount > 0) {
                     for (int i = 0; i < waitingCount; i++) {
                         var w = waiting.get(i);
-                        fallbackNodes.add(new CraftingTreeSnapshot.Node(i, w.what(), 1L, 0L, 0L, 0L, EMPTY_INTS));
+                        fallbackNodes.add(new CraftingTreeSnapshot.Node(i, w.what(), 1L, 0L, 0L, 0L, EMPTY_INTS, CraftingTreeSnapshot.EMPTY_MACHINES));
                     }
                 } else if (currentJob.finalOutput != null) {
-                    fallbackNodes.add(new CraftingTreeSnapshot.Node(0, currentJob.finalOutput.what(), 1L, 0L, 0L, 0L, EMPTY_INTS));
+                    fallbackNodes.add(new CraftingTreeSnapshot.Node(0, currentJob.finalOutput.what(), 1L, 0L, 0L, 0L, EMPTY_INTS, CraftingTreeSnapshot.EMPTY_MACHINES));
                 } else {
                     return CraftingTreeSnapshot.EMPTY;
                 }
@@ -953,6 +955,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             collectSubmittedTotals(currentJob);
 
             var nodes = new ObjectArrayList<CraftingTreeSnapshot.Node>(synced);
+            Level cpuLevel = cluster.getLevel();
             for (int i = 0; i < synced; i++) {
                 var pat = tree.patterns[i];
                 var primary = pat.getPrimaryOutput();
@@ -961,6 +964,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 long sub = submittedTotals.getLong(pat);
                 int[] rawChildren = tree.childNodeIds[i];
                 int[] children = filterChildren(rawChildren, synced);
+                var machines = sub > 0 ? CraftingTreeMachineResolver.resolveForPattern(currentJob, pat, cpuLevel) : CraftingTreeSnapshot.EMPTY_MACHINES;
                 nodes.add(new CraftingTreeSnapshot.Node(
                         i,
                         primary.what(),
@@ -968,7 +972,8 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                         tree.plannedExecutions[i],
                         rem,
                         sub,
-                        children));
+                        children,
+                        machines));
             }
 
             int[] roots = filterChildren(tree.rootNodeIds, synced);
@@ -1009,6 +1014,23 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     consumer.accept(entry.getKey(), amt);
                 }
             }
+        }
+
+        @Override
+        public ObjectArrayList<CraftingTreeSnapshot.MachineChip> getNodeMachines(int nodeId) {
+            var currentJob = job;
+            if (currentJob == null || currentJob.treePlan == null || nodeId < 0 || nodeId >= currentJob.treePlan.nodeCount()) {
+                return CraftingTreeSnapshot.EMPTY_MACHINES;
+            }
+            return CraftingTreeMachineResolver.resolveForPattern(currentJob, currentJob.treePlan.patterns[nodeId], cluster.getLevel());
+        }
+
+        @Override
+        public boolean highlightPosition(ServerPlayer player, GlobalPos pos) {
+            EPPNetworkHandler.INSTANCE.sendTo(
+                    new SGenericPacket("hightlightBlock", pos.pos().asLong(), pos.dimension().location().toString()),
+                    player);
+            return true;
         }
 
         private void collectSubmittedTotals(ExecutingCraftingJob currentJob) {

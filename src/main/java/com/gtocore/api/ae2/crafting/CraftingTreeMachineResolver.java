@@ -1,0 +1,239 @@
+package com.gtocore.api.ae2.crafting;
+
+import com.gtolib.api.ae2.IPatternProviderLogic;
+
+import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Nameable;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import appeng.api.crafting.IPatternDetails;
+import appeng.api.implementations.blockentities.ICraftingMachine;
+import appeng.api.networking.crafting.ICraftingProvider;
+import appeng.api.networking.security.IActionHost;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+import appeng.helpers.InterfaceLogicHost;
+import appeng.helpers.patternprovider.PatternProviderLogic;
+import appeng.parts.storagebus.StorageBusPart;
+
+import com.gto.ae.crafting.tree.CraftingTreeSnapshot;
+
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Comparator;
+
+/**
+ * 将成功接收样板的 {@link ICraftingProvider} 解析为树卡片展示用的机器或提供器定位信息。
+ * 优先解析 ME 样板总成所属多方块控制器、相邻机器及单跳可验证子网，无法唯一确认时明确标注为提供器。
+ */
+final class CraftingTreeMachineResolver {
+
+    private static final int MAX_CHIPS_PER_NODE = 4;
+    private static final Direction[] DIRECTIONS = Direction.values();
+    private static final Comparator<CraftingTreeSnapshot.MachineChip> BY_SUBMISSIONS_DESC = (a, b) -> Long.compare(b.submittedExecutions(), a.submittedExecutions());
+
+    private CraftingTreeMachineResolver() {}
+
+    static ObjectArrayList<CraftingTreeSnapshot.MachineChip> resolveForPattern(
+                                                                               ExecutingCraftingJob job, IPatternDetails pattern, @Nullable Level fallbackLevel) {
+        var submittedMap = job.submitted;
+        if (submittedMap == null || submittedMap.isEmpty()) {
+            return CraftingTreeSnapshot.EMPTY_MACHINES;
+        }
+
+        ObjectArrayList<CraftingTreeSnapshot.MachineChip> result = null;
+        for (var it = submittedMap.reference2ObjectEntrySet().fastIterator(); it.hasNext();) {
+            var entry = it.next();
+            long count = entry.getValue().getLong(pattern);
+            if (count <= 0) continue;
+            var chip = resolveProvider(entry.getKey(), count, fallbackLevel);
+            if (chip == null) continue;
+            if (result == null) result = new ObjectArrayList<>(2);
+            mergeOrAdd(result, chip);
+        }
+        if (result == null || result.isEmpty()) {
+            return CraftingTreeSnapshot.EMPTY_MACHINES;
+        }
+        if (result.size() > 1) {
+            result.sort(BY_SUBMISSIONS_DESC);
+        }
+        if (result.size() > MAX_CHIPS_PER_NODE) {
+            result.size(MAX_CHIPS_PER_NODE);
+        }
+        return result;
+    }
+
+    private static void mergeOrAdd(ObjectArrayList<CraftingTreeSnapshot.MachineChip> list, CraftingTreeSnapshot.MachineChip chip) {
+        for (int i = 0, n = list.size(); i < n; i++) {
+            var existing = list.get(i);
+            if (existing.pos().equals(chip.pos()) && existing.targetKind() == chip.targetKind()) {
+                list.set(i, new CraftingTreeSnapshot.MachineChip(
+                        existing.pos(),
+                        existing.icon() != null ? existing.icon() : chip.icon(),
+                        existing.displayName(),
+                        existing.targetKind(),
+                        existing.submittedExecutions() + chip.submittedExecutions()));
+                return;
+            }
+        }
+        list.add(chip);
+    }
+
+    @Nullable
+    private static CraftingTreeSnapshot.MachineChip resolveProvider(
+                                                                    ICraftingProvider provider, long submitted, @Nullable Level fallbackLevel) {
+        if (provider instanceof MetaMachine machine) {
+            return resolveMetaMachine(machine, submitted);
+        }
+        if (provider instanceof PatternProviderLogic && provider instanceof IPatternProviderLogic ext) {
+            GlobalPos providerPos = ext.gto$getPos();
+            Level level = resolveLevel(fallbackLevel, providerPos);
+            if (level != null && level.isLoaded(providerPos.pos())) {
+                var target = resolveAdjacentTarget(level, providerPos.pos(), submitted);
+                if (target != null) return target;
+                var providerBe = level.getBlockEntity(providerPos.pos());
+                if (providerBe != null) {
+                    return chipFromBlockEntity(providerBe, CraftingTreeSnapshot.KIND_PROVIDER, submitted);
+                }
+            }
+            return new CraftingTreeSnapshot.MachineChip(
+                    providerPos, null, Component.translatable("block.ae2.pattern_provider"),
+                    CraftingTreeSnapshot.KIND_PROVIDER, submitted);
+        }
+        if (provider instanceof BlockEntity be && be.getLevel() != null) {
+            return chipFromBlockEntity(be, CraftingTreeSnapshot.KIND_PROVIDER, submitted);
+        }
+        if (provider instanceof IPatternProviderLogic ext) {
+            return new CraftingTreeSnapshot.MachineChip(
+                    ext.gto$getPos(), null, Component.translatable("block.ae2.pattern_provider"),
+                    CraftingTreeSnapshot.KIND_PROVIDER, submitted);
+        }
+        return null;
+    }
+
+    @Nullable
+    private static CraftingTreeSnapshot.MachineChip resolveMetaMachine(MetaMachine machine, long submitted) {
+        if (machine instanceof IMultiPart part && part.isFormed()) {
+            var controllers = part.getControllers();
+            if (!controllers.isEmpty()) {
+                var ctrl = controllers.iterator().next().self();
+                Level level = ctrl.getLevel();
+                if (level != null) {
+                    return chipFromMetaMachine(ctrl, level, CraftingTreeSnapshot.KIND_MACHINE, submitted);
+                }
+            }
+        }
+        Level level = machine.getLevel();
+        if (level == null) return null;
+        byte kind = machine instanceof IMultiPart ? CraftingTreeSnapshot.KIND_PROVIDER : CraftingTreeSnapshot.KIND_MACHINE;
+        return chipFromMetaMachine(machine, level, kind, submitted);
+    }
+
+    @Nullable
+    private static CraftingTreeSnapshot.MachineChip resolveAdjacentTarget(Level level, BlockPos providerPos, long submitted) {
+        CraftingTreeSnapshot.MachineChip found = null;
+        for (var dir : DIRECTIONS) {
+            BlockPos adjPos = providerPos.relative(dir);
+            if (!level.isLoaded(adjPos)) continue;
+            BlockEntity adjBe = level.getBlockEntity(adjPos);
+            if (adjBe == null) continue;
+            CraftingTreeSnapshot.MachineChip candidate = resolveTargetBlockEntity(adjBe, submitted, true);
+            if (candidate == null) continue;
+            if (found == null) {
+                found = candidate;
+            } else if (!found.pos().equals(candidate.pos())) {
+                // 多个不同目标机器时无法唯一确认，回退为提供器本身
+                return null;
+            }
+        }
+        return found;
+    }
+
+    @Nullable
+    private static CraftingTreeSnapshot.MachineChip resolveTargetBlockEntity(
+                                                                             BlockEntity be, long submitted, boolean allowSubnet) {
+        if (be instanceof MetaMachineBlockEntity mmbe) {
+            return resolveMetaMachine(mmbe.metaMachine, submitted);
+        }
+        if (be instanceof ICraftingMachine || be instanceof AbstractFurnaceBlockEntity) {
+            return chipFromBlockEntity(be, CraftingTreeSnapshot.KIND_MACHINE, submitted);
+        }
+        if (allowSubnet && be instanceof InterfaceLogicHost ifaceHost) {
+            return resolveSingleHopSubnet(ifaceHost, submitted);
+        }
+        return null;
+    }
+
+    @Nullable
+    private static CraftingTreeSnapshot.MachineChip resolveSingleHopSubnet(InterfaceLogicHost ifaceHost, long submitted) {
+        if (!(ifaceHost instanceof IActionHost actionHost)) return null;
+        var node = actionHost.getActionableNode();
+        var grid = node != null ? node.getGrid() : null;
+        if (grid == null) return null;
+        CraftingTreeSnapshot.MachineChip found = null;
+        for (var bus : grid.getMachines(StorageBusPart.class)) {
+            var hostBe = bus.getHost().getBlockEntity();
+            if (hostBe == null) continue;
+            Level level = hostBe.getLevel();
+            if (level == null) continue;
+            BlockPos targetPos = hostBe.getBlockPos().relative(bus.getSide());
+            if (!level.isLoaded(targetPos)) continue;
+            BlockEntity targetBe = level.getBlockEntity(targetPos);
+            if (targetBe == null) continue;
+            var candidate = resolveTargetBlockEntity(targetBe, submitted, false);
+            if (candidate == null) continue;
+            if (found == null) {
+                found = candidate;
+            } else if (!found.pos().equals(candidate.pos())) {
+                return null;
+            }
+        }
+        return found;
+    }
+
+    private static CraftingTreeSnapshot.MachineChip chipFromMetaMachine(
+                                                                        MetaMachine machine, Level level, byte kind, long submitted) {
+        var def = machine.getDefinition();
+        AEKey icon = AEItemKey.of(def.asStack());
+        Component name = Component.translatable(def.getDescriptionId());
+        return new CraftingTreeSnapshot.MachineChip(
+                GlobalPos.of(level.dimension(), machine.getPos()),
+                icon,
+                name,
+                kind,
+                submitted);
+    }
+
+    private static CraftingTreeSnapshot.MachineChip chipFromBlockEntity(BlockEntity be, byte kind, long submitted) {
+        Level level = be.getLevel();
+        var block = be.getBlockState().getBlock();
+        var item = block.asItem();
+        AEKey icon = item != Items.AIR ? AEItemKey.of(item) : null;
+        Component name = be instanceof Nameable nameable && nameable.hasCustomName() ? nameable.getDisplayName() : block.getName();
+        return new CraftingTreeSnapshot.MachineChip(
+                GlobalPos.of(level.dimension(), be.getBlockPos()),
+                icon,
+                name,
+                kind,
+                submitted);
+    }
+
+    @Nullable
+    private static Level resolveLevel(@Nullable Level fallbackLevel, GlobalPos pos) {
+        if (fallbackLevel == null) return null;
+        if (fallbackLevel.dimension().equals(pos.dimension())) return fallbackLevel;
+        var server = fallbackLevel.getServer();
+        return server != null ? server.getLevel(pos.dimension()) : null;
+    }
+}
