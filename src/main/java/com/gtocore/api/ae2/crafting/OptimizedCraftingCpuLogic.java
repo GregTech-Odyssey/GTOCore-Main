@@ -880,6 +880,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     private final class TreeProvider implements CraftingTreeProvider {
 
+        private static final int[] EMPTY_INTS = new int[0];
         private final O2LOpenCacheHashMap<IPatternDetails> submittedTotals = new O2LOpenCacheHashMap<>();
 
         @Override
@@ -904,8 +905,46 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         public CraftingTreeSnapshot createSnapshot() {
             var currentJob = job;
             if (currentJob == null) return CraftingTreeSnapshot.EMPTY;
+
+            var waiting = new ObjectArrayList<CraftingTreeSnapshot.WaitingEntry>(currentJob.waitingFor.list.size());
+            for (var entry : currentJob.waitingFor.list) {
+                long amt = entry.getLongValue();
+                if (amt > 0) {
+                    waiting.add(new CraftingTreeSnapshot.WaitingEntry(entry.getKey(), amt));
+                }
+            }
+
+            byte flags = 0;
+            if (currentJob.isOrder) flags |= CraftingTreeSnapshot.FLAG_ORDER;
+            if (currentJob.legacyTreeIncomplete) flags |= CraftingTreeSnapshot.FLAG_LEGACY_INCOMPLETE;
+
             var tree = currentJob.treePlan;
-            if (tree == null || tree.nodeCount() == 0) return CraftingTreeSnapshot.EMPTY;
+            if (tree == null || tree.nodeCount() == 0) {
+                // 旧存档任务已全部发出、仅剩 waitingFor 等回收时，构造只读占位节点避免误判为空闲
+                int waitingCount = Math.min(waiting.size(), CraftingTreeSnapshot.MAX_SYNC_NODES);
+                var fallbackNodes = new ObjectArrayList<CraftingTreeSnapshot.Node>(Math.max(1, waitingCount));
+                if (waitingCount > 0) {
+                    for (int i = 0; i < waitingCount; i++) {
+                        var w = waiting.get(i);
+                        fallbackNodes.add(new CraftingTreeSnapshot.Node(i, w.what(), 1L, 0L, 0L, 0L, EMPTY_INTS));
+                    }
+                } else if (currentJob.finalOutput != null) {
+                    fallbackNodes.add(new CraftingTreeSnapshot.Node(0, currentJob.finalOutput.what(), 1L, 0L, 0L, 0L, EMPTY_INTS));
+                } else {
+                    return CraftingTreeSnapshot.EMPTY;
+                }
+                int[] fallbackRoots = new int[fallbackNodes.size()];
+                for (int i = 0; i < fallbackRoots.length; i++) fallbackRoots[i] = i;
+                return new CraftingTreeSnapshot(
+                        currentJob.link.getCraftingID(),
+                        currentJob.finalOutput,
+                        (byte) (flags | CraftingTreeSnapshot.FLAG_LEGACY_INCOMPLETE),
+                        waiting.size() > waitingCount,
+                        Math.max(waiting.size(), fallbackNodes.size()),
+                        fallbackRoots,
+                        fallbackNodes,
+                        waiting);
+            }
 
             int total = tree.nodeCount();
             int synced = Math.min(total, CraftingTreeSnapshot.MAX_SYNC_NODES);
@@ -933,19 +972,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             }
 
             int[] roots = filterChildren(tree.rootNodeIds, synced);
-            if (roots.length == 0 && synced > 0) roots = new int[] { 0 };
-
-            var waiting = new ObjectArrayList<CraftingTreeSnapshot.WaitingEntry>(currentJob.waitingFor.list.size());
-            for (var entry : currentJob.waitingFor.list) {
-                long amt = entry.getLongValue();
-                if (amt > 0) {
-                    waiting.add(new CraftingTreeSnapshot.WaitingEntry(entry.getKey(), amt));
-                }
-            }
-
-            byte flags = 0;
-            if (currentJob.isOrder) flags |= CraftingTreeSnapshot.FLAG_ORDER;
-            if (currentJob.legacyTreeIncomplete) flags |= CraftingTreeSnapshot.FLAG_LEGACY_INCOMPLETE;
 
             return new CraftingTreeSnapshot(
                     currentJob.link.getCraftingID(),
@@ -1005,7 +1031,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 if (id >= 0 && id < limit) count++;
             }
             if (count == raw.length) return raw;
-            if (count == 0) return new int[0];
+            if (count == 0) return EMPTY_INTS;
             int[] out = new int[count];
             int k = 0;
             for (int id : raw) {

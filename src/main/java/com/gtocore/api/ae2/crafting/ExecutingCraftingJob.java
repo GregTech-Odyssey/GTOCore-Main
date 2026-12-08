@@ -45,6 +45,8 @@ class ExecutingCraftingJob {
     private static final String NBT_STARTED_AT = "startedAt";
     private static final String NBT_USED_BYTES = "usedBytes";
     private static final String NBT_TREE = "tree";
+    private static final String NBT_TREE_LEGACY = "legacy";
+    private static final int[] EMPTY_INTS = new int[0];
 
     final CraftingLink link;
     final ListCraftingInventory waitingFor;
@@ -199,7 +201,9 @@ class ExecutingCraftingJob {
         }
 
         if (data.contains(NBT_TREE, Tag.TAG_COMPOUND)) {
-            this.treePlan = readTreePlan(data.getCompound(NBT_TREE), cpu.cluster.getLevel());
+            CompoundTag treeTag = data.getCompound(NBT_TREE);
+            this.treePlan = readTreePlan(treeTag, cpu.cluster.getLevel());
+            this.legacyTreeIncomplete = treeTag.getBoolean(NBT_TREE_LEGACY);
         } else {
             this.treePlan = buildFallbackTreePlan(this.tasks, this.finalOutput);
             this.legacyTreeIncomplete = true;
@@ -259,7 +263,11 @@ class ExecutingCraftingJob {
             data.putBoolean(NBT_FOLLOW_JOB, true);
         }
         if (this.treePlan != null && this.treePlan.nodeCount() > 0) {
-            data.put(NBT_TREE, writeTreePlan(this.treePlan));
+            CompoundTag treeTag = writeTreePlan(this.treePlan);
+            if (this.legacyTreeIncomplete) {
+                treeTag.putBoolean(NBT_TREE_LEGACY, true);
+            }
+            data.put(NBT_TREE, treeTag);
         }
 
         return data;
@@ -311,7 +319,7 @@ class ExecutingCraftingJob {
             remap[i] = patterns.size();
             patterns.add(details);
             planned.add(nodeTag.getLong("planned"));
-            rawChildren.add(nodeTag.contains("children", Tag.TAG_INT_ARRAY) ? nodeTag.getIntArray("children") : new int[0]);
+            rawChildren.add(nodeTag.contains("children", Tag.TAG_INT_ARRAY) ? nodeTag.getIntArray("children") : EMPTY_INTS);
         }
 
         int n = patterns.size();
@@ -326,7 +334,7 @@ class ExecutingCraftingJob {
                     tmp.add(remap[oldChild]);
                 }
             }
-            children[i] = tmp.isEmpty() ? new int[0] : tmp.toIntArray();
+            children[i] = tmp.isEmpty() ? EMPTY_INTS : tmp.toIntArray();
         }
 
         tmp.clear();
@@ -335,9 +343,8 @@ class ExecutingCraftingJob {
                 tmp.add(remap[oldRoot]);
             }
         }
-        if (tmp.isEmpty()) tmp.add(0);
 
-        return new CraftingTreePlan(patterns.toArray(new IPatternDetails[0]), planned.toLongArray(), children, tmp.toIntArray());
+        return new CraftingTreePlan(patterns.toArray(new IPatternDetails[0]), planned.toLongArray(), children, tmp.isEmpty() ? EMPTY_INTS : tmp.toIntArray());
     }
 
     @Nullable
