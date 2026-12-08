@@ -5,6 +5,7 @@ import com.gtocore.common.data.GTOItems;
 import com.gtolib.api.ae2.pattern.IParallelPatternDetails;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.IntArrayTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 
@@ -21,9 +22,11 @@ import appeng.crafting.execution.ElapsedTimeTracker;
 import appeng.crafting.inv.ListCraftingInventory;
 import appeng.me.service.CraftingService;
 
+import com.gto.ae.crafting.tree.CraftingTreePlan;
 import com.gto.datasynclib.util.holder.LongHolder;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 
+import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.objects.*;
 import org.jetbrains.annotations.Nullable;
 
@@ -41,6 +44,7 @@ class ExecutingCraftingJob {
     private static final String NBT_FOLLOW_JOB = "followJob";
     private static final String NBT_STARTED_AT = "startedAt";
     private static final String NBT_USED_BYTES = "usedBytes";
+    private static final String NBT_TREE = "tree";
 
     final CraftingLink link;
     final ListCraftingInventory waitingFor;
@@ -57,6 +61,9 @@ class ExecutingCraftingJob {
     boolean followJob;
     final long startedAt;
     final long usedBytes;
+    @Nullable
+    CraftingTreePlan treePlan;
+    boolean legacyTreeIncomplete;
 
     final KeyCounter expectedOutputs = new KeyCounter();
     final AEKeySet<AEKey> defsToPurge = new AEKeySet<>();
@@ -121,6 +128,12 @@ class ExecutingCraftingJob {
         });
         this.link = link;
         this.playerId = playerId;
+
+        if (plan instanceof CraftingPlan cp && cp.getGtocore$treePlan() != null) {
+            this.treePlan = cp.getGtocore$treePlan();
+        } else {
+            this.treePlan = buildFallbackTreePlan(this.tasks, this.finalOutput);
+        }
     }
 
     ExecutingCraftingJob(CompoundTag data, ListCraftingInventory.ChangeListener changeListener, OptimizedCraftingCpuLogic cpu) {
@@ -184,6 +197,13 @@ class ExecutingCraftingJob {
                 }
             }
         }
+
+        if (data.contains(NBT_TREE, Tag.TAG_COMPOUND)) {
+            this.treePlan = readTreePlan(data.getCompound(NBT_TREE), cpu.cluster.getLevel());
+        } else {
+            this.treePlan = buildFallbackTreePlan(this.tasks, this.finalOutput);
+            this.legacyTreeIncomplete = true;
+        }
     }
 
     CompoundTag writeToNBT() {
@@ -238,8 +258,145 @@ class ExecutingCraftingJob {
         if (this.followJob) {
             data.putBoolean(NBT_FOLLOW_JOB, true);
         }
+        if (this.treePlan != null && this.treePlan.nodeCount() > 0) {
+            data.put(NBT_TREE, writeTreePlan(this.treePlan));
+        }
 
         return data;
+    }
+
+    private static CompoundTag writeTreePlan(CraftingTreePlan tree) {
+        CompoundTag tag = new CompoundTag();
+        tag.put("roots", new IntArrayTag(tree.rootNodeIds));
+        ListTag nodes = new ListTag();
+        for (int i = 0, n = tree.nodeCount(); i < n; i++) {
+            var details = tree.patterns[i];
+            CompoundTag nodeTag = details.getDefinition().toTag();
+            if (details instanceof IParallelPatternDetails parallelDetails) {
+                nodeTag.putLong("parallel", parallelDetails.getParallel());
+            }
+            nodeTag.putLong("planned", tree.plannedExecutions[i]);
+            if (tree.childNodeIds[i].length > 0) {
+                nodeTag.put("children", new IntArrayTag(tree.childNodeIds[i]));
+            }
+            nodes.add(nodeTag);
+        }
+        tag.put("nodes", nodes);
+        return tag;
+    }
+
+    @Nullable
+    private static CraftingTreePlan readTreePlan(CompoundTag tag, net.minecraft.world.level.Level level) {
+        ListTag nodesTag = tag.getList("nodes", Tag.TAG_COMPOUND);
+        int rawCount = nodesTag.size();
+        if (rawCount == 0) return null;
+
+        int[] remap = new int[rawCount];
+        var patterns = new ObjectArrayList<IPatternDetails>(rawCount);
+        var planned = new it.unimi.dsi.fastutil.longs.LongArrayList(rawCount);
+        var rawChildren = new ObjectArrayList<int[]>(rawCount);
+
+        for (int i = 0; i < rawCount; i++) {
+            CompoundTag nodeTag = nodesTag.getCompound(i);
+            var def = AEItemKey.fromTag(nodeTag);
+            var details = PatternDetailsHelper.decodePattern(def, level);
+            if (details == null) {
+                remap[i] = -1;
+                continue;
+            }
+            long parallel = nodeTag.getLong("parallel");
+            if (parallel > 0) {
+                details = IParallelPatternDetails.of(details, level, parallel);
+            }
+            remap[i] = patterns.size();
+            patterns.add(details);
+            planned.add(nodeTag.getLong("planned"));
+            rawChildren.add(nodeTag.contains("children", Tag.TAG_INT_ARRAY) ? nodeTag.getIntArray("children") : new int[0]);
+        }
+
+        int n = patterns.size();
+        if (n == 0) return null;
+
+        int[][] children = new int[n][];
+        var tmp = new IntArrayList(4);
+        for (int i = 0; i < n; i++) {
+            tmp.clear();
+            for (int oldChild : rawChildren.get(i)) {
+                if (oldChild >= 0 && oldChild < rawCount && remap[oldChild] >= 0) {
+                    tmp.add(remap[oldChild]);
+                }
+            }
+            children[i] = tmp.isEmpty() ? new int[0] : tmp.toIntArray();
+        }
+
+        tmp.clear();
+        for (int oldRoot : tag.getIntArray("roots")) {
+            if (oldRoot >= 0 && oldRoot < rawCount && remap[oldRoot] >= 0) {
+                tmp.add(remap[oldRoot]);
+            }
+        }
+        if (tmp.isEmpty()) tmp.add(0);
+
+        return new CraftingTreePlan(patterns.toArray(new IPatternDetails[0]), planned.toLongArray(), children, tmp.toIntArray());
+    }
+
+    @Nullable
+    private static CraftingTreePlan buildFallbackTreePlan(Object2ObjectOpenHashMap<IPatternDetails, LongHolder> tasks, @Nullable GenericStack finalOutput) {
+        int n = tasks.size();
+        if (n == 0) return null;
+
+        var patterns = new IPatternDetails[n];
+        var planned = new long[n];
+        var producersByKey = new AEKeyObjectMap<AEKey, IntArrayList>();
+        int idx = 0;
+        for (var it = tasks.object2ObjectEntrySet().fastIterator(); it.hasNext();) {
+            var e = it.next();
+            var pat = e.getKey();
+            patterns[idx] = pat;
+            planned[idx] = e.getValue().value;
+            for (var out : pat.getOutputs()) {
+                var list = producersByKey.computeIfAbsent(out.what(), k -> new IntArrayList(1));
+                list.add(idx);
+            }
+            idx++;
+        }
+
+        var children = new int[n][];
+        var inDegree = new int[n];
+        var tmp = new IntArrayList(4);
+        for (int i = 0; i < n; i++) {
+            tmp.clear();
+            for (var input : patterns[i].getInputs()) {
+                for (var stack : input.getPossibleInputs()) {
+                    var producers = producersByKey.get(stack.what());
+                    if (producers == null) continue;
+                    for (int p = 0, pn = producers.size(); p < pn; p++) {
+                        int childId = producers.getInt(p);
+                        if (childId != i && !tmp.contains(childId)) {
+                            tmp.add(childId);
+                            inDegree[childId]++;
+                        }
+                    }
+                }
+            }
+            children[i] = tmp.isEmpty() ? new int[0] : tmp.toIntArray();
+        }
+
+        tmp.clear();
+        if (finalOutput != null) {
+            var rootList = producersByKey.get(finalOutput.what());
+            if (rootList != null) {
+                for (int i = 0, rn = rootList.size(); i < rn; i++) tmp.add(rootList.getInt(i));
+            }
+        }
+        if (tmp.isEmpty()) {
+            for (int i = 0; i < n; i++) {
+                if (inDegree[i] == 0) tmp.add(i);
+            }
+            if (tmp.isEmpty()) tmp.add(0);
+        }
+
+        return new CraftingTreePlan(patterns, planned, children, tmp.toIntArray());
     }
 
     private static boolean isOrder(GenericStack finalOutput) {

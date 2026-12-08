@@ -72,9 +72,8 @@ public abstract class CraftingCPUScreenMixin<T extends CraftingCPUMenu> extends 
         }
     }
 
-    @Override
-    protected void init() {
-        super.init();
+    @Inject(method = "init", at = @At("TAIL"))
+    private void gto$afterInit(CallbackInfo ci) {
         gto$pauseButton.setPosition(getGuiLeft() + 103, getGuiTop() - 25 + imageHeight);
         gto$pauseButton.setWidth(50);
         gto$pauseButton.setHeight(20);

@@ -44,7 +44,10 @@ import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.helpers.CraftingJobSource;
 import appeng.me.service.CraftingService;
 
+import com.gto.ae.crafting.tree.CraftingTreeProvider;
+import com.gto.ae.crafting.tree.CraftingTreeSnapshot;
 import com.gto.datasynclib.util.holder.LongHolder;
+import com.gto.fastcollection.fastutil.O2LOpenCacheHashMap;
 import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
 import com.google.common.collect.Multimaps;
@@ -61,7 +64,9 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     private ExecutingCraftingJob job = null;
 
-    private Consumer<AEKey> listener = null;
+    private final ReferenceOpenHashSet<Consumer<AEKey>> listeners = new ReferenceOpenHashSet<>(2);
+    private long treeVersion = 1L;
+    private final TreeProvider treeProvider = new TreeProvider();
     private boolean mapCpuActive;
 
     private final TaskBatch batch = new TaskBatch();
@@ -77,8 +82,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
     @Override
     protected void postChange(AEKey what) {
         lastModifiedOnTick = TickHandler.instance().getCurrentTick();
-        if (listener != null) {
-            listener.accept(what);
+        if (!listeners.isEmpty()) {
+            for (var it = listeners.iterator(); it.hasNext();) {
+                it.next().accept(what);
+            }
         }
     }
 
@@ -105,6 +112,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         var craftId = UUID.randomUUID();
         var linkCpu = new CraftingLink(CraftingCpuHelper.generateLinkData(craftId, requester == null, false), cluster);
         this.job = new ExecutingCraftingJob(plan, this::postChange, linkCpu, playerId, missingIng);
+        this.treeVersion++;
         MachineMapCrafting.markChanged(grid);
         this.job.followJob = src instanceof CraftingJobSource craftingSource && craftingSource.isFollowing();
         cluster.updateOutput(plan.finalOutput());
@@ -291,6 +299,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     continue;
                 }
                 job.recordSubmission(iCraftingProvider, pattern, remainingBeforePush - progress.value);
+                this.treeVersion++;
                 if (batch.stop == TaskBatch.STOP_ALL) break taskLoop;
                 if (batch.stop == TaskBatch.STOP_TASK) continue taskLoop;
                 if (batch.inputs() == null) break;
@@ -481,6 +490,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             }
 
             progress.value -= parallel;
+            treeVersion++;
             boolean done = progress.value <= 0;
             if (done) tasks.remove();
             if (pushed > maxPatterns) return halt(STOP_ALL);
@@ -513,6 +523,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 this.pendingRequests.removeAll(what);
             }
             job.tt.gtolib$decrementItems(amount, what.getType());
+            this.treeVersion++;
             cluster.markDirty();
             MachineMapCrafting.markChanged(cluster.getGrid());
         }
@@ -611,6 +622,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 this.job = null;
             } else {
                 cluster.updateOutput(new GenericStack(job.finalOutput.what(), job.remainingAmount));
+                this.treeVersion++;
                 return;
             }
         }
@@ -635,12 +647,17 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     @Override
     public void addListener(Consumer<AEKey> listener) {
-        this.listener = listener;
+        this.listeners.add(listener);
     }
 
     @Override
     public void removeListener(Consumer<AEKey> listener) {
-        this.listener = null;
+        this.listeners.remove(listener);
+    }
+
+    @Override
+    public CraftingTreeProvider getCraftingTreeProvider() {
+        return this.treeProvider;
     }
 
     @Override
@@ -738,6 +755,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         notifyJobOwner(job, success ? CraftingJobStatusPacket.Status.FINISHED : CraftingJobStatusPacket.Status.CANCELLED);
 
         this.job = null;
+        this.treeVersion++;
         MachineMapCrafting.markChanged(cluster.getGrid());
 
         this.pendingRequests.clear();
@@ -858,5 +876,142 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             return this.job.paused;
         }
         return false;
+    }
+
+    private final class TreeProvider implements CraftingTreeProvider {
+
+        private final O2LOpenCacheHashMap<IPatternDetails> submittedTotals = new O2LOpenCacheHashMap<>();
+
+        @Override
+        public UUID getJobId() {
+            var currentJob = job;
+            return currentJob == null ? null : currentJob.link.getCraftingID();
+        }
+
+        @Override
+        public long getTreeVersion() {
+            return treeVersion;
+        }
+
+        @Override
+        public int getSyncedNodeCount() {
+            var currentJob = job;
+            if (currentJob == null || currentJob.treePlan == null) return 0;
+            return Math.min(currentJob.treePlan.nodeCount(), CraftingTreeSnapshot.MAX_SYNC_NODES);
+        }
+
+        @Override
+        public CraftingTreeSnapshot createSnapshot() {
+            var currentJob = job;
+            if (currentJob == null) return CraftingTreeSnapshot.EMPTY;
+            var tree = currentJob.treePlan;
+            if (tree == null || tree.nodeCount() == 0) return CraftingTreeSnapshot.EMPTY;
+
+            int total = tree.nodeCount();
+            int synced = Math.min(total, CraftingTreeSnapshot.MAX_SYNC_NODES);
+            boolean truncated = total > synced;
+
+            collectSubmittedTotals(currentJob);
+
+            var nodes = new ObjectArrayList<CraftingTreeSnapshot.Node>(synced);
+            for (int i = 0; i < synced; i++) {
+                var pat = tree.patterns[i];
+                var primary = pat.getPrimaryOutput();
+                var task = currentJob.tasks.get(pat);
+                long rem = task == null ? 0L : Math.max(0L, task.value);
+                long sub = submittedTotals.getLong(pat);
+                int[] rawChildren = tree.childNodeIds[i];
+                int[] children = filterChildren(rawChildren, synced);
+                nodes.add(new CraftingTreeSnapshot.Node(
+                        i,
+                        primary.what(),
+                        primary.amount(),
+                        tree.plannedExecutions[i],
+                        rem,
+                        sub,
+                        children));
+            }
+
+            int[] roots = filterChildren(tree.rootNodeIds, synced);
+            if (roots.length == 0 && synced > 0) roots = new int[] { 0 };
+
+            var waiting = new ObjectArrayList<CraftingTreeSnapshot.WaitingEntry>(currentJob.waitingFor.list.size());
+            for (var entry : currentJob.waitingFor.list) {
+                long amt = entry.getLongValue();
+                if (amt > 0) {
+                    waiting.add(new CraftingTreeSnapshot.WaitingEntry(entry.getKey(), amt));
+                }
+            }
+
+            byte flags = 0;
+            if (currentJob.isOrder) flags |= CraftingTreeSnapshot.FLAG_ORDER;
+            if (currentJob.legacyTreeIncomplete) flags |= CraftingTreeSnapshot.FLAG_LEGACY_INCOMPLETE;
+
+            return new CraftingTreeSnapshot(
+                    currentJob.link.getCraftingID(),
+                    currentJob.finalOutput,
+                    flags,
+                    truncated,
+                    total,
+                    roots,
+                    nodes,
+                    waiting);
+        }
+
+        @Override
+        public void copyNodeCounts(long[] remainingOut, long[] submittedOut) {
+            var currentJob = job;
+            if (currentJob == null || currentJob.treePlan == null) return;
+            var tree = currentJob.treePlan;
+            int synced = Math.min(tree.nodeCount(), Math.min(remainingOut.length, CraftingTreeSnapshot.MAX_SYNC_NODES));
+            collectSubmittedTotals(currentJob);
+            for (int i = 0; i < synced; i++) {
+                var pat = tree.patterns[i];
+                var task = currentJob.tasks.get(pat);
+                remainingOut[i] = task == null ? 0L : Math.max(0L, task.value);
+                submittedOut[i] = submittedTotals.getLong(pat);
+            }
+        }
+
+        @Override
+        public void forEachWaiting(WaitingConsumer consumer) {
+            var currentJob = job;
+            if (currentJob == null) return;
+            for (var entry : currentJob.waitingFor.list) {
+                long amt = entry.getLongValue();
+                if (amt > 0) {
+                    consumer.accept(entry.getKey(), amt);
+                }
+            }
+        }
+
+        private void collectSubmittedTotals(ExecutingCraftingJob currentJob) {
+            submittedTotals.clear();
+            var submittedMap = currentJob.submitted;
+            if (submittedMap == null || submittedMap.isEmpty()) return;
+            for (var it = submittedMap.reference2ObjectEntrySet().fastIterator(); it.hasNext();) {
+                var perProvider = it.next().getValue();
+                for (var patIt = perProvider.object2LongEntrySet().fastIterator(); patIt.hasNext();) {
+                    var e = patIt.next();
+                    submittedTotals.addTo(e.getKey(), e.getLongValue());
+                }
+            }
+        }
+
+        private static int[] filterChildren(int[] raw, int limit) {
+            if (raw.length == 0) return raw;
+            int count = 0;
+            for (int id : raw) {
+                if (id >= 0 && id < limit) count++;
+            }
+            if (count == raw.length) return raw;
+            if (count == 0) return new int[0];
+            int[] out = new int[count];
+            int k = 0;
+            for (int id : raw) {
+                if (id >= 0 && id < limit) out[k++] = id;
+            }
+            return out;
+        }
     }
 }
