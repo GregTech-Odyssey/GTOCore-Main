@@ -18,8 +18,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.implementations.blockentities.ICraftingMachine;
+import appeng.api.networking.IGrid;
 import appeng.api.networking.crafting.ICraftingProvider;
 import appeng.api.networking.security.IActionHost;
+import appeng.api.parts.IPartHost;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.helpers.InterfaceLogicHost;
@@ -32,15 +34,15 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
+import java.util.EnumSet;
 
 /**
  * 将成功接收样板的 {@link ICraftingProvider} 解析为树卡片展示用的机器或提供器定位信息。
- * 优先解析 ME 样板总成所属多方块控制器、相邻机器及单跳可验证子网，无法唯一确认时明确标注为提供器。
+ * 优先解析 ME 样板总成所属唯一多方块控制器、定向推送的相邻机器及独立单跳子网，无法唯一确认时明确标注为提供器。
  */
 final class CraftingTreeMachineResolver {
 
     private static final int MAX_CHIPS_PER_NODE = 4;
-    private static final Direction[] DIRECTIONS = Direction.values();
     private static final Comparator<CraftingTreeSnapshot.MachineChip> BY_SUBMISSIONS_DESC = (a, b) -> Long.compare(b.submittedExecutions(), a.submittedExecutions());
 
     private CraftingTreeMachineResolver() {}
@@ -96,20 +98,23 @@ final class CraftingTreeMachineResolver {
         if (provider instanceof MetaMachine machine) {
             return resolveMetaMachine(machine, submitted);
         }
-        if (provider instanceof PatternProviderLogic && provider instanceof IPatternProviderLogic ext) {
+        if (provider instanceof PatternProviderLogic ppl && provider instanceof IPatternProviderLogic ext) {
+            var host = ppl.getHost();
             GlobalPos providerPos = ext.gto$getPos();
             Level level = resolveLevel(fallbackLevel, providerPos);
             if (level != null && level.isLoaded(providerPos.pos())) {
-                var target = resolveAdjacentTarget(level, providerPos.pos(), submitted);
+                EnumSet<Direction> targets = host.getTargets();
+                var target = resolveAdjacentTarget(level, providerPos.pos(), targets, ppl.getGrid(), submitted);
                 if (target != null) return target;
-                var providerBe = level.getBlockEntity(providerPos.pos());
-                if (providerBe != null) {
-                    return chipFromBlockEntity(providerBe, CraftingTreeSnapshot.KIND_PROVIDER, submitted);
-                }
+            }
+            AEItemKey icon = host.getTerminalIcon();
+            Component name = icon != null ? icon.getDisplayName() : Component.translatable("block.ae2.pattern_provider");
+            var hostBe = host.getBlockEntity();
+            if (hostBe instanceof Nameable nameable && nameable.hasCustomName()) {
+                name = nameable.getDisplayName();
             }
             return new CraftingTreeSnapshot.MachineChip(
-                    providerPos, null, Component.translatable("block.ae2.pattern_provider"),
-                    CraftingTreeSnapshot.KIND_PROVIDER, submitted);
+                    providerPos, icon, name, CraftingTreeSnapshot.KIND_PROVIDER, submitted);
         }
         if (provider instanceof BlockEntity be && be.getLevel() != null) {
             return chipFromBlockEntity(be, CraftingTreeSnapshot.KIND_PROVIDER, submitted);
@@ -126,7 +131,7 @@ final class CraftingTreeMachineResolver {
     private static CraftingTreeSnapshot.MachineChip resolveMetaMachine(MetaMachine machine, long submitted) {
         if (machine instanceof IMultiPart part && part.isFormed()) {
             var controllers = part.getControllers();
-            if (!controllers.isEmpty()) {
+            if (controllers.size() == 1) {
                 var ctrl = controllers.iterator().next().self();
                 Level level = ctrl.getLevel();
                 if (level != null) {
@@ -141,14 +146,15 @@ final class CraftingTreeMachineResolver {
     }
 
     @Nullable
-    private static CraftingTreeSnapshot.MachineChip resolveAdjacentTarget(Level level, BlockPos providerPos, long submitted) {
+    private static CraftingTreeSnapshot.MachineChip resolveAdjacentTarget(
+                                                                          Level level, BlockPos providerPos, EnumSet<Direction> activeSides, @Nullable IGrid providerGrid, long submitted) {
         CraftingTreeSnapshot.MachineChip found = null;
-        for (var dir : DIRECTIONS) {
+        for (var dir : activeSides) {
             BlockPos adjPos = providerPos.relative(dir);
             if (!level.isLoaded(adjPos)) continue;
             BlockEntity adjBe = level.getBlockEntity(adjPos);
             if (adjBe == null) continue;
-            CraftingTreeSnapshot.MachineChip candidate = resolveTargetBlockEntity(adjBe, submitted, true);
+            CraftingTreeSnapshot.MachineChip candidate = resolveTargetBlockEntity(adjBe, dir.getOpposite(), providerGrid, submitted, true);
             if (candidate == null) continue;
             if (found == null) {
                 found = candidate;
@@ -162,36 +168,47 @@ final class CraftingTreeMachineResolver {
 
     @Nullable
     private static CraftingTreeSnapshot.MachineChip resolveTargetBlockEntity(
-                                                                             BlockEntity be, long submitted, boolean allowSubnet) {
+                                                                             BlockEntity be, Direction approachedSide, @Nullable IGrid providerGrid, long submitted, boolean allowSubnet) {
         if (be instanceof MetaMachineBlockEntity mmbe) {
             return resolveMetaMachine(mmbe.metaMachine, submitted);
         }
         if (be instanceof ICraftingMachine || be instanceof AbstractFurnaceBlockEntity) {
             return chipFromBlockEntity(be, CraftingTreeSnapshot.KIND_MACHINE, submitted);
         }
-        if (allowSubnet && be instanceof InterfaceLogicHost ifaceHost) {
-            return resolveSingleHopSubnet(ifaceHost, submitted);
+        if (allowSubnet) {
+            InterfaceLogicHost ifaceHost = null;
+            if (be instanceof InterfaceLogicHost host) {
+                ifaceHost = host;
+            } else if (be instanceof IPartHost partHost && partHost.getPart(approachedSide) instanceof InterfaceLogicHost part) {
+                ifaceHost = part;
+            }
+            if (ifaceHost != null) {
+                return resolveSingleHopSubnet(ifaceHost, providerGrid, submitted);
+            }
         }
         return null;
     }
 
     @Nullable
-    private static CraftingTreeSnapshot.MachineChip resolveSingleHopSubnet(InterfaceLogicHost ifaceHost, long submitted) {
+    private static CraftingTreeSnapshot.MachineChip resolveSingleHopSubnet(
+                                                                           InterfaceLogicHost ifaceHost, @Nullable IGrid providerGrid, long submitted) {
         if (!(ifaceHost instanceof IActionHost actionHost)) return null;
         var node = actionHost.getActionableNode();
         var grid = node != null ? node.getGrid() : null;
-        if (grid == null) return null;
+        // 仅追踪独立子网，避免把紧贴的主网 ME 接口误当子网扫描全网存储总线
+        if (grid == null || grid == providerGrid) return null;
         CraftingTreeSnapshot.MachineChip found = null;
         for (var bus : grid.getMachines(StorageBusPart.class)) {
             var hostBe = bus.getHost().getBlockEntity();
             if (hostBe == null) continue;
             Level level = hostBe.getLevel();
             if (level == null) continue;
-            BlockPos targetPos = hostBe.getBlockPos().relative(bus.getSide());
+            Direction busSide = bus.getSide();
+            BlockPos targetPos = hostBe.getBlockPos().relative(busSide);
             if (!level.isLoaded(targetPos)) continue;
             BlockEntity targetBe = level.getBlockEntity(targetPos);
             if (targetBe == null) continue;
-            var candidate = resolveTargetBlockEntity(targetBe, submitted, false);
+            var candidate = resolveTargetBlockEntity(targetBe, busSide.getOpposite(), grid, submitted, false);
             if (candidate == null) continue;
             if (found == null) {
                 found = candidate;
