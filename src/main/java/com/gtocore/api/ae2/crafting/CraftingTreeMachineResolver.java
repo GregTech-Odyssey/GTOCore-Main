@@ -244,14 +244,14 @@ final class CraftingTreeMachineResolver {
                 statusText = Component.translatable("gtceu.top.working_disabled");
             } else if (logic.isWaiting() || logic.isSuspend()) {
                 status = CraftingTreeSnapshot.STATUS_PROBLEM;
-                progress = (float) Math.max(0.0, Math.min(1.0, logic.getProgressPercent()));
+                progress = quantizeProgress(logic.getProgressPercent());
                 var tips = logic.getFancyTooltip();
                 if (tips != null && !tips.isEmpty()) {
                     statusText = tips.get(0);
                 }
             } else if (logic.isWorking()) {
                 status = CraftingTreeSnapshot.STATUS_WORKING;
-                progress = (float) Math.max(0.0, Math.min(1.0, logic.getProgressPercent()));
+                progress = quantizeProgress(logic.getProgressPercent());
             } else {
                 status = CraftingTreeSnapshot.STATUS_IDLE;
             }
@@ -283,7 +283,7 @@ final class CraftingTreeMachineResolver {
             if (be instanceof MolecularAssemblerBlockEntity assembler) {
                 if (!assembler.isPowered()) {
                     status = CraftingTreeSnapshot.STATUS_PROBLEM;
-                    statusText = Component.translatable("gui.ae2.DeviceOffline");
+                    statusText = Component.translatable("waila.ae2.DeviceOffline");
                 } else {
                     int p = assembler.getCraftingProgress();
                     if (p > 0) {
@@ -314,6 +314,11 @@ final class CraftingTreeMachineResolver {
                 progress,
                 status,
                 statusText);
+    }
+
+    private static float quantizeProgress(double raw) {
+        double clamped = Math.max(0.0, Math.min(1.0, raw));
+        return Math.round(clamped * 100.0) / 100.0f;
     }
 
     @Nullable
