@@ -15518,6 +15518,7 @@
   "gtocore.ununlocked": "未解鎖",
   "gtocore.virtual_fluid_provider.empty": "未設定虛擬流體",
   "gtocore.virtual_item_provider.empty": "未設定虛擬物品",
+  "gtocore.virtual_provider.required": "需要虛擬成分提供機供應",
   "gtocore.website.account.checking": "正在覈對token……",
   "gtocore.website.account.expired": "官網登錄已失效，請重新登錄。",
   "gtocore.website.account.failed": "登錄失敗：%s",

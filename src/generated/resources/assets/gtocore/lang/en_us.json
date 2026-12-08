@@ -10156,6 +10156,7 @@
   "gtocore.ununlocked": "Ununlocked",
   "gtocore.virtual_fluid_provider.empty": "No virtual fluid set",
   "gtocore.virtual_item_provider.empty": "No virtual item set",
+  "gtocore.virtual_provider.required": "Requires a Virtual Ingredient Provider",
   "gtocore.website.account.checking": "Checking the token…",
   "gtocore.website.account.expired": "Your website sign-in is no longer valid. Please sign in again.",
   "gtocore.website.account.failed": "Sign-in failed: %s",

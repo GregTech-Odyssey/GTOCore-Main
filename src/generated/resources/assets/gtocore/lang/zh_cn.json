@@ -15371,6 +15371,7 @@
   "gtocore.ununlocked": "未解锁",
   "gtocore.virtual_fluid_provider.empty": "未设置虚拟流体",
   "gtocore.virtual_item_provider.empty": "未设置虚拟物品",
+  "gtocore.virtual_provider.required": "需要虚拟成分提供机供应",
   "gtocore.website.account.checking": "正在核对token……",
   "gtocore.website.account.expired": "官网登录已失效，请重新登录。",
   "gtocore.website.account.failed": "登录失败：%s",

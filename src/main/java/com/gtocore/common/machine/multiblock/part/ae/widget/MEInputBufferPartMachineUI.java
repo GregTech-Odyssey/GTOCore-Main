@@ -26,9 +26,11 @@ public final class MEInputBufferPartMachineUI {
 
         var itemHandlers = slot.itemUiHandlers;
         var items = MEPatternPartUI.section(column, ITEM_SPECIAL);
-        MEPatternPartUI.slotRows(items, itemHandlers.length, i -> ItemSlot.of(itemHandlers[i], i));
+        MEPatternPartUI.slotRows(items, itemHandlers.length,
+                i -> MEPatternPartUI.missingVirtualInputOverlay(ItemSlot.of(itemHandlers[i], i), () -> slot.isMissingVirtualItemSlot(i)));
 
-        MEPatternPartUI.fluidSlots(MEPatternPartUI.section(column, FLUID_SPECIAL), slot.getFluidUiHandlers(), null);
+        MEPatternPartUI.fluidSlots(MEPatternPartUI.section(column, FLUID_SPECIAL), slot.getFluidUiHandlers(),
+                (i, tank) -> MEPatternPartUI.missingVirtualInputOverlay(tank, () -> slot.isMissingVirtualFluidSlot(i)));
 
         var circuitStorage = slot.circuitInventory.storage;
         MEPatternPartUI.section(column, CIRCUIT_SPECIAL).addChild(MEPatternPartUI.circuitRow(
