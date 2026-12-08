@@ -439,6 +439,10 @@ public final class LuvChapter {
     public static final Quest SUPERCRITICAL_MEGA_STEAM_TURBINE = CHAPTER.quest("supercritical_mega_steam_turbine", q -> q
             .at(19, 1)
             .subtitle("人类科技的尽头是烧开水")
+            .desc(d -> d
+                    .line("哈啊！究极烧开水！")
+                    .line()
+                    .line("使用[item]或{热交换机冷却等离子体}获取足够的超临界蒸汽", item(MultiBlockD.FISSION_REACTOR), GOLD))
             .task(Task.item(GeneratorMultiblock.SUPERCRITICAL_MEGA_STEAM_TURBINE))
             .dependsOn(CRYSTAL_PROCESSOR_MAINFRAME)
             .optional());
@@ -566,7 +570,8 @@ public final class LuvChapter {
                     .line("你现在就可以做出最高LuV级别的磁共振电路"))
             .task(
                     Task.anyOf(1, GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.ULV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.LV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.MV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.HV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.EV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.IV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.LuV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UHV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UEV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UIV]).title("磁共振电路系列"))
-            .dependsOn(IMPRINTED_RESONATIC_CIRCUIT_BOARD));
+            .dependsOn(IMPRINTED_RESONATIC_CIRCUIT_BOARD)
+            .mainNode());
 
     public static final Quest LUV_FIELD_GENERATOR = CHAPTER.quest("luv_field_generator", q -> q
             .at(3.5, 4)

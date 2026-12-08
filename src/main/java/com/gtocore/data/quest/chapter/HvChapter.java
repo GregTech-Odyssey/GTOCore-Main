@@ -521,7 +521,7 @@ public final class HvChapter {
                     .line("{聚四氟乙烯}是{聚乙烯}的进阶版本，它能用在许多用得到{聚乙烯}的地方并且消耗减半", GOLD, YELLOW, YELLOW)
                     .line()
                     .line("最重要的是它解锁了HV阶段重要的机器——{大型化学反应釜}", GOLD))
-            .task(Task.item(TagPrefix.ingot, GTMaterials.Polytetrafluoroethylene, 12))
+            .task(Task.item(TagPrefix.ingot, GTMaterials.Polytetrafluoroethylene, 1))
             .dependsOn(POLYMERIZATION_REACTION));
 
     public static final Quest LARGE_CHEMICAL_REACTOR = CHAPTER.quest("large_chemical_reactor", q -> q
@@ -531,7 +531,9 @@ public final class HvChapter {
             .desc(d -> d
                     .line("有条件的{无损超频}，运行低压配方速度更快", YELLOW)
                     .line()
-                    .line("{大型化学反应釜}能够执行许多特殊配方，检查EMI配方页查看它对你有什么帮助", GOLD))
+                    .line("{大型化学反应釜}能够执行许多特殊配方，检查EMI配方页查看它对你有什么帮助", GOLD)
+                    .line()
+                    .line("它也能执行所有{化学反应釜}配方！！！", GOLD))
             .task(Task.item(GTMultiMachines.LARGE_CHEMICAL_REACTOR))
             .dependsOn(POLYTETRAFLUOROETHYLENE_INGOT));
 

@@ -371,8 +371,7 @@ public final class ShopChapter {
             .reward(Reward.item(QuestExternalRefs.FactoryBlocksItems.FACTORY, 640L))
             .dependsOn(BUILDER_S_MASTER_SET)
             .hiddenDependsOn(UtilChapter.INFINITY_WAND)
-            .requireAny()
-            .hideUntilDepsVisible());
+            .requireAny());
 
     static {
         CHAPTER.decorate(d -> d

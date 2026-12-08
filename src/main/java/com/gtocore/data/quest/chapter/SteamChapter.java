@@ -984,12 +984,16 @@ public final class SteamChapter {
                     .line("{右击}或{[U]}键主方块查看多方块结构", YELLOW.italic(), YELLOW)
                     .line()
                     .line("用{任意流体管道}来运输流体，但是注意{木制管道}不能运输{蒸汽}", GOLD, GOLD, GOLD)
+                    .line()
+                    .line("{↘翻页↘}", AQUA)
                     .page()
-                    .line("将原始水泵放置在不同的群系内会获得不同的产出速率，这里提供部分数据：")
+                    .line("原始水泵在不同群系内会获得不同的产出速率，这里提供{部分数据}：", GOLD)
                     .line()
                     .line("海洋/河流群系：1000mb/s")
                     .line("沼泽：800mb/s")
-                    .line("平原/森林：250mb/s"))
+                    .line("平原/森林：250mb/s")
+                    .line()
+                    .line("同时，{每升级一级输出仓产出速率会翻倍}，最高LV输出仓", GOLD))
             .task(
                     Task.item(GTMultiMachines.PRIMITIVE_PUMP),
                     Task.item(GTMachines.PUMP_HATCH),
@@ -1204,13 +1208,12 @@ public final class SteamChapter {
             .desc(d -> d
                     .line("一座可以快速烧结[item]和[item]的砖窑。", item(GTBlocks.CASING_COKE_BRICKS), item(GTBlocks.CASING_PRIMITIVE_BRICKS))
                     .line()
-                    .line("{专家}们需要这个。", DARK_RED)
+                    .line("{专家}们很需要这个。", DARK_RED)
                     .line()
                     .line("{和现实一样，用完拆了还能回收}", DARK_GRAY.italic()))
             .nodeScale(1.25)
             .task(Task.item(MultiBlockH.BRICK_KILN))
-            .hiddenDependsOn(IT_SEEMS_LIKE_A_SOMEWHAT_TROUBLESOME, PREPARING_GLASS_STEP_THREE)
-            .onlyVisibleOn(QuestTierSet.EXPERT));
+            .hiddenDependsOn(IT_SEEMS_LIKE_A_SOMEWHAT_TROUBLESOME));
 
     static {
         CHAPTER.decorate(d -> d

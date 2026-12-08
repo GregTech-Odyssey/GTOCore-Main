@@ -1996,9 +1996,9 @@ public final class Magic1Chapter {
             .at(27.2, 1.88)
             .nodeScale(1.5)
             .desc(d -> d.line("它可以用来运输魔力或魔源，{并按 4 魔源 = 1 魔力互相换算}", QuestStyle.YELLOW))
-            .task(Task.item(GTOBlocks.MANA_PIPES[0]))
             .reward(Reward.item(GTOTagPrefix.COIN, GTMaterials.Copper, 1))
-            .dependsOn(INFUSE_MAGIC_MATERIALS));
+            .dependsOn(INFUSE_MAGIC_MATERIALS)
+            .task(Task.anyOf(1, GTOBlocks.MANA_PIPES[GTValues.ULV], GTOBlocks.MANA_PIPES[GTValues.LV], GTOBlocks.MANA_PIPES[GTValues.MV], GTOBlocks.MANA_PIPES[GTValues.HV], GTOBlocks.MANA_PIPES[GTValues.IV], GTOBlocks.MANA_PIPES[GTValues.EV])));
 
     public static final Quest HOT_LAFIUM_INGOT = CHAPTER.quest("hot_lafium_ingot", q -> q
             .at(29.75, 7)

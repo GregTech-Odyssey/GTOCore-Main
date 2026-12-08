@@ -743,7 +743,7 @@ public final class LvChapter {
             .desc(d -> d
                     .line("有了它，你可以制作{大型蒸汽机器}了，这能极大地提升你的生产效率", link(LvChapter.LARGE_STEAM_CIRCUIT_ASSEMBLER))
                     .line()
-                    .line("你也可以直接在{商店}中购买，或者是在探险途中找到", YELLOW))
+                    .line("你也可以直接在{商店}中购买", YELLOW))
             .task(Task.item(GTOItems.PRECISION_STEAM_MECHANISM))
             .reward(Reward.item(GTOItems.PRECISION_STEAM_MECHANISM))
             .dependsOn(DARK_STEEL_INGOT, UtilChapter.PRECISION_STEAM_MECHANISM)
