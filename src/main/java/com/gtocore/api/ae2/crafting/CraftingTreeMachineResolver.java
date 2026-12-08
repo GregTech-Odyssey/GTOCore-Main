@@ -4,6 +4,7 @@ import com.gtolib.api.ae2.IPatternProviderLogic;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 
 import net.minecraft.core.BlockPos;
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -24,6 +26,7 @@ import appeng.api.networking.security.IActionHost;
 import appeng.api.parts.IPartHost;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
+import appeng.blockentity.crafting.MolecularAssemblerBlockEntity;
 import appeng.helpers.InterfaceLogicHost;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.parts.storagebus.StorageBusPart;
@@ -37,7 +40,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 
 /**
- * 将成功接收样板的 {@link ICraftingProvider} 解析为树卡片展示用的机器或提供器定位信息。
+ * 将成功接收样板的 {@link ICraftingProvider} 解析为树卡片展示用的机器或提供器定位与实时运行状态。
  * 优先解析 ME 样板总成所属唯一多方块控制器、定向推送的相邻机器及独立单跳子网，无法唯一确认时明确标注为提供器。
  */
 final class CraftingTreeMachineResolver {
@@ -85,7 +88,10 @@ final class CraftingTreeMachineResolver {
                         existing.icon() != null ? existing.icon() : chip.icon(),
                         existing.displayName(),
                         existing.targetKind(),
-                        existing.submittedExecutions() + chip.submittedExecutions()));
+                        existing.submittedExecutions() + chip.submittedExecutions(),
+                        existing.progress() >= 0f ? existing.progress() : chip.progress(),
+                        existing.machineStatus() != CraftingTreeSnapshot.STATUS_UNKNOWN ? existing.machineStatus() : chip.machineStatus(),
+                        existing.statusText() != null ? existing.statusText() : chip.statusText()));
                 return;
             }
         }
@@ -114,7 +120,8 @@ final class CraftingTreeMachineResolver {
                 name = nameable.getDisplayName();
             }
             return new CraftingTreeSnapshot.MachineChip(
-                    providerPos, icon, name, CraftingTreeSnapshot.KIND_PROVIDER, submitted);
+                    providerPos, icon, name, CraftingTreeSnapshot.KIND_PROVIDER, submitted,
+                    -1f, CraftingTreeSnapshot.STATUS_UNKNOWN, null);
         }
         if (provider instanceof BlockEntity be && be.getLevel() != null) {
             return chipFromBlockEntity(be, CraftingTreeSnapshot.KIND_PROVIDER, submitted);
@@ -122,7 +129,8 @@ final class CraftingTreeMachineResolver {
         if (provider instanceof IPatternProviderLogic ext) {
             return new CraftingTreeSnapshot.MachineChip(
                     ext.gto$getPos(), null, Component.translatable("block.ae2.pattern_provider"),
-                    CraftingTreeSnapshot.KIND_PROVIDER, submitted);
+                    CraftingTreeSnapshot.KIND_PROVIDER, submitted,
+                    -1f, CraftingTreeSnapshot.STATUS_UNKNOWN, null);
         }
         return null;
     }
@@ -224,12 +232,40 @@ final class CraftingTreeMachineResolver {
         var def = machine.getDefinition();
         AEKey icon = AEItemKey.of(def.asStack());
         Component name = Component.translatable(def.getDescriptionId());
+
+        float progress = -1f;
+        byte status = CraftingTreeSnapshot.STATUS_UNKNOWN;
+        Component statusText = null;
+
+        if (kind == CraftingTreeSnapshot.KIND_MACHINE && machine instanceof IRecipeLogicMachine rlm) {
+            var logic = rlm.getRecipeLogic();
+            if (!logic.isWorkingEnabled()) {
+                status = CraftingTreeSnapshot.STATUS_PROBLEM;
+                statusText = Component.translatable("gtceu.top.working_disabled");
+            } else if (logic.isWaiting() || logic.isSuspend()) {
+                status = CraftingTreeSnapshot.STATUS_PROBLEM;
+                progress = (float) Math.max(0.0, Math.min(1.0, logic.getProgressPercent()));
+                var tips = logic.getFancyTooltip();
+                if (tips != null && !tips.isEmpty()) {
+                    statusText = tips.get(0);
+                }
+            } else if (logic.isWorking()) {
+                status = CraftingTreeSnapshot.STATUS_WORKING;
+                progress = (float) Math.max(0.0, Math.min(1.0, logic.getProgressPercent()));
+            } else {
+                status = CraftingTreeSnapshot.STATUS_IDLE;
+            }
+        }
+
         return new CraftingTreeSnapshot.MachineChip(
                 GlobalPos.of(level.dimension(), machine.getPos()),
                 icon,
                 name,
                 kind,
-                submitted);
+                submitted,
+                progress,
+                status,
+                statusText);
     }
 
     private static CraftingTreeSnapshot.MachineChip chipFromBlockEntity(BlockEntity be, byte kind, long submitted) {
@@ -238,12 +274,46 @@ final class CraftingTreeMachineResolver {
         var item = block.asItem();
         AEKey icon = item != Items.AIR ? AEItemKey.of(item) : null;
         Component name = be instanceof Nameable nameable && nameable.hasCustomName() ? nameable.getDisplayName() : block.getName();
+
+        float progress = -1f;
+        byte status = CraftingTreeSnapshot.STATUS_UNKNOWN;
+        Component statusText = null;
+
+        if (kind == CraftingTreeSnapshot.KIND_MACHINE) {
+            if (be instanceof MolecularAssemblerBlockEntity assembler) {
+                if (!assembler.isPowered()) {
+                    status = CraftingTreeSnapshot.STATUS_PROBLEM;
+                    statusText = Component.translatable("gui.ae2.DeviceOffline");
+                } else {
+                    int p = assembler.getCraftingProgress();
+                    if (p > 0) {
+                        status = CraftingTreeSnapshot.STATUS_WORKING;
+                        progress = Math.min(1f, p / 100f);
+                    } else {
+                        status = CraftingTreeSnapshot.STATUS_IDLE;
+                    }
+                }
+            } else if (be instanceof AbstractFurnaceBlockEntity furnace) {
+                var state = furnace.getBlockState();
+                if (state.hasProperty(AbstractFurnaceBlock.LIT) && state.getValue(AbstractFurnaceBlock.LIT)) {
+                    status = CraftingTreeSnapshot.STATUS_WORKING;
+                } else if (!furnace.getItem(0).isEmpty()) {
+                    status = CraftingTreeSnapshot.STATUS_PROBLEM;
+                } else {
+                    status = CraftingTreeSnapshot.STATUS_IDLE;
+                }
+            }
+        }
+
         return new CraftingTreeSnapshot.MachineChip(
                 GlobalPos.of(level.dimension(), be.getBlockPos()),
                 icon,
                 name,
                 kind,
-                submitted);
+                submitted,
+                progress,
+                status,
+                statusText);
     }
 
     @Nullable
