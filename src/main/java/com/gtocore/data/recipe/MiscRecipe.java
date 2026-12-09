@@ -729,8 +729,8 @@ public final class MiscRecipe {
         BRICK_FURNACE_RECIPES.builder("coke_oven_brick")
                 .circuitMeta(2)
                 .inputItems(ItemTags.COALS)
-                .inputItems(Items.CLAY_BALL, 8)
-                .inputItems(ItemTags.SAND, 8)
+                .inputItems(Items.CLAY_BALL, 4)
+                .inputItems(ItemTags.SAND, 4)
                 .outputItems(GTBlocks.CASING_COKE_BRICKS.asItem(), 2)
                 .duration(120)
                 .save();
