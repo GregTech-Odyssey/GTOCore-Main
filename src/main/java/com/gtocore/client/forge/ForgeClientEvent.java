@@ -14,6 +14,7 @@ import com.gtocore.client.Tooltips;
 import com.gtocore.client.overlay.ReceiverTransmitterClientHandler;
 import com.gtocore.client.overlay.WirelessAEClientHandler;
 import com.gtocore.client.renderer.RenderHelper;
+import com.gtocore.client.renderer.entity.FrostCoatLayer;
 import com.gtocore.client.renderer.fx.FXManager;
 import com.gtocore.client.screen.GTOTitleScreen;
 import com.gtocore.client.screen.starmap.rocket.RocketMapScreen;
@@ -31,6 +32,7 @@ import com.gtolib.api.player.PlayerData;
 import com.gtolib.api.rule.RuleManager;
 import com.gtolib.api.wireless.PartProxyConnections;
 import com.gtolib.api.wireless.ReceiverTransmitterHandler;
+import com.gtolib.emi.CraftingStationEmiHooks;
 import com.gtolib.monitor.MonitorHud;
 import com.gtolib.monitor.client.MonitorHudScreen;
 import com.gtolib.quest.client.ClientQuestData;
@@ -319,6 +321,8 @@ public final class ForgeClientEvent {
         ClientQuestData.clear();
         QuestBookScreen.releaseCaches();
         QuestBookSession.clear();
+        FrostCoatLayer.clearCache();
+        CraftingStationEmiHooks.clear();
     }
 
     /**
