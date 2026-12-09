@@ -338,7 +338,7 @@ public final class LuvChapter {
             .icon(GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY)
             .subtitle("内置八张RTX {4090} 5090", STRIKE)
             .desc(d -> d
-                    .line("研究站需要{算力供应}，因此你需要一个能够产生算力的{计算机}", YELLOW, GOLD)
+                    .line("用{高性能计算阵列}为数据中心提供算力。", GOLD)
                     .line()
                     .line("你需要替换空组件为{计算组件}和{冷却组件}才能让计算机开始工作", GOLD, GOLD)
                     .line()
@@ -349,18 +349,15 @@ public final class LuvChapter {
             .reward(Reward.item(GTMaterials.PCBCoolant.getBucket()))
             .dependsOn(URANIUM_RHODIUM_DINAQUADIDE_INGOT, NORMAL_OPTICAL_PIPE));
 
-    public static final Quest RESEARCH_STATION = CHAPTER.quest("research_station", q -> q
+    // 沿用原任务 ID，保留已完成的数据中心任务。
+    public static final Quest DATA_CENTER = CHAPTER.quest("research_station", q -> q
             .at(15.5, 2.5)
-            .icon(GTResearchMachines.RESEARCH_STATION)
+            .icon(ExResearchMachines.DATA_CENTER)
             .subtitle("比学校机房更耐用")
             .desc(d -> d
-                    .line("仅仅使用{扫描仪}已经不足以完成{更高级物品}的研究", GOLD, YELLOW)
+                    .line("高级{科技节点}需要算力。在数据中心选择节点即可开始研究。", AQUA)
                     .line()
-                    .line("因此你需要一个[item]！它还带有[item]和[item]的功能！", item(ExResearchMachines.DATA_CENTER), item(GTResearchMachines.DATA_BANK), item(GTOMachines.DATA_EXPORT_MACHINE))
-                    .line()
-                    .line("在GUI中选择你要研发的{科技节点}即可开始研究", AQUA)
-                    .line()
-                    .line("你需要注意研究所需{算力}！", YELLOW)
+                    .line("数据中心也可以导出和分发已解锁的配方数据。")
                     .line()
                     .line("{不消耗白糖}", DARK_GRAY.italic()))
             .dependsOn(HIGH_PERFORMANCE_COMPUTATION_ARRAY, DATA_BANK, URANIUM_RHODIUM_DINAQUADIDE_INGOT, ZpmChapter.WELCOME_TO_THE_ZERO_PRESSURE_PHASE)
@@ -375,7 +372,7 @@ public final class LuvChapter {
                     .line()
                     .line("后续还有其无线版本"))
             .task(Task.item(GTResearchMachines.COMPUTATION_HATCH_TRANSMITTER), Task.item(GTResearchMachines.COMPUTATION_HATCH_RECEIVER))
-            .dependsOn(HIGH_PERFORMANCE_COMPUTATION_ARRAY, RESEARCH_STATION)
+            .dependsOn(HIGH_PERFORMANCE_COMPUTATION_ARRAY, DATA_CENTER)
             .hiddenDependsOn(OPTICAL_DATA_HATCH));
 
     public static final Quest CRYSTAL_CPU = CHAPTER.quest("crystal_cpu", q -> q
@@ -416,7 +413,7 @@ public final class LuvChapter {
             .subtitle("第一个UV级电路")
             .desc(d -> d.line("晶体系列是你至今最便宜的电路之一"))
             .task(Task.item(GTItems.CRYSTAL_MAINFRAME_UV))
-            .dependsOn(CRYSTAL_PROCESSOR_SUPERCOMPUTER, RESEARCH_STATION)
+            .dependsOn(CRYSTAL_PROCESSOR_SUPERCOMPUTER, DATA_CENTER)
             .mainNode());
 
     public static final Quest LARGE_CRYSTALLIZATION_CHAMBER = CHAPTER.quest("large_crystallization_chamber", q -> q
@@ -576,7 +573,7 @@ public final class LuvChapter {
     public static final Quest ADVANCED_DATA_ACCESS_HATCH = CHAPTER.quest("advanced_data_access_hatch", q -> q
             .at(16.5, 1.5)
             .task(Task.item(GTResearchMachines.ADVANCED_DATA_ACCESS_HATCH))
-            .dependsOn(RESEARCH_STATION));
+            .dependsOn(DATA_CENTER));
 
     public static final Quest LARGE_CRACKER = CHAPTER.quest("large_cracker", q -> q
             .at(19, 4)
@@ -592,7 +589,7 @@ public final class LuvChapter {
     public static final Quest VIRTUAL_COIN_MINER = CHAPTER.quest("virtual_coin_miner", q -> q
             .at(14.5, 1.5)
             .task(Task.item(MultiBlockI.VIRTUAL_COIN_MINER))
-            .dependsOn(RESEARCH_STATION)
+            .dependsOn(DATA_CENTER)
             .optional());
 
     public static final Quest CALL_FOR_DESIGNS = CHAPTER.quest("call_for_designs", q -> q
@@ -615,7 +612,7 @@ public final class LuvChapter {
                     .line()
                     .line("。。。万一你想呢"))
             .task(Task.item(GTOItems.DATA_CENTER_AGGREGATION_TERMINAL))
-            .dependsOn(RESEARCH_STATION));
+            .dependsOn(DATA_CENTER));
 
     static {
         CHAPTER.decorate(d -> d

@@ -120,6 +120,7 @@ public final class GTOConfig {
         ConfigHolder.INSTANCE.machines.steelSteamMultiblocks = false;
         ConfigHolder.INSTANCE.machines.enableCleanroom = GTORules.GTM_CLEANROOM.get();
         ConfigHolder.INSTANCE.machines.cleanMultiblocks = GTORules.GTM_CLEAN_MULTIBLOCKS.get();
+        // 科技树导出的配方仍通过数据访问仓或光学数据仓使用。
         ConfigHolder.INSTANCE.machines.enableResearch = true;
         ConfigHolder.INSTANCE.machines.enableMaintenance = GTORules.GTM_MAINTENANCE.get();
         ConfigHolder.INSTANCE.machines.dualChamberPressurizationMode = GTORules.GTM_DUAL_CHAMBER.get();

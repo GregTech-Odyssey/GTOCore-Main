@@ -1,5 +1,7 @@
 package com.gtocore.common.recipe.condition;
 
+import com.gtocore.api.gui.GTOGuiTextures;
+
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.data.Galaxy;
@@ -45,8 +47,9 @@ public class GalaxyCondition extends DimensionCondition {
 
     @Override
     public void appendInfo(GTRecipeDefinition recipe, RecipeInfoBuilder info) {
-        info.requirement(Component.translatable("gtocore.recipe.info.galaxy"), () -> Component.translatable(galaxy.getTranslationKey()));
-        info.slot(this::createDimensionSlot);
+        info.detail(GTOGuiTextures.RECIPE_DIMENSION,
+                () -> Component.translatable("gtocore.emi.recipe_detail.galaxy", Component.translatable(galaxy.getTranslationKey())),
+                this::createDimensionSlot);
     }
 
     @Override
