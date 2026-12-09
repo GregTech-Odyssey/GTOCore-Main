@@ -11,6 +11,7 @@ import com.gtocore.client.MaterialTypeTooltips;
 import com.gtocore.client.QuestBookEntries;
 import com.gtocore.client.SpaceResourceTooltips;
 import com.gtocore.client.Tooltips;
+import com.gtocore.client.model.ProjectedItemMaskProvider;
 import com.gtocore.client.overlay.ReceiverTransmitterClientHandler;
 import com.gtocore.client.overlay.WirelessAEClientHandler;
 import com.gtocore.client.renderer.RenderHelper;
@@ -323,6 +324,7 @@ public final class ForgeClientEvent {
         QuestBookSession.clear();
         FrostCoatLayer.clearCache();
         CraftingStationEmiHooks.clear();
+        ProjectedItemMaskProvider.release();
     }
 
     /**
