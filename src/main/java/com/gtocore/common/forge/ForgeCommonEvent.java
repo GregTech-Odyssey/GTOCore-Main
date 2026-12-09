@@ -421,6 +421,7 @@ public final class ForgeCommonEvent {
         RecipeRunLimitSavaedData.INSTANCE = new RecipeRunLimitSavaedData();
         VoidWorldTimeSavedData.INSTANCE = new VoidWorldTimeSavedData();
         VirtualCoinSavedData.INSTANCE = new VirtualCoinSavedData();
+        com.gtocore.common.website.BugReportServer.clearCooldowns();
         if (Mods.FTBQUESTS.isLoaded()) {
             AdditionalTeamData.instance = new AdditionalTeamData();
         }

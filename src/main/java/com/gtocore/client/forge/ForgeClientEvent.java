@@ -22,6 +22,8 @@ import com.gtocore.client.screen.starmap.rocket.RocketMapScreen;
 import com.gtocore.common.data.translation.GTOItemTooltips;
 import com.gtocore.common.item.ICoordinateHolder;
 import com.gtocore.common.item.StructureWriteBehavior;
+import com.gtocore.common.machine.tesseract.AdvancedTesseractMachine;
+import com.gtocore.eio_travel.logic.TravelSavedData;
 import com.gtocore.integration.ae.wireless.WirelessClientCache;
 import com.gtocore.integration.emi.HiddenItems;
 
@@ -280,6 +282,7 @@ public final class ForgeClientEvent {
                 // 必须推迟到下一帧：Forge 弹出确认框后才关闭存档的文件锁，当场确认会重新载入同一存档而撞上文件锁
                 var mc = Minecraft.getInstance();
                 mc.tell(() -> {
+                    autoConfirmedScreen = null;
                     if (mc.screen != screen) return;
                     GTOCore.LOGGER.info("[dev] auto-confirmed experimental settings warning");
                     button.onPress();
@@ -325,6 +328,15 @@ public final class ForgeClientEvent {
         FrostCoatLayer.clearCache();
         CraftingStationEmiHooks.clear();
         ProjectedItemMaskProvider.release();
+        CUstomHighlightNeeds.clear();
+        blockHighlightPos = null;
+        blockHighlightSeconds = 0;
+        highlightingPos = null;
+        highlightingTime = 0;
+        autoConfirmedScreen = null;
+        AdvancedTesseractMachine.HIGHLIGHTS.clear();
+        TravelSavedData.clearClientInstance();
+        GTORenderManager.INSTANCE.getTasks().clear();
     }
 
     /**
