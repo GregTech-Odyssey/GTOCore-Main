@@ -268,7 +268,7 @@ public final class GeneratorChapter {
             .at(9, -10.5)
             .nodeScale(1)
             .desc(d -> d
-                    .line("普通模式下，至少发电为1A {UIV}，最多为1A {MAX}", YELLOW, RED))
+                    .line("普通模式下，至少发电为1A {UIV}，极限大约为1A{ }{OpV}", YELLOW, DARK_PURPLE, BLUE))
             .task(Task.item(GeneratorMultiblock.LARGE_NAQUADAH_REACTOR))
             .dependsOn(ZpmChapter.WETWARE_PROCESSOR_MAINFRAME));
 
@@ -277,18 +277,25 @@ public final class GeneratorChapter {
             .nodeScale(1)
             .desc(d -> d
                     .line("使用超能燃料进行发电，提供额外的等离子体可以进行16并行发电.")
-                    .line("超能燃料1使用{山铜等离子体}进行并行发电.", RED)
-                    .line("超能燃料2使用{末影素等离子体}进行并行发电.", RED)
-                    .line("超能燃料3使用{魔金等离子体}进行并行发电.", RED)
-                    .line("超能燃料4使用{亚稳态𬭶等离子体}进行并行发电.", RED)
-                    .line("普通模式下，使用超能燃料1并行之后的产能为1aMAX"))
+                    .line()
+                    .line("超能燃料1使用{山铜等离子体}进行并行发电，极限1A{ MAX+1}", RED, RED)
+                    .line("超能燃料2使用{末影素等离子体}进行并行发电，极限1A {MAX+3}", RED, RED)
+                    .line("超能燃料3使用{魔金等离子体}进行并行发电，极限1A {MAX+4}", RED, RED)
+                    .line("超能燃料4使用{亚稳态𬭶等离子体}进行并行发电，极限1A {MAX+5}", RED, RED)
+                    .line()
+                    .line("极限发电消耗较高，通常发电只有极限的1/4左右"))
             .task(Task.item(GeneratorMultiblock.HYPER_REACTOR))
             .dependsOn(UvChapter.BIOACTIVITY_PROCESSOR_CONTROLLER));
 
     public static final Quest ADVANCED_HYPER_REACTOR = CHAPTER.quest("advanced_hyper_reactor", q -> q
             .at(13.5, -10.5)
             .nodeScale(1.5)
-            .desc(d -> d.line("不并行情况下，浓缩燃料1是1aMAX+5，浓缩燃料2是1aMAX+6."))
+            .desc(d -> d
+                    .line("不并行情况下，浓缩燃料1极限1A  {MAX+5}，浓缩燃料2极限1A{ MAX+6}.", RED, RED)
+                    .line("8并行情况下，浓缩燃料1极限2A {MAX+6}，浓缩燃料2极限2A {MAX+7}.", RED, RED)
+                    .line("16并行情况下，浓缩燃料1极限1A {MAX+7}，浓缩燃料2极限1A{ MAX+8}.", RED, RED)
+                    .line()
+                    .line("极限发电消耗较高，通常发电只有极限的1/4左右"))
             .task(Task.item(GeneratorMultiblock.ADVANCED_HYPER_REACTOR))
             .dependsOn(UevChapter.EXOTIC_MAINFRAME));
 
@@ -337,15 +344,17 @@ public final class GeneratorChapter {
     public static final Quest DYSON_SPHERE_LAUNCH_SILO = CHAPTER.quest("dyson_sphere_launch_silo", q -> q
             .at(13.5, -6.5)
             .nodeScale(1)
-            .desc(d -> d.line("用于发射，发电部分在接收器."))
+            .desc(d -> d
+                    .line("用于发射，发电部分在接收器"))
             .task(Task.item(GeneratorMultiblock.DYSON_SPHERE_LAUNCH_SILO))
             .dependsOn(UevChapter.EXOTIC_MAINFRAME));
 
     public static final Quest DYSON_SPHERE_RECEIVING_STATION = CHAPTER.quest("dyson_sphere_receiving_station", q -> q
             .at(13.5, -8.5)
             .nodeScale(1.5)
-            .desc(d -> d.line("每次发射功率增加1aMAX"))
-            .task(Task.item(GeneratorMultiblock.DYSON_SPHERE_RECEIVING_STATION))
+            .desc(d -> d
+                    .line("每次发射功率增加1A{ MAX}", RED))
+            .task(Task.item(GeneratorMultiblock.DYSON_SPHERE_RECEIVING_STATION).consume())
             .dependsOn(DYSON_SPHERE_LAUNCH_SILO));
 
     public static final Quest ANNIHILATE_GENERATOR = CHAPTER.quest("annihilate_generator", q -> q
@@ -361,11 +370,23 @@ public final class GeneratorChapter {
 
     public static final Quest GENERATE_POWER_DIRECTLY_USING_PLASMA_GOODBYE = CHAPTER.quest("generate_power_directly_using_plasma_goodbye", q -> q
             .at(6, -9)
-            .nodeScale(1.5)
+            .nodeScale(2)
             .title("直接使用等离子发电,告别中间商赚差价.")
             .subtitle("划算的生意")
             .desc(d -> d
-                    .line("极限发电取决于激光仓的电压等级和输入的燃料燃值"))
+                    .line("极限发电取决于激光仓的电压等级和输入的燃料燃值")
+                    .line()
+                    .line("{LuV}阶段使用氦有2A {UIV}，使用氖有2A {UXV}的发电量", LIGHT_PURPLE, DARK_GREEN, YELLOW)
+                    .line("{ZPM}阶段使用氦或氧有1A {UXV}，使用锡有1A {OpV}的发电量", RED, YELLOW, BLUE)
+                    .line()
+                    .line("{UV}阶段解锁附属模块", DARK_AQUA)
+                    .line()
+                    .line("{UV}阶段使用氦或氧有不超频1A {MAX+1}，极限1A {MAX+4}的发电量", DARK_AQUA, RED, RED)
+                    .line("{UHV}阶段使用氦或氧有不超频1A {MAX+2}，极限1A {MAX+5}的发电量", DARK_RED, RED, RED)
+                    .line("以此类推")
+                    .line("{MAX}阶段使用氦或氧有不超频1A {MAX+7}，极限1A {MAX+10}的发电量", RED, RED, RED)
+                    .line()
+                    .line("{这真不是挂？}", DARK_GRAY.italic()))
             .task(Task.item(GeneratorMultiblock.MAGNETIC_FLUID_GENERATOR))
             .dependsOn(LuvChapter.PRECISION_ASSEMBLER));
 
@@ -383,9 +404,9 @@ public final class GeneratorChapter {
             .at(6, -3)
             .subtitle("人类科技的尽头是烧开水")
             .desc(d -> d
-                    .line("哈啊！究极烧开水！")
+                    .line("使用[item]或{热交换机冷却等离子体}获取足够的超临界蒸汽", item(MultiBlockD.FISSION_REACTOR), GOLD)
                     .line()
-                    .line("使用[item]或{热交换机冷却等离子体}获取足够的超临界蒸汽", item(MultiBlockD.FISSION_REACTOR), GOLD))
+                    .line("{哈啊！究极烧开水！}", DARK_GRAY.italic()))
             .nodeScale(1.5)
             .task(Task.item(GeneratorMultiblock.SUPERCRITICAL_MEGA_STEAM_TURBINE))
             .dependsOn(SUPERCRITICAL_STEAM_TURBINE, LuvChapter.CRYSTAL_PROCESSOR_MAINFRAME));
@@ -421,12 +442,12 @@ public final class GeneratorChapter {
 
     public static final Quest FUEL_CELL_GENERATOR = CHAPTER.quest("fuel_cell_generator", q -> q
             .at(6, -6)
-            .subtitle("这不是挂？")
+            .subtitle("化学反应的终点")
             .nodeScale(1.5)
             .desc(d -> d
                     .line("新时代发电机，榨干燃料中的所有能量")
                     .line()
-                    .line("{化学反应的终点}", DARK_GRAY.italic()))
+                    .line("{这不是挂？}", DARK_GRAY.italic()))
             .task(Task.item(GeneratorMultiblock.FUEL_CELL_GENERATOR))
             .dependsOn(CHEMICAL_ENERGY_DEVOURER));
 
@@ -451,6 +472,20 @@ public final class GeneratorChapter {
                     .line("{三叉戟引雷可以发电}", DARK_GRAY.italic()))
             .task(Task.item(GTOMachines.LIGHTNING_ROD[GTValues.EV]))
             .dependsOn(EvChapter.WELCOME_TO_THE_EXTREME_VOLTAGE_STAGE));
+
+    public static final Quest BIO_OSCILLATION_GENERATOR = CHAPTER.quest("bio_oscillation_generator", q -> q
+            .at(10.5, -12.5)
+            .desc(d -> d
+                    .line("以下数据为估算")
+                    .line()
+                    .line("[item]发电量：{MAX} - {MAX+5}", item(GTOItems.BIO_CARDIOMYOCYTE_CLUSTER), RED, RED)
+                    .line("[item]发电量：{MAX+1} - {MAX+6}", item(GTOItems.MUTANT_CARDIOMYOCYTE_CLUSTER), RED, RED)
+                    .line("[item]发电量：{MAX+2} - {MAX+7}", item(GTOItems.DRAGON_CARDIOMYOCYTE_CLUSTER), RED, RED)
+                    .line("[item]发电量：{MAX+3} - {MAX+8}", item(GTOItems.MODIFIED_DRAGON_HEART), RED, RED)
+                    .line("[item]发电量：{MAX+4} - {MAX+9}", item(GTOItems.AWAKENED_DRAGON_HEART), RED, RED))
+            .nodeScale(1.5)
+            .task(Task.item(GeneratorMultiblock.BIO_OSCILLATION_GENERATOR))
+            .dependsOn(UvChapter.BIOACTIVITY_PROCESSOR_CONTROLLER));
 
     static {
         CHAPTER.decorate(d -> d

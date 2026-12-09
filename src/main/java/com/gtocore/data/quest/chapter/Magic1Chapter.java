@@ -20,13 +20,11 @@ import com.gtolib.api.quest.QuestStyle;
 import com.gtolib.api.quest.reward.QuestStacks;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
-import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
 import net.xalcon.torchmaster.common.ModItems;
 
@@ -2017,9 +2015,9 @@ public final class Magic1Chapter {
             .nodeScale(0.5)
             .shape(QuestShape.NONE)
             .iconScale(0.01)
-            .icon(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("deeperdarker", "echo_button")))
-            .task(Task.checkmark().title("你 耗时  已 长"))
-            .reward(Reward.item(Items.CARVED_PUMPKIN, 1)));
+            .icon(Items.CARVED_PUMPKIN)
+            .task(Task.checkmark().title("你 好食  已 尝"))
+            .reward(Reward.item(QuestExternalRefs.FarmersDelightItems.STUFFED_PUMPKIN_BLOCK, 1)));
 
     static {
         CHAPTER.decorate(d -> d

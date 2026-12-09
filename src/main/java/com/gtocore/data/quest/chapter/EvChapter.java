@@ -20,6 +20,7 @@ import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestLink;
 import com.gtolib.api.quest.QuestPreset;
+import com.gtolib.api.quest.QuestShape;
 import com.gtolib.api.quest.QuestTierSet;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
@@ -195,6 +196,8 @@ public final class EvChapter {
 
     public static final Quest VISIT_MARS = CHAPTER.quest("visit_mars", q -> q
             .at(5, 3.5)
+            .nodeScale(1.5)
+            .shape(QuestShape.PENTAGON)
             .desc(d -> d
                     .line("火星是需要乘载T2火箭到达的星球，简称T2星球")
                     .line()
@@ -360,6 +363,8 @@ public final class EvChapter {
 
     public static final Quest VISIT_VENUS = CHAPTER.quest("visit_venus", q -> q
             .at(5, -8)
+            .shape(QuestShape.PENTAGON)
+            .nodeScale(1.5)
             .desc(d -> d
                     .line("金星的环境非常恶劣，其地表温度过高，你需要抗火能力")
                     .line()
@@ -471,6 +476,8 @@ public final class EvChapter {
 
     public static final Quest VISIT_CERES = CHAPTER.quest("visit_ceres", q -> q
             .at(5, -18.5)
+            .nodeScale(1.5)
+            .shape(QuestShape.PENTAGON)
             .desc(d -> d.line("前往{谷神星}以完成此任务", GOLD))
             .task(Task.dimension(Dimension.CERES).title("{访问谷神星}", LIGHT_PURPLE).icon(GTOGlobes.Items.CERES_GLOBE.get()))
             .dependsOn(TIER_4_ROCKET));

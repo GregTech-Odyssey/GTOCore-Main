@@ -859,7 +859,6 @@ public final class SteamChapter {
                     .line("{专家模式下低压机器还有额外50%的耗能惩罚}", RED))
             .task(Task.checkmark())
             .reward(Reward.item(GTOTagPrefix.COIN, GTMaterials.Copper, 1))
-            .hiddenDependsOn(SteamChapter.BRONZE_BRICK_CASING)
             .optional()
             .dependsOn(SteamChapter.LP_STEAM_SOLID_BOILER));
 
@@ -1029,7 +1028,8 @@ public final class SteamChapter {
                     .line("{温馨提示：}基本所有的锅炉{在温度达到水的沸点且干烧}的情况下通入{水}都会{爆炸}", GOLD, YELLOW, AQUA, DARK_RED))
             .task(Task.checkmark().title("蒸汽自动化"))
             .reward(Reward.item(GTMaterials.Steam.getBucket()))
-            .dependsOn(SEMI_AUTOMATION));
+            .dependsOn(SEMI_AUTOMATION)
+            .mainNode());
 
     public static final Quest ALTERNATIVE_PATH = CHAPTER.quest("alternative_path", q -> q
             .at(1, -1.5)
@@ -1184,7 +1184,6 @@ public final class SteamChapter {
                     .line("- 能够主动抽取机器/容器中的物品/流体，用扳手控制管道方向的同时也将激活管道的主动抽取功能"))
             .task(Task.checkmark())
             .reward(Reward.item(GTOBlocks.STEAM_PIPES[GTValues.ULV], 8))
-            .hiddenDependsOn(BRONZE_BRICK_CASING)
             .optional()
             .dependsOn(LP_STEAM_SOLID_BOILER));
 
@@ -1214,6 +1213,14 @@ public final class SteamChapter {
             .nodeScale(1.25)
             .task(Task.item(MultiBlockH.BRICK_KILN))
             .hiddenDependsOn(IT_SEEMS_LIKE_A_SOMEWHAT_TROUBLESOME));
+
+    public static final Quest HEAT_INSULATION_HELMET = CHAPTER.quest("heat_insulation_helmet", q -> q
+            .at(-8, 6)
+            .subtitle("别喷了别喷了")
+            .desc(d -> d
+                    .line("使你免受[item]和{蒸汽排气}伤害", item(GTOItems.HOT_IRON_INGOT), GOLD))
+            .task(Task.anyOf(1, GTOItems.HEAT_INSULATION_HELMET, GTOItems.HEAT_INSULATION_CHESTPLATE, GTOItems.HEAT_INSULATION_LEGGINGS, GTOItems.HEAT_INSULATION_BOOTS))
+            .dependsOn(LP_STEAM_SOLID_BOILER));
 
     static {
         CHAPTER.decorate(d -> d
