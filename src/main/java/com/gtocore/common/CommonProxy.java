@@ -182,7 +182,6 @@ public class CommonProxy {
         AdAstraEvents.TemperatureTickEvent.register(IEnhancedPlayer::spaceTick);
         AdAstraEvents.EntityGravityEvent.register(IEnhancedPlayer::gravity);
 
-        initWTLib();
         if (Mods.CONSTRUCTION_WAND.isLoaded()) {
             ConstructionWandRegistrar.register();
         }
@@ -235,6 +234,9 @@ public class CommonProxy {
 
             Registry.<MenuType<?>>register(BuiltInRegistries.MENU, GTOCore.id(WRTMenu.ID).toString(), WRTMenu.TYPE);
             Registry.<MenuType<?>>register(BuiltInRegistries.MENU, GTOCore.id(WFTMenu.ID).toString(), WFTMenu.TYPE);
+
+            // Forge has registered the terminal items, and AE2 has not yet finalized its key mappings.
+            initWTLib();
         }
         if (event.getRegistryKey() == Registries.BLOCK) {
             AEKeyTypes.register(TagPrefixKeyType.TYPE);
