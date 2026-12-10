@@ -13,6 +13,7 @@
 | 修改 `src/generated/resources`、语言、模型、标签、配方等生成结果                           | [生成资源](docs/generated-resources.md)                                                               |
 | 修改 GTORules 的世界创建、读取或持久化流程                                                 | [世界规则只读约定](docs/world-rules.md)；规则仅在创建世界时确定，已有世界禁止补写、迁移回写或修复改写 |
 | 定位或修复 GTM/AE2 行为、考虑在主仓增加 Mixin 或调整这两个依赖                             | [GTM 与 AE2 fork 的修改位置](docs/forked-dependencies.md)                                             |
+| 修改植物魔法复刻内容的注册、语言或数据生成                                               | [植物魔法模块的归属](docs/botania-module.md)                                                             |
 | 修改 EMI 实现、AE/EMI 转换或 EMI 依赖                                                      | [EMI 与 AE 的职责边界](docs/emi-integration.md)                                                       |
 | 使用本地 GTM 源码联调、发布到 Maven Local 或刷新本地依赖                                   | [本地 GTM 联调](docs/local-gtm.md)                                                                    |
 | 操作 `GTOLib/`、`GTOSeal/`、GTOLib 构建缓存（`build/gtolib/`）、gitlink 或诊断 `M GTOLib`  | [GTOLib 子模块与构建](docs/gtolib.md)                                                                 |
