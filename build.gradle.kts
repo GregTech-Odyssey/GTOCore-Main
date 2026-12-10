@@ -331,7 +331,7 @@ dependencies {
     // EMI
     modImplementation("dev.emi:emi-forge-1.20.1:$emi_version")
 
-    // Botania：独立模组，由 botania-pipeline 按子模块源码编译并接入构建产物
+    // Botania：独立模组，由 botania-module 流水线编译并放进 run/mods
     modImplementation("top.theillusivec4.curios:curios-forge:$curiosVersion+$minecraft_version")
     modImplementation("vazkii.patchouli:Patchouli:$minecraft_version-84.1-FORGE")
     // modImplementation("vazkii.botania:Botania-forge-1.20.1:$botania_version")
@@ -463,8 +463,8 @@ dependencies {
 
 // GTOLib：打包 → 加密 → 嵌入 gtocore；run*/jar 都依赖这条流水线
 apply(from = "gradle/scripts/gtolib-pipeline.gradle.kts")
-// Botania：子模块源码 → 指纹判断 → 独立模组 jar（仿 GTOLib 的产物接入方式）
-apply(from = "gradle/scripts/botania-pipeline.gradle.kts")
+// Botania：子模块源码 → 独立 source set → 独立模组 jar
+apply(from = "gradle/scripts/botania-module.gradle.kts")
 apply(from = "gradle/scripts/release-smoke.gradle.kts")
 if (extra["isGtolibDebugMode"] == true) {
     legacyForge.runs.configureEach { systemProperty("gtolib.debug", "true") }
@@ -473,7 +473,8 @@ if (extra["isGtolibDebugMode"] == true) {
 val questHotReloadClasspath = layout.buildDirectory.file("quest-hotreload/classpath.txt")
 val writeQuestHotReloadClasspath = tasks.register("writeQuestHotReloadClasspath") {
     val main = sourceSets.main.get()
-    val entries = main.output.classesDirs + main.compileClasspath
+    val botania = sourceSets.getByName("botania")
+    val entries = main.output.classesDirs + botania.output.classesDirs + main.compileClasspath
     val sourceRoot = file("src/main/java")
     outputs.upToDateWhen { false }
     doLast {

@@ -15,6 +15,8 @@
 
 主仓通过 `build.gradle.kts` 依赖块中的 Maven 坐标引用 fork，不会自动读取任何本地 fork 工作区。其中 GTM、AE2、ExtendedAE 的版本分别由 `gradle.properties` 中的 `gtceu_version`、`ae2_version`、`extendedae_version` 控制。需要访问源码时，默认在主仓同一父目录下查找与上表仓库同名的目录。
 
+Botania 目前是例外：主仓用 `gradle/scripts/botania-module.gradle.kts` 把 `Botania/` 子仓源码编译成独立模组 jar，尚未改成 Maven 坐标依赖。注册、语言与数据生成的归属见 [植物魔法模块的归属](botania-module.md)。
+
 ExtendedAE 使用 `com.glodblock.github.extendedae:extendedae-forge-1.20.1`，依赖项目的 AE2、EMI fork。其通用兼容逻辑直接在 ExtendedAE 源码维护，不在 AE2 或 Core 重复添加 Mixin；Core 的分级接口、GT 机器规则、传送与专属界面等集成仍由 Core 维护。
 
 ## 选择修改位置

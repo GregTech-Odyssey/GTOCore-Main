@@ -26,6 +26,7 @@ import org.jetbrains.annotations.NotNull;
 import vazkii.botania.common.BotaniaItems;
 import vazkii.botania.common.ExtraBotanyItems;
 import vazkii.botania.common.MythicBotanyItems;
+import vazkii.botania.common.item.ExtraBotanyLoot;
 
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 import static com.gregtechceu.gtceu.api.GTValues.ULV;
@@ -84,18 +85,13 @@ public final class RewardBagLoot {
 
     // LV 战利品袋子
     public static final ResourceLocation LV_REWARD_BAG_LOOT = GTOCore.id("reward_bags/lv_reward_bag_loot");
-    // 额外植物学 Eins 奖励袋（花瓣）
-    public static final ResourceLocation EINS_REWARD_BAG_LOOT = GTOCore.id("reward_bags/eins_reward_bag_loot");
-    // 额外植物学 Zwei 奖励袋（符文）
-    public static final ResourceLocation ZWEI_REWARD_BAG_LOOT = GTOCore.id("reward_bags/zwei_reward_bag_loot");
-    // 额外植物学 Drei 奖励袋（植物魔法材料）
-    public static final ResourceLocation DREI_REWARD_BAG_LOOT = GTOCore.id("reward_bags/drei_reward_bag_loot");
-    // 额外植物学 Vier 奖励袋（原版材料）
-    public static final ResourceLocation VIER_REWARD_BAG_LOOT = GTOCore.id("reward_bags/vier_reward_bag_loot");
-    // 额外植物学 九又四分之三奖励袋
-    public static final ResourceLocation NINE_AND_THREE_QUARTERS_REWARD_BAG_LOOT = GTOCore.id("reward_bags/nine_and_three_quarters_reward_bag_loot");
-    // 额外植物学 潘多拉魔盒
-    public static final ResourceLocation PANDORAS_BOX_LOOT = GTOCore.id("reward_bags/pandoras_box_loot");
+    // 额外植物学奖励袋的 ID 由植物魔法侧定义，这里直接引用
+    public static final ResourceLocation EINS_REWARD_BAG_LOOT = ExtraBotanyLoot.EINS_REWARD_BAG;
+    public static final ResourceLocation ZWEI_REWARD_BAG_LOOT = ExtraBotanyLoot.ZWEI_REWARD_BAG;
+    public static final ResourceLocation DREI_REWARD_BAG_LOOT = ExtraBotanyLoot.DREI_REWARD_BAG;
+    public static final ResourceLocation VIER_REWARD_BAG_LOOT = ExtraBotanyLoot.VIER_REWARD_BAG;
+    public static final ResourceLocation NINE_AND_THREE_QUARTERS_REWARD_BAG_LOOT = ExtraBotanyLoot.NINE_AND_THREE_QUARTERS_REWARD_BAG;
+    public static final ResourceLocation PANDORAS_BOX_LOOT = ExtraBotanyLoot.PANDORAS_BOX;
     // 植物魔法 符文1 袋子
     public static final ResourceLocation RUNE_REWARD_BAG1_LOOT = GTOCore.id("reward_bags/rune_reward_bag1_loot");
     // 植物魔法 符文2 袋子

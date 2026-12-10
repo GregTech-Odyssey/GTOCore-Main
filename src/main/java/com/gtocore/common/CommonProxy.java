@@ -54,6 +54,7 @@ import com.gtolib.api.item.terminal.UnifiedTerminal;
 import com.gtolib.api.machine.trait.MEStorageCapacityPanel;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.attribute.PlayerAttributes;
+import com.gtolib.api.registries.GTORegistration;
 import com.gtolib.api.scope.GTOScopes;
 import com.gtolib.drone.DroneServer;
 import com.gtolib.gtm.recipe.editor.RecipeEditorUIFactory;
@@ -102,7 +103,6 @@ import de.mari_023.ae2wtlib.terminal.IUniversalWirelessTerminalItem;
 import de.mari_023.ae2wtlib.wut.WTDefinition;
 import earth.terrarium.adastra.api.events.AdAstraEvents;
 import org.embeddedt.modernfix.spark.SparkLaunchProfiler;
-import vazkii.botania.common.BotaniaRegistration;
 
 import static com.gtolib.api.registries.GTORegistration.GTO;
 import static de.mari_023.ae2wtlib.wut.WUTHandler.terminalNames;
@@ -114,7 +114,8 @@ public class CommonProxy {
         init();
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
         GTO.registerEventListeners(eventBus);
-        BotaniaRegistration.register(eventBus);
+        // 神话植物学的机器用该命名空间注册，注册器由主模组自己挂到事件总线
+        GTORegistration.MYTHICBOTANY.registerEventListeners(eventBus);
         GTOFluids.FLUID_TYPE.register(eventBus);
         GTOFluids.FLUID.register(eventBus);
         GTOEffects.init(eventBus);

@@ -50,7 +50,6 @@ import com.gto.ae.core.localization.ExtendedLangs;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
-import vazkii.botania.common.BotaniaLang;
 
 import java.util.Map;
 
@@ -133,7 +132,6 @@ public final class LangHandler {
             if (reason.getEn() != null) addCNEN(reason.getKey(), reason.getCn(), reason.getEn());
             if (reason.getDescEn() != null) addCNEN(reason.getDescKey(), reason.getDescCn(), reason.getDescEn());
         }
-        BotaniaLang.init();
 
         addCN("entity.gtocore.task_entity", "任务执行实体");
         addCN("itemGroup.gtocore.block", "GTO | 方块");

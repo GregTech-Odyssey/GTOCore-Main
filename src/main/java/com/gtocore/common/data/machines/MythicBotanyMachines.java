@@ -8,6 +8,8 @@ import com.gtolib.api.registries.GTORegistration;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -21,6 +23,12 @@ public final class MythicBotanyMachines {
     private MythicBotanyMachines() {}
 
     public static void init() {}
+
+    static {
+        // 机器沿用神话植物学的命名空间，创造标签跟复刻内容一起放进植物魔法的标签
+        GTORegistration.MYTHICBOTANY.defaultCreativeTab(
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("botania", "gto_botania")));
+    }
 
     private static final VoxelShape HOLDER_SHAPE = Shapes.or(
             Shapes.box(6.5 / 16.0, 1 / 16.0, 6.5 / 16.0, 9.5 / 16.0, 3 / 16.0, 9.5 / 16.0),
