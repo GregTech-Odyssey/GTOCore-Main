@@ -22,7 +22,6 @@ import com.gregtechceu.gtceu.api.recipe.handler.IO;
 import com.gregtechceu.gtceu.api.sound.ExistingSoundEntry;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.common.data.GCYMRecipeTypes;
-import com.gregtechceu.gtceu.common.data.GTRecipeDataKeys;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.item.armor.PowerlessJetpack;
@@ -36,9 +35,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.google.common.base.Suppliers;
 import com.lowdragmc.lowdraglib.jei.IngredientIO;
 
-import java.util.List;
 import java.util.function.Consumer;
 
 import static com.gregtechceu.gtceu.common.data.GTRecipeTypes.*;
@@ -105,7 +104,6 @@ public final class GTORecipeTypes {
     public static final RecipeType CIRCUIT_ASSEMBLER_RECIPES = (RecipeType) GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES;
     public static final RecipeType GAS_COLLECTOR_RECIPES = (RecipeType) GTRecipeTypes.GAS_COLLECTOR_RECIPES.onRecipeBuild(InfiniteIntakeHatchPartMachine::init);
     public static final RecipeType AIR_SCRUBBER_RECIPES = (RecipeType) GTRecipeTypes.AIR_SCRUBBER_RECIPES;
-    public static final RecipeType RESEARCH_STATION_RECIPES = (RecipeType) GTRecipeTypes.RESEARCH_STATION_RECIPES;
     public static final RecipeType ROCK_BREAKER_RECIPES = (RecipeType) GTRecipeTypes.ROCK_BREAKER_RECIPES;
     public static final RecipeType SCANNER_RECIPES = (RecipeType) GTRecipeTypes.SCANNER_RECIPES;
     public static final RecipeType COMBUSTION_GENERATOR_FUELS = (RecipeType) GTRecipeTypes.COMBUSTION_GENERATOR_FUELS.onRecipeBuild(addFuelProperties);
@@ -337,14 +335,7 @@ public final class GTORecipeTypes {
             .setSound(GTOSoundEntries.DTPF)
             .addDataInfo(TEMPERATURE)
             .addDataInfo(COIL)
-            .setUiBuilder((recipe, info) -> {
-                int temp = recipe.data.getInt(GTRecipeDataKeys.EBF_TEMP);
-                List<ItemStack> coils = RecipeDisplaySlots.coils(coilTemperature -> coilTemperature >= temp);
-                if (temp <= 32000) {
-                    coils.add(GTOBlocks.URUIUM_COIL_BLOCK.asStack());
-                }
-                info.slot(() -> RecipeDisplaySlots.item(coils, IngredientIO.CATALYST));
-            });
+            .setUiBuilder((recipe, info) -> RecipeDisplaySlots.coilInfo(recipe, info, GTOBlocks.URUIUM_COIL_BLOCK::get, 32000));
 
     public static final RecipeType PLASMA_CONDENSER_RECIPES = register("plasma_condenser", "等离子冷凝", MULTIBLOCK)
             .setEUIO(IO.IN)
@@ -855,15 +846,17 @@ public final class GTORecipeTypes {
             .addDataInfo(TEMPERATURE)
             .addDataInfo(COIL)
             .setSound(GTSoundEntries.COMPRESSOR)
-            .setUiBuilder((recipe, info) -> info.slot(() -> {
-                // 所需的线轴
-                ItemStack itemStack = new ItemStack(SPOOL.entrySet().stream()
-                        .filter(entry -> entry.getValue() == recipe.data.getInt(GTORecipeDataKeys.SPOOL))
-                        .findFirst()
-                        .orElseThrow(IllegalArgumentException::new)
-                        .getKey());
-                return RecipeDisplaySlots.item(itemStack, IngredientIO.CATALYST);
-            }));
+            .setUiBuilder((recipe, info) -> {
+                int size = recipe.data.getInt(GTORecipeDataKeys.SPOOL);
+                var spool = Suppliers.memoize(() -> {
+                    for (var entry : SPOOL.entrySet()) {
+                        if (entry.getValue() == size) return entry.getKey();
+                    }
+                    throw new IllegalArgumentException("Unknown spool size " + size);
+                });
+                info.detail(GTOGuiTextures.RECIPE_SPOOL, () -> Component.translatable("gtocore.emi.recipe_detail.spool", spool.get().getDescription()),
+                        () -> RecipeDisplaySlots.item(new ItemStack(spool.get()), IngredientIO.CATALYST));
+            });
 
     public static final RecipeType ROCKET_ASSEMBLER_RECIPES = register("rocket_assembler", "火箭装配", MULTIBLOCK)
             .setEUIO(IO.IN)
@@ -1141,21 +1134,19 @@ public final class GTORecipeTypes {
             .setMaxIOSize(6, 6, 3, 3)
             .setProgressBar(GuiTextures.PROGRESS_BAR_BATH, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.BATH)
-            .addDataRequirement(Component.translatable("gtocore.recipe.info.resonance"), data -> {
-                Object[] resonance = ResonanceFlowerMachine.fromResonanceTag(data.data.getData(GTORecipeDataKeys.RESONANCE));
-                if (resonance[0] instanceof ItemStack itemStack) return Component.translatable("gtocore.recipe.info.per_ticks", itemStack.getCount(), resonance[1]);
-                if (resonance[0] instanceof FluidStack fluidStack) return Component.translatable("gtocore.recipe.info.per_ticks", fluidStack.getAmount() + "mB", resonance[1]);
-                return null;
-            })
             .setUiBuilder((recipe, info) -> {
                 // 共鸣物：物品或流体，悬停看共鸣说明
                 Object[] resonance = ResonanceFlowerMachine.fromResonanceTag(recipe.data.getData(GTORecipeDataKeys.RESONANCE));
                 if (resonance[0] instanceof ItemStack itemStack) {
-                    info.slot(() -> RecipeDisplaySlots.item(itemStack, IngredientIO.CATALYST)
-                            .setHoverTooltips(Component.translatable("gtocore.elemental_resonance.1", itemStack.getDisplayName(), itemStack.getCount(), resonance[1])));
+                    info.detail(GTOGuiTextures.RECIPE_RESONANCE,
+                            () -> Component.translatable("gtocore.emi.recipe_detail.resonance", itemStack.getCount(), resonance[1]),
+                            () -> RecipeDisplaySlots.item(itemStack, IngredientIO.CATALYST).setHoverTooltips(
+                                    Component.translatable("gtocore.elemental_resonance.1", itemStack.getDisplayName(), itemStack.getCount(), resonance[1])));
                 } else if (resonance[0] instanceof FluidStack fluidStack) {
-                    info.slot(() -> RecipeDisplaySlots.fluid(fluidStack, IngredientIO.CATALYST)
-                            .setHoverTooltips(Component.translatable("gtocore.elemental_resonance.1", fluidStack.getDisplayName(), fluidStack.getAmount() + "mB", resonance[1])));
+                    info.detail(GTOGuiTextures.RECIPE_RESONANCE,
+                            () -> Component.translatable("gtocore.emi.recipe_detail.resonance", fluidStack.getAmount() + " mB", resonance[1]),
+                            () -> RecipeDisplaySlots.fluid(fluidStack, IngredientIO.CATALYST).setHoverTooltips(
+                                    Component.translatable("gtocore.elemental_resonance.1", fluidStack.getDisplayName(), fluidStack.getAmount() + "mB", resonance[1])));
                 }
             });
 

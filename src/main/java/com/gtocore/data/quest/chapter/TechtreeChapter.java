@@ -30,7 +30,7 @@ public final class TechtreeChapter {
             .at(-7.5, -2.5)
             .title("科技树总览")
             .desc(d -> d
-                    .line("{科技树}是新的扫描研究系统：扫描物品或流体得到研究点数（以及{尤里卡}），研究点数先写入数据晶片，再由基元扫描站转化为团队共有的研究点数。", YELLOW, GOLD)
+                    .line("扫描物品或流体可获得{研究点数}，也有机会触发尤里卡。基元扫描站可将晶片中的点数存入团队。", YELLOW)
                     .line()
                     .line("{研究点数与算力共同推进科技节点}；节点解锁后，才能导出对应的配方数据或获得全局效果。", YELLOW)
                     .line()
@@ -39,11 +39,11 @@ public final class TechtreeChapter {
 
     public static final Quest Q_68213A51 = CHAPTER.quest("q_68213a51", q -> q
             .at(-8, 3)
-            .title("新旧流程对照")
+            .title("如何解锁科技节点")
             .desc(d -> d
-                    .line("旧流程：扫描仪/研究站消耗算力 → 闪存等介质 → 数据库 → 配方。")
-                    .line("新流程：{扫描仪}扫描物品得到研究点数晶片；前期靠尤里卡直接解锁科技节点；后期{数据中心}检查团队研究点数并积累算力来解锁科技节点。用{数据导出机}或{数据中心}导出到闪存等介质 → 数据库 → 配方。", YELLOW, YELLOW, YELLOW, YELLOW)
-                    .line("{尤里卡不是必需条件}，但扫描指定对象可以降低对应节点所需的算力，前期节点甚至可以完全免算力解锁。", RED))
+                    .line("用{扫描仪}将研究点数写入晶片。", YELLOW)
+                    .line("扫描指定对象会触发{尤里卡}，降低对应科技节点所需的算力。部分节点可直接解锁。", YELLOW)
+                    .line("用{数据中心}为其余节点投入算力。节点解锁后，可用{数据导出机}或数据中心导出配方。", YELLOW, YELLOW))
             .task(Task.checkmark()));
 
     public static final Quest IV_SCANNER_2 = CHAPTER.quest("iv_scanner_2", q -> q
@@ -263,7 +263,7 @@ public final class TechtreeChapter {
                     .line()
                     .line("前期的研究节点解锁起来相对简单，直接在扫描仪内可通过扫描特定物品获取100%的尤里卡来解锁。")
                     .line()
-                    .line("{在解锁研究站之后，尤里卡就不足以完成100%的进度，需要你投入算力（CWU）来完成剩下的部分。}", AQUA)
+                    .line("高级科技节点可在{数据中心}投入算力（CWU）完成研究。", AQUA)
                     .line()
                     .line("部分研究还需要研究点数，你需要使用基元扫描站将晶片中的研究点数转化为团队共有的点数。")
                     .line()

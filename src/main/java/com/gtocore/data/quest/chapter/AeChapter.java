@@ -1712,7 +1712,7 @@ public final class AeChapter {
                     .line()
                     .line("注意样板总成和其他的输入仓室之间默认{开启隔离}，你需要{喷漆罐}来手动解除隔离", YELLOW, GOLD)
                     .line()
-                    .line("{尤里卡}{不足以直接解锁该科技节点，你需要}{研究}", YELLOW, RED, link(LuvChapter.RESEARCH_STATION))
+                    .line("{尤里卡}{不足以直接解锁该科技节点，你需要}{研究}", YELLOW, RED, link(LuvChapter.DATA_CENTER))
                     .line()
                     .page()
                     .line("有特殊的优化，配方处理{性能比普通的仓更好：}", YELLOW)
@@ -1722,7 +1722,7 @@ public final class AeChapter {
                     .line("- 缓存样板对应的配方，下次查找时直接调用这个配方，而不是重新搜索"))
             .task(Task.item(GTAEMachines.ME_PATTERN_BUFFER))
             .dependsOn(EX_PATTERN_PROVIDER, LuvChapter.EUROPIUM_INGOT)
-            .hiddenDependsOn(LuvChapter.RESEARCH_STATION));
+            .hiddenDependsOn(LuvChapter.DATA_CENTER));
 
     public static final Quest ME_CATALYST_PATTERN_BUFFER = CHAPTER.quest("me_catalyst_pattern_buffer", q -> q
             .at(-1, 7.5)

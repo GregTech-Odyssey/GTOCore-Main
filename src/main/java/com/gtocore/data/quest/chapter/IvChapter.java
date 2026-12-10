@@ -123,7 +123,7 @@ public final class IvChapter {
             .icon(GTItems.TOOL_DATA_STICK)
             .title("装配线配方数据")
             .desc(d -> d
-                    .line("{前往}{科技树}{章节组来查看全新的研究线！}", YELLOW, link(TechtreeChapter.IV_SCANNER), YELLOW)
+                    .line("前往{科技树}章节了解研究流程。", link(TechtreeChapter.IV_SCANNER))
                     .line()
                     .line("装配线需要{配方数据}才能运行对应的配方", YELLOW)
                     .line()

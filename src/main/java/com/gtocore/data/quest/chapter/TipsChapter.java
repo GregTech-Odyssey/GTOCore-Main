@@ -865,19 +865,17 @@ public final class TipsChapter {
     public static final Quest THE_MYSTERIES_OF_RESEARCH = CHAPTER.quest("the_mysteries_of_research", q -> q
             .at(7, 6.5)
             .nodeScale(1)
-            .icon(GTResearchMachines.RESEARCH_STATION)
+            .icon(ExResearchMachines.DATA_CENTER)
             .title("研究的奥秘")
             .subtitle("我爱学习！")
             .desc(d -> d
-                    .line("{研究}将与{装配线}一直陪伴你到游戏结束。所有的{装配线配方}都需要{研究}。", AQUA, GOLD, YELLOW, AQUA)
+                    .line("在配方页面点击研究条件，即可查看所需的{科技节点}。", AQUA)
                     .line()
-                    .line("将{数据载体}放入{扫描仪/研究站}，等待一段时间之后会获得一份{研究数据实体}，将其放入{数据访问仓}即为{成功研究}。", GOLD, GOLD, GOLD, GOLD, GREEN)
+                    .line("节点解锁后，可用{数据导出机}或{数据中心}导出配方。", GOLD, GOLD)
                     .line()
-                    .line("若你{无法}将研究数据放入数据访问仓，说明你的数据访问仓需要{升级}了。只有{高级访问仓}才能放入高级研究数据。", RED, YELLOW, YELLOW)
+                    .line("将载有配方的数据载体放入对应等级的{数据访问仓}。", GOLD)
                     .line()
-                    .line("使用{靶仓}和{源仓}传递{研究数据}。", GOLD, GOLD, YELLOW)
-                    .page()
-                    .line("部分{维度聚焦激光蚀刻}配方需要研究，研究需要的材料是{光学闪存}和研究物本体。", YELLOW, GOLD))
+                    .line("也可以用{光学数据源仓}和{光学数据靶仓}将配方传给装配线。", GOLD, GOLD))
             .task(
                     Task.checkmark(),
                     Task.item(GTItems.TOOL_DATA_STICK).optional(),

@@ -9,7 +9,6 @@ import com.gtocore.common.data.machines.MultiBlockD;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
-import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
@@ -46,10 +45,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.CREATE_ULTIMATE_BATTERY)
                 .EUt(32212254720L)
                 .duration(8000)
-                .researchStation(b -> b.researchStack(GTOItems.MEGA_MAX_BATTERY.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(16384)
-                        .EUt(2013265920))
                 .researchNode(Create)
                 .save();
 
@@ -100,10 +95,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOBlocks.HAPPY_WATER_GOD_STATUE.asItem())
                 .EUt(32212254720L)
                 .duration(12000)
-                .researchStation(b -> b.researchStack(GTOItems.CREATE_ULTIMATE_BATTERY.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(16384)
-                        .EUt(2013265920))
                 .researchNode(Create)
                 .save();
 
@@ -124,10 +115,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_ROBOT_ARM)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.ROBOT_ARM_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(4096)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -147,10 +134,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_CONVEYOR_MODULE)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.CONVEYOR_MODULE_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(4096)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -165,10 +148,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.EV].get())
                 .EUt(2013265920)
                 .duration(10)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.HV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -183,10 +162,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.LV].get())
                 .EUt(2013265920)
                 .duration(4)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.ULV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -201,10 +176,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.IV].get())
                 .EUt(2013265920)
                 .duration(12)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.EV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -219,10 +190,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.HV].get())
                 .EUt(2013265920)
                 .duration(8)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.MV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -237,10 +204,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.MV].get())
                 .EUt(2013265920)
                 .duration(6)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.LV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -255,10 +218,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UV].get())
                 .EUt(2013265920)
                 .duration(18)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.ZPM].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -273,10 +232,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.LuV].get())
                 .EUt(2013265920)
                 .duration(14)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.IV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -291,10 +246,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.MAX].get())
                 .EUt(2013265920)
                 .duration(30)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.OpV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -309,10 +260,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.OpV].get())
                 .EUt(2013265920)
                 .duration(28)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UXV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -327,10 +274,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UEV].get())
                 .EUt(2013265920)
                 .duration(22)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UHV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -345,10 +288,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UHV].get())
                 .EUt(2013265920)
                 .duration(20)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -363,10 +302,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UIV].get())
                 .EUt(2013265920)
                 .duration(24)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UEV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -387,10 +322,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_FIELD_GENERATOR)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.FIELD_GENERATOR_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(6114)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -405,10 +336,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.ULV].get())
                 .EUt(2013265920)
                 .duration(2)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACAUSAL_MAINFRAME.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -423,10 +350,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UXV].get())
                 .EUt(2013265920)
                 .duration(26)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.UIV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -441,10 +364,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.ZPM].get())
                 .EUt(2013265920)
                 .duration(16)
-                .researchStation(b -> b.researchStack(GTOItems.SUPRACHRONAL_CIRCUIT[GTValues.LuV].asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(8192)
-                        .EUt(2013265920))
                 .researchNode(SuprachronalCircuits)
                 .save();
 
@@ -464,10 +383,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_ELECTRIC_PISTON)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.ELECTRIC_PISTON_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(4096)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -487,10 +402,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_ELECTRIC_PUMP)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.ELECTRIC_PUMP_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(4096)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -511,10 +422,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_EMITTER)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.EMITTER_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(6114)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -536,10 +443,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_ELECTRIC_MOTOR)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.ELECTRIC_MOTOR_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(4096)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -560,10 +463,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.MAX_SENSOR)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTItems.SENSOR_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(6114)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
 
@@ -585,10 +484,6 @@ final class SuprachronalAssemblyLine {
                 .outputItems(GTOItems.INTEGRATED_CONTROL_CORE_MAX)
                 .EUt(2013265920)
                 .duration(1200)
-                .researchStation(b -> b.researchStack(GTOItems.INTEGRATED_CONTROL_CORE_OpV.asItem())
-                        .dataStack(GTOItems.CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT.asItem())
-                        .CWUt(6114)
-                        .EUt(2013265920))
                 .researchNode(ComponentInAssemblyLinemax)
                 .save();
     }

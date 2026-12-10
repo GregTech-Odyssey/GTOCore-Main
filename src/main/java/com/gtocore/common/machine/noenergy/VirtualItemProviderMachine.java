@@ -16,7 +16,6 @@ import com.gregtechceu.gtceu.api.machine.feature.IDropSaveMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableInventory;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
-import com.gregtechceu.gtceu.api.transfer.key.Keys;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.trait.GridNodeHolder;
 import com.gregtechceu.gtceu.uipro.elements.TextLine;
@@ -94,13 +93,12 @@ public final class VirtualItemProviderMachine extends MetaMachine implements IUI
                 if (key.getItem() == VIRTUAL_ITEM_PROVIDER.asItem() && key.hasTag()) {
                     var stack = key.toStack(1);
                     VirtualProviderData.setLocked(stack, true);
-                    storage.getStoredMap().insert(AEItemKey.of(stack), IParallelMachine.MAX_PARALLEL);
+                    storage.getStoredMap().insert(AEItemKey.of(stack), VirtualIngredientProviderMachine.scaleSupply(items.amountAt(i)));
                 } else {
-                    int count = Keys.saturatedInt(items.amountAt(i));
                     var stack = VirtualItemProviderBehavior.setVirtualItem(new ItemStack(VIRTUAL_ITEM_PROVIDER.asItem()), key.getReadOnlyStack());
                     stack = stack.copyWithCount(1);
                     VirtualProviderData.setLocked(stack, true);
-                    storage.getStoredMap().insert(AEItemKey.of(stack), IParallelMachine.MAX_PARALLEL * count);
+                    storage.getStoredMap().insert(AEItemKey.of(stack), VirtualIngredientProviderMachine.scaleSupply(items.amountAt(i)));
                 }
 
             }
@@ -252,8 +250,9 @@ public final class VirtualItemProviderMachine extends MetaMachine implements IUI
 
     @Override
     public long extract(AEKey what, long amount, Actionable mode, IActionSource source) {
-        if (amount > 0 && what instanceof AEItemKey itemKey && itemKey.getItem() == VIRTUAL_ITEM_PROVIDER && storage.getStoredMap().contains(itemKey)) {
-            return amount;
+        if (amount > 0 && what instanceof AEItemKey itemKey && itemKey.getItem() == VIRTUAL_ITEM_PROVIDER) {
+            long stored = storage.getStoredMap().getLong(itemKey);
+            if (stored > 0) return Math.min(amount, stored);
         }
         return 0;
     }

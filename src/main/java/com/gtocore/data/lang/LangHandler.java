@@ -236,6 +236,11 @@ public final class LangHandler {
         addCNEN("gtocore.recipe.frheat", "配方基础产热：%s K/s", "Base Recipe Heat: %s K/s");
         addCNEN("gtocore.recipe.grindball", "研磨球材质：%s", "macerator Ball Material: %s");
         addCNEN("gtocore.recipe.spool", "线轴类型：%s", "Spool Type: %s");
+        addCNEN("gtocore.emi.recipe_detail.research_node", "科技节点：%s", "Tech Node: %s");
+        addCNEN("gtocore.emi.recipe_detail.catalysts", "所需催化剂", "Required Catalysts");
+        addCNEN("gtocore.emi.recipe_detail.galaxy", "星系：%s", "Galaxy: %s");
+        addCNEN("gtocore.emi.recipe_detail.spool", "所需线轴：%s", "Spool: %s");
+        addCNEN("gtocore.emi.recipe_detail.resonance", "共鸣消耗：%s / %s t", "Resonance Cost: %s / %s t");
         addCNEN("gtceu.recipe.cleanroom.3", "绝对超净间", "Absolute Clean");
         addCNEN("gtocore.recipe.nano_forge_tier", "纳米锻炉等级：%s", "Nano Forge Tier: %s");
         addCNEN("gtocore.recipe.simulation_tier", "模拟等级", "Simulation Tier");
