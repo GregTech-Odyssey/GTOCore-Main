@@ -36,6 +36,17 @@ public final class SolarStormHandler {
         void gto$retireStormConnection();
     }
 
+    // Each endpoint is indexed on its own Level. The solar Level also owns the unique edge set.
+    private final Reference2ObjectOpenHashMap<IGridNode, ReferenceOpenHashSet<GridConnection>> connectionsByNode = new Reference2ObjectOpenHashMap<>();
+    private final ReferenceOpenHashSet<GridConnection> connections = new ReferenceOpenHashSet<>();
+    private final ReferenceOpenHashSet<SolarStormAggregationReactor> reactors = new ReferenceOpenHashSet<>();
+    private boolean storm;
+    private long revision;
+
+    private SolarStormHandler(Level level) {
+        storm = level.getLevelData().isRaining();
+    }
+
     public static void init() {
         WirelessSignalHooks.setBlocker(new IWirelessSignalBlocker() {
 
@@ -54,17 +65,6 @@ public final class SolarStormHandler {
                 return SolarStormHandler.isGridBlocked(level, grid);
             }
         });
-    }
-
-    // Each endpoint is indexed on its own Level. The solar Level also owns the unique edge set.
-    private final Reference2ObjectOpenHashMap<IGridNode, ReferenceOpenHashSet<GridConnection>> connectionsByNode = new Reference2ObjectOpenHashMap<>();
-    private final ReferenceOpenHashSet<GridConnection> connections = new ReferenceOpenHashSet<>();
-    private final ReferenceOpenHashSet<SolarStormAggregationReactor> reactors = new ReferenceOpenHashSet<>();
-    private boolean storm;
-    private long revision;
-
-    private SolarStormHandler(Level level) {
-        storm = level.getLevelData().isRaining();
     }
 
     private static SolarStormHandler get(Level level) {

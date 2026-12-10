@@ -6,11 +6,13 @@ import com.gtocore.config.GTORules;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
+import com.gtolib.api.machine.IGTOMachineDefinition;
 import com.gtolib.api.machine.mana.feature.IManaContainerMachine;
 import com.gtolib.api.recipe.extension.MANATRecipeExtension;
 import com.gtolib.api.wireless.WirelessManaContainer;
 import com.gtolib.api.wireless.energy.EnergyPort;
 import com.gtolib.api.wireless.energy.PortKind;
+import com.gtolib.api.wireless.energy.U126;
 import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.RegistriesUtils;
 
@@ -25,8 +27,10 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -47,7 +51,6 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.math.RoundingMode;
 import java.util.Set;
 
@@ -64,14 +67,18 @@ public final class TimeTwisterBehavior implements IInteractionItem {
     private static final String EXPECTED_EU = "gtocore.item.time_twister.expected_eu";
     @RegisterLanguage(cn = "预计消耗 %s Mana（当前无线魔力的 %s%%）", en = "Expected to consume %s Mana (%s%% of current mana storage)")
     private static final String EXPECTED_MANA = "gtocore.item.time_twister.expected_mana";
+    @RegisterLanguage(cn = "该机器无法被时间扭曲者加速", en = "This machine cannot be accelerated by the Time Twister")
+    private static final String CANNOT_TWIST = "gtocore.item.time_twister.cannot_twist";
 
     public static final TimeTwisterBehavior INSTANCE = new TimeTwisterBehavior();
     public static final int TASK_DURATION = 100;
-    private static final BigInteger CONTINUOUS_COST = BigInteger.valueOf(819200);
-    private static final BigInteger SINGLE_COST = BigInteger.valueOf(8192);
-    private static final String HUD_COST_KEY = "time_twister_cost";
+    private static final long CONTINUOUS_COST = 819200;
+    private static final long SINGLE_COST = 8192;
+    private static final String HUD_COST_HI_KEY = "time_twister_cost_hi";
+    private static final String HUD_COST_LO_KEY = "time_twister_cost_lo";
     private static final String HUD_IS_MANA_KEY = "time_twister_is_mana";
     private static final String HUD_CONSUMPTION_KEY = "time_twister_consumption";
+    private static final String HUD_CAN_TWIST_KEY = "time_twister_can_twist";
 
     /**
      * 被加速后会刷物品的方块。时间扭曲者对它们完全不生效：不消耗能量，也不做任何提示。
@@ -90,16 +97,16 @@ public final class TimeTwisterBehavior implements IInteractionItem {
         if (isBlackListed(context.getLevel().getBlockState(context.getClickedPos()).getBlock())) return InteractionResult.PASS;
         var port = EnergyPort.forPlayer(PortKind.TIME_TWISTER, player);
         WirelessManaContainer manaContainer = WirelessManaContainer.getOrCreateContainer(player.getUUID());
-        if (player.isShiftKeyDown() && port.settle(CONTINUOUS_COST, 0, 0).ok()) {
+        if (player.isShiftKeyDown() && port.settle(0, CONTINUOUS_COST, 0, 0).ok()) {
             if (isBlockEntity(context)) {
                 context.getLevel().addFreshEntity(new TaskEntity(context.getLevel(), context.getClickedPos(), e -> tick(port, manaContainer, e, context, false)));
             } else {
                 context.getLevel().addFreshEntity(new TaskEntity(context.getLevel(), context.getClickedPos(), e -> tick(port, manaContainer, e, context, true)));
             }
-        } else if (port.settle(SINGLE_COST, 0, 0).ok()) {
+        } else if (port.settle(0, SINGLE_COST, 0, 0).ok()) {
             if (isBlockEntity(context)) {
                 tickBlock(context.getLevel(), context.getClickedPos(), 0);
-                player.displayClientMessage(Component.translatable(CONSUMED_EU, ElectricText.energyExact(8192), 200), true);
+                player.displayClientMessage(Component.translatable(CONSUMED_EU, ElectricText.energyExact(SINGLE_COST), 200), true);
                 return InteractionResult.CONSUME;
             } else if (tickGT(port, manaContainer, context, false) != null) {
                 return InteractionResult.CONSUME;
@@ -118,39 +125,49 @@ public final class TimeTwisterBehavior implements IInteractionItem {
 
         var blockEntity = blockAccessor.getBlockEntity();
         var machine = blockEntity instanceof MetaMachineBlockEntity ? ((MetaMachineBlockEntity) blockEntity).metaMachine : null;
-        RecipeLogic recipeLogic = GTCapabilityHelper.getRecipeLogic(blockEntity);
-        GTRecipe recipe = recipeLogic == null ? null : recipeLogic.getLastRecipe();
-        BigInteger euOrMana = tickGT(port, manaContainer, new UseOnContext(
-                player, InteractionHand.MAIN_HAND, blockAccessor.getHitResult()), true);
-        boolean isMana = machine instanceof IManaContainerMachine;
-        var storage = isMana ? manaContainer.getStorage() : storageOf(port);
-        if (euOrMana == null && storage.compareTo(BigInteger.ZERO) <= 0) {
+        if (machine != null && machine.getDefinition() instanceof IGTOMachineDefinition gtoDef && !gtoDef.isCanTwist()) {
+            data.putBoolean(HUD_CAN_TWIST_KEY, false);
             return;
         }
-        if (euOrMana == null && machine == null) {
-            euOrMana = player.isShiftKeyDown() ? BigInteger.valueOf(819200L) : BigInteger.valueOf(8192L);
+        RecipeLogic recipeLogic = GTCapabilityHelper.getRecipeLogic(blockEntity);
+        GTRecipe recipe = recipeLogic == null ? null : recipeLogic.getLastRecipe();
+        Cost cost = tickGT(port, manaContainer, new UseOnContext(
+                player, InteractionHand.MAIN_HAND, blockAccessor.getHitResult()), true);
+        boolean isMana = machine instanceof IManaContainerMachine;
+        var manaStorage = isMana ? manaContainer.getStorage() : null;
+        long storageHi = manaStorage == null ? 0 : U126.hi(manaStorage);
+        long storageLo = manaStorage == null ? storageOf(port) : U126.lo(manaStorage);
+        boolean hasStorage = (storageHi | storageLo) != 0;
+        if (cost == null && !hasStorage) {
+            return;
         }
-        if (player.isShiftKeyDown() && euOrMana != null && machine != null && recipeLogic != null && recipe != null) {
-            var totalCost = estimateContinuousCostFast(recipeLogic, recipe, port, manaContainer, isMana);
+        if (cost == null && machine == null) {
+            cost = new Cost(0, player.isShiftKeyDown() ? CONTINUOUS_COST : SINGLE_COST);
+        }
+        if (player.isShiftKeyDown() && cost != null && machine != null && recipeLogic != null && recipe != null) {
+            var totalCost = estimateContinuousCostFast(recipeLogic, recipe, isMana, storageHi, storageLo);
             if (totalCost != null) {
-                euOrMana = totalCost;
+                cost = totalCost;
             }
         }
 
-        if (euOrMana != null) {
-            data.putString(HUD_COST_KEY, euOrMana.toString());
+        if (cost != null) {
+            data.putLong(HUD_COST_HI_KEY, cost.hi);
+            data.putLong(HUD_COST_LO_KEY, cost.lo);
             data.putBoolean(HUD_IS_MANA_KEY, isMana);
-            float consumption = storage.compareTo(BigInteger.ZERO) > 0 ? new BigDecimal(euOrMana).divide(new BigDecimal(storage), 2, RoundingMode.HALF_UP).floatValue() : 0F;
+            float consumption = 0F;
+            if (hasStorage) {
+                var storage = manaStorage == null ? BigDecimal.valueOf(storageLo) : new BigDecimal(manaStorage);
+                consumption = new BigDecimal(U126.toBig(cost.hi, cost.lo)).divide(storage, 2, RoundingMode.HALF_UP).floatValue();
+            }
             data.putFloat(HUD_CONSUMPTION_KEY, consumption);
         }
     }
 
-    private static @Nullable BigInteger estimateContinuousCostFast(RecipeLogic recipeLogic, GTRecipe recipe,
-                                                                   EnergyPort port,
-                                                                   WirelessManaContainer manaContainer,
-                                                                   boolean isMana) {
-        BigInteger unitCost = getUnitCost(recipe, isMana);
-        if (unitCost == null) return null;
+    private static @Nullable Cost estimateContinuousCostFast(RecipeLogic recipeLogic, GTRecipe recipe, boolean isMana, long storageHi, long storageLo) {
+        long input = isMana ? MANATRecipeExtension.getInputMANAt(recipe) : recipe.getInputEUt();
+        if (input <= 0) return null;
+        int multiplier = GTORules.TIME_TWISTER_ENERGY.get();
 
         int duration = recipeLogic.getDuration();
         if (duration <= 0 || TimeTwisterBehavior.TASK_DURATION <= 0) return null;
@@ -158,19 +175,15 @@ public final class TimeTwisterBehavior implements IInteractionItem {
         int firstRemaining = Math.max(duration - recipeLogic.getProgress(), 0);
         if (firstRemaining == 0) firstRemaining = duration;
 
-        BigInteger storage = isMana ? manaContainer.getStorage() : storageOf(port);
-        if (storage.compareTo(unitCost) < 0) return null;
-
-        int maxPerTickByRate = Integer.MAX_VALUE;
-
-        int energyTicksLeft = storage.divide(unitCost).intValue();
+        long maxEnergyTicks = (long) TASK_DURATION * Math.max(10, Math.max(duration, firstRemaining));
+        long energyTicksLeft = affordableTicks(storageHi, storageLo, input, multiplier, maxEnergyTicks);
         int twisterTicksLeft = TimeTwisterBehavior.TASK_DURATION;
         int remaining = firstRemaining;
         long estimatedEnergyTicks = 0;
 
         // Approximate by recipe cycles instead of per-tick simulation: O(number of completed recipes).
         while (twisterTicksLeft > 0 && energyTicksLeft > 0) {
-            var finish = estimateFinish(remaining, maxPerTickByRate);
+            var finish = estimateFinish(remaining);
             if (finish.ticks <= 0 || finish.energyTicks <= 0) break;
 
             if (twisterTicksLeft >= finish.ticks && energyTicksLeft >= finish.energyTicks) {
@@ -183,36 +196,52 @@ public final class TimeTwisterBehavior implements IInteractionItem {
 
             int partialTicks = Math.min(twisterTicksLeft, finish.ticks);
             // Use average energy/tick of this cycle for a fast partial estimate.
-            int avgEnergyPerTwisterTick = Math.max(1, ceilDiv(finish.energyTicks, finish.ticks));
-            int partialEnergyTicks = Math.min(energyTicksLeft, partialTicks * avgEnergyPerTwisterTick);
+            long avgEnergyPerTwisterTick = Math.max(1, (finish.energyTicks + finish.ticks - 1) / finish.ticks);
+            long partialEnergyTicks = Math.min(energyTicksLeft, partialTicks * avgEnergyPerTwisterTick);
             estimatedEnergyTicks += partialEnergyTicks;
             break;
         }
 
-        return estimatedEnergyTicks > 0 ? unitCost.multiply(BigInteger.valueOf(estimatedEnergyTicks)) : null;
+        return estimatedEnergyTicks > 0 ? Cost.multiply(input, multiplier * estimatedEnergyTicks) : null;
     }
 
-    private static @Nullable BigInteger getUnitCost(GTRecipe recipe, boolean isMana) {
-        int energyMultiplier = GTORules.TIME_TWISTER_ENERGY.get();
-        BigInteger unitCost = isMana ? BigInteger.valueOf(MANATRecipeExtension.getInputMANAt(recipe)) : BigInteger.valueOf(recipe.getInputEUt());
-        if (unitCost.compareTo(BigInteger.ZERO) <= 0) return null;
-        return unitCost.multiply(BigInteger.valueOf(energyMultiplier));
-    }
+    private static long affordableTicks(long storageHi, long storageLo, long input, int multiplier, long maxTicks) {
+        if (storageHi == 0) return Math.min(maxTicks, storageLo / input / multiplier);
 
-    private static FinishEstimate estimateFinish(int remaining, int maxPerTickByRate) {
-        if (remaining <= 0 || maxPerTickByRate <= 0) return FinishEstimate.ZERO;
+        long scaledTicks = maxTicks * multiplier;
+        if (U126.compare(U126.mulHi(input, scaledTicks), U126.mulLo(input, scaledTicks), storageHi, storageLo) <= 0) return maxTicks;
 
-        if (maxPerTickByRate < 10) {
-            int ticks = ceilDiv(remaining, maxPerTickByRate);
-            return new FinishEstimate(ticks, ticks * maxPerTickByRate);
+        // Compare exact costs so balances above 63 bits do not lose ticks to rounding.
+        long low = 0;
+        long high = maxTicks;
+        while (high - low > 1) {
+            long middle = low + (high - low) / 2;
+            scaledTicks = middle * multiplier;
+            if (U126.compare(U126.mulHi(input, scaledTicks), U126.mulLo(input, scaledTicks), storageHi, storageLo) <= 0) {
+                low = middle;
+            } else {
+                high = middle;
+            }
         }
+        return low;
+    }
+
+    private record Cost(long hi, long lo) {
+
+        private static Cost multiply(long input, long scaledTicks) {
+            return new Cost(U126.mulHi(input, scaledTicks), U126.mulLo(input, scaledTicks));
+        }
+    }
+
+    private static FinishEstimate estimateFinish(int remaining) {
+        if (remaining <= 0) return FinishEstimate.ZERO;
 
         int r = remaining;
         int ticks = 0;
-        int energyTicks = 0;
+        long energyTicks = 0;
 
         while (r > 20) {
-            int reduced = Math.min(maxPerTickByRate, r / 2);
+            int reduced = r / 2;
             r -= reduced;
             ticks++;
             energyTicks += reduced;
@@ -224,84 +253,74 @@ public final class TimeTwisterBehavior implements IInteractionItem {
         return new FinishEstimate(ticks, energyTicks);
     }
 
-    private static int ceilDiv(int x, int y) {
-        return (x + y - 1) / y;
-    }
-
-    private record FinishEstimate(int ticks, int energyTicks) {
+    private record FinishEstimate(int ticks, long energyTicks) {
 
         private static final FinishEstimate ZERO = new FinishEstimate(0, 0);
     }
 
     public static void appendWailaTooltip(CompoundTag data, ITooltip iTooltip, BlockAccessor blockAccessor, IPluginConfig iPluginConfig) {
-        var cost = data.getString(HUD_COST_KEY);
-        if (cost.isEmpty()) return;
+        if (data.contains(HUD_CAN_TWIST_KEY, Tag.TAG_BYTE) && !data.getBoolean(HUD_CAN_TWIST_KEY)) {
+            iTooltip.add(Component.translatable(CANNOT_TWIST).withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (!data.contains(HUD_COST_LO_KEY, Tag.TAG_LONG)) return;
+        var cost = U126.toBig(data.getLong(HUD_COST_HI_KEY), data.getLong(HUD_COST_LO_KEY));
         var isMana = data.getBoolean(HUD_IS_MANA_KEY);
         var consumption = data.getFloat(HUD_CONSUMPTION_KEY);
-        var formattedBig = FormattingUtil.formatNumbers(new BigInteger(cost));
         var formattedPercent = FormattingUtil.formatNumber2Places(consumption * 100);
         if (isMana) {
-            iTooltip.add(Component.translatable(EXPECTED_MANA, formattedBig, formattedPercent));
+            iTooltip.add(Component.translatable(EXPECTED_MANA, FormattingUtil.formatNumbers(cost), formattedPercent));
         } else {
-            iTooltip.add(Component.translatable(EXPECTED_EU, ElectricText.energyExact(new BigInteger(cost)), formattedPercent));
+            iTooltip.add(Component.translatable(EXPECTED_EU, ElectricText.energyExact(cost), formattedPercent));
         }
     }
 
-    private static BigInteger storageOf(EnergyPort port) {
-        return BigInteger.valueOf((long) Math.min(Long.MAX_VALUE, port.reachableStorage(0)));
+    private static long storageOf(EnergyPort port) {
+        return (long) Math.min(Long.MAX_VALUE, port.reachableStorage(0));
     }
 
-    private static @Nullable BigInteger tickGT(EnergyPort port, WirelessManaContainer manaContainer, UseOnContext context, boolean simulate) {
+    private static @Nullable Cost tickGT(EnergyPort port, WirelessManaContainer manaContainer, UseOnContext context, boolean simulate) {
         RecipeLogic recipeLogic = GTCapabilityHelper.getRecipeLogic(context.getLevel().getBlockEntity(context.getClickedPos()));
         if (recipeLogic == null || !recipeLogic.isWorking()) {
             return null;
         }
         MetaMachine machine = recipeLogic.getMachine();
+        if (machine.getDefinition() instanceof IGTOMachineDefinition gtoDef && !gtoDef.isCanTwist()) {
+            return null;
+        }
         GTRecipe recipe = recipeLogic.getLastRecipe();
         if (recipe == null) {
             return null;
         }
 
-        int maxReducedDuration = Math.max((int) ((recipeLogic.getDuration() - recipeLogic.getProgress()) * 0.5), 10);
-        int energyMultiplier = GTORules.TIME_TWISTER_ENERGY.get();
+        boolean isElectric = machine instanceof IOverclockMachine;
+        if (!isElectric && !(machine instanceof IManaContainerMachine)) return null;
+        long input = isElectric ? recipe.getInputEUt() : MANATRecipeExtension.getInputMANAt(recipe);
+        if (input <= 0) return null;
 
-        if (machine instanceof IOverclockMachine) {
-            var eut = BigInteger.valueOf(recipe.getInputEUt());
-            if (eut.compareTo(BigInteger.ZERO) <= 0) return null;
-            eut = eut.multiply(BigInteger.valueOf(energyMultiplier));
+        int maxReducedDuration = Math.max((recipeLogic.getDuration() - recipeLogic.getProgress()) / 2, 10);
+        int multiplier = GTORules.TIME_TWISTER_ENERGY.get();
+        var manaStorage = isElectric ? null : manaContainer.getStorage();
+        long storageHi = manaStorage == null ? 0 : U126.hi(manaStorage);
+        long storageLo = manaStorage == null ? storageOf(port) : U126.lo(manaStorage);
+        int ticks = (int) affordableTicks(storageHi, storageLo, input, multiplier, maxReducedDuration);
+        if (ticks == 0) return null;
 
-            var limit = storageOf(port);
-
-            if (limit.compareTo(eut) < 0) return null;
-            var tick = limit.divide(eut).min(BigInteger.valueOf(maxReducedDuration));
-            var usedEU = eut.multiply(tick);
-            if (!simulate) {
-                if (!port.settle(usedEU, 0, 0).ok()) return null;
-                recipeLogic.setProgress(recipeLogic.getProgress() + tick.intValue());
-                if (context.getPlayer() == null) return null;
-                context.getPlayer().displayClientMessage(Component.translatable(CONSUMED_EU, ElectricText.energyExact(usedEU), tick), true);
-            }
-            return usedEU;
-        } else if (machine instanceof IManaContainerMachine) {
-            var manat = BigInteger.valueOf(MANATRecipeExtension.getInputMANAt(recipe));
-            if (manat.compareTo(BigInteger.ZERO) <= 0) return null;
-            manat = manat.multiply(BigInteger.valueOf(energyMultiplier));
-
-            var storage = manaContainer.getStorage();
-            if (storage.compareTo(manat) < 0) return null;
-            var tick = storage.divide(manat).min(BigInteger.valueOf(maxReducedDuration));
-            var usedMana = manat.multiply(tick);
-
-            if (!simulate) {
-                manaContainer.setStorage(manaContainer.getStorage().subtract(usedMana));
-                recipeLogic.setProgress(recipeLogic.getProgress() + tick.intValue());
-                if (context.getPlayer() == null) return null;
-                context.getPlayer().displayClientMessage(Component.translatable(CONSUMED_MANA, FormattingUtil.formatNumbers(usedMana), tick), true);
-            }
-            return usedMana;
+        var cost = Cost.multiply(input, (long) multiplier * ticks);
+        if (simulate) return cost;
+        var usedMana = manaStorage == null ? null : U126.toBig(cost.hi, cost.lo);
+        if (usedMana == null) {
+            if (!port.settle(cost.hi, cost.lo, 0, 0).ok()) return null;
+        } else {
+            manaContainer.setStorage(manaStorage.subtract(usedMana));
         }
-
-        return null;
+        recipeLogic.setProgress(recipeLogic.getProgress() + ticks);
+        var player = context.getPlayer();
+        if (player == null) return null;
+        var message = usedMana == null ? Component.translatable(CONSUMED_EU, ElectricText.energyExact(cost.lo), ticks) :
+                Component.translatable(CONSUMED_MANA, FormattingUtil.formatNumbers(usedMana), ticks);
+        player.displayClientMessage(message, true);
+        return cost;
     }
 
     private static boolean isBlackListed(Block block) {

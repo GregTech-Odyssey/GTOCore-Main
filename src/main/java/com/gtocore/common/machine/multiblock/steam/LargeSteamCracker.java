@@ -5,6 +5,7 @@ import com.gtocore.api.machine.part.IHeatContainerPart;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.capability.IHeatContainer;
+import com.gtolib.api.recipe.IdleReason;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -78,15 +79,15 @@ public class LargeSteamCracker extends BaseSteamMultiblockMachine {
         return getRecipeLogic().getTotalContinuousRunningTime() == 0 ? 0 : completedBatches;
     }
 
-    private int getEfficiencyPercent() {
-        return SteamCrackingPerformance.efficiencyPercent(getCompletedBatches());
-    }
-
     @Override
     protected @Nullable GTRecipe getRealRecipe(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipe r) {
+        if (getTemperature() < SteamCrackingPerformance.minTemperature()) {
+            setIdleReason(IdleReason.INSUFFICIENT_TEMPERATURE.reason(SteamCrackingPerformance.minTemperature(), getTemperature()));
+            return null;
+        }
         r.bake();
         var outputs = r.fluidOutputs;
-        long total = (outputs.amount(0) + outputs.amount(1)) * getEfficiencyPercent() / 40;
+        long total = (outputs.amount(0) + outputs.amount(1)) * SteamCrackingPerformance.efficiencyPercent(getCompletedBatches()) / 40;
         long severe = SteamCrackingPerformance.severeAmount(total, getTemperature());
         var builder = new ContentList.Builder(2);
         if (severe > 0) builder.add(outputs.ingredient(0), severe);
@@ -132,7 +133,7 @@ public class LargeSteamCracker extends BaseSteamMultiblockMachine {
         super.addDisplayText(textList);
         if (!isFormed() || MultiblockPage.isScreenText()) return;
         textList.add(Component.translatable("gtceu.multiblock.hpca.temperature", getTemperature()).append(" K"));
-        textList.add(Component.translatable(EFFICIENCY, getEfficiencyPercent()).append("%"));
+        textList.add(Component.translatable(EFFICIENCY, SteamCrackingPerformance.efficiencyPercent(getCompletedBatches())).append("%"));
         textList.add(Component.translatable(SEVERE_SHARE, SteamCrackingPerformance.severeAmount(100, getTemperature())).append("%"));
     }
 
@@ -141,7 +142,7 @@ public class LargeSteamCracker extends BaseSteamMultiblockMachine {
         super.addScreenReadouts(page);
         page.addReading("gtceu.multiblock.hpca.temperature", MultiblockPage.decimalText(this::getTemperature, "K"));
         page.addNumber(PARALLEL_LIMIT, this::getParallelLimit, "");
-        page.addReading(EFFICIENCY, MultiblockPage.percentText(this::getEfficiencyPercent));
+        page.addReading(EFFICIENCY, MultiblockPage.percentText(() -> SteamCrackingPerformance.efficiencyPercent(getCompletedBatches())));
         page.addReading(SEVERE_SHARE, MultiblockPage.percentText(() -> SteamCrackingPerformance.severeAmount(100, getTemperature())));
         page.addNumber(COMPLETED_BATCHES, this::getCompletedBatches, "");
     }

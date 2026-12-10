@@ -1,5 +1,6 @@
 package com.gtocore.client;
 
+import com.gtocore.api.gui.GTOGuiTextures;
 import com.gtocore.api.research.techtree.ui.TechTreeStyle;
 import com.gtocore.client.forge.DebugScreenInspector;
 import com.gtocore.client.forge.ForgeClientEvent;
@@ -74,6 +75,7 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 import com.gregtechceu.gtceu.uiwidgets.icon.IdleReasonIcons;
 import com.gregtechceu.gtceu.uiwidgets.icon.WidgetIcons;
+import com.gregtechceu.gtceu.uiwidgets.recipe.RecipeDetailIcon;
 
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -182,6 +184,9 @@ public final class ClientProxy extends CommonProxy {
         ItemBlockRenderTypes.setRenderLayer(GTOFluids.GELID_CRYOTHEUM.get(), RenderType.translucent());
         ItemBlockRenderTypes.setRenderLayer(GTOFluids.FLOWING_GELID_CRYOTHEUM.get(), RenderType.translucent());
         registerIdleReasonIcons();
+        RecipeDetailIcon.HEATING_COILS.setTexture(GTOGuiTextures.RECIPE_HEATING_COILS);
+        RecipeDetailIcon.DIMENSION.setTexture(GTOGuiTextures.RECIPE_DIMENSION);
+        RecipeDetailIcon.ADJACENT_FLUID.setTexture(GTOGuiTextures.RECIPE_ADJACENT_FLUID);
         if (Mods.FTBQUESTS.isLoaded()) event.enqueueWork(EmiQuestRecipeHelper::install);
     }
 

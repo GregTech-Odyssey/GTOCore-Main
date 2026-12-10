@@ -441,6 +441,32 @@ public final class GTOMaterials {
     public static Material HydrogenSaturatedNickelTetracarbonyl;
     // 聚丙烯酸
     public static Material PolyacrylicAcid;
+    // Super P
+    public static Material SuperP;
+    // 乙炔黑
+    public static Material AcetyleneBlack;
+    // S-O导电石墨
+    public static Material SOGraphite;
+    // 聚丙二醇425
+    public static Material PolypropyleneGlycol425;
+    // 异丁烯
+    public static Material Isobutylene;
+    // 二异丁基膦粗品
+    public static Material CrudeDiisobutylphosphine;
+    // 二异丁基膦
+    public static Material Diisobutylphosphine;
+    // 二异丁基二硫代次膦酸钠溶液
+    public static Material SodiumDiisobutylDithiophosphinateSolution;
+    // 次磷酸钠
+    public static Material SodiumHypophosphite;
+    // 环氧丙烷
+    public static Material PropyleneOxide;
+    // 1,2-丙二醇
+    public static Material PropyleneGlycol;
+    // TS-1
+    public static Material TS1;
+    // Oleflex Catalyst
+    public static Material OleflexCatalyst;
 
     // 小行星碎渣
     public static Material AsteroidFragment;

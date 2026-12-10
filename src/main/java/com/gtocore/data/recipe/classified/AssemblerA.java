@@ -165,6 +165,7 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.DISPLAY_PANEL.asStack(4))
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_me_panel")
@@ -174,16 +175,17 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.ME_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_machine_panel")
                 .inputItems(TagPrefix.plate, GTMaterials.Steel)
                 .inputItems(GTItems.SENSOR_LV)
                 .inputItems(CustomTags.LV_CIRCUITS)
-                .circuitMeta(1)
                 .outputItems(MonitorRegistries.MACHINE_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_redstone_panel")
@@ -193,6 +195,7 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.REDSTONE_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_share_panel")
@@ -202,16 +205,17 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.SHARE_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_download_panel")
                 .inputItems(TagPrefix.plate, GTMaterials.Steel)
                 .inputItems(GTItems.SENSOR_LV)
                 .inputItems(CustomTags.LV_CIRCUITS)
-                .circuitMeta(2)
                 .outputItems(MonitorRegistries.DOWNLOAD_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_cable")
@@ -220,6 +224,7 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.CABLE_ITEM.asStack(8))
                 .EUt(VA[LV])
                 .duration(60)
+                .circuitMeta(6)
                 .save();
 
         var dyes = DyeColor.values();
@@ -238,14 +243,15 @@ final class AssemblerA {
                 .category(GTRecipeCategories.CHEM_DYES)
                 .EUt(2)
                 .duration(400)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("wood_frame_fix")
                 .inputItems(Items.STICK, 4)
-                .circuitMeta(8)
                 .outputItems(frameGt, Wood, 1)
                 .EUt(7)
                 .duration(64)
+                .circuitMeta(8)
                 .save();
 
         ASSEMBLER_RECIPES.builder("advanced_tesseract_generator")

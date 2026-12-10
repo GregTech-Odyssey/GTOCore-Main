@@ -35,6 +35,8 @@ import com.gregtechceu.gtceu.common.data.*;
 
 import net.minecraft.network.chat.Component;
 
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
+
 import static com.gregtechceu.gtceu.api.GTValues.IV;
 import static com.gregtechceu.gtceu.api.GTValues.MAX;
 import static com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.*;
@@ -1226,4 +1228,20 @@ public final class GCYMMachines {
                     .build())
             .workableCasingRenderer(GTCEu.id("block/casings/gcym/secure_maceration_casing"), GTCEu.id("block/multiblock/gcym/large_maceration_tower"))
             .register();
+
+    private static final ReferenceOpenHashSet<MultiblockMachineDefinition> CATALOG_MACHINES = new ReferenceOpenHashSet<>(new MultiblockMachineDefinition[] {
+            LARGE_MACERATION_TOWER, LARGE_CHEMICAL_BATH, LARGE_CENTRIFUGE, LARGE_MIXER,
+            LARGE_ELECTROLYZER, LARGE_ELECTROMAGNET, LARGE_PACKER, LARGE_ASSEMBLER,
+            LARGE_CIRCUIT_ASSEMBLER, LARGE_ARC_SMELTER, LARGE_ENGRAVING_LASER, LARGE_SIFTING_FUNNEL,
+            BLAST_ALLOY_SMELTER, LARGE_AUTOCLAVE, LARGE_MATERIAL_PRESS, LARGE_BREWER,
+            LARGE_CUTTER, LARGE_DISTILLERY, LARGE_EXTRACTOR, LARGE_EXTRUDER,
+            LARGE_SOLIDIFIER, LARGE_WIREMILL, MEGA_BLAST_FURNACE, MEGA_VACUUM_FREEZER,
+            MEGA_ALLOY_BLAST_SMELTER, LARGE_ROCK_CRUSHER, LARGE_BENDER, LARGE_ROLLING,
+            LARGE_FORMING, LARGE_ARC_GENERATOR, LARGE_LAMINATOR, LARGE_LASER_WELDER,
+            LARGE_CRUSHER,
+    });
+
+    public static boolean isCatalogMachine(MultiblockMachineDefinition machine) {
+        return CATALOG_MACHINES.contains(machine);
+    }
 }

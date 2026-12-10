@@ -5,6 +5,7 @@ import com.gtocore.common.data.GTOBlocks;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMachines;
 import com.gtocore.common.data.GTOMaterials;
+import com.gtocore.common.data.machines.ExResearchMachines;
 import com.gtocore.common.data.machines.GeneratorMultiblock;
 import com.gtocore.common.data.machines.MultiBlockA;
 import com.gtocore.common.data.machines.MultiBlockB;
@@ -54,8 +55,8 @@ public final class LuvChapter {
             .at(5, -1)
             .desc(d -> d.line("电磁选矿洁净硅岩粉"))
             .task(Task.item(TagPrefix.ingot, GTMaterials.NaquadahEnriched))
-            .dependsOn(IvChapter.QUAKE_ORE_VEIN)
-            .repeatable(false).hideDependencyLines());
+            .hiddenDependsOn(IvChapter.QUAKE_ORE_VEIN)
+            .repeatable(false));
 
     public static final Quest NAQUADAH_COIL_BLOCK = CHAPTER.quest("naquadah_coil_block", q -> q
             .at(3.5, 0.5)
@@ -94,8 +95,7 @@ public final class LuvChapter {
     public static final Quest SILICA_CERAMIC_FLAKE = CHAPTER.quest("silica_ceramic_flake", q -> q
             .at(20.5, -5)
             .task(Task.item(GTOTagPrefix.FLAKES, GTOMaterials.SilicaCeramic))
-            .dependsOn(ENRICHED_NAQUADAH_INGOT)
-            .hideDependencyLines());
+            .hiddenDependsOn(ENRICHED_NAQUADAH_INGOT));
 
     public static final Quest TINY_POLONIUM_DUST = CHAPTER.quest("tiny_polonium_dust", q -> q
             .at(6, -2)
@@ -136,8 +136,7 @@ public final class LuvChapter {
             .at(25.5, -5.5)
             .icon(GTOMaterials.PolyurethaneResin.getBucket())
             .task(Task.item(GTOMaterials.PolyurethaneResin.getBucket()).optional(), Task.checkmark())
-            .dependsOn(WELCOME_TO_THE_DRAMA_PRESSURE_STAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_DRAMA_PRESSURE_STAGE));
 
     public static final Quest SILICON_NITRIDE_CERAMIC_FLAKE = CHAPTER.quest("silicon_nitride_ceramic_flake", q -> q
             .at(27.5, -5.5)
@@ -146,10 +145,12 @@ public final class LuvChapter {
 
     public static final Quest DRAWING_TOWER = CHAPTER.quest("drawing_tower", q -> q
             .at(5.25, 4.5)
-            .desc(d -> d.line("我强烈推荐你一上来就建造最高层的拉丝塔，它能极大加速拉丝速度"))
+            .desc(d -> d
+                    .line("我强烈推荐你一上来就建造{最高层}的拉丝塔，它能极大加速拉丝速度", YELLOW)
+                    .line()
+                    .line("以及至少用上[item]，否则你会看到你见过{最长}的配方时间。", item(GTBlocks.COIL_NAQUADAH), DARK_RED))
             .task(Task.item(MultiBlockG.DRAWING_TOWER))
-            .dependsOn(WELCOME_TO_THE_DRAMA_PRESSURE_STAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_DRAMA_PRESSURE_STAGE));
 
     public static final Quest SIMPLE_FIBER_OPTIC_ROUGH = CHAPTER.quest("simple_fiber_optic_rough", q -> q
             .at(7.5, 4.5)
@@ -171,7 +172,9 @@ public final class LuvChapter {
             .desc(d -> d
                     .line("装配线上直接放一个数据访问仓显然不能满足这么多配方的需要，因此我们提供了{数据库}...", GOLD)
                     .line()
-                    .line("数据库可以放很多{数据访问仓}，并通过{光学数据仓}给装配线提供数据！", GOLD, GOLD))
+                    .line("数据库可以放很多{数据访问仓}，并通过{光学数据仓}给装配线提供数据！", GOLD, GOLD)
+                    .line()
+                    .line("{你有预感这家伙很快就要下岗了}", DARK_GRAY.italic()))
             .task(Task.item(GTResearchMachines.DATA_BANK))
             .dependsOn(NORMAL_OPTICAL_PIPE, EvChapter.DATA_ORB, INDIUM_TIN_BARIUM_TITANIUM_CUPRATE_INGOT)
             .mainNode());
@@ -184,8 +187,7 @@ public final class LuvChapter {
                     .line()
                     .line("后续还有其无线版本"))
             .task(Task.item(GTResearchMachines.DATA_HATCH_TRANSMITTER), Task.item(GTResearchMachines.DATA_HATCH_RECEIVER))
-            .dependsOn(NORMAL_OPTICAL_PIPE, DATA_BANK)
-            .hideDependentLines());
+            .dependsOn(NORMAL_OPTICAL_PIPE, DATA_BANK));
 
     public static final Quest FALL_KING_INGOT = CHAPTER.quest("fall_king_ingot", q -> q
             .at(8, -2)
@@ -212,12 +214,14 @@ public final class LuvChapter {
     public static final Quest NAQUADAH_ALLOY_INGOT = CHAPTER.quest("naquadah_alloy_ingot", q -> q
             .at(13.25, 0.5)
             .task(Task.item(TagPrefix.ingot, GTMaterials.NaquadahAlloy))
-            .dependsOn(TRINIUM_INGOT)
-            .hideDependencyLines());
+            .hiddenDependsOn(TRINIUM_INGOT));
 
     public static final Quest SUPERCONDUCTING_COIL = CHAPTER.quest("superconducting_coil", q -> q
             .at(9.5, 0.5)
-            .desc(d -> d.line("很贵，在你有更高的电压等级后有更加节省凯金的配方"))
+            .desc(d -> d
+                    .line("很贵，在你有更高的电压等级后有更加节省凯金的配方")
+                    .line()
+                    .line("{要记得换呀}", DARK_GRAY.italic()))
             .task(Task.item(GTBlocks.SUPERCONDUCTING_COIL))
             .dependsOn(TRINIUM_INGOT, INDIUM_TIN_BARIUM_TITANIUM_CUPRATE_INGOT));
 
@@ -273,9 +277,8 @@ public final class LuvChapter {
                     .line()
                     .line("{温馨小提示：你可以通过标记输出仓的过滤来保证只有一个仓会输出流体！}", GRAY.italic()))
             .task(Task.item(GTMultiMachines.FUSION_REACTOR[GTValues.LuV]))
-            .dependsOn(UHPIC_CHIP, FUSION_CASING, LUV_ENERGY_INPUT_HATCH)
-            .hideDependencyLines(false)
-            .mainNode());
+            .mainNode()
+            .dependsOn(FUSION_CASING, UHPIC_CHIP, LUV_ENERGY_INPUT_HATCH));
 
     public static final Quest EUROPIUM_INGOT = CHAPTER.quest("europium_ingot", q -> q
             .at(14, -3.5)
@@ -335,7 +338,7 @@ public final class LuvChapter {
             .icon(GTResearchMachines.HIGH_PERFORMANCE_COMPUTING_ARRAY)
             .subtitle("内置八张RTX {4090} 5090", STRIKE)
             .desc(d -> d
-                    .line("研究站需要{算力供应}，因此你需要一个能够产生算力的{计算机}", YELLOW, GOLD)
+                    .line("用{高性能计算阵列}为数据中心提供算力。", GOLD)
                     .line()
                     .line("你需要替换空组件为{计算组件}和{冷却组件}才能让计算机开始工作", GOLD, GOLD)
                     .line()
@@ -346,23 +349,20 @@ public final class LuvChapter {
             .reward(Reward.item(GTMaterials.PCBCoolant.getBucket()))
             .dependsOn(URANIUM_RHODIUM_DINAQUADIDE_INGOT, NORMAL_OPTICAL_PIPE));
 
-    public static final Quest RESEARCH_STATION = CHAPTER.quest("research_station", q -> q
+    // 沿用原任务 ID，保留已完成的数据中心任务。
+    public static final Quest DATA_CENTER = CHAPTER.quest("research_station", q -> q
             .at(15.5, 2.5)
-            .icon(GTResearchMachines.RESEARCH_STATION)
+            .icon(ExResearchMachines.DATA_CENTER)
             .subtitle("比学校机房更耐用")
             .desc(d -> d
-                    .line("仅仅使用{扫描仪}已经不足以完成{更高级物品}的研究", GOLD, YELLOW)
+                    .line("高级{科技节点}需要算力。在数据中心选择节点即可开始研究。", AQUA)
                     .line()
-                    .line("因此你需要一个{多方块研究站}！", GOLD)
+                    .line("数据中心也可以导出和分发已解锁的配方数据。")
                     .line()
-                    .line("把待研究物品放入{物品支架}即可开始研究", GOLD)
-                    .line()
-                    .line("你需要注意研究所需{电压}和{算力}！", YELLOW, YELLOW)
-                    .line()
-                    .line("{如果不成型看看支架的方向}", GRAY.italic()))
-            .task(Task.item(GTResearchMachines.RESEARCH_STATION), Task.item(GTResearchMachines.OBJECT_HOLDER))
+                    .line("{不消耗白糖}", DARK_GRAY.italic()))
             .dependsOn(HIGH_PERFORMANCE_COMPUTATION_ARRAY, DATA_BANK, URANIUM_RHODIUM_DINAQUADIDE_INGOT, ZpmChapter.WELCOME_TO_THE_ZERO_PRESSURE_PHASE)
-            .mainNode());
+            .mainNode()
+            .task(Task.item(ExResearchMachines.DATA_CENTER)));
 
     public static final Quest COMPUTATIONAL_DATA_HATCH = CHAPTER.quest("computational_data_hatch", q -> q
             .at(17, 3.5)
@@ -372,8 +372,8 @@ public final class LuvChapter {
                     .line()
                     .line("后续还有其无线版本"))
             .task(Task.item(GTResearchMachines.COMPUTATION_HATCH_TRANSMITTER), Task.item(GTResearchMachines.COMPUTATION_HATCH_RECEIVER))
-            .dependsOn(OPTICAL_DATA_HATCH, HIGH_PERFORMANCE_COMPUTATION_ARRAY, RESEARCH_STATION)
-            .hideDependentLines());
+            .dependsOn(HIGH_PERFORMANCE_COMPUTATION_ARRAY, DATA_CENTER)
+            .hiddenDependsOn(OPTICAL_DATA_HATCH));
 
     public static final Quest CRYSTAL_CPU = CHAPTER.quest("crystal_cpu", q -> q
             .at(18.5, -3.5)
@@ -413,7 +413,7 @@ public final class LuvChapter {
             .subtitle("第一个UV级电路")
             .desc(d -> d.line("晶体系列是你至今最便宜的电路之一"))
             .task(Task.item(GTItems.CRYSTAL_MAINFRAME_UV))
-            .dependsOn(CRYSTAL_PROCESSOR_SUPERCOMPUTER, RESEARCH_STATION)
+            .dependsOn(CRYSTAL_PROCESSOR_SUPERCOMPUTER, DATA_CENTER)
             .mainNode());
 
     public static final Quest LARGE_CRYSTALLIZATION_CHAMBER = CHAPTER.quest("large_crystallization_chamber", q -> q
@@ -431,8 +431,7 @@ public final class LuvChapter {
             .at(2.5, -5)
             .subtitle("全频域覆盖")
             .task(Task.item(GTOItems.IV_DRONE))
-            .dependsOn(NAQUADAH_INGOT)
-            .hideDependentLines());
+            .dependsOn(NAQUADAH_INGOT));
 
     public static final Quest SUPERCRITICAL_MEGA_STEAM_TURBINE = CHAPTER.quest("supercritical_mega_steam_turbine", q -> q
             .at(19, 1)
@@ -574,7 +573,7 @@ public final class LuvChapter {
     public static final Quest ADVANCED_DATA_ACCESS_HATCH = CHAPTER.quest("advanced_data_access_hatch", q -> q
             .at(16.5, 1.5)
             .task(Task.item(GTResearchMachines.ADVANCED_DATA_ACCESS_HATCH))
-            .dependsOn(RESEARCH_STATION));
+            .dependsOn(DATA_CENTER));
 
     public static final Quest LARGE_CRACKER = CHAPTER.quest("large_cracker", q -> q
             .at(19, 4)
@@ -590,7 +589,7 @@ public final class LuvChapter {
     public static final Quest VIRTUAL_COIN_MINER = CHAPTER.quest("virtual_coin_miner", q -> q
             .at(14.5, 1.5)
             .task(Task.item(MultiBlockI.VIRTUAL_COIN_MINER))
-            .dependsOn(RESEARCH_STATION)
+            .dependsOn(DATA_CENTER)
             .optional());
 
     public static final Quest CALL_FOR_DESIGNS = CHAPTER.quest("call_for_designs", q -> q
@@ -604,7 +603,16 @@ public final class LuvChapter {
                     .line("如采纳，我们将会把您一并加入co-author"))
             .task(Task.checkmark()));
 
-    public static final QuestLink ME_WILDCARD_PATTERN_BUFFER_COPY_1 = CHAPTER.copy(UtilChapter.ME_WILDCARD_PATTERN_BUFFER, 25.5, 0.5);
+    public static final QuestLink ME_WILDCARD_PATTERN_BUFFER_COPY_1_COPY_1 = CHAPTER.copy(AeChapter.ME_WILDCARD_PATTERN_BUFFER_COPY_1, 25.5, 0.5);
+
+    public static final Quest DATA_CENTER_AGGREGATION_TERMINAL = CHAPTER.quest("data_center_aggregation_terminal", q -> q
+            .at(14.5, 3.5)
+            .desc(d -> d
+                    .line("我想你应该还不急着部署一大堆数据中心同时推科技")
+                    .line()
+                    .line("。。。万一你想呢"))
+            .task(Task.item(GTOItems.DATA_CENTER_AGGREGATION_TERMINAL))
+            .dependsOn(DATA_CENTER));
 
     static {
         CHAPTER.decorate(d -> d
@@ -619,7 +627,6 @@ public final class LuvChapter {
                 .link(QuestLink.of(ZpmChapter.ASTATINE_DUST, 23.5, -3.5))
                 .link(QuestLink.of(Magic2Chapter.ELVEN_TRADE, 18.5, -5))
                 .link(QuestLink.of(IvChapter.FISSION_REACTOR, 7, -2.5))
-                .link(QuestLink.of(AeChapter.ME_MUFFLER_HATCH, 3.5, 5.5))
-                .line(HPCA_ADVANCED_COMPUTATION_COMPONENT, ME_WILDCARD_PATTERN_BUFFER_COPY_1));
+                .link(QuestLink.of(AeChapter.ME_MUFFLER_HATCH, 3.5, 5.5)));
     }
 }

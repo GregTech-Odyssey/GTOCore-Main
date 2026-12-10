@@ -488,6 +488,7 @@ public final class ExResearchMachines {
             .recipeTypes(DATA_TESTING_RECIPES)
             .block(GTBlocks.HIGH_POWER_CASING)
             .tips(GTOMachineTooltipsA.DataFormTestingPlantMachineTooltips)
+            .noTwist()
             .structure(definition -> Structure
                     .root(Piece.start(LEFT, UP, FRONT)
                             .aisle("           ", "    EEE    ", "    EGE    ", "    EEE    ", "           ")
@@ -527,6 +528,7 @@ public final class ExResearchMachines {
             .block(GTOBlocks.STABLE_BASE_CASING)
             .tips(GTOMachineTooltipsA.ThermodynamicAnalysisPlatformMachineTooltips)
             .nonYAxisRotation()
+            .noTwist()
             .structure(definition -> Structure
                     .root(MultiBlockFileReader.piece("thermodynamic_analysis_platform").build())
                     .symbols(Symbols.create()
@@ -562,6 +564,7 @@ public final class ExResearchMachines {
             .recipeTypes(BEAM_GUIDED_COMPUTATION_TESTING_RECIPES)
             .tips(GTOMachineTooltipsA.LaserComputationTestingPlatformMachineTooltips)
             .nonYAxisRotation()
+            .noTwist()
             .block(GCYMBlocks.CASING_LASER_SAFE_ENGRAVING)
             .structure(definition -> Structure
                     .root(MultiBlockFileReader.piece("laser_computation_testing_platform").build())

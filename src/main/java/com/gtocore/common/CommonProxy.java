@@ -32,6 +32,7 @@ import com.gtocore.eio_travel.implementations.AnchorTravelTarget;
 import com.gtocore.eio_travel.implementations.PatternTravelTarget;
 import com.gtocore.integration.Mods;
 import com.gtocore.integration.ae.PatternContentAccessTerminalMenu;
+import com.gtocore.integration.ae.SolarStormHandler;
 import com.gtocore.integration.ae.hooks.IPushResultsHandler;
 import com.gtocore.integration.ae.wtlib.WFTMenu;
 import com.gtocore.integration.ae.wtlib.WRTMenu;
@@ -51,6 +52,7 @@ import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
 import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.IItem;
+import com.gtolib.api.item.terminal.UnifiedTerminal;
 import com.gtolib.api.machine.trait.MEStorageCapacityPanel;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.attribute.PlayerAttributes;
@@ -73,10 +75,8 @@ import com.gregtechceu.gtceu.uipro.window.MachineWindow;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -90,22 +90,17 @@ import appeng.api.features.GridLinkables;
 import appeng.api.networking.pathing.ChannelMode;
 import appeng.api.stacks.*;
 import appeng.core.AEConfig;
-import appeng.hotkeys.HotkeyActions;
 import appeng.items.tools.powered.WirelessTerminalItem;
 
 import com.gto.datasynclib.DataSyncCodec;
 
-import de.mari_023.ae2wtlib.AE2wtlib;
-import de.mari_023.ae2wtlib.TextConstants;
-import de.mari_023.ae2wtlib.hotkeys.Ae2WTLibLocatingService;
 import de.mari_023.ae2wtlib.terminal.IUniversalWirelessTerminalItem;
 import de.mari_023.ae2wtlib.wut.WTDefinition;
+import de.mari_023.ae2wtlib.wut.WUTHandler;
 import earth.terrarium.adastra.api.events.AdAstraEvents;
 import org.embeddedt.modernfix.spark.SparkLaunchProfiler;
 
 import static com.gtolib.api.registries.GTORegistration.GTO;
-import static de.mari_023.ae2wtlib.wut.WUTHandler.terminalNames;
-import static de.mari_023.ae2wtlib.wut.WUTHandler.wirelessTerminals;
 
 public class CommonProxy {
 
@@ -139,6 +134,7 @@ public class CommonProxy {
         GTOCreativeModeTabs.init();
         GTOEntityTypes.init();
         IPushResultsHandler.init();
+        SolarStormHandler.init();
         TechTreeCommands.init();
         TechTreeBrowser.init();
         GameLeaderboardBrowser.init();
@@ -149,6 +145,7 @@ public class CommonProxy {
         MonitorHudEditorFactory.init();
         RecipeEditorUIFactory.init();
         TesseractTargetMarker.init();
+        UnifiedTerminal.init();
         DroneServer.init();
         TravelEvents.init();
         BugReportServer.init();
@@ -160,9 +157,6 @@ public class CommonProxy {
 
     private static void modConstruct(FMLConstructModEvent event) {
         Datagen.init();
-        event.enqueueWork(() -> HotkeyActions.register(new Ae2WTLibLocatingService(Wireless.ID), Wireless.ID + "_locating_service"));
-        event.enqueueWork(() -> HotkeyActions.register(new Ae2WTLibLocatingService(WFTMenu.ID), WFTMenu.ID + "_locating_service"));
-        event.enqueueWork(() -> HotkeyActions.register(new Ae2WTLibLocatingService(WRTMenu.ID), WRTMenu.ID + "_locating_service"));
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {
@@ -226,16 +220,9 @@ public class CommonProxy {
 
     private static void initWTFor(ItemLike item, String id, WTDefinition.WTMenuHostFactory hostFactory, MenuType<?> menuType, String translationKey) {
         GridLinkables.register(item, WirelessTerminalItem.LINKABLE_HANDLER);
-        ItemStack wut = new ItemStack(AE2wtlib.UNIVERSAL_TERMINAL);
-        CompoundTag tag = new CompoundTag();
-        tag.putBoolean(id, true);
-        wut.setTag(tag);
         IUniversalWirelessTerminalItem wirelessTerminalItem = (IUniversalWirelessTerminalItem) item.asItem();
-        wirelessTerminals.put(id, new WTDefinition(
-                wirelessTerminalItem::tryOpen, hostFactory, menuType, wirelessTerminalItem, wut,
-                TextConstants.formatTerminalName(translationKey)));
-        terminalNames.add(id);
-        de.mari_023.ae2wtlib.wut.WUTHandler.registerHotkey(id, id + "_locating_service");
+        WUTHandler.addTerminal(id, wirelessTerminalItem::tryOpen, hostFactory, menuType, wirelessTerminalItem,
+                id + "_locating_service", translationKey);
     }
 
     private static void initMenu(RegisterEvent event) {

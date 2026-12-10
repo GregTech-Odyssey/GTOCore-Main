@@ -248,6 +248,16 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         this.shareTank = createShareTank();
         this.circuitInventorySimulated = CircuitHandler.create(this);
         this.internalRecipeHandler = new InternalSlotRecipeHandler(this, getInternalInventory());
+        this.shareInventory.addChangedListener(this::onSharedStorageChanged);
+        this.shareTank.addChangedListener(this::onSharedStorageChanged);
+    }
+
+    protected void onSharedStorageChanged() {
+        markVirtualInputsStale();
+    }
+
+    protected void onSlotSharedStorageChanged(int index) {
+        markVirtualInputStale(index);
     }
 
     private void setPriority(int priority) {
@@ -480,12 +490,28 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
     @Override
     public IPatternDetails convertPattern(IPatternDetails pattern, int index) {
         var slot = getInternalInventory()[index];
+        boolean slotWasLocked = slot.isLock();
+        if (slotWasLocked) slot.setLock(false);
         return MEPatternVirtualInputHelper.convertPattern(pattern, this::getGrid, this::getActionSource,
-                slot.circuitInventory, slot.shareInventory.storage, slot.shareTank.storage, null,
-                slot.virtualInputAvailability, () -> {
+                slot.circuitInventory, slot.shareInventory.storage, slot.shareTank.storage,
+                shareInventory.storage, shareTank.storage, null,
+                slot.virtualInputAvailability, true, slotWasLocked, () -> {
                     slot.setLock(true);
                     return true;
                 });
+    }
+
+    protected IPatternDetails convertWildcardPattern(IPatternDetails pattern, int index, boolean slotWasLocked, java.util.function.BooleanSupplier lockOnce) {
+        var slot = getInternalInventory()[index];
+        return MEPatternVirtualInputHelper.convertPattern(pattern, this::getGrid, this::getActionSource,
+                slot.circuitInventory, slot.shareInventory.storage, slot.shareTank.storage,
+                shareInventory.storage, shareTank.storage, null,
+                slot.virtualInputAvailability, false, slotWasLocked, lockOnce);
+    }
+
+    @Override
+    MEVirtualInputAvailability virtualInputAvailability(int index) {
+        return getInternalInventory()[index].virtualInputAvailability;
     }
 
     @Override
@@ -519,12 +545,13 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         if (recipe == null) stack.getOrCreateTag().remove("recipe");
         else stack.getOrCreateTag().putString("recipe", recipe.id.toString());
         getInternalInventory()[slot].setRecipe(recipe);
-        // 改样板物品的 NBT 不会触发物品栏回调，要自己标记存盘
+        // 改样板物品的 NBT 不会触发物品栏回调，要标记同步和存盘
+        getPatternInventory().onContentsChanged(slot);
         onChanged();
     }
 
     @Override
-    protected boolean supportsSlotConfig() {
+    public boolean supportsSlotConfig() {
         return true;
     }
 
@@ -554,7 +581,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
 
         var circuitStorage = slot.circuitInventory.storage;
         MEPatternPartUI.section(column, CIRCUIT_SPECIAL).addChild(MEPatternPartUI.circuitRow(
-                MEPatternPartUI.missingVirtualInputOverlay(MEPatternPartUI.readOnlyCircuitSlot(circuitStorage), slot::isMissingVirtualCircuit),
+                MEPatternPartUI.readOnlyCircuitSlot(circuitStorage),
                 () -> MEPatternPartUI.circuitOf(circuitStorage),
                 circuit -> MEPatternPartUI.setCircuit(circuitStorage, circuit)));
 
@@ -785,6 +812,11 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             this.circuitInventory = CircuitHandler.create(machine);
             this.inputSink = new InputSink(this);
             this.lockableInventory = new MEVirtualInputState.LockableItems(new MenuItemAdapter(shareInventory.storage));
+            Runnable onSlotShareChanged = () -> {
+                if (!lock) machine.onSlotSharedStorageChanged(index);
+            };
+            this.shareInventory.addChangedListener(onSlotShareChanged);
+            this.shareTank.addChangedListener(onSlotShareChanged);
             itemInventory.setOnChanged(this::onInventoryChanged);
             fluidInventory.setOnChanged(this::onInventoryChanged);
         }
@@ -829,10 +861,6 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
 
         public boolean isMissingVirtualFluidSlot(int slot) {
             return virtualInputAvailability.isFluidMissing(slot);
-        }
-
-        public boolean isMissingVirtualCircuit() {
-            return virtualInputAvailability.isCircuitMissing();
         }
 
         public void setRecipe(@Nullable GTRecipeDefinition recipe) {
@@ -1009,6 +1037,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         public void pushInput(AEKey key, long amount) {
             if (amount < 1) return;
             if (key instanceof AEItemKey itemKey) {
+                if (MEPatternVirtualInputHelper.isVirtualProvider(itemKey)) return;
                 slot.itemInventory.insert(itemKey, amount, false);
             } else if (key instanceof AEFluidKey fluidKey) {
                 slot.fluidInventory.insert(fluidKey, amount, false);

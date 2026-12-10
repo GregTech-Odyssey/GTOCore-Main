@@ -81,6 +81,9 @@ public final class VirtualIngredientProviderMachine extends MetaMachine implemen
     private static final Component PRIORITY = Component.translatable("gui.ae2.Priority");
     private static final Component PRIORITY_EXTRACTION_HINT = Component.translatable("gui.ae2.PriorityExtractionHint");
     private static final Component PRIORITY_INSERTION_HINT = Component.translatable("gui.ae2.PriorityInsertionHint");
+    public static final int SUPPLY_SHIFT = 32;
+    public static final long SUPPLY_SCALE = 1L << SUPPLY_SHIFT;
+    private static final long MAX_REAL_SUPPLY = Long.MAX_VALUE >>> SUPPLY_SHIFT;
     private static final Item VIRTUAL_ITEM_PROVIDER = CustomItems.VIRTUAL_ITEM_PROVIDER.asItem();
     private static final Item VIRTUAL_FLUID_PROVIDER = CustomItems.VIRTUAL_FLUID_PROVIDER.asItem();
     private static final AEItemKey EMPTY_ITEM_PROVIDER = createEmptyProvider(VIRTUAL_ITEM_PROVIDER);
@@ -127,18 +130,21 @@ public final class VirtualIngredientProviderMachine extends MetaMachine implemen
             var key = items.keyAt(i);
             if (key == null) continue;
             configured++;
-            int count = Keys.saturatedInt(items.amountAt(i));
+            long count = items.amountAt(i);
             Item item = key.getItem();
             ItemStack stack;
+            long realAmount;
             if (item == VIRTUAL_ITEM_PROVIDER || item == VIRTUAL_FLUID_PROVIDER) {
                 if (!hasValidContent(key.getReadOnlyStack())) continue;
                 stack = key.toStack(1);
+                realAmount = item == VIRTUAL_FLUID_PROVIDER ? count * 1000L : count;
             } else {
                 stack = VirtualItemProviderBehavior.setVirtualItem(new ItemStack(VIRTUAL_ITEM_PROVIDER), key.getReadOnlyStack());
                 stack = stack.copyWithCount(1);
+                realAmount = count;
             }
             VirtualProviderData.setLocked(stack, true);
-            storage.getStoredMap().insert(AEItemKey.of(stack), scaleSupply(count));
+            storage.getStoredMap().insert(AEItemKey.of(stack), scaleSupply(realAmount));
         }
         var fluids = fluidInventory.storage;
         for (int i = 0; i < fluids.size(); i++) {
@@ -148,14 +154,25 @@ public final class VirtualIngredientProviderMachine extends MetaMachine implemen
             ItemStack provider = VirtualFluidProviderBehavior.setVirtualFluid(
                     new ItemStack(VIRTUAL_FLUID_PROVIDER), key.getReadOnlyStack());
             VirtualProviderData.setLocked(provider, true);
-            storage.getStoredMap().insert(AEItemKey.of(provider), scaleSupply(Keys.saturatedInt(fluids.amountAt(i))));
+            storage.getStoredMap().insert(AEItemKey.of(provider), scaleSupply(fluids.amountAt(i)));
         }
         configuredSlotCount = configured;
     }
 
-    private static long scaleSupply(int amount) {
-        return amount > Long.MAX_VALUE / IParallelMachine.MAX_PARALLEL ? Long.MAX_VALUE :
-                IParallelMachine.MAX_PARALLEL * amount;
+    public static long scaleSupply(long realAmount) {
+        if (realAmount <= 0) return 0;
+        return realAmount >= MAX_REAL_SUPPLY ? Long.MAX_VALUE : realAmount << SUPPLY_SHIFT;
+    }
+
+    public static long realSupply(AEItemKey providerKey, long aeAmount) {
+        if (aeAmount <= 0) return 0;
+        if (aeAmount == Long.MAX_VALUE) return Long.MAX_VALUE;
+        long fromProviders = aeAmount >>> SUPPLY_SHIFT;
+        long directItems = aeAmount & (SUPPLY_SCALE - 1);
+        if (directItems > 0 && providerKey.getItem() == VIRTUAL_FLUID_PROVIDER) {
+            directItems = directItems > Long.MAX_VALUE / 1000L ? Long.MAX_VALUE : directItems * 1000L;
+        }
+        return fromProviders > Long.MAX_VALUE - directItems ? Long.MAX_VALUE : fromProviders + directItems;
     }
 
     @Override
@@ -366,9 +383,9 @@ public final class VirtualIngredientProviderMachine extends MetaMachine implemen
 
     @Override
     public long extract(AEKey what, long amount, Actionable mode, IActionSource source) {
-        if (amount > 0 && what instanceof AEItemKey itemKey && isVirtualProvider(itemKey) &&
-                storage.getStoredMap().contains(itemKey)) {
-            return amount;
+        if (amount > 0 && what instanceof AEItemKey itemKey && isVirtualProvider(itemKey)) {
+            long stored = storage.getStoredMap().getLong(itemKey);
+            if (stored > 0) return Math.min(amount, stored);
         }
         return 0;
     }
