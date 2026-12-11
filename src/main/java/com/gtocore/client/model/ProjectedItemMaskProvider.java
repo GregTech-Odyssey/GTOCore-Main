@@ -70,6 +70,15 @@ public final class ProjectedItemMaskProvider implements ShaderItemMaskProvider {
         }
     }
 
+    public static void release() {
+        if (maskTarget != null) {
+            var old = maskTarget;
+            maskTarget = null;
+            RenderSystem.recordRenderCall(old::destroyBuffers);
+        }
+        captureBufferSource = null;
+    }
+
     private static void ensureResources(int width, int height) {
         if (maskTarget != null && maskTarget.width == width && maskTarget.height == height && captureBufferSource != null) {
             return;

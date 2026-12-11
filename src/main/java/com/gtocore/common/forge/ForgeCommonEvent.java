@@ -416,10 +416,12 @@ public final class ForgeCommonEvent {
 
     public static void onServerStoppedEvent(ServerStoppedEvent event) {
         TechTreeSavedData.INSTANCE = new TechTreeSavedData();
+        TeamResearchSavedData.INSTANCE = new TeamResearchSavedData();
         DysonSphereSavaedData.INSTANCE = new DysonSphereSavaedData();
         RecipeRunLimitSavaedData.INSTANCE = new RecipeRunLimitSavaedData();
         VoidWorldTimeSavedData.INSTANCE = new VoidWorldTimeSavedData();
         VirtualCoinSavedData.INSTANCE = new VirtualCoinSavedData();
+        com.gtocore.common.website.BugReportServer.clearCooldowns();
         if (Mods.FTBQUESTS.isLoaded()) {
             AdditionalTeamData.instance = new AdditionalTeamData();
         }

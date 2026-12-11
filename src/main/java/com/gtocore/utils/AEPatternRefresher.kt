@@ -76,10 +76,12 @@ object AEPatternRefresher {
         // Dispatchers.Default 用于处理 delay 等待，不占用主线程
         @OptIn(DelicateCoroutinesApi::class)
         GlobalScope.launch(Dispatchers.Default) {
-            refreshTasks.chunked(TASK_CHUNK_SIZE).forEach { chunk ->
+            for (chunk in refreshTasks.chunked(TASK_CHUNK_SIZE)) {
+                if (!server.isRunning) return@launch
 
                 // 4. [主线程] 调度执行实际的更新逻辑
                 server.execute {
+                    if (!server.isRunning) return@execute
                     chunk.forEach { task ->
                         try {
                             task.run()
