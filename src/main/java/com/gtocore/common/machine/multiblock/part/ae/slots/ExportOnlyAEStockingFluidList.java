@@ -34,7 +34,6 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
             if (stock == null) continue;
             if (map == null) {
                 map = grid.getStorageService().getCachedInventory().getMap();
-                if (map.isEmpty()) return false;
             }
             if (((ExportOnlyAEStockingFluidSlot) i).refresh(map, stock.amount(), stock.what(), time)) {
                 changed = true;
@@ -98,7 +97,8 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
         }
 
         private boolean refresh(AEKeyLongMap<AEKey> map, long amount, AEKey request, int time) {
-            if (refreshTime != time) {
+            // An empty network invalidates the slot even if it was refreshed this tick.
+            if (refreshTime != time || map.isEmpty()) {
                 refreshTime = time;
                 var storage = Math.min(map.getAmount(request), getCapacity());
                 if (storage > 0) {
