@@ -859,7 +859,6 @@ public final class SteamChapter {
                     .line("{专家模式下低压机器还有额外50%的耗能惩罚}", RED))
             .task(Task.checkmark())
             .reward(Reward.item(GTOTagPrefix.COIN, GTMaterials.Copper, 1))
-            .hiddenDependsOn(SteamChapter.BRONZE_BRICK_CASING)
             .optional()
             .dependsOn(SteamChapter.LP_STEAM_SOLID_BOILER));
 
@@ -984,12 +983,16 @@ public final class SteamChapter {
                     .line("{右击}或{[U]}键主方块查看多方块结构", YELLOW.italic(), YELLOW)
                     .line()
                     .line("用{任意流体管道}来运输流体，但是注意{木制管道}不能运输{蒸汽}", GOLD, GOLD, GOLD)
+                    .line()
+                    .line("{↘翻页↘}", AQUA)
                     .page()
-                    .line("将原始水泵放置在不同的群系内会获得不同的产出速率，这里提供部分数据：")
+                    .line("原始水泵在不同群系内会获得不同的产出速率，这里提供{部分数据}：", GOLD)
                     .line()
                     .line("海洋/河流群系：1000mb/s")
                     .line("沼泽：800mb/s")
-                    .line("平原/森林：250mb/s"))
+                    .line("平原/森林：250mb/s")
+                    .line()
+                    .line("同时，{每升级一级输出仓产出速率会翻倍}，最高LV输出仓", GOLD))
             .task(
                     Task.item(GTMultiMachines.PRIMITIVE_PUMP),
                     Task.item(GTMachines.PUMP_HATCH),
@@ -1025,7 +1028,8 @@ public final class SteamChapter {
                     .line("{温馨提示：}基本所有的锅炉{在温度达到水的沸点且干烧}的情况下通入{水}都会{爆炸}", GOLD, YELLOW, AQUA, DARK_RED))
             .task(Task.checkmark().title("蒸汽自动化"))
             .reward(Reward.item(GTMaterials.Steam.getBucket()))
-            .dependsOn(SEMI_AUTOMATION));
+            .dependsOn(SEMI_AUTOMATION)
+            .mainNode());
 
     public static final Quest ALTERNATIVE_PATH = CHAPTER.quest("alternative_path", q -> q
             .at(1, -1.5)
@@ -1180,7 +1184,6 @@ public final class SteamChapter {
                     .line("- 能够主动抽取机器/容器中的物品/流体，用扳手控制管道方向的同时也将激活管道的主动抽取功能"))
             .task(Task.checkmark())
             .reward(Reward.item(GTOBlocks.STEAM_PIPES[GTValues.ULV], 8))
-            .hiddenDependsOn(BRONZE_BRICK_CASING)
             .optional()
             .dependsOn(LP_STEAM_SOLID_BOILER));
 
@@ -1204,13 +1207,20 @@ public final class SteamChapter {
             .desc(d -> d
                     .line("一座可以快速烧结[item]和[item]的砖窑。", item(GTBlocks.CASING_COKE_BRICKS), item(GTBlocks.CASING_PRIMITIVE_BRICKS))
                     .line()
-                    .line("{专家}们需要这个。", DARK_RED)
+                    .line("{专家}们很需要这个。", DARK_RED)
                     .line()
                     .line("{和现实一样，用完拆了还能回收}", DARK_GRAY.italic()))
             .nodeScale(1.25)
             .task(Task.item(MultiBlockH.BRICK_KILN))
-            .hiddenDependsOn(IT_SEEMS_LIKE_A_SOMEWHAT_TROUBLESOME, PREPARING_GLASS_STEP_THREE)
-            .onlyVisibleOn(QuestTierSet.EXPERT));
+            .hiddenDependsOn(IT_SEEMS_LIKE_A_SOMEWHAT_TROUBLESOME));
+
+    public static final Quest HEAT_INSULATION_HELMET = CHAPTER.quest("heat_insulation_helmet", q -> q
+            .at(-8, 6)
+            .subtitle("别喷了别喷了")
+            .desc(d -> d
+                    .line("使你免受[item]和{蒸汽排气}伤害", item(GTOItems.HOT_IRON_INGOT), GOLD))
+            .task(Task.anyOf(1, GTOItems.HEAT_INSULATION_HELMET, GTOItems.HEAT_INSULATION_CHESTPLATE, GTOItems.HEAT_INSULATION_LEGGINGS, GTOItems.HEAT_INSULATION_BOOTS))
+            .dependsOn(LP_STEAM_SOLID_BOILER));
 
     static {
         CHAPTER.decorate(d -> d

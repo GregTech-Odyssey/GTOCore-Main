@@ -22,8 +22,10 @@ import com.gtolib.api.player.OrganTier;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestLink;
+import com.gtolib.api.quest.QuestShape;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
+import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
@@ -38,6 +40,7 @@ import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
 
 import appeng.core.definitions.AEItems;
@@ -966,22 +969,26 @@ public final class TipsChapter {
             .optional().invisible());
 
     public static final Quest IRON_FARM = CHAPTER.quest("iron_farm", q -> q
-            .at(-2.25, 4.5)
+            .at(3.75, 8)
+            .shape(QuestShape.RSQUARE)
             .nodeScale(1)
-            .desc(d -> d.line("除了铁傀儡农场，Easy Villagers还有很多好东西来帮助你度过前期，如刷取村民和自动交易等"))
+            .desc(d -> d
+                    .line("除了铁傀儡农场，简易村民还有很多好东西来帮助你度过前期")
+                    .line()
+                    .line("比如[item]、[item]、[item]和[item]", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("easy_villagers", "farmer"))), item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("easy_villagers", "breeder"))), item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("easy_villagers", "incubator"))), item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("easy_villagers", "auto_trader")))))
             .task(Task.item(ModItems.IRON_FARM.get()))
             .reward(Reward.item(ModItems.FARMER.get()), Reward.item(ModItems.TRADER.get()))
             .hiddenDependsOn(SteamChapter.PREPARING_GLASS_STEP_THREE));
 
     public static final Quest BELT = CHAPTER.quest("belt", q -> q
-            .at(-0.75, 4.5)
+            .at(-2.25, 4.5)
             .nodeScale(1)
             .desc(d -> d
                     .line("各种各样的工具塞满了你的物品栏？你可以将它们都放在皮带里")
                     .line()
                     .line("{工具皮带}与{皮带袋}在铁砧上合成可增加皮带的槽位", GOLD, GOLD)
                     .line()
-                    .line("维护消声仓时会自动调用皮带中的工具"))
+                    .line("{维护消声仓时会自动调用皮带中的工具}", AQUA))
             .task(Task.item(QuestExternalRefs.ToolBeltItems.BELT))
             .reward(Reward.item(QuestExternalRefs.ToolBeltItems.POUCH))
             .dependsOn(StoneageChapter.A_FULL_ARSENAL));
@@ -991,17 +998,18 @@ public final class TipsChapter {
             .nodeScale(1)
             .icon(GTItems.ITEM_MAGNET_LV)
             .desc(d -> d.line("吸附掉落物"))
-            .task(Task.item(GTItems.ITEM_MAGNET_LV), Task.item(QuestExternalRefs.SophisticatedBackpacksItems.MAGNET_UPGRADE))
+            .task(Task.item(GTItems.ITEM_MAGNET_LV), Task.item(QuestExternalRefs.SophisticatedBackpacksItems.MAGNET_UPGRADE).optional())
             .dependsOn(LvChapter.ANY_LV));
 
     public static final Quest Q_067AC6B5 = CHAPTER.quest("q_067ac6b5", q -> q
-            .at(-5.25, 4.5)
-            .nodeScale(1)
+            .at(0, 7.5)
+            .shape(QuestShape.HEXAGON)
+            .nodeScale(1.5)
             .desc(d -> d.line("这里有一些任务没提及的小工具"))
             .task(Task.checkmark().title("有用的工具")));
 
     public static final Quest TRAVEL_STAFF = CHAPTER.quest("travel_staff", q -> q
-            .at(0.75, 4.5)
+            .at(-0.75, 4.5)
             .nodeScale(1)
             .icon(GTOItems.TRAVEL_STAFF)
             .desc(d -> d
@@ -1012,27 +1020,28 @@ public final class TipsChapter {
             .dependsOn(LvChapter.WELCOME_TO_THE_LOW_VOLTAGE_STAGE));
 
     public static final Quest TEMPLATE_MANAGER = CHAPTER.quest("template_manager", q -> q
-            .at(3.75, 4.5)
+            .at(2.25, 8)
+            .shape(QuestShape.RSQUARE)
             .nodeScale(1)
             .icon(Registration.TemplateManager_ITEM.get())
             .desc(d -> d.line("模板管理器经过魔改可以放入AE的{空白样板}，将复制小帮手复制的方块直接存为{样板}", GOLD, GOLD))
             .task(Task.item(Registration.TemplateManager_ITEM.get()), Task.item(Registration.CopyPaste_Gadget.get())));
 
     public static final Quest Q_2F1EBC6B = CHAPTER.quest("q_2f1ebc6b", q -> q
-            .at(-3.75, 6)
+            .at(-3.75, 4.5)
             .nodeScale(1)
             .desc(d -> d
                     .line("GTO中的EMI经过了大幅的性能优化和体验优化")
                     .line()
-                    .line("你可以将EMI中的物品直接拖入AE终端和EMI的搜索栏")
+                    .line("- 可以将EMI中的{物品直接拖入}AE终端和EMI的{搜索栏}", YELLOW, YELLOW)
                     .line()
-                    .line("EMI的搜索文字也可以存为书签")
+                    .line("- 可以将EMI的{搜索文字存为书签}", YELLOW)
                     .line()
-                    .line("佩戴无线终端后，EMI中尝试取出物品会等效于在无线AE终端中取出物品，将物品放入EMI等效于直接将物品放回ME网络，EMI中中键点击物品会直接打开下单页面"))
+                    .line("- 佩戴无线终端后，可以{左键EMI物品从终端中取出}、{手持物品左键EMI存入终端}、{中键EMI物品直接下单}", YELLOW, YELLOW, YELLOW))
             .task(Task.checkmark().title("EMI")));
 
     public static final Quest Q_466185D2 = CHAPTER.quest("q_466185d2", q -> q
-            .at(2.25, 6)
+            .at(3.75, 4.5)
             .nodeScale(1)
             .desc(d -> d
                     .line("应用能源（AE2）章节左上角有许多小工具，别忘了去看看！")
@@ -1045,13 +1054,17 @@ public final class TipsChapter {
             .nodeScale(1)
             .icon(GTOMachines.TRADING_STATION[GTValues.LV])
             .desc(d -> d
-                    .line("从掌上银行获取格雷会员卡")
+                    .line("从掌上银行获取格雷会员卡，小心别把钱花完了")
                     .line()
-                    .line("目前已知多人游戏有bug，且游戏货币系统不完善，暂时没什么用"))
+                    .line("目前游戏货币系统不完善，通过机器外壳解锁电压不会带来任何新商品")
+                    .line()
+                    .line("但是你可以在这里{签到}和{购买小游戏方块}来{获取铜币}", GOLD, GOLD, GOLD)
+                    .line()
+                    .line("{游戏时长每140分钟为一个周期，周期内随时可以领取当前周期的签到奖励}", DARK_GRAY.italic()))
             .task(Task.item(GTOMachines.TRADING_STATION[GTValues.LV]), Task.item(GTOItems.PALM_SIZED_BANK)));
 
     public static final Quest EXPLORERSCOMPASS = CHAPTER.quest("explorerscompass", q -> q
-            .at(-3.75, 4.5)
+            .at(-3.75, 6)
             .nodeScale(1)
             .desc(d -> d
                     .line("前期探险的好帮手")
@@ -1067,6 +1080,12 @@ public final class TipsChapter {
 
     public static final Quest VILLAGE_TRADING_STATION = CHAPTER.quest("village_trading_station", q -> q
             .at(-2.25, 8)
+            .desc(d -> d
+                    .line("更强大的[item]", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("easy_villagers", "auto_trader"))))
+                    .line()
+                    .line("通过消耗{力场发生器}和放入{世界加速器}或{集控核心}，可以{大大提升交易量}", GOLD, GOLD, GOLD, YELLOW)
+                    .line()
+                    .line("不过提升起来会有点贵..."))
             .nodeScale(1)
             .task(Task.item(GTOMachines.VILLAGE_TRADING_STATION))
             .dependsOn(HvChapter.POLYTETRAFLUOROETHYLENE_INGOT));
@@ -1084,6 +1103,18 @@ public final class TipsChapter {
             .disableToast()
             .reward(Reward.item(ExtraBotanyItems.heroMedal, 1))
             .hideUntilDepsComplete());
+
+    public static final Quest RUBBER_GLOVES = CHAPTER.quest("rubber_gloves", q -> q
+            .at(2.25, 6)
+            .task(Task.item(GTItems.FACE_MASK).optional(), Task.anyOf(1, GTOItems.HEAT_INSULATION_HELMET, GTOItems.HEAT_INSULATION_CHESTPLATE, GTOItems.HEAT_INSULATION_LEGGINGS, GTOItems.HEAT_INSULATION_BOOTS).optional(), Task.item(GTItems.RUBBER_GLOVES).optional(), Task.anyOf(1, GTItems.HAZMAT_HELMET, GTItems.HAZMAT_CHESTPLATE, GTItems.HAZMAT_LEGGINGS, GTItems.HAZMAT_BOOTS).optional(), Task.checkmark()));
+
+    public static final Quest DIMENSION_SCEPTER = CHAPTER.quest("dimension_scepter", q -> q
+            .at(0.75, 4.5)
+            .desc(d -> d
+                    .line("可以打开传送页面传送到收藏的旅行锚")
+                    .line()
+                    .line("只能收藏旅行锚，不能收藏样板供应器和样板总成"))
+            .task(Task.item(GTOItems.DIMENSION_SCEPTER)));
 
     static {
         CHAPTER.decorate(d -> d

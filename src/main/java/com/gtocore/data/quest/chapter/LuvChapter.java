@@ -12,8 +12,11 @@ import com.gtocore.common.data.machines.MultiBlockB;
 import com.gtocore.common.data.machines.MultiBlockC;
 import com.gtocore.common.data.machines.MultiBlockD;
 import com.gtocore.common.data.machines.MultiBlockG;
+import com.gtocore.common.data.machines.MultiBlockH;
 import com.gtocore.common.data.machines.MultiBlockI;
 import com.gtocore.data.quest.QuestExternalRefs;
+import com.gtocore.data.techtree.BaseNodes;
+import com.gtocore.data.techtree.ComponentNodes;
 
 import com.gtolib.api.quest.AutoClaim;
 import com.gtolib.api.quest.Quest;
@@ -175,12 +178,12 @@ public final class LuvChapter {
                     .line("数据库可以放很多{数据访问仓}，并通过{光学数据仓}给装配线提供数据！", GOLD, GOLD)
                     .line()
                     .line("{你有预感这家伙很快就要下岗了}", DARK_GRAY.italic()))
-            .task(Task.item(GTResearchMachines.DATA_BANK))
+            .task(Task.item(GTResearchMachines.DATA_BANK), Task.techNode(BaseNodes.DataBase))
             .dependsOn(NORMAL_OPTICAL_PIPE, EvChapter.DATA_ORB, INDIUM_TIN_BARIUM_TITANIUM_CUPRATE_INGOT)
             .mainNode());
 
     public static final Quest OPTICAL_DATA_HATCH = CHAPTER.quest("optical_data_hatch", q -> q
-            .at(11, 3.5)
+            .at(10.5, 3.5)
             .title("光学数据仓")
             .desc(d -> d
                     .line("使用光缆一对一连接源仓与靶仓")
@@ -244,11 +247,12 @@ public final class LuvChapter {
 
     public static final Quest LUV_ELECTRIC_MOTOR = CHAPTER.quest("luv_electric_motor", q -> q
             .at(4.5, -6.5)
+            .title("{LuV}电动马达", LIGHT_PURPLE)
             .desc(d -> d
                     .line("这个阶段开始的部件需要装配线制作，并且需要解锁对应的科技节点")
                     .line()
                     .line("{前往}{科技树}{章节组来查看全新的研究线！}", YELLOW, link(TechtreeChapter.IV_SCANNER), YELLOW))
-            .task(Task.item(GTItems.ELECTRIC_MOTOR_LuV))
+            .task(Task.techNode(ComponentNodes.ComponentInAssemblyLineluv), Task.item(GTItems.ELECTRIC_MOTOR_LuV))
             .dependsOn(WELCOME_TO_THE_DRAMA_PRESSURE_STAGE, IvChapter.ASSEMBLY_LINE));
 
     public static final Quest LUV_ASSEMBLER = CHAPTER.quest("luv_assembler", q -> q
@@ -258,16 +262,18 @@ public final class LuvChapter {
 
     public static final Quest LUV_ENERGY_INPUT_HATCH = CHAPTER.quest("luv_energy_input_hatch", q -> q
             .at(11.5, -6.5)
+            .title("{LuV}能源仓", LIGHT_PURPLE)
             .desc(d -> d
                     .line("这个阶段的升压很容易")
                     .line()
                     .line("{不过这也意味着有些事情变难了……}", GRAY))
-            .task(Task.item(GTMachines.ENERGY_INPUT_HATCH[GTValues.LuV]))
+            .task(Task.item(GTMachines.ENERGY_INPUT_HATCH[GTValues.LuV]), Task.techNode(ComponentNodes.EnergyIOs[6]))
             .dependsOn(IvChapter.ASSEMBLY_LINE, LUV_ASSEMBLER)
             .mainNode());
 
     public static final Quest LUV_FUSION_REACTOR = CHAPTER.quest("luv_fusion_reactor", q -> q
             .at(11.5, -3.5)
+            .title("核聚变反应堆控制电脑 MK-1")
             .nodeScale(2)
             .subtitle("最初的甜甜圈")
             .desc(d -> d
@@ -276,7 +282,7 @@ public final class LuvChapter {
                     .line("需要攒够一定的能量才能开机，如果停止运行会慢慢冷却，需要下一次攒够能量才会运行")
                     .line()
                     .line("{温馨小提示：你可以通过标记输出仓的过滤来保证只有一个仓会输出流体！}", GRAY.italic()))
-            .task(Task.item(GTMultiMachines.FUSION_REACTOR[GTValues.LuV]))
+            .task(Task.item(GTMultiMachines.FUSION_REACTOR[GTValues.LuV]), Task.techNode(BaseNodes.TokamakFusionReactor))
             .mainNode()
             .dependsOn(FUSION_CASING, UHPIC_CHIP, LUV_ENERGY_INPUT_HATCH));
 
@@ -436,6 +442,10 @@ public final class LuvChapter {
     public static final Quest SUPERCRITICAL_MEGA_STEAM_TURBINE = CHAPTER.quest("supercritical_mega_steam_turbine", q -> q
             .at(19, 1)
             .subtitle("人类科技的尽头是烧开水")
+            .desc(d -> d
+                    .line("哈啊！究极烧开水！")
+                    .line()
+                    .line("使用[item]或{热交换机冷却等离子体}获取足够的超临界蒸汽", item(MultiBlockD.FISSION_REACTOR), GOLD))
             .task(Task.item(GeneratorMultiblock.SUPERCRITICAL_MEGA_STEAM_TURBINE))
             .dependsOn(CRYSTAL_PROCESSOR_MAINFRAME)
             .optional());
@@ -563,7 +573,8 @@ public final class LuvChapter {
                     .line("你现在就可以做出最高LuV级别的磁共振电路"))
             .task(
                     Task.anyOf(1, GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.ULV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.LV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.MV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.HV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.EV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.IV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.LuV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UHV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UEV], GTOItems.MAGNETO_RESONATIC_CIRCUIT[GTValues.UIV]).title("磁共振电路系列"))
-            .dependsOn(IMPRINTED_RESONATIC_CIRCUIT_BOARD));
+            .dependsOn(IMPRINTED_RESONATIC_CIRCUIT_BOARD)
+            .mainNode());
 
     public static final Quest LUV_FIELD_GENERATOR = CHAPTER.quest("luv_field_generator", q -> q
             .at(3.5, 4)
@@ -571,7 +582,7 @@ public final class LuvChapter {
             .dependsOn(INDIUM_TIN_BARIUM_TITANIUM_CUPRATE_INGOT));
 
     public static final Quest ADVANCED_DATA_ACCESS_HATCH = CHAPTER.quest("advanced_data_access_hatch", q -> q
-            .at(16.5, 1.5)
+            .at(17, 1.5)
             .task(Task.item(GTResearchMachines.ADVANCED_DATA_ACCESS_HATCH))
             .dependsOn(DATA_CENTER));
 
@@ -587,7 +598,7 @@ public final class LuvChapter {
             .dependsOn(LUV_ELECTRIC_MOTOR));
 
     public static final Quest VIRTUAL_COIN_MINER = CHAPTER.quest("virtual_coin_miner", q -> q
-            .at(14.5, 1.5)
+            .at(14, 1.5)
             .task(Task.item(MultiBlockI.VIRTUAL_COIN_MINER))
             .dependsOn(DATA_CENTER)
             .optional());
@@ -606,13 +617,25 @@ public final class LuvChapter {
     public static final QuestLink ME_WILDCARD_PATTERN_BUFFER_COPY_1_COPY_1 = CHAPTER.copy(AeChapter.ME_WILDCARD_PATTERN_BUFFER_COPY_1, 25.5, 0.5);
 
     public static final Quest DATA_CENTER_AGGREGATION_TERMINAL = CHAPTER.quest("data_center_aggregation_terminal", q -> q
-            .at(14.5, 3.5)
+            .at(14, 3.5)
             .desc(d -> d
                     .line("我想你应该还不急着部署一大堆数据中心同时推科技")
                     .line()
                     .line("。。。万一你想呢"))
             .task(Task.item(GTOItems.DATA_CENTER_AGGREGATION_TERMINAL))
             .dependsOn(DATA_CENTER));
+
+    public static final Quest NEUTRON_IRRADIATION_HATCH_COPY_1 = CHAPTER.quest("neutron_irradiation_hatch_copy_1", q -> q
+            .at(9.5, -8)
+            .icon(GTOMachines.NEUTRON_IRRADIATION_HATCH)
+            .desc(d -> d
+                    .line("早期的核物理研究发现可以利用中子场照射稳定核素，使其转变为放射性核素")
+                    .line()
+                    .line("你现在不太用得上它，之后可能会使用它提前获取[item]来制作[item]", item(TagPrefix.dust, GTMaterials.Astatine), item(GTOBlocks.INTEGRAL_FRAMEWORK_ZPM))
+                    .line()
+                    .line("对{中子辐照仓}查看用途以查看配方", GOLD))
+            .task(Task.item(GTOMachines.NEUTRON_IRRADIATION_HATCH), Task.item(MultiBlockH.NEUTRON_IRRADIATION_CHAMBER), Task.techNode(BaseNodes.NuclearPhysics))
+            .hiddenDependsOn(LUV_ASSEMBLER));
 
     static {
         CHAPTER.decorate(d -> d

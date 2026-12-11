@@ -15,6 +15,7 @@ import com.gtocore.common.data.machines.MultiBlockD;
 import com.gtocore.common.data.machines.MultiBlockG;
 import com.gtocore.common.data.machines.MultiBlockH;
 import com.gtocore.common.data.machines.SpaceMultiblock;
+import com.gtocore.data.techtree.MachinesNode;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.item.tool.GTOToolType;
@@ -124,11 +125,13 @@ public final class IvChapter {
             .desc(d -> d
                     .line("前往{科技树}章节了解研究流程。", link(TechtreeChapter.IV_SCANNER))
                     .line()
-                    .line("部分装配线配方需要先解锁对应的{科技节点}。", YELLOW)
+                    .line("装配线需要{配方数据}才能运行对应的配方", YELLOW)
                     .line()
-                    .line("你需要先在[item]中将配方数据导出到闪存，然后把闪存放入[item]中，才能让装配线解锁配方", item(GTOMachines.DATA_EXPORT_MACHINE), item(GTResearchMachines.DATA_ACCESS_HATCH))
+                    .line("你需要先在[item]中将配方数据导出到闪存，然后把闪存放入[item]中", item(GTOMachines.DATA_EXPORT_MACHINE), item(GTResearchMachines.DATA_ACCESS_HATCH))
                     .line()
-                    .line("在此之后，你还会遇到更加强大的数据载体和研究仪器"))
+                    .line("你现在还没有能力进行研究，只能靠扫描触发{尤里卡}来解锁科技节点", YELLOW)
+                    .line()
+                    .line("{在此之后，你还会遇到更加强大的数据载体和研究仪器}", DARK_GRAY.italic()))
             .task(Task.item(GTMachines.SCANNER[GTValues.IV]), Task.item(GTItems.TOOL_DATA_STICK))
             .dependsOn(IV_LAUNCHER_AND_IV_SENSOR, EvChapter.NANOPROCESSOR_MAINFRAME));
 
@@ -434,13 +437,13 @@ public final class IvChapter {
                     .line("根据游戏难度的不同有不同的调节范围，可以无条件地提升机器的速度和减慢发电机的燃料消耗速度！")
                     .line()
                     .line("{所有的环境维护仓也有它们的可配置版本}", GRAY.italic()))
-            .task(Task.item(GTOMachines.AUTO_CONFIGURATION_MAINTENANCE_HATCH))
+            .task(Task.item(GTOMachines.AUTO_CONFIGURATION_MAINTENANCE_HATCH), Task.techNode(MachinesNode.SelfMaintenanceSystem))
             .dependsOn(ASSEMBLY_LINE));
 
     public static final Quest CHEMICAL_PLANT = CHAPTER.quest("chemical_plant", q -> q
             .at(22.5, -6.5)
             .desc(d -> d.line("比一般的反应釜有线圈加成，还可以安装催化剂仓"))
-            .task(Task.item(MultiBlockA.CHEMICAL_PLANT))
+            .task(Task.item(MultiBlockA.CHEMICAL_PLANT), Task.techNode(MachinesNode.ChemicalPlantEnvironmentControl))
             .dependsOn(ASSEMBLY_LINE));
 
     public static final Quest VISIT_IO = CHAPTER.quest("visit_io", q -> q

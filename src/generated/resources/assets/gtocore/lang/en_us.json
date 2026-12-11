@@ -9839,7 +9839,7 @@
   "gtocore.terminal.presets.tags": "Color tags",
   "gtocore.terminal.return": "Shift + right-click in the air: open terminal modes",
   "gtocore.terminal.tool_required": "Matching tool required",
-  "gtocore.terminal.tools": "Tool slots",
+  "gtocore.terminal.tools": "Extended tool slots",
   "gtocore.tesseract.access.follow": "Accessing a side of this block accesses the same side of the target",
   "gtocore.tesseract.access.per_target": "Whichever side of this block is accessed, each target is accessed only through its recorded side",
   "gtocore.tesseract.cross.supported": "Targets store their dimension and are reachable while their chunk is loaded",

@@ -14,6 +14,7 @@ import com.gtolib.api.player.OrganTier;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestImage;
+import com.gtolib.api.quest.QuestShape;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
 
@@ -40,6 +41,8 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest STARGAZING = CHAPTER.quest("stargazing", q -> q
             .at(-4.5, -4.5)
+            .shape(QuestShape.GEAR)
+            .nodeScale(2)
             .icon(ModItems.NASA_WORKBENCH.get())
             .title("仰望星空")
             .subtitle("冲上云霄！")
