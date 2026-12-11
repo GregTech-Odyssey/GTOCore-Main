@@ -20,6 +20,7 @@ import com.gtocore.common.machine.tesseract.TesseractDirectedTarget;
 import com.gtocore.common.website.BugReportServer;
 import com.gtocore.common.wireless.energy.map.GridMapUIFactory;
 import com.gtocore.config.GTOConfig;
+import com.gtocore.config.GTORules;
 import com.gtocore.config.SparkRange;
 import com.gtocore.data.Data;
 import com.gtocore.data.Datagen;
@@ -76,8 +77,13 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -119,12 +125,25 @@ public class CommonProxy {
         eventBus.addListener(SuperStorageMigration::aliases);
         eventBus.addListener(MEHatchMigration::aliases);
         eventBus.addListener(Datagen::onGatherData);
+        eventBus.addListener(CommonProxy::registerJumboFurnacePack);
         eventBus.addListener(CommonProxy::modConstruct);
         ForgeCommonEvent.init();
     }
 
     public static void earlyStartup() {
         GTEMIPlugin.init();
+    }
+
+    private static void registerJumboFurnacePack(AddPackFindersEvent event) {
+        if (event.getPackType() != PackType.SERVER_DATA || !GTORules.JUMBO_FURNACE_FIREBRICKS.get()) return;
+
+        var file = ModList.get().getModFileById(GTOCore.MOD_ID).getFile();
+        var root = file.findResource("datapacks", "jumbo_furnace_firebricks");
+        event.addRepositorySource(packs -> {
+            var pack = Pack.readMetaAndCreate("gtocore:jumbo_furnace_firebricks", GTORules.JUMBO_FURNACE_FIREBRICKS.displayName(), true,
+                    id -> new PathPackResources(id, root, true), PackType.SERVER_DATA, Pack.Position.TOP, PackSource.BUILT_IN);
+            if (pack != null) packs.accept(pack);
+        });
     }
 
     private static void init() {
