@@ -60,7 +60,7 @@ public final class ZpmChapter {
             .at(-4.5, -4)
             .desc(d -> d.line("很好，我想你懂要做什么"))
             .task(Task.item(GTMachines.ENERGY_INPUT_HATCH[GTValues.ZPM]))
-            .dependsOn(LuvChapter.RESEARCH_STATION));
+            .dependsOn(LuvChapter.DATA_CENTER));
 
     public static final Quest ALGAE_FARM = CHAPTER.quest("algae_farm", q -> q
             .at(-11, 0)
@@ -298,7 +298,7 @@ public final class ZpmChapter {
             .at(-4.5, -6)
             .title("{ZPM}力场发生器，发射器和传感器", ZPM)
             .task(Task.item(GTItems.EMITTER_ZPM), Task.item(GTItems.SENSOR_ZPM), Task.item(GTItems.FIELD_GENERATOR_ZPM))
-            .dependsOn(LuvChapter.RESEARCH_STATION));
+            .dependsOn(LuvChapter.DATA_CENTER));
 
     public static final Quest BIOCHEMICAL_REACTION = CHAPTER.quest("biochemical_reaction", q -> q
             .at(-9, 0)
@@ -484,12 +484,11 @@ public final class ZpmChapter {
     public static final Quest ASTATINE_DUST = CHAPTER.quest("astatine_dust", q -> q
             .at(4, 4)
             .desc(d -> d
-                    .line("可以通过{粒子对撞}获得，也可以通过{大型虚空采矿场}挖取{凯金化合物}然后处理获得", GOLD, GOLD, GOLD)
-                    .line()
-                    .line("不过无论如何获得你都需要{三钛线圈}", GOLD))
+                    .line("可以通过{粒子对撞}获得，也可以通过{处理凯金化合物}或[item]获得", GOLD, GOLD, item(MultiBlockH.NEUTRON_IRRADIATION_CHAMBER)))
             .task(Task.item(TagPrefix.dust, GTMaterials.Astatine))
             .dependsOn(SUPER_PARTICLE_COLLIDER, LuvChapter.ESSENCE)
-            .requireAny());
+            .requireAny()
+            .hiddenDependsOn(LuvChapter.NEUTRON_IRRADIATION_HATCH_COPY_1));
 
     public static final Quest INTEGRAL_FRAMEWORK_ZPM = CHAPTER.quest("integral_framework_zpm", q -> q
             .at(6, 4)
@@ -525,6 +524,6 @@ public final class ZpmChapter {
                 .link(QuestLink.of(AeChapter.SUPER_MOLECULAR_ASSEMBLER, -9, -6))
                 .link(QuestLink.of(UvChapter.WELCOME_TO_THE_EXTREME_PRESSURE_STAGE, 6, -4).mainNode())
                 .link(QuestLink.of(BeyondTheStarsChapter.SPACE_ADVANCED_QUARKTECH_CHESTPLATE, 2, 8))
-                .link(QuestLink.of(LuvChapter.RESEARCH_STATION, -6.5, -4)));
+                .link(QuestLink.of(LuvChapter.DATA_CENTER, -6.5, -4)));
     }
 }

@@ -81,6 +81,13 @@ public class SpaceElevatorConnectorModule extends Extension implements ISpaceSer
     }
 
     @Override
+    public void onUnload() {
+        elevatorTiers.clear();
+        maxTier = 0;
+        super.onUnload();
+    }
+
+    @Override
     public void customText(@NotNull List<Component> list) {
         super.customText(list);
         if (maxTier > 0) {

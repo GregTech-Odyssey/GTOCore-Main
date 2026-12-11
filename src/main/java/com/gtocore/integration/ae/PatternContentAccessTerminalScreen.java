@@ -32,7 +32,7 @@ public class PatternContentAccessTerminalScreen extends AEBaseScreen<PatternCont
     private static final int GUI_TOP_AND_BOTTOM_PADDING = 54;
     private static final int GUI_PADDING_X = 8;
     private static final int GUI_HEADER_HEIGHT = 17;
-    private static final int GUI_FOOTER_HEIGHT = 97;
+    private static final int GUI_FOOTER_HEIGHT = 99;
 
     private static final int COLUMNS = 9;
 
@@ -63,7 +63,7 @@ public class PatternContentAccessTerminalScreen extends AEBaseScreen<PatternCont
     public PatternContentAccessTerminalScreen(PatternContentAccessTerminalMenu menu, Inventory playerInventory, Component title, ScreenStyle style) {
         super(menu, playerInventory, title, style);
         this.imageWidth = GUI_WIDTH;
-        this.scrollbar = widgets.addScrollBar("scrollbar");
+        this.scrollbar = widgets.addScrollBar("scrollbar", Scrollbar.BIG);
 
         TerminalStyle terminalStyle = AEConfig.instance().getTerminalStyle();
         this.addToLeftToolbar(

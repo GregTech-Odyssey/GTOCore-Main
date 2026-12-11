@@ -311,8 +311,14 @@ public final class WingTrails {
         private static void receive(FriendlyByteBuf buf) {
             for (int i = buf.readVarInt(); i > 0; i--) {
                 int entity = buf.readVarInt(), state = buf.readVarInt();
-                if (state == 0) STATES.remove(entity);
-                else STATES.put(entity, state);
+                if (state == 0) {
+                    STATES.remove(entity);
+                    LIFT.remove(entity);
+                    SEEN.remove(entity);
+                    TRAIL_TICKS.remove(entity);
+                } else {
+                    STATES.put(entity, state);
+                }
             }
         }
 

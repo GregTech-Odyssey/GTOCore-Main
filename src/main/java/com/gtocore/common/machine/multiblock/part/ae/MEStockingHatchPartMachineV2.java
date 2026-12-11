@@ -67,6 +67,24 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
         return new ExportOnlyAEStockingFluidList(this, CONFIG_SIZE);
     }
 
+    @Override
+    public void setWorkingEnabled(boolean workingEnabled) {
+        boolean wasReady = !isRemote() && isWorkingEnabled() && isOnline();
+        super.setWorkingEnabled(workingEnabled);
+        if (!isRemote() && wasReady != (isWorkingEnabled() && isOnline())) {
+            aeFluidHandler.onContentsChanged();
+        }
+    }
+
+    @Override
+    public void setOnline(boolean isOnline) {
+        boolean wasReady = !isRemote() && isWorkingEnabled() && isOnline();
+        super.setOnline(isOnline);
+        if (!isRemote() && wasReady != (isWorkingEnabled() && isOnline())) {
+            aeFluidHandler.onContentsChanged();
+        }
+    }
+
     /////////////////////////////////
     // ********** Sync ME *********//
     /////////////////////////////////

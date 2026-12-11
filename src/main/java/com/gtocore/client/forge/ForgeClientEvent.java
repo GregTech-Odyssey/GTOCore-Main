@@ -11,15 +11,19 @@ import com.gtocore.client.MaterialTypeTooltips;
 import com.gtocore.client.QuestBookEntries;
 import com.gtocore.client.SpaceResourceTooltips;
 import com.gtocore.client.Tooltips;
+import com.gtocore.client.model.ProjectedItemMaskProvider;
 import com.gtocore.client.overlay.ReceiverTransmitterClientHandler;
 import com.gtocore.client.overlay.WirelessAEClientHandler;
 import com.gtocore.client.renderer.RenderHelper;
+import com.gtocore.client.renderer.entity.FrostCoatLayer;
 import com.gtocore.client.renderer.fx.FXManager;
 import com.gtocore.client.screen.GTOTitleScreen;
 import com.gtocore.client.screen.starmap.rocket.RocketMapScreen;
 import com.gtocore.common.data.translation.GTOItemTooltips;
 import com.gtocore.common.item.ICoordinateHolder;
 import com.gtocore.common.item.StructureWriteBehavior;
+import com.gtocore.common.machine.tesseract.AdvancedTesseractMachine;
+import com.gtocore.eio_travel.logic.TravelSavedData;
 import com.gtocore.integration.ae.wireless.WirelessClientCache;
 import com.gtocore.integration.emi.HiddenItems;
 
@@ -31,6 +35,7 @@ import com.gtolib.api.player.PlayerData;
 import com.gtolib.api.rule.RuleManager;
 import com.gtolib.api.wireless.PartProxyConnections;
 import com.gtolib.api.wireless.ReceiverTransmitterHandler;
+import com.gtolib.emi.CraftingStationEmiHooks;
 import com.gtolib.monitor.MonitorHud;
 import com.gtolib.monitor.client.MonitorHudScreen;
 import com.gtolib.quest.client.ClientQuestData;
@@ -277,6 +282,7 @@ public final class ForgeClientEvent {
                 // 必须推迟到下一帧：Forge 弹出确认框后才关闭存档的文件锁，当场确认会重新载入同一存档而撞上文件锁
                 var mc = Minecraft.getInstance();
                 mc.tell(() -> {
+                    autoConfirmedScreen = null;
                     if (mc.screen != screen) return;
                     GTOCore.LOGGER.info("[dev] auto-confirmed experimental settings warning");
                     button.onPress();
@@ -319,6 +325,18 @@ public final class ForgeClientEvent {
         ClientQuestData.clear();
         QuestBookScreen.releaseCaches();
         QuestBookSession.clear();
+        FrostCoatLayer.clearCache();
+        CraftingStationEmiHooks.clear();
+        ProjectedItemMaskProvider.release();
+        CUstomHighlightNeeds.clear();
+        blockHighlightPos = null;
+        blockHighlightSeconds = 0;
+        highlightingPos = null;
+        highlightingTime = 0;
+        autoConfirmedScreen = null;
+        AdvancedTesseractMachine.HIGHLIGHTS.clear();
+        TravelSavedData.clearClientInstance();
+        GTORenderManager.INSTANCE.getTasks().clear();
     }
 
     /**

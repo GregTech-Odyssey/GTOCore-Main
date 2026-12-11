@@ -59,7 +59,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
         return true;
     }
 
-    boolean prepare() {
+    boolean prepare(boolean invalidateSearch) {
         return true;
     }
 
@@ -74,7 +74,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public long available(AEKeyType type, KeyIngredient ingredient) {
-        if (!prepare()) return 0;
+        if (!prepare(true)) return 0;
         long total = 0;
         for (var i : inventory) {
             if (i.config == null) continue;
@@ -89,7 +89,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public long reserveInput(PlanScratch plan, int member, AEKeyType type, int entry, KeyIngredient ingredient, long need, boolean consume) {
-        if (!accepts(consume) || !prepare()) return 0;
+        if (!accepts(consume) || !prepare(true)) return 0;
         long got = 0;
         var inv = inventory;
         for (int s = 0; s < inv.length && got < need; s++) {
@@ -164,7 +164,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public boolean forEachKey(AEKeyType type, KeyVisitor visitor) {
-        if (!prepare()) return false;
+        if (!prepare(true)) return false;
         for (var i : inventory) {
             if (i.config == null) continue;
             var key = i.key();
@@ -175,7 +175,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public void fillSearchMap(@NotNull GTRecipeType type, @NotNull IntLongMap map) {
-        if (!prepare()) return;
+        if (!prepare(false)) return;
         for (var i : inventory) {
             if (i.config == null) continue;
             var key = i.key();

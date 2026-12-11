@@ -5862,5 +5862,68 @@ public final class MaterialB {
                 .color(0x808080)
                 .iconSet(DULL)
                 .buildAndRegister().setFormula("C");
+
+        PolypropyleneGlycol425 = material("polypropylene_glycol_425", "Polypropylene Glycol 425", "聚丙二醇425")
+                .liquid()
+                .color(0xb1ab5f)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("H(C3H6O)nOH (n ≈ 7)");
+
+        Isobutylene = material("isobutylene", "异丁烯")
+                .gas()
+                .color(0xa68863)
+                .iconSet(DULL)
+                .components(Carbon, 4, Hydrogen, 8)
+                .buildAndRegister();
+
+        CrudeDiisobutylphosphine = material("crude_diisobutylphosphine", "Crude Diisobutylphosphine", "二异丁基膦粗品")
+                .liquid()
+                .color(0x637842)
+                .iconSet(DULL)
+                .buildAndRegister();
+
+        Diisobutylphosphine = material("diisobutylphosphine", "二异丁基膦")
+                .liquid()
+                .color(0x54ab40)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C8H19P");
+
+        SodiumDiisobutylDithiophosphinateSolution = material("sodium_diisobutyl_dithiophosphinate_solution", "Sodium Diisobutyl Dithiophosphinate Solution", "二异丁基二硫代次膦酸钠溶液")
+                .liquid()
+                .color(0x4b7047)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("Na[(C4H9)2PS2](aq)");
+
+        SodiumHypophosphite = material("sodium_hypophosphite", "次磷酸钠")
+                .dust()
+                .color(0xbf4d96)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("NaH2PO2");
+
+        PropyleneOxide = material("propylene_oxide", "环氧丙烷")
+                .liquid()
+                .color(0xbf5e69)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C3H6O");
+
+        PropyleneGlycol = material("propylene_glycol", "Propylene Glycol", "1,2-丙二醇")
+                .liquid()
+                .color(0xb0718e)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C3H8O2");
+
+        TS1 = material("titanium_silicalite_1", "Titanium Silicalite-1", "钛硅分子筛-1")
+                .dust()
+                .color(0xd06ed8)
+                .iconSet(DULL)
+                .flags(GENERATE_CATALYST)
+                .buildAndRegister().setFormula("(Si1−xTix)O2");
+
+        OleflexCatalyst = material("oleflex_catalyst", "Oleflex Catalyst", "催化脱氢专用催化剂")
+                .dust()
+                .color(0x9c7a34)
+                .iconSet(DULL)
+                .flags(GENERATE_CATALYST)
+                .buildAndRegister().setFormula("Pt-Sn/Al2O3");
     }
 }

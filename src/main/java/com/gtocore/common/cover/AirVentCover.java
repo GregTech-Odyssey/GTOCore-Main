@@ -22,6 +22,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 public final class AirVentCover extends CoverBehavior {
 
+    private Task loadTask;
     private Task subscription;
     private MetaMachine machine;
 
@@ -38,7 +39,8 @@ public final class AirVentCover extends CoverBehavior {
     public void onLoad() {
         super.onLoad();
         if (coverHolder.getLevel() instanceof ServerLevel serverLevel) {
-            Schedulers.of(serverLevel).schedule(() -> {
+            loadTask = Schedulers.of(serverLevel).schedule(0, coverHolder.holder(), () -> {
+                loadTask = null;
                 machine = MetaMachine.getMachine(coverHolder.holder());
                 subscription = coverHolder.subscribeServerTick(subscription, this::update, 20);
             });
@@ -48,10 +50,15 @@ public final class AirVentCover extends CoverBehavior {
     @Override
     public void onRemoved() {
         super.onRemoved();
+        if (loadTask != null) {
+            loadTask.cancel();
+            loadTask = null;
+        }
         if (subscription != null) {
             subscription.cancel();
             subscription = null;
         }
+        machine = null;
     }
 
     private void update() {

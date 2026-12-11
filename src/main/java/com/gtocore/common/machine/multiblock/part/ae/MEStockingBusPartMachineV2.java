@@ -66,6 +66,24 @@ public class MEStockingBusPartMachineV2 extends MEInputBusPartMachineV2 implemen
         return new ExportOnlyAEStockingItemList(this, CONFIG_SIZE);
     }
 
+    @Override
+    public void setWorkingEnabled(boolean workingEnabled) {
+        boolean wasReady = !isRemote() && isWorkingEnabled() && isOnline();
+        super.setWorkingEnabled(workingEnabled);
+        if (!isRemote() && wasReady != (isWorkingEnabled() && isOnline())) {
+            aeItemHandler.onContentsChanged();
+        }
+    }
+
+    @Override
+    public void setOnline(boolean isOnline) {
+        boolean wasReady = !isRemote() && isWorkingEnabled() && isOnline();
+        super.setOnline(isOnline);
+        if (!isRemote() && wasReady != (isWorkingEnabled() && isOnline())) {
+            aeItemHandler.onContentsChanged();
+        }
+    }
+
     /////////////////////////////////
     // ********** Sync ME *********//
     /////////////////////////////////

@@ -521,7 +521,7 @@ public final class HvChapter {
                     .line("{聚四氟乙烯}是{聚乙烯}的进阶版本，它能用在许多用得到{聚乙烯}的地方并且消耗减半", GOLD, YELLOW, YELLOW)
                     .line()
                     .line("最重要的是它解锁了HV阶段重要的机器——{大型化学反应釜}", GOLD))
-            .task(Task.item(TagPrefix.ingot, GTMaterials.Polytetrafluoroethylene, 12))
+            .task(Task.item(TagPrefix.ingot, GTMaterials.Polytetrafluoroethylene, 1))
             .dependsOn(POLYMERIZATION_REACTION));
 
     public static final Quest LARGE_CHEMICAL_REACTOR = CHAPTER.quest("large_chemical_reactor", q -> q
@@ -531,7 +531,9 @@ public final class HvChapter {
             .desc(d -> d
                     .line("有条件的{无损超频}，运行低压配方速度更快", YELLOW)
                     .line()
-                    .line("{大型化学反应釜}能够执行许多特殊配方，检查EMI配方页查看它对你有什么帮助", GOLD))
+                    .line("{大型化学反应釜}能够执行许多特殊配方，检查EMI配方页查看它对你有什么帮助", GOLD)
+                    .line()
+                    .line("它也能执行所有{化学反应釜}配方！！！", GOLD))
             .task(Task.item(GTMultiMachines.LARGE_CHEMICAL_REACTOR))
             .dependsOn(POLYTETRAFLUOROETHYLENE_INGOT));
 
@@ -580,21 +582,21 @@ public final class HvChapter {
             .title("{可编程仓室}", YELLOW)
             .subtitle("可编程仓室")
             .desc(d -> d
-                    .line("拥有{EV级电路}后，你似乎意识到了有某种方法可以只用一台{多方块机器}来处理所有带有编程电路的配方", GOLD, YELLOW)
+                    .line("拥有{EV级电路}后，你意识到了有某种方法可以只用一台机器来处理所有带有编程电路的配方", GOLD)
                     .line()
-                    .line("你需要两样东西：")
-                    .line("·{虚拟物品供应机}", GOLD)
+                    .line("这需要两样东西：")
+                    .line("·[item]", item(GTAEMachines.VIRTUAL_INGREDIENT_PROVIDER))
                     .line("·{可编程仓}", GOLD)
                     .line()
                     .line("如何使用：")
-                    .line("1. {在供应机接入ME网络后}，把想要虚拟化的物品放入供应机，它会自动转换成虚拟物品显示在ME网络中", YELLOW)
-                    .line("2. 打开EMI，对你想编写的配方，使用{[Ctrl]+[左键]}快速填充；或者直接将{带有黄色边框的虚拟物品}从AE终端拖入样板编码区", YELLOW, AQUA)
+                    .line("1. {将供应机接入ME网络}，把物品或流体放入提供机，它会自动转换成虚拟物品显示在ME网络中", YELLOW)
+                    .line("2. 打开EMI，对你想编写的配方，使用{[Ctrl]+[左键]}快速填充；或者直接将{带有黄色或蓝色边框的虚拟物品}从AE终端拖入样板编码区", YELLOW, AQUA)
                     .line("3. 将样板放入{贴在可编程仓上}的{样板供应器}", YELLOW, GOLD)
                     .line()
                     .line("{提示：}", LIGHT_PURPLE)
-                    .line("1. 任何物品都可以是虚拟的（电路、透镜、模具等）")
-                    .line("2. 请注意对应设备的{虚拟物品槽}的数量，样板写入过多虚拟物品是无法工作的", YELLOW))
-            .task(Task.item(GTAEMachines.VIRTUAL_ITEM_SUPPLY_MACHINE), Task.item(GTOMachines.PROGRAMMABLEC_HATCH[GTValues.MV]).optional())
+                    .line("1. 任何物品和流体都可以是虚拟的（电路、透镜、模具等）")
+                    .line("2. 请注意对应设备的{虚拟物品槽}的数量，样板写入过多虚拟物品是{无法工作}的", YELLOW, RED))
+            .task(Task.item(GTAEMachines.VIRTUAL_INGREDIENT_PROVIDER), Task.item(GTOMachines.PROGRAMMABLEC_HATCH[GTValues.MV]).optional())
             .dependsOn(MICROPROCESSOR_SUPERCOMPUTER)
             .hiddenDependsOn(MV_FIELD_GENERATOR));
 

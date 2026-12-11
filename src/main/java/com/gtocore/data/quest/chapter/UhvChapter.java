@@ -3,6 +3,7 @@ package com.gtocore.data.quest.chapter;
 import com.gtocore.api.data.tag.GTOTagPrefix;
 import com.gtocore.common.data.GTOBlocks;
 import com.gtocore.common.data.GTOItems;
+import com.gtocore.common.data.GTOMachines;
 import com.gtocore.common.data.GTOMaterials;
 import com.gtocore.common.data.machines.ExResearchMachines;
 import com.gtocore.common.data.machines.GTAEMachines;
@@ -105,7 +106,7 @@ public final class UhvChapter {
             .hiddenDependsOn(UvChapter.ORICHALCUM_INGOT));
 
     public static final Quest INGOT_FIELD_SHAPE = CHAPTER.quest("ingot_field_shape", q -> q
-            .at(2.5, 6.5)
+            .at(-0.5, 5.5)
             .desc(d -> d.line("冷却成热锭的效率略微高些"))
             .task(Task.item(GTOItems.INGOT_FIELD_SHAPE))
             .dependsOn(UvChapter.PLASMA_CONDENSER)
@@ -348,7 +349,7 @@ public final class UhvChapter {
                     OPTICAL_PRINTED_CIRCUIT_BOARD,
                     OPTICAL_DATA_STICK,
                     FULLERENE_DUST,
-                    BOSE_EINSTEIN_COOLING_CONTAINER)
+                    BOSE_EINSTEIN_COOLING_CONTAINER, UhvChapter.LASER_COMPUTATION_TESTING_PLATFORM)
             .mainNode());
 
     public static final Quest OPTICAL_PROCESSOR = CHAPTER.quest("optical_processor", q -> q
@@ -481,6 +482,20 @@ public final class UhvChapter {
     public static final QuestLink ORICHALCUM_INGOT_COPY_1_COPY_1 = CHAPTER.copy(UvChapter.ORICHALCUM_INGOT, -0.5, -3);
 
     public static final QuestLink ME_WILDCARD_PATTERN_BUFFER_2_COPY_1_COPY_1_COPY_1 = CHAPTER.copy(AeChapter.ME_WILDCARD_PATTERN_BUFFER_2_COPY_1, 1.5, -3);
+
+    public static final Quest LASER_COMPUTATION_TESTING_PLATFORM = CHAPTER.quest("laser_computation_testing_platform", q -> q
+            .at(2.5, 6.5)
+            .subtitle("相信光的力量")
+            .desc(d -> d
+                    .line("你需要设计装置以获得足够高的{光强}", YELLOW)
+                    .line()
+                    .line("光强较弱的光线有点难看到，{射线发生器}默认往{东边}射出光线，可以仔细看看机器{东面}的正中央", GOLD, YELLOW, YELLOW)
+                    .line()
+                    .line("[item]可以扭转来自所有方向的光线到指定方向", item(GTOMachines.BEAM_REDIRECTOR))
+                    .line()
+                    .line("{提示：尝试反复利用同一个激发晶体}", DARK_GRAY.italic()))
+            .icon(ExResearchMachines.LASER_COMPUTATION_TESTING_PLATFORM)
+            .task(Task.item(ExResearchMachines.LASER_COMPUTATION_TESTING_PLATFORM), Task.item(GTOMachines.BEAM_ACCESS_HATCH).optional(), Task.anyOf(1, GTOMachines.BEAM_GENERATOR[GTValues.UV], GTOMachines.BEAM_GENERATOR[GTValues.UHV], GTOMachines.BEAM_GENERATOR[GTValues.UEV], GTOMachines.BEAM_GENERATOR[GTValues.UIV], GTOMachines.BEAM_GENERATOR[GTValues.UXV], GTOMachines.BEAM_GENERATOR[GTValues.OpV]).optional(), Task.item(GTOMachines.ADJUSTABLE_SEMI_REFLECTOR).optional(), Task.item(GTOMachines.BEAM_REDIRECTOR).optional(), Task.item(GTOMachines.EXCITATION_CRYSTAL).optional(), Task.anyOf(1, GTOMachines.CRYSTAL_EXCITER[GTValues.UV], GTOMachines.CRYSTAL_EXCITER[GTValues.UHV], GTOMachines.CRYSTAL_EXCITER[GTValues.UEV], GTOMachines.CRYSTAL_EXCITER[GTValues.UIV], GTOMachines.CRYSTAL_EXCITER[GTValues.UXV], GTOMachines.CRYSTAL_EXCITER[GTValues.OpV]).optional()));
 
     static {
         CHAPTER.decorate(d -> d

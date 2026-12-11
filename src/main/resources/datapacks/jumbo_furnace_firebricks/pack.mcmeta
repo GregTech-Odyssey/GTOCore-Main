@@ -1,0 +1,8 @@
+{
+  "pack": {
+    "pack_format": 15,
+    "description": {
+      "translate": "gtocore.rule.machines.jumbo_furnace_firebricks.desc"
+    }
+  }
+}
