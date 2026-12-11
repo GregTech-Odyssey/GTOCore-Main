@@ -16,11 +16,9 @@ import net.minecraft.world.phys.Vec3;
 import appeng.api.config.AccessRestriction;
 import appeng.api.config.Actionable;
 import appeng.api.config.PowerMultiplier;
-import appeng.api.features.IPlayerRegistry;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.energy.IAEPowerStorage;
 import appeng.api.parts.BusSupport;
-import appeng.api.parts.IPartHost;
 import appeng.api.parts.IPartItem;
 import appeng.api.parts.IPartModel;
 import appeng.api.storage.ExternalStorageLookup;
@@ -30,8 +28,6 @@ import appeng.api.storage.MEStorage;
 import appeng.api.storage.StorageAccess;
 import appeng.api.util.IMenuHost;
 import appeng.core.AppEng;
-import appeng.core.stats.AdvancementTriggers;
-import appeng.helpers.InterfaceLogicHost;
 import appeng.items.parts.PartModels;
 import appeng.me.GridNode;
 import appeng.me.service.EnergyService;
@@ -202,25 +198,6 @@ public class SimpleCraftingTerminal extends AbstractTerminalPart
         }
         var storage = lookup.findAll(StorageAccess.FULL);
         this.handler.setDelegate(storage == null ? NullInventory.of() : storage);
-    }
-
-    private void checkStorageBusOnInterface() {
-        var oppositeSide = getSide().getOpposite();
-        var targetPos = getBlockEntity().getBlockPos().relative(getSide());
-        var targetBe = getLevel().getBlockEntity(targetPos);
-
-        Object targetHost = targetBe;
-        if (targetBe instanceof IPartHost partHost) {
-            targetHost = partHost.getPart(oppositeSide);
-        }
-
-        if (targetHost instanceof InterfaceLogicHost) {
-            var server = getLevel().getServer();
-            var player = IPlayerRegistry.getConnected(server, this.getActionableNode().getOwningPlayerId());
-            if (player != null) {
-                AdvancementTriggers.RECURSIVE.trigger(player);
-            }
-        }
     }
 
     @Override

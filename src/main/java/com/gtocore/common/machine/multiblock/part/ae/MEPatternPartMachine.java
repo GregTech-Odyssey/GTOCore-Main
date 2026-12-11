@@ -54,7 +54,9 @@ import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.IStackWatcher;
 import appeng.api.networking.crafting.ICraftingProvider;
+import appeng.api.networking.storage.IStorageWatcherNode;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
@@ -187,6 +189,9 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     private boolean needPatternSync;
     @Nullable
     private Task updateSubs;
+    @Nullable
+    private IStackWatcher virtualProviderWatcher;
+    private boolean virtualInputsStale;
 
     protected MEPatternPartMachine(MetaMachineBlockEntity holder, int maxPatternCount) {
         super(holder, IO.IN);
@@ -231,6 +236,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
         this.showInTravelNetwork = defaultShowInTravel();
         getMainNode().addService(ICraftingProvider.class, this);
+        getMainNode().addService(IStorageWatcherNode.class, new VirtualProviderWatcher());
     }
 
     // ==================== 子类实现 ====================
@@ -297,6 +303,62 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         var pattern = MyPatternDetailsHelper.decodePattern(stack, holder, getGrid());
         if (pattern == null) return null;
         return IParallelPatternDetails.of(convertPattern(pattern, index), getLevel(), 1);
+    }
+
+    @Nullable
+    MEVirtualInputAvailability virtualInputAvailability(int index) {
+        return null;
+    }
+
+    void refreshVirtualInputs(int index) {
+        var details = decodePattern(patternInventory.getStackInSlot(index), index);
+        if (details != null) detailsSlotMap.forcePut(details, getInternalInventory()[index]);
+    }
+
+    final void watchVirtualProviders() {
+        var watcher = virtualProviderWatcher;
+        if (watcher == null) return;
+        watcher.reset();
+        for (int i = 0; i < maxPatternCount; i++) {
+            var availability = virtualInputAvailability(i);
+            if (availability != null) availability.watch(watcher);
+        }
+    }
+
+    final void markVirtualInputsStale() {
+        if (isRemote()) return;
+        for (int i = 0; i < maxPatternCount; i++) {
+            var availability = virtualInputAvailability(i);
+            if (availability != null && availability.markStaleIfWatched()) virtualInputsStale = true;
+        }
+        if (virtualInputsStale) updateSubs = subscribeServerTick(updateSubs, this::update);
+    }
+
+    final void markVirtualInputStale(int index) {
+        if (isRemote()) return;
+        var availability = virtualInputAvailability(index);
+        if (availability != null && availability.markStaleIfWatched()) {
+            virtualInputsStale = true;
+            updateSubs = subscribeServerTick(updateSubs, this::update);
+        }
+    }
+
+    private final class VirtualProviderWatcher implements IStorageWatcherNode {
+
+        @Override
+        public void updateWatcher(IStackWatcher newWatcher) {
+            virtualProviderWatcher = newWatcher;
+            watchVirtualProviders();
+        }
+
+        @Override
+        public void onStackChange(AEKey what, long amount) {
+            for (int i = 0; i < maxPatternCount; i++) {
+                var availability = virtualInputAvailability(i);
+                if (availability != null && availability.markStale(what, amount)) virtualInputsStale = true;
+            }
+            if (virtualInputsStale) updateSubs = subscribeServerTick(updateSubs, MEPatternPartMachine.this::update);
+        }
     }
 
     // ==================== 处理样板编辑 ====================
@@ -469,6 +531,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
         patterns = list;
         needPatternSync = true;
+        watchVirtualProviders();
         if (getMainNode().isOnline()) {
             updateSubs = subscribeServerTick(updateSubs, this::update);
         } else if (updateSubs != null) {
@@ -478,6 +541,14 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     }
 
     private void update() {
+        if (virtualInputsStale) {
+            virtualInputsStale = false;
+            for (int i = 0; i < maxPatternCount; i++) {
+                var availability = virtualInputAvailability(i);
+                if (availability != null && availability.consumeStale()) refreshVirtualInputs(i);
+            }
+            updatePatterns();
+        }
         if (needPatternSync) {
             if (isOnline()) {
                 ICraftingProvider.requestUpdate(getMainNode());
@@ -598,7 +669,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     // ==================== PatternContainer ====================
 
     @Override
-    public InternalInventory getTerminalPatternInventory() {
+    public PatternInventory getTerminalPatternInventory() {
         return internalPatternInventory;
     }
 
@@ -732,13 +803,14 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
      * 覆写时先调用 super 保留父类的面板。
      */
     protected void registerPopups(MachineWindow window) {
-        if (supportsSlotConfig()) window.registerPopup(SLOT_CONFIG_POPUP, this::slotConfigPopup);
+        if (supportsSlotConfig()) window.registerPopup(SLOT_CONFIG_POPUP, index -> createSlotConfigPopup(index, null));
     }
 
     @Nullable
-    private Popup slotConfigPopup(int index) {
-        if (index < 0 || index >= maxPatternCount) return null;
+    public final Popup createSlotConfigPopup(int index, @Nullable BooleanSupplier disabled) {
+        if (!supportsSlotConfig() || index < 0 || index >= maxPatternCount) return null;
         return Popup.of(() -> Component.translatable(SLOT_CONFIG_TITLE, index + 1), column -> {
+            if (disabled != null) column.getState().setDisabled(disabled, null);
             if (supportsPatternEditor()) PatternEditor.buildSection(this, index, column);
             buildSlotConfig(column, index);
         });
@@ -768,7 +840,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     }
 
     /** 是否支持中键打开单槽配置弹出面板；支持时样板槽提示里会附上操作说明。 */
-    protected boolean supportsSlotConfig() {
+    public boolean supportsSlotConfig() {
         return false;
     }
 
@@ -885,6 +957,8 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         private final MEPatternPartMachine<?> machine;
         @Nullable
         private BitSet occupiedSlots;
+        @Getter
+        private long revision;
 
         private PatternInventory(MEPatternPartMachine<?> machine) {
             this.machine = machine;
@@ -897,6 +971,15 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
 
         /** Returns the next populated slot, or -1 if none remain. */
         public int nextOccupiedSlot(int fromIndex) {
+            return occupiedSlots().nextSetBit(fromIndex);
+        }
+
+        /** Returns the next empty slot, or the inventory size if none remain. */
+        public int nextEmptySlot(int fromIndex) {
+            return Math.min(size(), occupiedSlots().nextClearBit(fromIndex));
+        }
+
+        private BitSet occupiedSlots() {
             var occupied = occupiedSlots;
             if (occupied == null) {
                 occupied = new BitSet(size());
@@ -905,14 +988,16 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
                 }
                 occupiedSlots = occupied;
             }
-            return occupied.nextSetBit(fromIndex);
+            return occupied;
         }
 
         private void updateOccupiedSlot(int slot) {
+            revision++;
             if (occupiedSlots != null) occupiedSlots.set(slot, !getStackInSlot(slot).isEmpty());
         }
 
         private void invalidateOccupiedSlots() {
+            revision++;
             occupiedSlots = null;
         }
 

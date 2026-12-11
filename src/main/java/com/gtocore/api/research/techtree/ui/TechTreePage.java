@@ -6,8 +6,12 @@ import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
 import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
+import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.UIElement;
 import com.gregtechceu.gtceu.uipro.data.SyncValue;
+import com.gregtechceu.gtceu.uipro.data.UIStructure;
+import com.gregtechceu.gtceu.uipro.elements.Button;
+import com.gregtechceu.gtceu.uipro.elements.Form;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 import com.gregtechceu.gtceu.uipro.window.MachineWindow;
 
@@ -15,6 +19,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+
+import com.gto.datasynclib.datastream.codec.ByteBufCodecs;
 
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
@@ -110,6 +116,74 @@ public final class TechTreePage {
     public static MachineWindow window(Options options, IFancyUIProvider... extraTabs) {
         var tabs = new Tabs(options, List.of(extraTabs));
         return new MachineWindow(tabs.mainTab()).setCentered(true).setTitleFollowsTab(true);
+    }
+
+    public static UIElement inline(FancyMachineUIWidget window, Function<Consumer<TechNode>, IFancyUIProvider> home, Options options) {
+        return new InlinePages(window, home, options).page;
+    }
+
+    private static final class InlinePages {
+
+        private final List<TechTreeManager> trees = TechTreeManager.managersById();
+        private final FancyMachineUIWidget window;
+        private final IFancyUIProvider home;
+        private final Options options;
+        private final UIElement page = Form.page();
+        private final UIElement content = UIElement.column(LayoutStyle.AUTO);
+        private final UIStructure<Integer> selection;
+        private int selected;
+        @Nullable
+        private TechNode pendingFocus;
+
+        private InlinePages(FancyMachineUIWidget window, Function<Consumer<TechNode>, IFancyUIProvider> home, Options options) {
+            this.window = window;
+            this.home = home.apply(this::focus);
+            this.options = options;
+            selection = page.addStructure(ByteBufCodecs.VAR_INT, () -> selected)
+                    .validate(index -> index >= 0 && index <= trees.size())
+                    .apply(this::show).onRejected(() -> pendingFocus = null);
+            var navigation = UIElement.centeredRow(UISizes.CONTROL_HEIGHT).layout(l -> l.gapAll(UISizes.GAP));
+            navigation.addChild(tab(0, this.home.getTabIcon(), this.home.getTitle()));
+            for (int i = 0; i < trees.size(); i++) {
+                var tree = trees.get(i);
+                navigation.addChild(tab(i + 1, tree.getIcon(), TechTreeManager.getTreeName(tree)));
+            }
+            page.addChildren(navigation, content);
+            show(0);
+        }
+
+        private Button tab(int index, IGuiTexture icon, Component title) {
+            return Button.icon(icon).setOnClientClick(() -> {
+                pendingFocus = null;
+                selection.request(index);
+            }).setSelected(() -> selected == index).tooltips(title);
+        }
+
+        private void show(int index) {
+            selected = index;
+            content.clearAllWidgets();
+            if (index == 0) {
+                content.addChild(home.createMainPage(window));
+                return;
+            }
+            var tree = trees.get(index - 1);
+            var view = createView(tree, options, UISizes.CONTROL_HEIGHT + UISizes.SECTION_GAP).setOnClientOtherTree(this::focus);
+            content.addChild(view);
+            if (pendingFocus != null && pendingFocus.getManager() == tree) {
+                var node = pendingFocus;
+                pendingFocus = null;
+                runAfterOpen(() -> {
+                    if (page.getParent() != null && view.getParent() == content) view.showDetails(node);
+                });
+            }
+        }
+
+        private void focus(TechNode node) {
+            int index = trees.indexOf(node.getManager());
+            if (index < 0) return;
+            pendingFocus = node;
+            selection.request(index + 1);
+        }
     }
 
     /** 一个研究窗口的所有标签与跨标签的状态（两端各一份）。 */
@@ -248,12 +322,7 @@ public final class TechTreePage {
     private static Widget create(FancyMachineUIWidget widget, TreeTab tab) {
         var tabs = tab.tabs;
         var options = tabs.options;
-        var view = new TechTreeView(tab.manager, "techtree.canvas", CANVAS_WIDTH, CANVAS_HEIGHT)
-                .setDetailsOptions(options.force, options.extra);
-        if (options.researching != null) view.setResearching(options.researching);
-        if (options.researchingAll != null) view.setResearchingAll(options.researchingAll);
-        // 科技树要拖着看，画布越大越好：默认按屏幕撑大
-        view.getCanvas().fillScreen(RESERVED_WIDTH, RESERVED_HEIGHT, CANVAS_MAX_WIDTH, CANVAS_MAX_HEIGHT);
+        var view = createView(tab.manager, options, 0);
         if (!(widget instanceof MachineWindow window)) return view;
         tabs.window = window;
         view.setOnClientOtherTree(node -> {
@@ -269,6 +338,15 @@ public final class TechTreePage {
             view.showDetails(pending);
         }
         if (options.initialFocus != null) bindInitialFocus(view, tabs, options.initialFocus);
+        return view;
+    }
+
+    private static TechTreeView createView(TechTreeManager manager, Options options, int extraHeight) {
+        var view = new TechTreeView(manager, "techtree.canvas", CANVAS_WIDTH, CANVAS_HEIGHT)
+                .setDetailsOptions(options.force, options.extra);
+        if (options.researching != null) view.setResearching(options.researching);
+        if (options.researchingAll != null) view.setResearchingAll(options.researchingAll);
+        view.getCanvas().fillScreen(RESERVED_WIDTH, RESERVED_HEIGHT + extraHeight, CANVAS_MAX_WIDTH, CANVAS_MAX_HEIGHT);
         return view;
     }
 

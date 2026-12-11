@@ -6,7 +6,6 @@ import com.gtocore.integration.ae.wireless.WirelessMachine;
 import com.gtocore.integration.ae.wireless.WirelessNetworks;
 import com.gtocore.integration.ae.wireless.WirelessPermissions;
 import com.gtocore.integration.ae.wireless.WirelessStatus;
-import com.gtocore.integration.ae.wireless.WirelessSync;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
@@ -55,7 +54,6 @@ public enum MEWirelessMachineConfigurator implements IItemUIFactory, IAddInforma
 
     @Override
     public ModularUI createUI(HeldItemUIFactory.HeldItemHolder holder, Player entityPlayer) {
-        if (entityPlayer instanceof ServerPlayer player) WirelessSync.pushTo(player);
         return MachineWindow.createUI(WirelessConfiguratorUI.provider(entityPlayer, holder.hand), holder, entityPlayer);
     }
 

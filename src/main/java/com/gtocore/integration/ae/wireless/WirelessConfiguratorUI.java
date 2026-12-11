@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 
@@ -83,7 +84,8 @@ public final class WirelessConfiguratorUI {
         };
     }
 
-    private static Widget createPage(Player player, InteractionHand hand) {
+    public static Widget createPage(Player player, InteractionHand hand) {
+        if (player instanceof ServerPlayer serverPlayer) WirelessSync.pushTo(serverPlayer);
         var ctx = new WirelessUIContext(player, () -> player.tickCount);
         // 至少标准内容宽，其余由布局决定：各区块拉伸到同宽，列表被拖宽时整页一起变宽
         var root = new UIElement().layout(l -> l.column().minWidth(UISizes.CONTENT_WIDTH).gapAll(UISizes.SECTION_GAP));

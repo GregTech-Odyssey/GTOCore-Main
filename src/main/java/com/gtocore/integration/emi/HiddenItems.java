@@ -7,6 +7,8 @@ import com.gtocore.integration.biomeswevegone.BYGWoodTypes;
 import com.gtolib.utils.RegistriesUtils;
 import com.gtolib.utils.register.BlockRegisterUtils;
 
+import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
+
 import net.minecraft.world.item.Item;
 
 import com.glodblock.github.extendedae.common.EPPItemAndBlock;
@@ -22,6 +24,8 @@ public class HiddenItems {
 
     public static void registerHiddenItems(Set<Item> c) {
         hide(BlockRegisterUtils.REACTOR_CORE.asItem());
+        deprecate(GTResearchMachines.RESEARCH_STATION.asItem());
+        deprecate(GTResearchMachines.OBJECT_HOLDER.asItem());
         deprecate(ModItems.WHEAT_DOUGH.get());
         deprecate(RegistriesUtils.getItem("morered:red_alloy_ingot"));
         deprecate(EPPItemAndBlock.CIRCUIT_CUTTER.asItem());

@@ -566,7 +566,7 @@ public final class TesseractUI {
         return HeldItemPage.create(holder, player, window -> markerPage(holder, window));
     }
 
-    private static Widget markerPage(HeldItemUIFactory.HeldItemHolder holder, MachineWindow window) {
+    public static Widget markerPage(HeldItemUIFactory.HeldItemHolder holder, MachineWindow window) {
         boolean remote = holder.isRemote();
         Supplier<ItemStack> held = holder::getHeld;
         var targets = new Targets(() -> holder.player.level(), null, () -> markerTargets(held.get()),

@@ -10,6 +10,7 @@ import com.gtocore.common.data.GTOMaterials;
 import com.gtocore.common.data.GTORecipeDataKeys;
 import com.gtocore.common.machine.multiblock.generator.FlowFuelCellGenerator;
 import com.gtocore.common.recipe.condition.HeatCondition;
+import com.gtocore.config.GTORules;
 
 import com.gtolib.api.recipe.RecipeBuilder;
 import com.gtolib.utils.RegistriesUtils;
@@ -28,6 +29,8 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gtocore.common.data.GTORecipeTypes.*;
 
 public final class FuelCell {
+
+    private static final int base = 5 - GTORules.RECIPE_TIER.level();
 
     public static void init() {
         IonCombinations.init();
@@ -94,7 +97,7 @@ public final class FuelCell {
             if (!(fuel.ingredient().key() instanceof AEFluidKey key)) return;
             var fluid = key.getFluid();
             var composition = FuelCellFuel.find(RegistriesUtils.getIdLocation(fluid).toString());
-            long energy = Math.multiplyExact(Math.multiplyExact((long) duration, 4), composition.amount()) / fuel.amount();
+            long energy = Math.multiplyExact(Math.multiplyExact((long) duration, base), composition.amount()) / fuel.amount();
             var builder = oxidize(fluid, composition, energy);
             addResidues(builder, composition);
             builder.save();
@@ -102,7 +105,7 @@ public final class FuelCell {
             // The mixer uses 1000 mB UDMH and 1000 mB O2 to make 3000 mB rocket fuel.
             if (fluid == RocketFuel.getFluid()) {
                 var udmh = FuelCellFuel.find("gtceu:dimethylhydrazine");
-                long udmhEnergy = Math.multiplyExact(Math.multiplyExact((long) duration, 4), 3000) / fuel.amount();
+                long udmhEnergy = Math.multiplyExact(Math.multiplyExact((long) duration, base), 3000) / fuel.amount();
                 oxidize(Dimethylhydrazine.getFluid(), udmh, udmhEnergy).save();
             }
         });

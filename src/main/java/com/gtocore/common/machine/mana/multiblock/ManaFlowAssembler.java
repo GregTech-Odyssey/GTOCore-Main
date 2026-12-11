@@ -125,9 +125,9 @@ public class ManaFlowAssembler extends ManaMultiblockMachine {
     @Override
     public void onLoad() {
         super.onLoad();
-        tickSubscription = subscribeServerTick(() -> getRecipeLogic().updateTickSubscription(), 20);
+        tickSubscription = subscribeServerTick(tickSubscription, () -> getRecipeLogic().updateTickSubscription(), 20);
         if (isRemote()) {
-            clientTickSubscription = subscribeClientTick(() -> {
+            clientTickSubscription = subscribeClientTick(clientTickSubscription, () -> {
                 if (isActive() && getLevel() != null) {
                     var center = getPos().above(4).getCenter();
                     var dir = Direction.NORTH;

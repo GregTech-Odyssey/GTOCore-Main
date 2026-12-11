@@ -21,21 +21,27 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
     }
 
     @Override
-    boolean prepare() {
+    boolean prepare(boolean invalidateSearch) {
         if (!machine.isWorkingEnabled() || !machine.isOnline()) return false;
         var grid = machine.getMainNode().getGrid();
         if (grid == null) return false;
         AEKeyLongMap<AEKey> map = null;
         int time = machine.getOffsetTimer();
+        boolean changed = false;
         for (var i : inventory) {
             if (i.config == null) continue;
             var stock = i.stock;
             if (stock == null) continue;
             if (map == null) {
                 map = grid.getStorageService().getCachedInventory().getMap();
-                if (map.isEmpty()) return false;
             }
-            ((ExportOnlyAEStockingItemSlot) i).refresh(map, stock.amount(), stock.what(), time);
+            if (((ExportOnlyAEStockingItemSlot) i).refresh(map, stock.amount(), stock.what(), time)) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            emptyChanged = true;
+            if (invalidateSearch) searchMapChanged = true;
         }
         return true;
     }
@@ -90,22 +96,27 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
             super.setStock(stack);
         }
 
-        private long refresh(AEKeyLongMap<AEKey> map, long amount, AEKey request, int time) {
-            if (refreshTime != time) {
+        private boolean refresh(AEKeyLongMap<AEKey> map, long amount, AEKey request, int time) {
+            // An empty network invalidates the slot even if it was refreshed this tick.
+            if (refreshTime != time || map.isEmpty()) {
                 refreshTime = time;
                 var storage = Math.min(map.getAmount(request), getCapacity());
                 if (storage > 0) {
                     if (amount != storage) {
                         this.stock = new GenericStack(request, storage);
+                        return true;
                     }
-                } else {
-                    this.stock = new GenericStack(request, storage);
+                    return false;
                 }
-                return storage;
+                this.stock = null;
+                return true;
             }
             long capped = Math.min(amount, getCapacity());
-            if (capped != amount) stock = new GenericStack(request, capped);
-            return capped;
+            if (capped != amount) {
+                this.stock = new GenericStack(request, capped);
+                return true;
+            }
+            return false;
         }
 
         @Override

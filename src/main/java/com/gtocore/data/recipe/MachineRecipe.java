@@ -40,7 +40,7 @@ public final class MachineRecipe {
 
     public static void init() {
         HatchRecipe.init();
-        VanillaRecipeHelper.addShapedRecipe(GTOCore.id("air"), MultiBlockH.BRICK_KILN.asItem(),
+        VanillaRecipeHelper.addShapedRecipe(GTOCore.id("brick_kiln"), MultiBlockH.BRICK_KILN.asItem(),
                 "wAB", "BCD", "hAB", 'A', new MaterialEntry(GTOTagPrefix.rodLong, GTMaterials.WroughtIron), 'B', new MaterialEntry(GTOTagPrefix.screw, GTMaterials.WroughtIron), 'C', GTOMachines.PRIMITIVE_BLAST_FURNACE_HATCH.asStack(), 'D', new MaterialEntry(GTOTagPrefix.plateDouble, GTMaterials.WroughtIron));
         VanillaRecipeHelper.addShapedRecipe(true, GTOCore.id("item_vault"), MultiBlockG.ITEM_VAULT.asItem(), "RPR",
                 "PCP", "RPR", 'P', new MaterialEntry(plateDouble, GTMaterials.Steel), 'R', new MaterialEntry(TagPrefix.rodLong, GTMaterials.Steel), 'C', GTMachines.BRONZE_CRATE.asItem());

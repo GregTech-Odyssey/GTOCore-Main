@@ -203,7 +203,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
     }
 
     @Override
-    protected boolean supportsSlotConfig() {
+    public boolean supportsSlotConfig() {
         return true;
     }
 
@@ -245,8 +245,14 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
     public @NotNull IPatternDetails convertPattern(@NotNull IPatternDetails pattern, int index) {
         var slot = getInternalInventory()[index];
         return MEPatternVirtualInputHelper.convertPattern(pattern, this::getGrid, this::getActionSource,
-                slot.circuitInventory, slot.notConsumableItem.storage, slot.notConsumableFluid.storage, slot.virtualInputState,
-                () -> true);
+                slot.circuitInventory, slot.notConsumableItem.storage, slot.notConsumableFluid.storage,
+                null, null, slot.virtualInputState,
+                slot.virtualInputAvailability, true, false, () -> true);
+    }
+
+    @Override
+    MEVirtualInputAvailability virtualInputAvailability(int index) {
+        return getInternalInventory()[index].virtualInputAvailability;
     }
 
     @Override
@@ -375,6 +381,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
         MultiCraftingTracker craftingTracker = new MultiCraftingTracker(this, CONFIG_SLOTS * 2);
 
         private final MEVirtualInputState virtualInputState;
+        private final MEVirtualInputAvailability virtualInputAvailability = new MEVirtualInputAvailability();
         private final LazyFieldDataManager fieldDataManager = new LazyFieldDataManager(this);
 
         private InternalSlot(MEInputBufferPartMachineV2 machine, int index) {
@@ -411,6 +418,9 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
             this.circuitInventory = CircuitHandler.create(machine);
             this.virtualInputState = new MEVirtualInputState(notConsumableItem.storage, notConsumableFluid.storage, circuitInventory.storage);
             this.itemUiHandlers = virtualInputState.getItemUiHandlers();
+            Runnable onSlotShareChanged = () -> machine.markVirtualInputStale(index);
+            this.notConsumableItem.addChangedListener(onSlotShareChanged);
+            this.notConsumableFluid.addChangedListener(onSlotShareChanged);
         }
 
         private NotifiableNotConsumableItemHandler createShareInventory() {
@@ -421,6 +431,15 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
 
         void clearVirtualInputs() {
             virtualInputState.clearVirtualInputs();
+            virtualInputAvailability.clear();
+        }
+
+        public boolean isMissingVirtualItemSlot(int slot) {
+            return virtualInputAvailability.isItemMissing(slot);
+        }
+
+        public boolean isMissingVirtualFluidSlot(int slot) {
+            return virtualInputAvailability.isFluidMissing(slot);
         }
 
         public IFluidHandler[] getFluidUiHandlers() {

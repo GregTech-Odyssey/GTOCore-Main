@@ -2,9 +2,12 @@ package com.gtocore.common.data.translation;
 
 import com.gtocore.api.data.Algae;
 import com.gtocore.api.lang.GTOTips;
+import com.gtocore.api.lang.TipKeys;
 import com.gtocore.api.lang.Tx;
+import com.gtocore.common.machine.multiblock.steam.SteamCrackingPerformance;
 import com.gtocore.config.GTORules;
 
+import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.TipSlot;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -12,6 +15,9 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.network.chat.Component;
 
 import appeng.api.config.PowerUnits;
+
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 
 import static com.gtocore.common.data.translation.ComponentSlang.AfterModuleInstallation;
 import static com.gtocore.common.data.translation.ComponentSlang.EfficiencyBonus;
@@ -405,12 +411,30 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec LargeSteamCrackerTooltips = GTOTips.of("large_steam_cracker", t -> {
         t.feature(t.tr("机器的温度将影响机器的并行与蒸汽裂化程度", "The machine's temperature will affect the machine's parallelism and the degree of steam cracking"));
-        t.formula(t.tr("并行上限 = 向下取整(4^((温度 - 300) / 300))", "Temperature parallel limit = floor(4^((temperature - 300) / 300))"));
-        t.formula(t.tr("重度蒸汽裂化产物占比 = (温度 - 300) / 600，其余为轻度产物", "Severely steam-cracked product share = (temperature - 300) / 600; the remainder is lightly cracked"));
-        t.detail(t.tr("600K时4并行，重度:轻度为1:1；900K时16并行，只产出重度产物", "At 600K: 4 parallels and a 1:1 severe-to-light ratio; at 900K: 16 parallels and only severely cracked products"));
-        t.bonus(t.tr("连续运行提高原料效率，最高提升至105%", "Continuous operation increases raw material efficiency, up to a maximum of 105%"));
+        steamCrackerTooltip(t, TipRole.FORMULA, "并行上限 = 向下取整(4^((温度 - %s) / %s))",
+                "Parallel limit = floor(4^((temperature - %s) / %s))",
+                () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.PARALLEL_TEMPERATURE_STEP });
+        steamCrackerTooltip(t, TipRole.FORMULA, "重度裂化产物占比 = (温度 - %s) / %s",
+                "Severely cracked product share = (temperature - %s) / %s",
+                () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.maxTemperature() - SteamCrackingPerformance.minTemperature() });
+        steamCrackerTooltip(t, TipRole.DETAIL, "计算温度限制在 %s–%s K。达到上限时有 %s 并行，只产出重度裂化产物。",
+                "Calculations clamp temperature to %s–%s K. At the upper limit, the machine runs %s parallels and produces only severely cracked products.",
+                () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.maxTemperature(),
+                        SteamCrackingPerformance.parallelLimit(SteamCrackingPerformance.maxTemperature()) });
+        steamCrackerTooltip(t, TipRole.BONUS, "连续完成 %s 批后，原料效率达到 %s%%。",
+                "After %s consecutive batches, raw material efficiency reaches %s%%.",
+                () -> {
+                    int batches = SteamCrackingPerformance.fullEfficiencyBatches();
+                    return new Object[] { batches, SteamCrackingPerformance.efficiencyPercent(batches) };
+                });
         t.control(t.tr("（emi显示的基础配方效率为40%）", "(The base recipe efficiency displayed in EMI is 40%)"));
     });
+
+    private static void steamCrackerTooltip(GTOTips tips, TipRole role, String cn, String en, Supplier<Object[]> arguments) {
+        String key = TipKeys.key(cn, en, "gtocore.lang.large_steam_cracker." + tips.line());
+        var loadedArguments = Suppliers.memoize(arguments);
+        tips.dynamic(role, () -> Component.translatable(key, loadedArguments.get()));
+    }
 
     public static final TipSpec ManaFlowAssemblerTooltips = GTOTips.of("mana_flow_assembler", t -> {
         t.lore(t.tr("原始人的泰拉凝聚板", "The original person's Terra Condenser Plate"));
