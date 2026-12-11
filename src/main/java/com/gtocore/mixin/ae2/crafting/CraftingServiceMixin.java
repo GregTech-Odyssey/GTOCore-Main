@@ -24,6 +24,9 @@ import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.service.CraftingService;
 import appeng.me.service.helpers.NetworkCraftingProviders;
 
+import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
+
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,7 +35,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collection;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Future;
@@ -47,12 +49,12 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
     @Mutable
     @Shadow(remap = false)
     @Final
-    public Set<CraftingCPUCluster> craftingCPUClusters;
+    public ReferenceOpenHashSet<CraftingCPUCluster> craftingCPUClusters;
 
     @Mutable
     @Shadow(remap = false)
     @Final
-    private Map<UUID, CraftingLinkNexus> craftingLinks;
+    private O2OOpenCacheHashMap<UUID, CraftingLinkNexus> craftingLinks;
 
     @Shadow(remap = false)
     private boolean updateList;
@@ -75,7 +77,7 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
         gto$mapCraftingRevision++;
     }
 
-    @Inject(method = "onServerEndTick", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"), remap = false, cancellable = true)
+    @Inject(method = "onServerEndTick", at = @At(value = "INVOKE", target = "Lcom/gto/fastcollection/fastutil/O2OOpenCacheHashMap;values()Lit/unimi/dsi/fastutil/objects/ObjectCollection;"), remap = false, cancellable = true)
     private void onServerEndTick(CallbackInfo ci) {
         if ((TickHandler.instance().getCurrentTick() & 1) == 0) {
             ci.cancel();

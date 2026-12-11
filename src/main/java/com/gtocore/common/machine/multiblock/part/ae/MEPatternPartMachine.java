@@ -54,7 +54,9 @@ import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.IStackWatcher;
 import appeng.api.networking.crafting.ICraftingProvider;
+import appeng.api.networking.storage.IStorageWatcherNode;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
@@ -187,6 +189,9 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     private boolean needPatternSync;
     @Nullable
     private Task updateSubs;
+    @Nullable
+    private IStackWatcher virtualProviderWatcher;
+    private boolean virtualInputsStale;
 
     protected MEPatternPartMachine(MetaMachineBlockEntity holder, int maxPatternCount) {
         super(holder, IO.IN);
@@ -231,6 +236,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
         this.showInTravelNetwork = defaultShowInTravel();
         getMainNode().addService(ICraftingProvider.class, this);
+        getMainNode().addService(IStorageWatcherNode.class, new VirtualProviderWatcher());
     }
 
     // ==================== 子类实现 ====================
@@ -297,6 +303,62 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         var pattern = MyPatternDetailsHelper.decodePattern(stack, holder, getGrid());
         if (pattern == null) return null;
         return IParallelPatternDetails.of(convertPattern(pattern, index), getLevel(), 1);
+    }
+
+    @Nullable
+    MEVirtualInputAvailability virtualInputAvailability(int index) {
+        return null;
+    }
+
+    void refreshVirtualInputs(int index) {
+        var details = decodePattern(patternInventory.getStackInSlot(index), index);
+        if (details != null) detailsSlotMap.forcePut(details, getInternalInventory()[index]);
+    }
+
+    final void watchVirtualProviders() {
+        var watcher = virtualProviderWatcher;
+        if (watcher == null) return;
+        watcher.reset();
+        for (int i = 0; i < maxPatternCount; i++) {
+            var availability = virtualInputAvailability(i);
+            if (availability != null) availability.watch(watcher);
+        }
+    }
+
+    final void markVirtualInputsStale() {
+        if (isRemote()) return;
+        for (int i = 0; i < maxPatternCount; i++) {
+            var availability = virtualInputAvailability(i);
+            if (availability != null && availability.markStaleIfWatched()) virtualInputsStale = true;
+        }
+        if (virtualInputsStale) updateSubs = subscribeServerTick(updateSubs, this::update);
+    }
+
+    final void markVirtualInputStale(int index) {
+        if (isRemote()) return;
+        var availability = virtualInputAvailability(index);
+        if (availability != null && availability.markStaleIfWatched()) {
+            virtualInputsStale = true;
+            updateSubs = subscribeServerTick(updateSubs, this::update);
+        }
+    }
+
+    private final class VirtualProviderWatcher implements IStorageWatcherNode {
+
+        @Override
+        public void updateWatcher(IStackWatcher newWatcher) {
+            virtualProviderWatcher = newWatcher;
+            watchVirtualProviders();
+        }
+
+        @Override
+        public void onStackChange(AEKey what, long amount) {
+            for (int i = 0; i < maxPatternCount; i++) {
+                var availability = virtualInputAvailability(i);
+                if (availability != null && availability.markStale(what, amount)) virtualInputsStale = true;
+            }
+            if (virtualInputsStale) updateSubs = subscribeServerTick(updateSubs, MEPatternPartMachine.this::update);
+        }
     }
 
     // ==================== 处理样板编辑 ====================
@@ -469,6 +531,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
         patterns = list;
         needPatternSync = true;
+        watchVirtualProviders();
         if (getMainNode().isOnline()) {
             updateSubs = subscribeServerTick(updateSubs, this::update);
         } else if (updateSubs != null) {
@@ -478,6 +541,14 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     }
 
     private void update() {
+        if (virtualInputsStale) {
+            virtualInputsStale = false;
+            for (int i = 0; i < maxPatternCount; i++) {
+                var availability = virtualInputAvailability(i);
+                if (availability != null && availability.consumeStale()) refreshVirtualInputs(i);
+            }
+            updatePatterns();
+        }
         if (needPatternSync) {
             if (isOnline()) {
                 ICraftingProvider.requestUpdate(getMainNode());
