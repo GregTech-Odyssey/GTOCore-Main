@@ -79,13 +79,12 @@ public final class TechtreeFtbqChapter {
             .task(Task.item(GTMultiMachines.FUSION_REACTOR[GTValues.LuV]))
             .dependsOn(NEUTRON_IRRADIATION_HATCH, ENRICHED_NAQUADAH_TRINIUM_EUROPIUM_DURANIDE_SUPERCONDUCTOR_BASE));
 
-    public static final Quest OBJECT_HOLDER = CHAPTER.quest("object_holder", q -> q
+    // 沿用原任务 ID，保留基元扫描站和研究支架的任务进度。
+    public static final Quest PRIMORDIAL_SCANNING_STATION = CHAPTER.quest("object_holder", q -> q
             .at(2, -4.5)
             .task(
-                    Task.item(GTResearchMachines.OBJECT_HOLDER),
                     Task.item(ExResearchMachines.PRIMORDIAL_SCANNING_STATION),
-                    Task.item(ExResearchMachines.RESEARCH_HOLDER),
-                    Task.item(GTResearchMachines.RESEARCH_STATION))
+                    Task.item(ExResearchMachines.RESEARCH_HOLDER))
             .dependsOn(ACTIVE_TRANSFORMER));
 
     public static final Quest THERMODYNAMIC_DATA_HOLDER = CHAPTER.quest("thermodynamic_data_holder", q -> q
@@ -611,7 +610,7 @@ public final class TechtreeFtbqChapter {
     public static final Quest INTELLIGENT_SCANNING_ME_PROXY = CHAPTER.quest("intelligent_scanning_me_proxy", q -> q
             .at(3, -8)
             .task(Task.item(ExResearchMachines.INTELLIGENT_SCANNING_ME_PROXY), Task.item(ExResearchMachines.INTELLIGENT_SCANNING_MANAGEMENT_PLATFORM))
-            .dependsOn(OBJECT_HOLDER));
+            .dependsOn(PRIMORDIAL_SCANNING_STATION));
 
     public static final Quest MATTER_FABRICATOR = CHAPTER.quest("matter_fabricator", q -> q
             .at(-4.47, -7.54)

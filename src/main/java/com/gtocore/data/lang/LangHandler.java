@@ -236,6 +236,11 @@ public final class LangHandler {
         addCNEN("gtocore.recipe.frheat", "配方基础产热：%s K/s", "Base Recipe Heat: %s K/s");
         addCNEN("gtocore.recipe.grindball", "研磨球材质：%s", "macerator Ball Material: %s");
         addCNEN("gtocore.recipe.spool", "线轴类型：%s", "Spool Type: %s");
+        addCNEN("gtocore.emi.recipe_detail.research_node", "科技节点：%s", "Tech Node: %s");
+        addCNEN("gtocore.emi.recipe_detail.catalysts", "所需催化剂", "Required Catalysts");
+        addCNEN("gtocore.emi.recipe_detail.galaxy", "星系：%s", "Galaxy: %s");
+        addCNEN("gtocore.emi.recipe_detail.spool", "所需线轴：%s", "Spool: %s");
+        addCNEN("gtocore.emi.recipe_detail.resonance", "共鸣消耗：%s / %s t", "Resonance Cost: %s / %s t");
         addCNEN("gtceu.recipe.cleanroom.3", "绝对超净间", "Absolute Clean");
         addCNEN("gtocore.recipe.nano_forge_tier", "纳米锻炉等级：%s", "Nano Forge Tier: %s");
         addCNEN("gtocore.recipe.simulation_tier", "模拟等级", "Simulation Tier");
@@ -588,6 +593,7 @@ public final class LangHandler {
         addCNEN("gtocore.recipe.recycler.random_output", "随机物品", "Random Item");
         addCNEN("gtocore.recipe.coil.uruium", "超级热熔", "Uruium");
         addCNEN("gtocore.recipe.require_technode", "可通过科技节点[%s]解锁", "Unlockable through [%s]");
+        addCNEN("gtocore.machine.spacestation.research_locked_hatches", "解锁[%2$s]前，请拆除%1$s。使用普通能源仓供电。", "Remove %1$s to run before researching %2$s. Use a standard Energy Input Hatch.");
         addCNEN("gtocore.recipe.data_form_density_testing.density", "数据密度容量: %s字节", "Data Density Capacity: %s bytes");
 
         addCNEN("gtocore.emi.search_text", "已保存的搜索: %s", "Saved Search: %s");
