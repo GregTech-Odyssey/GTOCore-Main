@@ -42,10 +42,12 @@ import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
 import java.nio.file.ClosedFileSystemException;
 import java.nio.file.FileSystem;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -206,9 +208,9 @@ public final class MemoryLeakFixes {
                 return;
             }
 
+            record IndexedFs(int index, UnionFileSystem fs) {}
             Pattern pattern = Pattern.compile("(.*)#(\\d+)");
-            Map<String, UnionFileSystem> seen = new HashMap<>();
-            Map<String, Integer> seenIndex = new HashMap<>();
+            Map<String, List<IndexedFs>> grouped = new HashMap<>();
             for (var entry : copyFileSystems.entrySet()) {
                 String key = entry.getKey();
                 if (StringUtils.countMatches(key, '#') > 1) continue;
@@ -216,16 +218,21 @@ public final class MemoryLeakFixes {
                 if (!match.find()) continue;
                 String base = match.group(1);
                 int idx = Integer.parseInt(match.group(2));
-                UnionFileSystem cur = entry.getValue();
-                UnionFileSystem prev = seen.put(base, cur);
-                Integer prevIdx = seenIndex.put(base, idx);
-                if (prev == null || prevIdx == null) continue;
-                UnionFileSystem candidate = prevIdx < idx ? prev : cur;
-                UnionFileSystem fallback = prevIdx < idx ? cur : prev;
-                UnionFileSystem toClose = !validFS.contains(candidate) ? candidate : (!validFS.contains(fallback) ? fallback : null);
-                if (toClose != null) {
+                grouped.computeIfAbsent(base, k -> new ArrayList<>(2)).add(new IndexedFs(idx, entry.getValue()));
+            }
+            for (var list : grouped.values()) {
+                if (list.size() <= 1) continue;
+                boolean hasValid = false;
+                IndexedFs newest = list.get(0);
+                for (var item : list) {
+                    if (validFS.contains(item.fs())) hasValid = true;
+                    if (item.index() > newest.index()) newest = item;
+                }
+                for (var item : list) {
+                    if (validFS.contains(item.fs())) continue;
+                    if (!hasValid && item == newest) continue;
                     try {
-                        toClose.close();
+                        item.fs().close();
                     } catch (ClosedFileSystemException ignored) {
                         // 已被其他路径关闭时忽略
                     }

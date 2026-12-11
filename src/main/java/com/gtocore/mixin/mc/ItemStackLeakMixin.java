@@ -12,7 +12,8 @@ public abstract class ItemStackLeakMixin {
 
     @WrapMethod(method = "setEntityRepresentation")
     private void gtocore$preventEmptyEntityRep(Entity entity, Operation<Void> original) {
-        if (!((ItemStack) (Object) this).isEmpty()) {
+        // 仅拦截 ItemStack.EMPTY 单例；数量归零的普通可变栈仍需允许 setEntityRepresentation(null) 清除旧实体引用
+        if ((Object) this != ItemStack.EMPTY) {
             original.call(entity);
         }
     }

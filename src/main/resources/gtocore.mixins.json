@@ -229,7 +229,6 @@
     "jade.JadeForgeUtilsMixin",
     "jade.SmoothChasingValueMixin",
     "jumbofurnace.JumboFurnaceCoreBlockEntityMixin",
-    "ldlib.DummyWorldMixin",
     "map.BlockStateShortShapeCacheMixin",
     "mc.BlockAccessor",
     "mc.BlockBehaviourMixin",
