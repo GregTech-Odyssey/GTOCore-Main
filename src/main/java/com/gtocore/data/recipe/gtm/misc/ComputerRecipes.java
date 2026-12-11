@@ -89,33 +89,10 @@ final class ComputerRecipes {
                 .inputFluids(SolderingAlloy, L << 1)
                 .inputFluids(Lubricant, 500)
                 .outputItems(DATA_BANK)
-                .scanner(b -> b
-                        .researchStack(DATA_ACCESS_HATCH.asItem())
-                        .duration(2400)
-                        .EUt(VA[EV]))
                 .researchNode(BaseNodes.DataBase)
                 .duration(1200).EUt(6000)
                 .save();
 
-        ASSEMBLY_LINE_RECIPES.recipeBuilder("research_station")
-                .inputItems(DATA_BANK)
-                .inputItems(SENSOR_LuV, 8)
-                .inputItems(CustomTags.ZPM_CIRCUITS, 8)
-                .inputItems(FIELD_GENERATOR_LuV, 2)
-                .inputItems(ELECTRIC_MOTOR_ZPM, 2)
-                .inputItems(wireGtDouble, UraniumRhodiumDinaquadide, 32)
-                .inputItems(foil, Trinium, 32)
-                .inputItems(OPTICAL_PIPES[0].asItem(), 16)
-                .inputFluids(SolderingAlloy, L << 3)
-                .inputFluids(VanadiumGallium, L << 3)
-                .outputItems(RESEARCH_STATION)
-                .scanner(b -> b
-                        .researchStack(SCANNER[LuV].asItem())
-                        .duration(2400)
-                        .EUt(VA[IV]))
-                .researchNode(BaseNodes.ScanStation)
-                .duration(1200).EUt(100000)
-                .save();
         ASSEMBLY_LINE_RECIPES.recipeBuilder("scan__station")
                 .inputItems(DATA_BANK)
                 .inputItems(SENSOR_LuV, 8)

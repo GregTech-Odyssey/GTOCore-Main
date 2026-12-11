@@ -38,6 +38,12 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
 
     @RegisterLanguage(cn = "未设置虚拟物品", en = "No virtual item set")
     private static final String EMPTY = "gtocore.virtual_item_provider.empty";
+    @RegisterLanguage(cn = "需要虚拟成分提供机供应", en = "Requires a Virtual Ingredient Provider")
+    private static final String REQUIRED = "gtocore.virtual_provider.required";
+
+    static void appendRequiredTip(ItemStack stack, List<Component> list) {
+        if (VirtualProviderData.isRequired(stack)) list.add(Tips.warning(Component.translatable(REQUIRED)));
+    }
 
     public static ItemStack setVirtualItem(ItemStack stack, ItemStack virtualItem) {
         return VirtualProviderData.setVirtualItem(stack, virtualItem);
@@ -54,6 +60,7 @@ public final class VirtualItemProviderBehavior implements IAddInformation, IItem
         List<Component> lines = item.getTooltipLines(null, TooltipFlag.Default.NORMAL);
         list.add(Tips.stat(Component.translatable("gui.ae2.Items").append(": ").append(lines.get(0))));
         for (int i = 1; i < lines.size(); i++) list.add(Tips.detail(lines.get(i)));
+        appendRequiredTip(itemstack, list);
     }
 
     @Override

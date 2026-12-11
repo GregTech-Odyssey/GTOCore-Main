@@ -1790,7 +1790,7 @@ public final class MultiBlockA {
                             .where('B', blocks(GTOBlocks.FLOTATION_CELL.get()))
                             .wherePart('A', blocks(GTOBlocks.HASTELLOY_N_75_CASING.get())
                                     .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1))
-                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(1).setPreviewCount(1))
+                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(2).setPreviewCount(1))
                                     .or(abilities(IMPORT_ITEMS).setMaxGlobalLimited(2).setPreviewCount(1))
                                     .or(abilities(EXPORT_FLUIDS).setMaxGlobalLimited(1).setPreviewCount(1))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))

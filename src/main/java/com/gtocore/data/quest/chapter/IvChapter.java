@@ -122,9 +122,9 @@ public final class IvChapter {
             .icon(GTItems.TOOL_DATA_STICK)
             .title("装配线配方数据")
             .desc(d -> d
-                    .line("{前往}{科技树}{章节组来查看全新的研究线！}", YELLOW, link(TechtreeChapter.IV_SCANNER), YELLOW)
+                    .line("前往{科技树}章节了解研究流程。", link(TechtreeChapter.IV_SCANNER))
                     .line()
-                    .line("装配线在合成物品时，必须要先经过{研究}", YELLOW)
+                    .line("部分装配线配方需要先解锁对应的{科技节点}。", YELLOW)
                     .line()
                     .line("你需要先在[item]中将配方数据导出到闪存，然后把闪存放入[item]中，才能让装配线解锁配方", item(GTOMachines.DATA_EXPORT_MACHINE), item(GTResearchMachines.DATA_ACCESS_HATCH))
                     .line()

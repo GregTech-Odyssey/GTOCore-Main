@@ -1115,9 +1115,6 @@ public final class CircuitRecipes {
                 .inputFluids(Polybenzimidazole.getFluid(L << 2))
                 .inputFluids(Neon.getFluid(FluidStorageKeys.PLASMA, 1000))
                 .outputItems(CRYSTAL_MAINFRAME_UV)
-                .researchStation(b -> b
-                        .researchStack(CRYSTAL_COMPUTER_ZPM.asItem())
-                        .CWUt(16))
                 .researchNode(CrystalTechMainframe)
                 .save();
 
@@ -1175,9 +1172,6 @@ public final class CircuitRecipes {
                 .inputFluids(Polybenzimidazole.getFluid(L << 2))
                 .inputFluids(Zinc.getFluid(FluidStorageKeys.PLASMA, 144))
                 .outputItems(WETWARE_SUPER_COMPUTER_UV)
-                .researchStation(b -> b
-                        .researchStack(WETWARE_PROCESSOR_ASSEMBLY_ZPM.asItem())
-                        .CWUt(16))
                 .researchNode(BaseNodes.WetwareTech)
                 .save();
 
@@ -1199,10 +1193,6 @@ public final class CircuitRecipes {
                 .inputFluids(Titanium.getFluid(FluidStorageKeys.PLASMA, 576))
                 .inputFluids(Xenon.getFluid(FluidStorageKeys.PLASMA, 576))
                 .outputItems(WETWARE_MAINFRAME_UHV)
-                .researchStation(b -> b
-                        .researchStack(WETWARE_SUPER_COMPUTER_UV.asItem())
-                        .CWUt(96)
-                        .EUt(VA[UV]))
                 .researchNode(BaseNodes.WetwareTech)
                 .EUt(300000).duration(2000).save();
 
