@@ -41,7 +41,11 @@ public final class WirelessCoverIndex {
         private final O2OOpenCacheHashMap<GlobalPos, ObjectArrayList<Source>> sources = new O2OOpenCacheHashMap<>();
 
         void add(GlobalPos target, Source source) {
-            var entries = sources.computeIfAbsent(target, ignored -> new ObjectArrayList<>(1));
+            var entries = sources.get(target);
+            if (entries == null) {
+                entries = new ObjectArrayList<>(1);
+                sources.put(target, entries);
+            }
             if (!entries.contains(source)) entries.add(source);
         }
 

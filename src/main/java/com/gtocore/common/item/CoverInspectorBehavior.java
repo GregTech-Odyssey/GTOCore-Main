@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.item.component.IAddInformation;
 import com.gregtechceu.gtceu.api.item.component.IInteractionItem;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
@@ -19,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 import com.hepdd.gtmthings.common.cover.IWirelessTransferCover;
 import com.hepdd.gtmthings.common.cover.WirelessCoverIndex;
@@ -62,34 +64,48 @@ public final class CoverInspectorBehavior implements IInteractionItem, IAddInfor
     @RegisterLanguage(cn = "东方", en = "East")
     private static final String EAST = "gtocore.direction.east";
 
+    private static final Component[] DIRECTION_NAMES = {
+            Component.translatable(DOWN),
+            Component.translatable(UP),
+            Component.translatable(NORTH),
+            Component.translatable(SOUTH),
+            Component.translatable(WEST),
+            Component.translatable(EAST)
+    };
+
+    private static Component directionName(Direction side) {
+        return DIRECTION_NAMES[side.ordinal()];
+    }
+
     @Override
     public InteractionResult onItemUseFirst(ItemStack itemStack, UseOnContext context) {
         if (!context.isSecondaryUseActive()) return InteractionResult.PASS;
-        var machine = MetaMachine.getMachine(context.getLevel(), context.getClickedPos());
+        var level = context.getLevel();
         if (context.getPlayer() instanceof ServerPlayer player) {
+            var pos = context.getClickedPos();
+            var machine = MetaMachine.getMachine(level, pos);
             boolean headerSent = false;
+            boolean hasCover = false;
             if (machine != null) {
                 player.sendSystemMessage(Component.translatable(HEADER, Component.translatable(machine.getDefinition().getDescriptionId())));
                 headerSent = true;
-            }
-            boolean hasCover = false;
-            if (machine != null) {
-                for (var side : Direction.values()) {
+                for (var side : GTUtil.DIRECTIONS) {
                     CoverBehavior cover = machine.getCoverContainer().getCoverAtSide(side);
                     if (cover == null) continue;
                     hasCover = true;
-                    player.sendSystemMessage(Component.translatable(COVER, Component.translatable("gtocore.direction." + side.getName()), cover.getPickItem().getHoverName()));
+                    player.sendSystemMessage(Component.translatable(COVER, directionName(side), cover.getPickItem().getHoverName()));
                     if (!(cover instanceof IWirelessTransferCover wirelessCover)) continue;
                     var target = wirelessCover.getBoundTarget();
                     if (target == null) continue;
                     var targetLevel = player.server.getLevel(target.dimension());
-                    var targetBlockEntity = targetLevel == null ? null : LoadedChunks.blockEntity(targetLevel, target.pos());
-                    var targetMachine = MetaMachine.getMachine(targetBlockEntity);
+                    LevelChunk targetChunk = targetLevel == null ? null : LoadedChunks.chunk(targetLevel, target.pos());
+                    var targetBe = targetChunk == null ? null : targetChunk.getBlockEntities().get(target.pos());
+                    var targetMachine = targetBe == null || targetBe.isRemoved() ? null : MetaMachine.getMachine(targetBe);
                     Component targetName;
                     if (targetMachine != null) {
                         targetName = Component.translatable(targetMachine.getDefinition().getDescriptionId());
-                    } else if (targetLevel != null && LoadedChunks.isLoaded(targetLevel, target.pos())) {
-                        targetName = targetLevel.getBlockState(target.pos()).getBlock().getName();
+                    } else if (targetChunk != null && !targetLevel.isOutsideBuildHeight(target.pos().getY())) {
+                        targetName = targetChunk.getBlockState(target.pos()).getBlock().getName();
                     } else {
                         var tag = cover.getPickItem().getTag();
                         var blockId = tag == null ? "" : tag.getString(WirelessTransferCoverPlaceBehavior.TAG_BLOCK_ID);
@@ -98,10 +114,10 @@ public final class CoverInspectorBehavior implements IInteractionItem, IAddInfor
                     var targetSide = wirelessCover.getBoundSide();
                     player.sendSystemMessage(Component.translatable(TARGET, targetName, target.pos().toShortString())
                             .append(" · ").append(Component.translatable(GTODimensions.getTranslationKey(target.dimension()))));
-                    if (targetSide != null) player.sendSystemMessage(Component.translatable(TARGET_SIDE, Component.translatable("gtocore.direction." + targetSide.getName())));
+                    if (targetSide != null) player.sendSystemMessage(Component.translatable(TARGET_SIDE, directionName(targetSide)));
                 }
             }
-            var clickedPos = GlobalPos.of(context.getLevel().dimension(), context.getClickedPos());
+            var clickedPos = GlobalPos.of(level.dimension(), pos);
             for (var sourceLevel : player.server.getAllLevels()) {
                 var sources = WirelessCoverIndex.sources(sourceLevel, clickedPos);
                 if (sources == null) continue;
@@ -112,24 +128,22 @@ public final class CoverInspectorBehavior implements IInteractionItem, IAddInfor
                     CoverBehavior cover = sourceMachine.getCoverContainer().getCoverAtSide(source.side());
                     if (!(cover instanceof IWirelessTransferCover wirelessCover)) continue;
                     if (!headerSent) {
-                        Component targetName = machine == null ? context.getLevel().getBlockState(context.getClickedPos()).getBlock().getName() : Component.translatable(machine.getDefinition().getDescriptionId());
-                        player.sendSystemMessage(Component.translatable(HEADER, targetName));
+                        player.sendSystemMessage(Component.translatable(HEADER, level.getBlockState(pos).getBlock().getName()));
                         headerSent = true;
                     }
                     hasCover = true;
                     player.sendSystemMessage(Component.translatable(SOURCE, Component.translatable(sourceMachine.getDefinition().getDescriptionId()), source.pos().toShortString())
                             .append(" · ").append(Component.translatable(GTODimensions.getTranslationKey(sourceLevel.dimension()))));
-                    player.sendSystemMessage(Component.translatable(SOURCE_COVER, Component.translatable("gtocore.direction." + source.side().getName()), cover.getPickItem().getHoverName()));
+                    player.sendSystemMessage(Component.translatable(SOURCE_COVER, directionName(source.side()), cover.getPickItem().getHoverName()));
                     var targetSide = wirelessCover.getBoundSide();
-                    if (targetSide != null) player.sendSystemMessage(Component.translatable(TARGET_SIDE, Component.translatable("gtocore.direction." + targetSide.getName())));
+                    if (targetSide != null) player.sendSystemMessage(Component.translatable(TARGET_SIDE, directionName(targetSide)));
                 }
             }
-            if (machine == null) return hasCover ? InteractionResult.SUCCESS : InteractionResult.PASS;
-            if (!hasCover) {
+            if (machine != null && !hasCover) {
                 player.sendSystemMessage(Component.translatable(EMPTY));
             }
         }
-        return machine == null ? InteractionResult.PASS : InteractionResult.SUCCESS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
