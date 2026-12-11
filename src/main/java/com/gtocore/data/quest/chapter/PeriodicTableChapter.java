@@ -600,6 +600,9 @@ public final class PeriodicTableChapter {
 
     public static final Quest GIGA_CHAD = CHAPTER.quest("giga_chad", q -> q
             .at(2.5, 12)
+            .desc(d -> d
+                    .line("完美"))
             .iconScale(0.9)
-            .task(Task.item(GTOItems.GIGA_CHAD)));
+            .task(Task.item(GTOItems.GIGA_CHAD))
+            .invisible());
 }

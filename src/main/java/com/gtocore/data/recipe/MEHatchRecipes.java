@@ -31,7 +31,6 @@ import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 import appeng.core.definitions.AEParts;
 
-import com.almostreliable.merequester.Registration;
 import com.glodblock.github.extendedae.common.EPPItemAndBlock;
 import com.hepdd.gtmthings.data.CustomMachines;
 import lombok.experimental.UtilityClass;
@@ -230,7 +229,6 @@ public final class MEHatchRecipes {
                 .EUt(480)
                 .duration(1440)
                 .researchNode(BaseMEMachines)
-                .scanner(GTAEMachines.ITEM_IMPORT_BUS_ME.asItem())
                 .save();
 
         ASSEMBLY_LINE_RECIPES.builder("me_requestable_input_hatch_machine")
@@ -243,7 +241,6 @@ public final class MEHatchRecipes {
                 .EUt(480)
                 .duration(1440)
                 .researchNode(BaseMEMachines)
-                .scanner(GTAEMachines.FLUID_IMPORT_HATCH_ME.asItem())
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("me_input_buffer_part_machine")
                 .inputItems(GTAEMachines.ME_REQUESTABLE_INPUT_BUS_MACHINE, 2)
@@ -260,7 +257,6 @@ public final class MEHatchRecipes {
                 .outputItems(GTAEMachines.ME_INPUT_BUFFER_PART_MACHINE)
                 .inputFluids(GTMaterials.SolderingAlloy, 1296)
                 .inputFluids(GTMaterials.Lubricant, 500)
-                .scanner(Registration.REQUESTER.asItem())
                 .EUt(480)
                 .duration(1440)
                 .researchNode(MESmartGatingClustering)
@@ -296,9 +292,6 @@ public final class MEHatchRecipes {
                 .inputFluids(GTMaterials.SolderingAlloy, L << 2)
                 .inputFluids(GTMaterials.Lubricant, 500)
                 .outputItems(GTAEMachines.ME_PATTERN_BUFFER)
-                .scanner(b -> b.researchStack(GTMachines.DUAL_IMPORT_HATCH[LuV].asItem())
-                        .duration(1200)
-                        .EUt(VA[LuV]))
                 .duration(600).EUt(VA[LuV])
                 .researchNode(BaseMEMachines)
                 .save();
@@ -316,8 +309,6 @@ public final class MEHatchRecipes {
                 .inputFluids(GTMaterials.SolderingAlloy, L << 2)
                 .inputFluids(GTMaterials.Lubricant, 500)
                 .outputItems(GTAEMachines.ME_PATTERN_BUFFER_PROXY)
-                .researchStation(b -> b.researchStack(GTAEMachines.ME_PATTERN_BUFFER.asItem())
-                        .CWUt(32))
                 .researchNode(BaseMEMachines)
                 .duration(600).EUt(VA[ZPM])
                 .save();
@@ -337,9 +328,6 @@ public final class MEHatchRecipes {
                 .inputFluids(GTMaterials.SolderingAlloy, L << 2)
                 .inputFluids(GTMaterials.Lubricant, 1000)
                 .outputItems(GTAEMachines.ME_CATALYST_ME_PATTERN_BUFFER)
-                .researchStation(b -> b.researchStack(GTOMachines.ADVANCED_CATALYST_HATCH.asItem())
-                        .duration(1200)
-                        .CWUt(128))
                 .duration(600).EUt(VA[UV])
                 .researchNode(MECatalystSupplying)
                 .save();
@@ -355,9 +343,6 @@ public final class MEHatchRecipes {
                 .inputItems(TagPrefix.wireFine, GTMaterials.Europium, 64)
                 .inputFluids(GTMaterials.SolderingAlloy, L << 2)
                 .outputItems(GTAEMachines.ME_EXTEND_PATTERN_BUFFER)
-                .researchStation(b -> b.researchStack(GTAEMachines.ME_PATTERN_BUFFER_PROXY.asItem())
-                        .duration(1200)
-                        .CWUt(128))
                 .duration(600).EUt(VA[UV])
                 .researchNode(MECapacityExpansion)
                 .save();
@@ -373,9 +358,6 @@ public final class MEHatchRecipes {
                 .inputItems(TagPrefix.wireFine, GTMaterials.Europium, 64)
                 .inputFluids(GTMaterials.SolderingAlloy, L << 2)
                 .outputItems(GTAEMachines.ME_EXTEND_PATTERN_BUFFER_ULTRA)
-                .researchStation(b -> b.researchStack(GTAEMachines.ME_EXTEND_PATTERN_BUFFER.asItem())
-                        .duration(1200)
-                        .CWUt(256))
                 .duration(2400).EUt(VA[UHV])
                 .researchNode(MECapacityExpansion)
                 .save();
@@ -396,9 +378,6 @@ public final class MEHatchRecipes {
                 .inputFluids(GTMaterials.Polybenzimidazole, 576)
                 .EUt(122880)
                 .duration(200)
-                .researchStation(b -> b.researchStack(AEItems.CRAFTING_PATTERN)
-                        .CWUt(32)
-                        .EUt(122880))
                 .researchNode(MEAdvancedAssembly)
                 .save();
     }

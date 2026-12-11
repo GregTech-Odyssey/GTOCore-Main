@@ -4,6 +4,7 @@ import com.gtocore.api.data.tag.GTOTagPrefix;
 import com.gtocore.common.data.GTOAEParts;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMachines;
+import com.gtocore.config.GTORules;
 import com.gtocore.data.quest.QuestExternalRefs;
 import com.gtocore.data.quest.QuestRewardTables;
 
@@ -522,14 +523,24 @@ public final class StoneageChapter {
             .reward(Reward.item(GTOTagPrefix.COIN, GTMaterials.Copper, 1))
             .dependsOn(SteamChapter.BRONZE_BRICK_CASING));
 
-    public static final Quest PRIMITIVE_BLAST_FURNACE = CHAPTER.quest("primitive_blast_furnace", q -> q
+    public static final Quest JUMBO_FURNACE_MATERIALS = CHAPTER.quest("jumbo_furnace_materials", q -> q
             .at(7, 6.5)
+            .title("巨型熔炉的材料")
+            .desc(d -> d
+                    .line("准备 27 个建造巨型熔炉所需的方块")
+                    .line("开启「耐火砖巨型熔炉」规则时，先去蒸汽时代制备{耐火黏土}", link(SteamChapter.IT_SEEMS_LIKE_A_SOMEWHAT_TROUBLESOME)))
+            .task(Task.item(GTORules.JUMBO_FURNACE_FIREBRICKS.get() ? GTBlocks.CASING_PRIMITIVE_BRICKS : Items.FURNACE, 27))
+            .dependsOn(TIME_TO_MINE));
+
+    public static final Quest PRIMITIVE_BLAST_FURNACE = CHAPTER.quest("primitive_blast_furnace", q -> q
+            .at(7, 8.5)
             .title("巨型熔炉")
             .subtitle("你的第一个多方块结构...真的算是吗？")
             .desc(d -> d
-                    .line("用熔炉在地上摆放一个{3x3x3}形状的立方体，就会自动成型为{巨型熔炉}", GREEN, GOLD)
+                    .line("把收集的方块摆成{3×3×3}的立方体，即可组成{巨型熔炉}", GREEN, GOLD)
                     .line()
-                    .line("在其原料栏位放入{27个}熔炉可以烧制出一个同样的{巨型熔炉}物品，放入右下的槽位可以增加{1并行}", GREEN, GOLD, YELLOW)
+                    .line("在炉内烧炼{27个}同种方块可获得一个{巨型熔炉}物品", GREEN, GOLD)
+                    .line("将巨型熔炉物品放入右下角的槽位可增加{1并行}", YELLOW)
                     .line()
                     .line("手持剪刀{[Shift]+[右键]}可以拆除巨型熔炉", YELLOW)
                     .line()
@@ -538,7 +549,7 @@ public final class StoneageChapter {
                     .line("{没有主机的多方块结构不能叫做多方块结构}", GRAY.italic().strike()))
             .task(Task.observe(JumboFurnace.get().jumboFurnaceBlock.get(), 0).title("观察: {巨型熔炉}", GREEN).icon(JumboFurnace.get().jumboFurnaceItem.get()))
             .reward(Reward.item(JumboFurnace.get().jumboFurnaceItem.get()))
-            .dependsOn(TIME_TO_MINE));
+            .dependsOn(JUMBO_FURNACE_MATERIALS));
 
     public static final Quest NIGHT_VISION = CHAPTER.quest("night_vision", q -> q
             .at(-5.5, 1.5)

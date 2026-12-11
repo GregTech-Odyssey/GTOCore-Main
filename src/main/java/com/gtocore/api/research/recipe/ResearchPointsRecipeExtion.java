@@ -1,7 +1,9 @@
 package com.gtocore.api.research.recipe;
 
+import com.gtocore.api.gui.GTOGuiTextures;
 import com.gtocore.api.research.IResearchPointsOperation;
 import com.gtocore.api.research.ResearchPoints;
+import com.gtocore.api.research.ResearchTag;
 import com.gtocore.common.data.GTOCodecs;
 import com.gtocore.integration.emi.research.ResearchTagEmiStack;
 import com.gtocore.utils.GuiHelper;
@@ -26,6 +28,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.gto.recipesearch.IntLongMap;
 
+import com.google.common.base.Suppliers;
 import com.lowdragmc.lowdraglib.gui.ingredient.IIngredientSlot;
 import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import dev.emi.emi.api.stack.EmiStack;
@@ -75,12 +78,11 @@ public class ResearchPointsRecipeExtion extends RecipeExtension<ResearchPoints> 
     public void appendInfo(GTRecipeDefinition recipe, RecipeInfoBuilder info) {
         var points = recipe.data.getData(INSTANCE);
         if (points == null) return;
-        info.sentence(() -> Component.translatable(RESEARCH_POINTS));
-        for (var entry : points) {
-            var researchTag = entry.getKey();
-            var amount = entry.getLongValue();
-            info.slot(() -> new ResearchTagSlot(new ResearchTagEmiStack(researchTag).setAmount(amount)));
-        }
+        var tags = Suppliers.memoize(() -> points.keySet().toArray(ResearchTag[]::new));
+        info.detail(GTOGuiTextures.RECIPE_RESEARCH_POINTS, () -> Component.translatable(RESEARCH_POINTS), null, points.size(), index -> {
+            var tag = tags.get()[index];
+            return new ResearchTagSlot(new ResearchTagEmiStack(tag).setAmount(points.getLong(tag)));
+        });
     }
 
     /** 研究点展示槽：标准物品槽底图，画研究点图标，悬停提示与 EMI 快捷键都作用于该研究点。 */
@@ -142,6 +144,6 @@ public class ResearchPointsRecipeExtion extends RecipeExtension<ResearchPoints> 
         }
     }
 
-    @RegisterLanguage(cn = "可获得的研究点数", en = "Research Points")
-    public static String RESEARCH_POINTS = "gtocore.recipe.extension.research_points";
+    @RegisterLanguage(cn = "可获得的研究点数", en = "Research Points Gained")
+    public static String RESEARCH_POINTS = "gtocore.emi.recipe_detail.research_points";
 }

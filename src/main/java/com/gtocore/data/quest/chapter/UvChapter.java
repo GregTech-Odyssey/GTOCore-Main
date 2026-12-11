@@ -14,6 +14,7 @@ import com.gtocore.common.data.machines.MultiBlockC;
 import com.gtocore.common.data.machines.MultiBlockD;
 import com.gtocore.common.data.machines.MultiBlockF;
 import com.gtocore.common.data.machines.MultiBlockH;
+import com.gtocore.common.data.machines.SpaceMultiblock;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.quest.AutoClaim;
@@ -30,6 +31,8 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
+
+import net.minecraft.world.item.Items;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -340,6 +343,7 @@ public final class UvChapter {
 
     public static final Quest SUPERCOMPUTING_CENTER = CHAPTER.quest("supercomputing_center", q -> q
             .at(3, 12.5)
+            .nodeScale(1)
             .subtitle("天河一号")
             .desc(d -> d
                     .line("超级计算中心，可以放下足足{840}个组件。一台足够提供你整个基地的算力供应", AQUA)
@@ -500,7 +504,8 @@ public final class UvChapter {
             .at(5, 10.5)
             .task(Task.item(GTOItems.BIOWARE_PROCESSING_CORE))
             .dependsOn(BIOWARE_PRINTED_CIRCUIT_BOARD, SMD_CAPACITOR_BIOWARE, BIOWARE_CHIP)
-            .mainNode());
+            .mainNode()
+            .hiddenDependsOn(UvChapter.SPACE_BIO_RESEARCH_MODULE));
 
     public static final Quest MUTATED_LIVING_SOLDER_BUCKET = CHAPTER.quest("mutated_living_solder_bucket", q -> q
             .at(7, 12.5)
@@ -575,6 +580,21 @@ public final class UvChapter {
             .at(11, 5)
             .task(Task.item(MultiBlockH.GEMINI_CONTAINMENT_SYSTEM))
             .dependsOn(BIOACTIVITY_PROCESSOR_CONTROLLER));
+
+    public static final Quest SPACE_BIO_RESEARCH_MODULE = CHAPTER.quest("space_bio_research_module", q -> q
+            .at(-5.5, 3.5)
+            .desc(d -> d
+                    .line("可以运行{培养缸}和{生化反应室}配方", GOLD, GOLD)
+                    .line()
+                    .line("你需要用它进行{生物研究}", YELLOW)
+                    .line()
+                    .line("生物研究配方需要指定的辐射量才能开始")
+                    .line()
+                    .line("并且必须以另一个指定的辐射量结束才能有产出")
+                    .line()
+                    .line("{也许可以手动控制}", DARK_GRAY.italic()))
+            .task(Task.item(SpaceMultiblock.SPACE_BIO_RESEARCH_MODULE))
+            .dependsOn(SpaceStationChapter.INDUSTRIAL_SPACE_STATION));
 
     static {
         CHAPTER.decorate(d -> d

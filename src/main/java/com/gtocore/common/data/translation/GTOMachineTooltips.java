@@ -1522,6 +1522,9 @@ public final class GTOMachineTooltips {
 
     public static final TipSpec IndustrialFlotationCellTooltips = GTOTips.of("industrial_flotation_cell", t -> {
         t.feature(t.tr("工业级浮游选矿池", "Industrial Flotation Mining Pool"));
+        t.supported(t.tr(
+                "扩展浮选模块：线程数提升至 8，并可切换并行重复配方。还可安装最多 2 个激光仓、1 个加速仓和额外输入/输出仓。",
+                "Flotation Extension: raises threads to 8 and enables the parallel repeated recipes toggle. The extension can also host up to 2 Laser Hatches, 1 Accelerate Hatch, and additional input/output hatches."));
     });
 
     public static final TipSpec CompoundExtremeCoolingUnitTooltips = GTOTips.of("compound_extreme_cooling_unit", t -> {

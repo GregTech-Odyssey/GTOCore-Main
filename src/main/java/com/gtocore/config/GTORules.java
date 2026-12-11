@@ -241,6 +241,11 @@ public final class GTORules {
             .desc("gtocore.rule.gtm.generate_energy_no_match.desc", "开启后，发电机在能量缓存已满时仍会运行，多出的能量被浪费。", "Generators keep running when their energy buffer is full, wasting the extra energy.")
             .register();
 
+    public static final BoolRule JUMBO_FURNACE_FIREBRICKS = Rules.boolRule("machines.jumbo_furnace_firebricks").group(MACHINES)
+            .defaults(false, false, true).customizable()
+            .name("gtocore.rule.machines.jumbo_furnace_firebricks", "耐火砖巨型熔炉", "Firebrick Jumbo Furnace")
+            .desc("gtocore.rule.machines.jumbo_furnace_firebricks.desc", "巨型熔炉的结构和炉内配方都需要 27 个耐火砖块。", "Use 27 firebrick blocks to build a Jumbo Furnace or smelt its item.")
+            .register();
     public static final IntRule FLUID_PIPE_THROUGHPUT = Rules.intRule("machines.fluid_pipe_throughput").group(MACHINES)
             .defaults(3, 2, 1).range(1, 64)
             .name("gtocore.rule.machines.fluid_pipe_throughput", "流体管道流量倍数", "Fluid Pipe Throughput Multiplier")
