@@ -18,11 +18,13 @@ import com.gtolib.api.quest.QuestShape;
 import com.gtolib.api.quest.QuestTierSet;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
+import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
 
 import com.chaosthedude.naturescompass.NaturesCompass;
@@ -238,7 +240,10 @@ public final class Magic2Chapter {
     public static final Quest CRAFT_RUNEROCK = CHAPTER.quest("craft_runerock", q -> q
             .at(-0.3125, 3.75)
             .title("制作符文石")
-            .desc(d -> d.line("希望你玩的开心"))
+            .desc(d -> d
+                    .line("做起来好恶心好恶心...")
+                    .line()
+                    .line("不过你可以选择直接{做40个}，就不用再做一遍了", YELLOW))
             .task(Task.item(TagPrefix.block, GTOMaterials.Runerock))
             .dependsOn(VARIOUS_RUNES));
 
@@ -262,6 +267,12 @@ public final class Magic2Chapter {
     public static final Quest OPEN_WARP_GATE = CHAPTER.quest("open_warp_gate", q -> q
             .at(2.1875, 5.625)
             .title("开启传送门")
+            .desc(d -> d
+                    .line("恭喜你打开了{精灵门}。", GREEN)
+                    .line()
+                    .line("你将能够制作{源质钢工具}，和一些{魔力大型结构}。", LIGHT_PURPLE, AQUA)
+                    .line()
+                    .line("{后面的推进将需要大量材料，做好准备再来吧}", RED))
             .task(
                     Task.item(BotaniaBlocks.alfPortal),
                     Task.item(BotaniaBlocks.naturaPylon, 2),
@@ -270,7 +281,7 @@ public final class Magic2Chapter {
             .dependsOn(CRAFT_TERRASTEEL_THAUMIUM));
 
     public static final Quest ELVEN_TRADE = CHAPTER.quest("elven_trade", q -> q
-            .at(5.625, 5.625).minWidth(300)
+            .at(5.5, 5.63).minWidth(300)
             .icon(BotaniaItems.dragonstone)
             .title("精灵交易")
             .subtitle("不要向里面投喂面包！")
@@ -291,13 +302,13 @@ public final class Magic2Chapter {
             .mainNode());
 
     public static final Quest CONJURATION_CATALYST = CHAPTER.quest("conjuration_catalyst", q -> q
-            .at(4.375, 7.5)
+            .at(3.5, 7)
             .desc(d -> d.line("与{炼金催化器}{类似,}{炼造催化器}置于{魔力池}{下方时,可解锁循环转化配方.}", GREEN, WHITE, GREEN, GREEN, WHITE))
             .task(Task.item(BotaniaBlocks.conjurationCatalyst))
             .dependsOn(ELVEN_TRADE));
 
     public static final Quest SPARK_ENHANCEMENT = CHAPTER.quest("spark_enhancement", q -> q
-            .at(3.125, 7.5).minWidth(300)
+            .at(3.5, 8.5).minWidth(300)
             .title("火花增强")
             .desc(d -> d
                     .line("借助精灵材料,可使用{增强核心}升级火花.手持增强核心{右键点击}{火花即可升级.潜行状态下}{右键点击}{火花可}{清除}{增强效果.}", LIGHT_PURPLE, GREEN, WHITE, GREEN, WHITE, GREEN, WHITE)
@@ -312,47 +323,6 @@ public final class Magic2Chapter {
             .task(
                     Task.anyOf(1, BotaniaItems.sparkUpgradeDispersive, BotaniaItems.sparkUpgradeDominant, BotaniaItems.sparkUpgradeRecessive, BotaniaItems.sparkUpgradeIsolated).title("火花增幅器"))
             .dependsOn(ELVEN_TRADE));
-
-    public static final Quest MULTIMEDIA_NETWORK = CHAPTER.quest("multimedia_network", q -> q
-            .at(5, 9.375).minWidth(300)
-            .title("{多媒体}{网络}", GREEN, WHITE)
-            .desc(d -> d
-                    .line("通过{植物魔法}{,您可使用}{多媒体火花}在容器上方构建{多媒体网络}.", LIGHT_PURPLE, WHITE, GREEN, LIGHT_PURPLE)
-                    .line()
-                    .line("网络需至少一个{主节点} {多媒体火花}作为核心,随后可通过任意数量{多媒体火花}{扩展.同色火花会在8格范围内自动连接形成物品网络.}", AQUA, GREEN, GREEN, WHITE)
-                    .line()
-                    .line("{火花仅能识别其正下方容器的物品,且仅能通过顶部存取.所有网络内物品均可被漏斗、索引等多媒体组件访问.}", WHITE))
-            .task(Task.item(BotaniaItems.corporeaSpark), Task.item(BotaniaItems.corporeaSparkMaster))
-            .dependsOn(ELVEN_TRADE));
-
-    public static final Quest CORPOREA_FUNNEL = CHAPTER.quest("corporea_funnel", q -> q
-            .at(4.375, 10.625)
-            .desc(d -> d
-                    .line("{多媒体漏斗}是物品索引系统的简化版,可通过红石信号向网络请求物品.", GREEN)
-                    .line()
-                    .line("配置请求物品时,需在方块上的物品展示框内放置对应物品.若存在多个展示框,漏斗将随机选择其一.旋转展示框内物品可调整请求数量.")
-                    .line()
-                    .line("更多详细信息请查阅{辞典} {植物魔法}.", GREEN, LIGHT_PURPLE))
-            .task(Task.item(BotaniaBlocks.corporeaFunnel))
-            .dependsOn(MULTIMEDIA_NETWORK));
-
-    public static final Quest CORPOREA_INDEX = CHAPTER.quest("corporea_index", q -> q
-            .at(3.125, 9.375)
-            .desc(d -> d
-                    .line("{多媒体索引}是访问{多媒体网络}的交互界面,可调用其上{多媒体火花}{构建的网络资源.}", GREEN, BLUE, GREEN, WHITE)
-                    .line()
-                    .line("{使用时靠近索引,它将截获附近玩家的}{聊天栏指令}{.玩家可通过输入指令请求物品,例如输入}{10 }{铁锭},若网络内存有该物品则会自动发放.", WHITE, GREEN, WHITE, AQUA, GREEN)
-                    .line()
-                    .line("更多操作指南请查阅{辞典} {植物魔法}.", GREEN, LIGHT_PURPLE))
-            .task(Task.item(BotaniaBlocks.corporeaIndex))
-            .dependsOn(MULTIMEDIA_NETWORK));
-
-    public static final Quest CORPOREA_CRYSTAL_CUBE = CHAPTER.quest("corporea_crystal_cube", q -> q
-            .at(5.625, 10.625)
-            .desc(d -> d.line("{多媒体水晶魔方}用于显示上方火花所属网络中指定物品的总量,使用方式为手持该物品{右击}{魔方.}", GREEN, GREEN, WHITE))
-            .task(Task.item(BotaniaBlocks.corporeaCrystalCube))
-            .dependsOn(MULTIMEDIA_NETWORK)
-            .optional());
 
     public static final Quest LENS_PAINT = CHAPTER.quest("lens_paint", q -> q
             .at(0.5, 12.25)
@@ -406,7 +376,7 @@ public final class Magic2Chapter {
             .optional());
 
     public static final Quest MYTHIC_BOTANY = CHAPTER.quest("mythic_botany", q -> q
-            .at(7.5, 5.625)
+            .at(11.5, 5.63)
             .title("神话植物学")
             .desc(d -> d
                     .line("探索{猪灵堡垒}和{地牢}（如锻造厂）有概率获取下界合金锭", YELLOW, YELLOW)
@@ -414,33 +384,37 @@ public final class Magic2Chapter {
                     .line("使用{陨星之板}可以稳定获取下界合金锭", GOLD)
                     .line()
                     .line("亦或者到达LuV使用{中子活化器}制作下界合金粉", GOLD))
-            .task(Task.item(QuestExternalRefs.MythicBotanyItems.ASGARD_RUNE))
-            .dependsOn(ELVEN_TRADE));
+            .task(Task.item(QuestExternalRefs.MythicBotanyItems.ASGARD_RUNE).optional(), Task.checkmark())
+            .dependsOn(Magic2Chapter.ALFSTEEL));
 
     public static final Quest MYTHIC_COALESCENCE_PLATE = CHAPTER.quest("mythic_coalescence_plate", q -> q
-            .at(9.375, 5.625)
+            .at(9.38, 4.13)
             .title("神话凝聚板")
             .desc(d -> d
+                    .line("[item]{现在可以运行所有凝聚配方}", item(BotaniaBlocks.terraPlate), RED.bold())
+                    .line()
+                    .line("{因此不需要}[item]{了，可以直接跳过这个任务}", RED.bold(), item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER), RED.bold())
+                    .line()
                     .line("以5块微光石构成棋盘格基底,其余4格放置金块,最后在中央微光石上安置精灵凝聚板.")
                     .line()
                     .line("类似泰拉钢聚合,需用{火花}{传输魔力.火花需装备支配增强方可运作灌注器.}", GREEN, WHITE)
                     .line()
                     .line("{现在能生产精灵钢!}", WHITE))
             .task(
-                    Task.item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER),
-                    Task.item(BotaniaBlocks.shimmerrock, 5),
-                    Task.item(Items.GOLD_BLOCK, 4))
-            .dependsOn(MYTHIC_BOTANY));
+                    Task.item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER).optional(),
+                    Task.item(BotaniaBlocks.shimmerrock, 5).optional(),
+                    Task.item(Items.GOLD_BLOCK, 4).optional(), Task.checkmark())
+            .dependsOn(Magic2Chapter.ALFSTEEL));
 
     public static final Quest ALFSTEEL = CHAPTER.quest("alfsteel", q -> q
-            .at(11.25, 5.625)
+            .at(9.38, 5.63)
             .title("精灵钢")
             .desc(d -> d
                     .line("将龙晶、{精灵尘}{与}{源质钢锭}{结合,并消耗1.5池魔力,即可获得精灵钢!}", GREEN, WHITE, GREEN, WHITE)
                     .line()
                     .line("{获取}{锻造模板}{需用}{源质钢剑}{等植魔武器击杀女巫或唤魔者.}", WHITE, GREEN, WHITE, GREEN, WHITE))
             .task(Task.item(QuestExternalRefs.MythicBotanyItems.ALFSTEEL_INGOT))
-            .dependsOn(MYTHIC_COALESCENCE_PLATE));
+            .dependsOn(ELVEN_TRADE));
 
     public static final Quest CYCLE_OF_BLOSSOMS_SOLVENT_BUCKET = CHAPTER.quest("cycle_of_blossoms_solvent_bucket", q -> q
             .at(7.5, 3.75)
@@ -451,7 +425,7 @@ public final class Magic2Chapter {
     public static final Quest GAIASTEEL_INGOT = CHAPTER.quest("gaiasteel_ingot", q -> q
             .at(13.125, 5.625)
             .task(Task.item(TagPrefix.ingot, GTOMaterials.Gaiasteel))
-            .dependsOn(ALFSTEEL));
+            .dependsOn(MYTHIC_BOTANY));
 
     public static final Quest WHITE_WAX_INGOT = CHAPTER.quest("white_wax_ingot", q -> q
             .at(11.25, 0)
@@ -459,12 +433,15 @@ public final class Magic2Chapter {
             .hiddenDependsOn(Magic1Chapter.LIVINGROCK));
 
     public static final Quest TIME_TWISTER = CHAPTER.quest("time_twister", q -> q
-            .at(-2.8125, 2.5)
+            .at(-2.81, 3)
+            .nodeFill(0xB4453F)
+            .nodeScale(2)
+            .shape(QuestShape.HEXAGON)
             .subtitle("比床更加黑科技的时间机器")
             .desc(d -> d
                     .line("GTO集团汲取盖亚的能量，研发出了跳跃时间的技术，就汇聚在这一个小小的瓶子中。")
                     .line()
-                    .line("时间扭曲者可以快速地加速机器的加工进程，但你需要保证电网足够，你也不希望看到机器全面跳电罢工吧！"))
+                    .line("时间扭曲者可以快速地{加速机器}的加工进程，但你需要保证电网足够，你也不希望看到机器全面跳电罢工吧！", YELLOW))
             .task(Task.item(GTOItems.TIME_TWISTER))
             .hiddenDependsOn(GAIASTEEL_INGOT, EvChapter.HV_FIELD_GENERATOR));
 
@@ -478,24 +455,25 @@ public final class Magic2Chapter {
             .dependsOn(VARIOUS_RUNES));
 
     public static final Quest ELEMENTIUM_CASING = CHAPTER.quest("elementium_casing", q -> q
-            .at(7.5, 7.5)
+            .at(5.5, 7.5)
             .task(Task.item(GTOBlocks.ELEMENTIUM_CASING))
             .dependsOn(ELVEN_TRADE));
 
     public static final Quest HV_MANA_MACHINE_HULL = CHAPTER.quest("hv_mana_machine_hull", q -> q
-            .at(7.5, 9.375)
+            .at(5.5, 9.38)
             .subtitle("{你需要天马行空般的想象力}", GOLD)
             .task(Task.item(ManaMachine.MANA_HULL[GTValues.HV]))
             .dependsOn(ELEMENTIUM_CASING));
 
     public static final Quest ELF_EXCHANGE = CHAPTER.quest("elf_exchange", q -> q
-            .at(9.375, 7.5)
+            .at(6.13, 11.25)
             .task(Task.item(ManaMultiBlock.ELF_EXCHANGE))
-            .dependsOn(HV_MANA_MACHINE_HULL, MYTHIC_BOTANY)
-            .requireAny());
+            .dependsOn(HV_MANA_MACHINE_HULL)
+            .requireAny()
+            .hiddenDependsOn(MYTHIC_BOTANY));
 
     public static final Quest INDUSTRIAL_ALTAR = CHAPTER.quest("industrial_altar", q -> q
-            .at(9.375, 9.375)
+            .at(4.88, 11.25)
             .task(Task.item(ManaMultiBlock.INDUSTRIAL_ALTAR))
             .dependsOn(HV_MANA_MACHINE_HULL));
 
@@ -537,27 +515,27 @@ public final class Magic2Chapter {
             .dependsOn(EV_MANA_MACHINE_HULL));
 
     public static final Quest SPIRIT_FUEL = CHAPTER.quest("spirit_fuel", q -> q
-            .at(3.125, 12.5)
+            .at(7.88, 11.25)
             .task(Task.item(ExtraBotanyItems.spiritFuel)));
 
     public static final Quest PEDESTAL_LIVINGROCK = CHAPTER.quest("pedestal_livingrock", q -> q
-            .at(3.125, 11.25)
+            .at(9.13, 11.25)
             .task(Task.item(ExtraBotanyBlocks.livingrockPedestal))
             .dependsOn(Magic1Chapter.LIVINGROCK));
 
     public static final Quest SPIRIT_FRAGMENT = CHAPTER.quest("spirit_fragment", q -> q
-            .at(5, 11.875)
+            .at(8.5, 9.88)
             .task(Task.item(ExtraBotanyItems.spiritFragment))
             .dependsOn(SPIRIT_FUEL, PEDESTAL_LIVINGROCK));
 
     public static final Quest LIGHT_AND_DARKNESS = CHAPTER.quest("light_and_darkness", q -> q
-            .at(6.875, 11.25)
+            .at(7.5, 8.5)
             .title("{光}  与  {暗}", WHITE, BLACK)
             .task(Task.item(ExtraBotanyItems.photonium), Task.item(ExtraBotanyItems.shadowium))
             .dependsOn(ELVEN_TRADE, SPIRIT_FRAGMENT));
 
     public static final Quest DIMENSION_CATALYST = CHAPTER.quest("dimension_catalyst", q -> q
-            .at(8.75, 11.25)
+            .at(7.5, 7)
             .task(Task.item(ExtraBotanyBlocks.dimensionCatalyst))
             .dependsOn(LIGHT_AND_DARKNESS));
 
@@ -567,7 +545,7 @@ public final class Magic2Chapter {
             .dependsOn(CRAFT_TERRASTEEL_THAUMIUM));
 
     public static final Quest MV_MANA_MACHINE_HULL = CHAPTER.quest("mv_mana_machine_hull", q -> q
-            .at(5.625, 1.875)
+            .at(5.5, 1.88)
             .subtitle("{你需要天马行空般的想象力}", AQUA)
             .task(Task.item(ManaMachine.MANA_HULL[GTValues.MV]))
             .dependsOn(TERRASTEEL_CASING));
@@ -610,9 +588,11 @@ public final class Magic2Chapter {
             .icon(BotaniaBlocks.gaiaHead)
             .title("{盖亚魂}", GREEN)
             .desc(d -> d
-                    .line("击败{盖亚守护者}后，你将获得{盖亚魂}作为战利品", GREEN, GREEN)
+                    .line("击败{盖亚守护者}后，你将获得{盖亚之魂}作为战利品", GREEN, GREEN)
                     .line()
-                    .line("游戏难度与参与仪式的人数将共同影响战利品的数量"))
+                    .line("游戏难度与参与仪式的人数将共同影响战利品的数量")
+                    .line()
+                    .line("有了盖亚之魂，你就可以通过{召唤魔法陨石}来大大减轻魔法材料的压力", YELLOW))
             .task(Task.item(BotaniaItems.lifeEssence), Task.kill(BotaniaEntities.DOPPLEGANGER, 1).icon(BotaniaBlocks.gaiaHead))
             .dependsOn(SUMMON_GUARDIAN_OF_GAIA)
             .mainNode());
@@ -707,8 +687,12 @@ public final class Magic2Chapter {
             .mainNode());
 
     public static final Quest MANA_GARDEN = CHAPTER.quest("mana_garden", q -> q
-            .at(15.625, 0)
-            .desc(d -> d.line("魔力花园能够提供大量的魔力"))
+            .at(15.63, -0.5)
+            .subtitle("记得装并行控制仓")
+            .nodeFill(0xB4453F)
+            .nodeScale(1.5)
+            .desc(d -> d
+                    .line("{魔力花园}能够提供{大量的魔力}", GOLD, YELLOW))
             .task(Task.item(ManaMultiBlock.MANA_GARDEN))
             .dependsOn(GAIA));
 
@@ -725,6 +709,10 @@ public final class Magic2Chapter {
 
     public static final Quest CHALLENGE_TICKET = CHAPTER.quest("challenge_ticket", q -> q
             .at(18.125, 5.625)
+            .desc(d -> d
+                    .line("也可以使用[item]来召唤。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "nature_orb"))))
+                    .line()
+                    .line("[item]的使用方法可以在[item]中查看", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "nature_orb"))), item(BotaniaItems.lexicon)))
             .task(Task.item(ExtraBotanyItems.challengeTicket))
             .dependsOn(GUARDIAN_OF_GAIA_2_0));
 
@@ -737,6 +725,8 @@ public final class Magic2Chapter {
 
     public static final Quest QUICKSILVER_INGOT = CHAPTER.quest("quicksilver_ingot", q -> q
             .at(18.125, 7.5)
+            .desc(d -> d
+                    .line("也可以通过核聚变获得"))
             .task(Task.item(TagPrefix.ingot, GTOMaterials.Quicksilver))
             .dependsOn(GUARDIAN_OF_GAIA_2_0));
 
@@ -763,28 +753,34 @@ public final class Magic2Chapter {
 
     public static final Quest ASTRAL_SILVER_INGOT = CHAPTER.quest("astral_silver_ingot", q -> q
             .at(4.6875, 0)
-            .task(Task.item(TagPrefix.ingot, GTOMaterials.AstralSilver), Task.item(GTOItems.HELIO_COAL))
+            .task(Task.item(TagPrefix.ingot, GTOMaterials.AstralSilver), Task.item(GTOItems.HELIO_COAL), Task.anyOf(1, GTOBlocks.STAR_STONE[GTValues.ULV], GTOBlocks.STAR_STONE[GTValues.LV], GTOBlocks.STAR_STONE[GTValues.MV], GTOBlocks.STAR_STONE[GTValues.HV], GTOBlocks.STAR_STONE[GTValues.EV], GTOBlocks.STAR_STONE[GTValues.IV], GTOBlocks.STAR_STONE[GTValues.LuV], GTOBlocks.STAR_STONE[GTValues.ZPM], GTOBlocks.STAR_STONE[GTValues.UV], GTOBlocks.STAR_STONE[GTValues.UHV], GTOBlocks.STAR_STONE[GTValues.UEV], GTOBlocks.STAR_STONE[GTValues.UIV]))
             .dependsOn(CELESTIAL_CONDENSER));
 
     public static final Quest YGGDRASIL_BRANCH = CHAPTER.quest("yggdrasil_branch", q -> q
             .at(3.75, 3.75)
+            .desc(d -> d
+                    .line("放入[item]后向{世界树的枝干}中注入大量魔力", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("mythicbotany", "gjallar_horn_empty"))), GOLD)
+                    .line()
+                    .line("可以凝结出{智慧之泉水}", GOLD))
             .task(Task.item(QuestExternalRefs.MythicBotanyItems.YGGDRASIL_BRANCH))
             .dependsOn(CRAFT_TERRASTEEL_THAUMIUM));
 
     public static final Quest GJALLAR_HORN_FULL = CHAPTER.quest("gjallar_horn_full", q -> q
-            .at(5.625, 3.75)
+            .at(5.5, 3.75)
+            .desc(d -> d
+                    .line("喝下号角中的{智慧之泉水}，可以使盖亚II额外掉落[item]", GOLD, item(QuestExternalRefs.MythicBotanyItems.FIMBULTYR_TABLET)))
             .task(Task.item(QuestExternalRefs.MythicBotanyItems.GJALLAR_HORN_FULL))
             .dependsOn(YGGDRASIL_BRANCH));
 
     public static final Quest ANIMIUM_BUCKET = CHAPTER.quest("animium_bucket", q -> q
-            .at(6.875, 12.5)
+            .at(9.5, 8.5)
             .icon(GTOMaterials.Animium.getBucket())
             .task(Task.item(GTOMaterials.Animium.getBucket()).optional(), Task.checkmark())
             .dependsOn(SPIRIT_FRAGMENT)
             .hiddenDependsOn(GJALLAR_HORN_FULL));
 
     public static final Quest FLOWING_CIPHERS_BUCKET = CHAPTER.quest("flowing_ciphers_bucket", q -> q
-            .at(8.75, 12.5)
+            .at(9.5, 7)
             .icon(GTOMaterials.FlowingCiphers.getBucket())
             .task(Task.item(GTOMaterials.FlowingCiphers.getBucket()).optional(), Task.checkmark())
             .dependsOn(ANIMIUM_BUCKET));
@@ -840,15 +836,18 @@ public final class Magic2Chapter {
             .at(23.75, 5.625)
             .subtitle("反哺科技")
             .desc(d -> d
-                    .line("{格雷科技有限公司}{的}{神秘学家们}{在}{魔法}{发展到极高水平后研究出的跨界魔法成果。只要给机器提供足够的魔力，机器就无需担忧超频带来的能源损耗。}", DARK_AQUA.italic(), ITALIC, GOLD.italic(), ITALIC, AQUA.italic(), ITALIC)
+                    .line("{格雷科技有限公司}的{神秘学家们}在{魔法}发展到极高水平后研究出的跨界魔法成果。只要给机器提供足够的魔力，机器就无需担忧超频带来的能源损耗。", DARK_AQUA, GOLD, AQUA)
                     .line()
-                    .line("{魔力增幅仓内的UI可调整其缓存大小。开启批处理时，仍然只需要输入一份机器最大功率的魔力即可完成批处理。}", ITALIC))
+                    .line("魔力增幅仓内的UI可调整其缓存大小。开启批处理时，仍然只需要输入一份机器最大功率的魔力即可完成批处理。"))
             .task(Task.item(ManaMachine.MANA_AMPLIFIER_HATCH).optional(), Task.item(ManaMachine.ME_MANA_AMPLIFIER_HATCH).optional())
             .dependsOn(LUV_MANA_MACHINE_HULL, LuvChapter.INDIUM_TIN_BARIUM_TITANIUM_CUPRATE_INGOT)
             .optional());
 
     public static final Quest RUNE_ENGRAVING_CHAMBER = CHAPTER.quest("rune_engraving_chamber", q -> q
             .at(23.75, 3.75)
+            .subtitle("符文从此免费！")
+            .desc(d -> d
+                    .line("可以直接复制符文的大型魔法结构"))
             .task(Task.item(ManaMultiBlock.RUNE_ENGRAVING_CHAMBER))
             .dependsOn(ORICHALCOS_CASING));
 
@@ -872,11 +871,13 @@ public final class Magic2Chapter {
 
     public static final Quest PROSPECTOR_MANA_LV = CHAPTER.quest("prospector_mana_lv", q -> q
             .at(-2.1875, 0)
+            .nodeScale(1.25)
             .task(Task.item(GTOItems.PROSPECTOR_MANA_LV))
             .hiddenDependsOn(CRAFT_TERRASTEEL_THAUMIUM, LvChapter.LV_SENSOR, LvChapter.LV_EMITTER));
 
     public static final Quest PROSPECTOR_MANA_HV = CHAPTER.quest("prospector_mana_hv", q -> q
             .at(-3.75, 0)
+            .nodeScale(1.25)
             .task(Task.item(GTOItems.PROSPECTOR_MANA_HV))
             .hiddenDependsOn(ALFSTEEL, HvChapter.HV_LAUNCHER_AND_HV_SENSOR));
 
@@ -969,7 +970,8 @@ public final class Magic2Chapter {
                     Reward.item(BotaniaItems.runeEnvy, 2),
                     Reward.item(BotaniaItems.runePride, 2))
             .dependsOn(Magic1Chapter.RUNIC_ALTAR)
-            .optional().hideUntilDepsVisible());
+            .optional().hideUntilDepsVisible()
+            .onlyVisibleOn(QuestTierSet.EASY));
 
     public static final Quest Q_43F6C913 = CHAPTER.quest("q_43f6c913", q -> q
             .at(17.13, -2.75)
@@ -1029,14 +1031,19 @@ public final class Magic2Chapter {
 
     public static final Quest TRANSMUTATION_CATALYST = CHAPTER.quest("transmutation_catalyst", q -> q
             .at(21.875, 0)
+            .desc(d -> d
+                    .line("[item]的附属模块材料", item(ManaMultiBlock.LARGE_ALCHEMICAL_DEVICE))
+                    .line()
+                    .line("集齐六个做出附属模块，所有{概率随运行次数上升}的配方产率都会变为{100%}", YELLOW, YELLOW))
             .task(Task.item(GTOBlocks.TRANSMUTATION_CATALYST))
             .dependsOn(PHILOSOPHERS_STONE));
 
     public static final Quest PULSE_MACHINE_MAINTENANCE_PEDESTAL = CHAPTER.quest("pulse_machine_maintenance_pedestal", q -> q
-            .at(-3, 9.5)
+            .at(-2.81, 10)
+            .nodeScale(1.5)
             .subtitle("魔法的维护和清灰")
             .desc(d -> d
-                    .line("如果你的前期发展了魔法，不妨考虑一下用它来自动化维护和清灰")
+                    .line("如果你在前期发展了魔法，不妨考虑一下用它来自动化维护和清灰")
                     .line()
                     .line("HV阶段你可以解锁科技线提供的自动维护和掏灰机器，也就用不上它了"))
             .task(Task.item(ManaMultiBlock.PULSE_MACHINE_MAINTENANCE_PEDESTAL))

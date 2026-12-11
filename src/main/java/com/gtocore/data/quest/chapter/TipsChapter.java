@@ -800,9 +800,8 @@ public final class TipsChapter {
                     Task.item(GTOOrganItems.FAIRY_WING).optional(),
                     Task.item(GTOOrganItems.MANA_STEEL_WING).optional(),
                     Task.item(GTOOrganItems.MECHANICAL_WING).optional(),
-                    Task.item(GTOOrganItems.tierOrgan(OrganType.EYE, OrganTier.PROTOTYPE)).optional(),
                     Task.item(GTItems.LIQUID_FUEL_JETPACK).optional(),
-                    Task.item(QuestExternalRefs.ImmersiveAircraftItems.BIPLANE).optional())
+                    Task.item(QuestExternalRefs.ImmersiveAircraftItems.BIPLANE).optional(), Task.anyOf(1, GTOOrganItems.tierOrgan(OrganType.EYE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LUNG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.HEART, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LIVER, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.SPINE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.PROTOTYPE)))
             .reward(Reward.item(GTOOrganItems.ORGAN_MODIFIER))
             .dependsOn(Q_79646E8E));
 
