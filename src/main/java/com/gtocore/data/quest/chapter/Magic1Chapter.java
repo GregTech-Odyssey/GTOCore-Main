@@ -20,88 +20,20 @@ import com.gtolib.api.quest.QuestStyle;
 import com.gtolib.api.quest.reward.QuestStacks;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
+import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
 import net.xalcon.torchmaster.common.ModItems;
 
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAOE;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAccelerate;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentAmplify;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDampen;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDecelerate;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentDurationDown;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentExtendTime;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentExtract;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentFortune;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentPierce;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSensitive;
-import com.hollingsworth.arsnouveau.common.spell.augment.AugmentSplit;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectBlink;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectBounce;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectBreak;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectColdSnap;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectConjureWater;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectCraft;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectCrush;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectCut;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectDelay;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectDispel;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectEnderChest;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectEvaporate;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectExchange;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectExplosion;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectFangs;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectFell;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectFirework;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectFlare;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectFreeze;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectGlide;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectGravity;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectGrow;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarm;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectHarvest;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectHeal;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectHex;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectIgnite;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectIntangible;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectInteract;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectInvisibility;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectKnockback;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectLaunch;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectLeap;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectLight;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectLightning;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectLinger;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectName;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectOrbit;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectPhantomBlock;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectPickup;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectPlaceBlock;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectPull;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectRedstone;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectRune;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSenseMagic;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSlowfall;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSmelt;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSnare;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSummonDecoy;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSummonSteed;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSummonUndead;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSummonVex;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectSummonWolves;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectToss;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectWindshear;
-import com.hollingsworth.arsnouveau.common.spell.effect.EffectWither;
-import com.hollingsworth.arsnouveau.common.spell.method.MethodUnderfoot;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModPotions;
 import com.teamremastered.endrem.registers.ERItems;
-import io.github.lounode.extrabotany.common.block.flower.ExtrabotanyFlowerBlocks;
 import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.block.BotaniaFlowerBlocks;
 import vazkii.botania.common.item.BotaniaItems;
@@ -327,7 +259,8 @@ public final class Magic1Chapter {
     public static final Quest THAUMIUM_MANA_FLOWER = CHAPTER.quest("thaumium_mana_flower", q -> q
             .at(23.5, 4)
             .title("神秘的魔力莲花")
-            .desc(d -> d.line("{黑莲花}仅存于宝箱中,可投入非空{魔力池}{为其注入大量浓缩魔力.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
+            .desc(d -> d
+                    .line("{黑莲花}仅存于宝箱中,可投入非空{魔力池}{为其注入少量魔力.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
             .task(Task.anyOf(1, BotaniaItems.blackLotus, BotaniaItems.blackerLotus).title("{黑莲花}", QuestStyle.GREEN))
             .hiddenDependsOn(MANA)
             .optional().hideUntilDepsVisible());
@@ -375,264 +308,42 @@ public final class Magic1Chapter {
             .nodeScale(1.5)
             .title("功能花、产能花")
             .desc(d -> d
-                    .line("通过使用{花药台}{,我们可以制造多种在冒险过程中能提供帮助的花朵,这些花朵分为两大类:}{功能花}和{产能花}.", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.GREEN)
+                    .line("{花药台}{可以制造多种花朵，这些花朵分为两大类：}{功能花}和{产能花}。", GOLD, QuestStyle.WHITE, LIGHT_PURPLE, LIGHT_PURPLE)
                     .line()
-                    .line("{功能花}是辅助日常事务的花卉.例如{漏斗兰}会像漏斗一样运作,吸收周围一定范围内的物品.部分{功能花}{需要消耗}{魔力}才能运作.", QuestStyle.GREEN, QuestStyle.GRAY, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.LIGHT_PURPLE)
+                    .line("{功能花}是辅助日常事务的花卉。例如{漏斗花}会像漏斗一样运作，吸收周围一定范围内的物品。", LIGHT_PURPLE, QuestStyle.GRAY)
+                    .line("部分{功能花}{需要消耗}{魔力}才能运作。", LIGHT_PURPLE, QuestStyle.WHITE, AQUA)
                     .line()
-                    .line("{产能花}是通过不同方式产生{魔力}的花卉.最常用的产能花是{火红莲},通过消耗附近煤炭等可燃物来生成魔力.", QuestStyle.GREEN, QuestStyle.LIGHT_PURPLE, QuestStyle.RED)
+                    .line("{产能花}是通过不同方式产生{魔力}的花卉，可以分为主动产能花和被动产能花两类。", LIGHT_PURPLE, AQUA)
                     .line()
-                    .line("在本任务链中,任务图标为{正方形}的是{产能花}{,而}{圆形}图标代表{功能花}{.您也可以通过}{植物魔典 }{植物魔法篇}查阅各花朵的具体功能.", QuestStyle.RED, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.BLUE, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.LIGHT_PURPLE))
+                    .line("最普通的被动产能花是[item]，白天会自动生产微量魔力，但{所有被动产能花都会慢慢枯萎}。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "sunshine_lily"))), QuestStyle.YELLOW)
+                    .line()
+                    .line("最普通的主动产能花是[item]，通过消耗附近煤炭等可燃物来生产魔力。", item(BotaniaFlowerBlocks.endoflame))
+                    .line()
+                    .line("{可以通过}[item]查阅各花朵的具体功能.", QuestStyle.WHITE, item(BotaniaItems.lexicon)))
             .task(Task.checkmark().title("{功能类植物}", QuestStyle.GREEN))
             .dependsOn(APOTHECARY_DEFAULT)
             .hideUntilDepsVisible(false));
 
     public static final Quest USE_FIRE_TO_GENERATE_MANA = CHAPTER.quest("use_fire_to_generate_mana", q -> q
-            .at(8.5, 13)
+            .at(9, 11.5)
             .title("使用{火}产生魔力", QuestStyle.RED)
-            .desc(d -> d.line("{火红莲}会吸收附近掉落的可燃物品/方块(逐个吸收),通过焚烧这些材料来生成{魔力}.", QuestStyle.RED, QuestStyle.AQUA))
+            .desc(d -> d
+                    .line("{火红莲}会吸收附近掉落的可燃物品/方块(逐个吸收)，通过焚烧这些材料来生成{魔力}。", QuestStyle.RED, QuestStyle.AQUA))
             .task(Task.item(BotaniaFlowerBlocks.endoflame))
             .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
             .hideUntilDepsVisible());
 
-    public static final Quest MANASTAR = CHAPTER.quest("manastar", q -> q
-            .at(5.5, 12)
-            .desc(d -> d
-                    .line("这种杂项花朵用于检测你的{魔力池}{是否处于盈利或亏损状态.}", QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{放置}{魔力指示花}在魔力池旁,观察花色变化:泛红光表示池子正在亏损,泛蓝光则表示有盈余!", QuestStyle.WHITE, QuestStyle.LIGHT_PURPLE))
-            .task(Task.item(BotaniaFlowerBlocks.manastar))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest DANDELIFEON = CHAPTER.quest("dandelifeon", q -> q
-            .at(7.5, 12)
-            .task(Task.item(BotaniaFlowerBlocks.dandelifeon))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest ENTROPINNYUM = CHAPTER.quest("entropinnyum", q -> q
-            .at(8.5, 11)
-            .task(Task.item(BotaniaFlowerBlocks.entropinnyum))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest GOURMARYLLIS = CHAPTER.quest("gourmaryllis", q -> q
-            .at(8.5, 12)
-            .task(Task.item(BotaniaFlowerBlocks.gourmaryllis))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest HYDROANGEAS = CHAPTER.quest("hydroangeas", q -> q
-            .at(4.5, 12)
-            .task(Task.item(BotaniaFlowerBlocks.hydroangeas))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .hideUntilDepsVisible(false));
-
-    public static final Quest KEKIMURUS = CHAPTER.quest("kekimurus", q -> q
-            .at(0.5, 13)
-            .task(Task.item(BotaniaFlowerBlocks.kekimurus))
-            .reward(Reward.xp(50))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest MUNCHDEW = CHAPTER.quest("munchdew", q -> q
-            .at(7.5, 11)
-            .task(Task.item(BotaniaFlowerBlocks.munchdew))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest NARSLIMMUS = CHAPTER.quest("narslimmus", q -> q
-            .at(6.5, 12)
-            .task(Task.item(BotaniaFlowerBlocks.narslimmus))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest RAFFLOWSIA = CHAPTER.quest("rafflowsia", q -> q
-            .at(4.5, 11)
-            .task(Task.item(BotaniaFlowerBlocks.rafflowsia))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest ROSA_ARCANA = CHAPTER.quest("rosa_arcana", q -> q
-            .at(7.5, 13)
-            .task(Task.item(BotaniaFlowerBlocks.rosaArcana))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest SHULK_ME_NOT = CHAPTER.quest("shulk_me_not", q -> q
-            .at(5.5, 13)
-            .task(Task.item(BotaniaFlowerBlocks.shulkMeNot))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest SPECTROLUS = CHAPTER.quest("spectrolus", q -> q
-            .at(6.5, 11)
-            .task(Task.item(BotaniaFlowerBlocks.spectrolus))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest THERMALILY = CHAPTER.quest("thermalily", q -> q
-            .at(6.5, 13)
-            .task(Task.item(BotaniaFlowerBlocks.thermalily))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest AGRICARNATION = CHAPTER.quest("agricarnation", q -> q
-            .at(4.5, 8)
-            .task(Task.item(BotaniaFlowerBlocks.agricarnation))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest BELLETHORN = CHAPTER.quest("bellethorn", q -> q
-            .at(5.5, 11)
-            .task(Task.item(BotaniaFlowerBlocks.bellethorn))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest BERGAMUTE = CHAPTER.quest("bergamute", q -> q
-            .at(4.5, 9)
-            .task(Task.item(BotaniaFlowerBlocks.bergamute))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest BUBBELL = CHAPTER.quest("bubbell", q -> q
-            .at(5.5, 9)
-            .task(Task.item(BotaniaFlowerBlocks.bubbell))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest CLAYCONIA = CHAPTER.quest("clayconia", q -> q
-            .at(6.5, 9)
-            .task(Task.item(BotaniaFlowerBlocks.clayconia))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest DAFFOMILL = CHAPTER.quest("daffomill", q -> q
-            .at(6.5, 8)
-            .task(Task.item(BotaniaFlowerBlocks.daffomill))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .requireAnyStarted()
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest DREADTHORN = CHAPTER.quest("dreadthorn", q -> q
-            .at(5.5, 8)
-            .task(Task.item(BotaniaFlowerBlocks.dreadthorn))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest EXOFLAME = CHAPTER.quest("exoflame", q -> q
-            .at(7.5, 9)
-            .task(Task.item(BotaniaFlowerBlocks.exoflame))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest FALLEN_KANADE = CHAPTER.quest("fallen_kanade", q -> q
-            .at(8.5, 10)
-            .task(Task.item(BotaniaFlowerBlocks.fallenKanade))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest HEISEI_DREAM = CHAPTER.quest("heisei_dream", q -> q
-            .at(0.5, 7)
-            .task(Task.item(BotaniaFlowerBlocks.heiseiDream))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
     public static final Quest THIS_IS_A_HOPPER = CHAPTER.quest("this_is_a_hopper", q -> q
-            .at(12.5, 8.5)
+            .at(12, 8.5)
             .title("这是一个漏斗")
+            .desc(d -> d
+                    .line("吸收附近的物品到身边的容器。")
+                    .line()
+                    .line("连接到魔力池时消耗少量{魔力}扩大吸收范围。", AQUA)
+                    .line()
+                    .line("使用[item]来查看功能花的作用范围。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("botania", "monocle")))))
             .task(Task.item(BotaniaFlowerBlocks.hopperhock))
             .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest HYACIDUS = CHAPTER.quest("hyacidus", q -> q
-            .at(8.5, 8)
-            .task(Task.item(BotaniaFlowerBlocks.hyacidus))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest JADED_AMARANTHUS = CHAPTER.quest("jaded_amaranthus", q -> q
-            .at(7.5, 8)
-            .task(Task.item(BotaniaFlowerBlocks.jadedAmaranthus))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest JIYUULIA = CHAPTER.quest("jiyuulia", q -> q
-            .at(6.5, 7)
-            .task(Task.item(BotaniaFlowerBlocks.jiyuulia))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest LOONIUM = CHAPTER.quest("loonium", q -> q
-            .at(4.5, 7)
-            .task(Task.item(BotaniaFlowerBlocks.loonium))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest MARIMORPHOSIS = CHAPTER.quest("marimorphosis", q -> q
-            .at(5.5, 10)
-            .task(Task.item(BotaniaFlowerBlocks.marimorphosis))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest MEDUMONE = CHAPTER.quest("medumone", q -> q
-            .at(8.5, 9)
-            .task(Task.item(BotaniaFlowerBlocks.medumone))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest ORECHID = CHAPTER.quest("orechid", q -> q
-            .at(6.5, 10)
-            .task(Task.item(BotaniaFlowerBlocks.orechid))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest ORECHID_IGNEM = CHAPTER.quest("orechid_ignem", q -> q
-            .at(7.5, 10)
-            .task(Task.item(BotaniaFlowerBlocks.orechidIgnem))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest POLLIDISIAC = CHAPTER.quest("pollidisiac", q -> q
-            .at(7.5, 7)
-            .task(Task.item(BotaniaFlowerBlocks.pollidisiac))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest RANNUNCARPUS = CHAPTER.quest("rannuncarpus", q -> q
-            .at(3.5, 10)
-            .task(Task.item(BotaniaFlowerBlocks.rannuncarpus))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest SOLEGNOLIA = CHAPTER.quest("solegnolia", q -> q
-            .at(3.5, 9)
-            .task(Task.item(BotaniaFlowerBlocks.solegnolia))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest SPECTRANTHEMUM = CHAPTER.quest("spectranthemum", q -> q
-            .at(3.5, 8)
-            .task(Task.item(BotaniaFlowerBlocks.spectranthemum))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest TANGLEBERRIE = CHAPTER.quest("tangleberrie", q -> q
-            .at(3.5, 7)
-            .task(Task.item(BotaniaFlowerBlocks.tangleberrie))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest TIGERSEYE = CHAPTER.quest("tigerseye", q -> q
-            .at(4.5, 10)
-            .task(Task.item(BotaniaFlowerBlocks.tigerseye))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest VINCULOTUS = CHAPTER.quest("vinculotus", q -> q
-            .at(5.5, 7)
-            .task(Task.item(BotaniaFlowerBlocks.vinculotus))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
             .optional().hideUntilDepsVisible());
 
     public static final Quest NOVICE_SPELL_BOOK = CHAPTER.quest("novice_spell_book", q -> q
@@ -671,13 +382,15 @@ public final class Magic1Chapter {
             .nodeScale(1.5)
             .title("{植物魔法}{的万用工具}", QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
             .desc(d -> d
-                    .line("{森林法杖}是{植物魔法}{的必备工具.}", QuestStyle.GREEN, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
+                    .line("{森林法杖}是{植物魔法}{的必备工具。}", QuestStyle.GREEN, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
                     .line()
-                    .line("{法杖拥有}{绑定}与{功能}双模式:", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.BLUE)
+                    .line("{法杖拥有}{绑定}与{功能}双模式：", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.BLUE)
                     .line()
-                    .line("{绑定模式}用于连接植物魔法装置,潜行-{右击}{首个方块/花朵,再次潜行-}{右击}{目标即可建立连接.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line("{绑定模式}用于连接植物魔法装置，潜行-右击{方块/花朵，再潜行-}右击{目标即可建立连接。}", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.WHITE)
                     .line()
-                    .line("{功能模式}可旋转方块,如同扳手.", QuestStyle.GREEN))
+                    .line("{工作模式}可调节功能花的工作状态，也可用于旋转方块。", QuestStyle.GREEN)
+                    .line()
+                    .line("{现在森林法杖集成了魔力读取功能，可以直接读取到准确的魔力数值。}", QuestStyle.YELLOW))
             .task(Task.item(BotaniaItems.twigWand))
             .dependsOn(LIVINGWOOD));
 
@@ -720,331 +433,22 @@ public final class Magic1Chapter {
             .optional());
 
     public static final Quest SCRIBES_TABLE = CHAPTER.quest("scribes_table", q -> q
-            .at(13.5, -6.5)
+            .at(10.5, -3.5)
+            .nodeScale(1.5)
             .subtitle("法术强化")
             .desc(d -> d
-                    .line("若想施展更强大的法术,需通过{抄写台}为法术典籍{解锁}{新符文.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line("若想施展更强大的法术,需通过{抄写台}解锁新符文.", GOLD)
                     .line()
-                    .line("{符文分为三个等级,每个等级的解锁都需要消耗经验值与特定材料.}", QuestStyle.WHITE)
+                    .line("符文分为{三个等级}，分别需要[item]、[item]、[item]来制作。", QuestStyle.YELLOW, item(ItemsRegistry.NOVICE_SPELLBOOK), item(ItemsRegistry.APPRENTICE_SPELLBOOK), item(ItemsRegistry.ARCHMAGE_SPELLBOOK))
                     .line()
-                    .line("{抄写台}{还可用于将法术刻录至}{法术羊皮纸}{.操作方式:将羊皮纸置于台上,手持法术典籍潜行右击台面选择法术.}", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line("抄写台还可用于将法术刻录至法术羊皮纸。操作方式：将羊皮纸置于台上，手持法术典籍潜行右击台面选择法术。")
                     .line()
-                    .line("{制作符文时,手持典籍右击}{抄写台}{,检索目标符文后点击底部选择按钮.将所需材料右击投入即可合成符文,使用符文即可习得.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line("制作符文时，手持典籍右击抄写台，检索目标符文后点击底部选择按钮。将所需材料右击投入即可合成符文，使用符文即可习得。")
                     .line()
-                    .line("{注:工作台可自动提取周边容器内的材料.}", QuestStyle.WHITE))
+                    .line("注：抄写台可自动提取周边容器内的材料."))
             .task(Task.item(BlockRegistry.SCRIBES_BLOCK))
-            .hiddenDependsOn(INFUSE_MAGIC_MATERIALS));
-
-    public static final Quest TIER_2_RUNES = CHAPTER.quest("tier_2_runes", q -> q
-            .at(11, -6.5)
-            .nodeScale(1.5)
-            .title("二级符文")
-            .desc(d -> d
-                    .line("制作二级符文需消耗5级经验值.")
-                    .line()
-                    .line("同时需要{法师的}{法术典籍}作为合成媒介.", QuestStyle.BLUE, QuestStyle.GREEN))
-            .task(Task.checkmark())
-            .dependsOn(SCRIBES_TABLE));
-
-    public static final Quest GLYPH_FLARE = CHAPTER.quest("glyph_flare", q -> q
-            .at(8.5, -7.5)
-            .task(Task.item(EffectFlare.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_COLD_SNAP = CHAPTER.quest("glyph_cold_snap", q -> q
-            .at(8.5, -5.5)
-            .task(Task.item(EffectColdSnap.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_SLOWFALL = CHAPTER.quest("glyph_slowfall", q -> q
-            .at(6.5, -6.5)
-            .task(Task.item(EffectSlowfall.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_CRUSH = CHAPTER.quest("glyph_crush", q -> q
-            .at(9.5, -6.5)
-            .task(Task.item(EffectCrush.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_SMELT = CHAPTER.quest("glyph_smelt", q -> q
-            .at(4.5, -6.5)
-            .task(Task.item(EffectSmelt.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_ACCELERATE = CHAPTER.quest("glyph_accelerate", q -> q
-            .at(1.5, -7.5)
-            .task(Task.item(AugmentAccelerate.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_GROW = CHAPTER.quest("glyph_grow", q -> q
-            .at(6.5, -5.5)
-            .task(Task.item(EffectGrow.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_DAMPEN = CHAPTER.quest("glyph_dampen", q -> q
-            .at(3.5, -7.5)
-            .task(Task.item(AugmentDampen.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_INVISIBILITY = CHAPTER.quest("glyph_invisibility", q -> q
-            .at(4.5, -5.5)
-            .task(Task.item(EffectInvisibility.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_EXTRACT = CHAPTER.quest("glyph_extract", q -> q
-            .at(1.5, -5.5)
-            .task(Task.item(AugmentExtract.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_DURATION_DOWN = CHAPTER.quest("glyph_duration_down", q -> q
-            .at(2.5, -5.5)
-            .task(Task.item(AugmentDurationDown.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_EXCHANGE = CHAPTER.quest("glyph_exchange", q -> q
-            .at(8.5, -6.5)
-            .task(Task.item(EffectExchange.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_CONJURE_WATER = CHAPTER.quest("glyph_conjure_water", q -> q
-            .at(7.5, -5.5)
-            .task(Task.item(EffectConjureWater.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_FELL = CHAPTER.quest("glyph_fell", q -> q
-            .at(9.5, -7.5)
-            .task(Task.item(EffectFell.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_EXTEND_TIME = CHAPTER.quest("glyph_extend_time", q -> q
-            .at(2.5, -7.5)
-            .task(Task.item(AugmentExtendTime.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_HEAL = CHAPTER.quest("glyph_heal", q -> q
-            .at(5.5, -5.5)
-            .task(Task.item(EffectHeal.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_PIERCE = CHAPTER.quest("glyph_pierce", q -> q
-            .at(3.5, -5.5)
-            .task(Task.item(AugmentPierce.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_FORTUNE = CHAPTER.quest("glyph_fortune", q -> q
-            .at(2.5, -6.5)
-            .task(Task.item(AugmentFortune.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_ENDER_INVENTORY = CHAPTER.quest("glyph_ender_inventory", q -> q
-            .at(9.5, -5.5)
-            .task(Task.item(EffectEnderChest.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_EXPLOSION = CHAPTER.quest("glyph_explosion", q -> q
-            .at(7.5, -6.5)
-            .task(Task.item(EffectExplosion.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_AOE = CHAPTER.quest("glyph_aoe", q -> q
-            .at(1.5, -6.5)
-            .task(Task.item(AugmentAOE.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES)
-            .requireAnyStarted());
-
-    public static final Quest GLYPH_GRAVITY = CHAPTER.quest("glyph_gravity", q -> q
-            .at(7.5, -7.5)
-            .task(Task.item(EffectGravity.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest TIER_1_RUNES = CHAPTER.quest("tier_1_runes", q -> q
-            .at(11, -3.5)
-            .nodeScale(1.5)
-            .title("一级符文")
-            .desc(d -> d.line("制作一级符文需消耗3级经验值."))
-            .task(Task.checkmark())
-            .dependsOn(SCRIBES_TABLE));
-
-    public static final Quest GLYPH_IGNITE = CHAPTER.quest("glyph_ignite", q -> q
-            .at(9.5, -3.5)
-            .task(Task.item(EffectIgnite.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_CRAFT = CHAPTER.quest("glyph_craft", q -> q
-            .at(9.5, -4.5)
-            .task(Task.item(EffectCraft.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_RUNE = CHAPTER.quest("glyph_rune", q -> q
-            .at(5.5, -4.5)
-            .task(Task.item(EffectRune.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_SNARE = CHAPTER.quest("glyph_snare", q -> q
-            .at(8.5, -2.5)
-            .task(Task.item(EffectSnare.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_FREEZE = CHAPTER.quest("glyph_freeze", q -> q
-            .at(5.5, -3.5)
-            .task(Task.item(EffectFreeze.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_DELAY = CHAPTER.quest("glyph_delay", q -> q
-            .at(2.5, -2.5)
-            .task(Task.item(EffectDelay.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_LIGHT = CHAPTER.quest("glyph_light", q -> q
-            .at(7.5, -2.5)
-            .task(Task.item(EffectLight.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_PLACE_BLOCK = CHAPTER.quest("glyph_place_block", q -> q
-            .at(2.5, -3.5)
-            .task(Task.item(EffectPlaceBlock.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_CUT = CHAPTER.quest("glyph_cut", q -> q
-            .at(1.5, -4.5)
-            .task(Task.item(EffectCut.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_HARM = CHAPTER.quest("glyph_harm", q -> q
-            .at(7.5, -3.5)
-            .task(Task.item(EffectHarm.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_INTERACT = CHAPTER.quest("glyph_interact", q -> q
-            .at(4.5, -2.5)
-            .task(Task.item(EffectInteract.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_AMPLIFY = CHAPTER.quest("glyph_amplify", q -> q
-            .at(0.5, -3)
-            .task(Task.item(AugmentAmplify.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_PHANTOM_BLOCK = CHAPTER.quest("glyph_phantom_block", q -> q
-            .at(3.5, -2.5)
-            .task(Task.item(EffectPhantomBlock.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_LEAP = CHAPTER.quest("glyph_leap", q -> q
-            .at(7.5, -4.5)
-            .task(Task.item(EffectLeap.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_REDSTONE_SIGNAL = CHAPTER.quest("glyph_redstone_signal", q -> q
-            .at(8.5, -4.5)
-            .task(Task.item(EffectRedstone.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_HARVEST = CHAPTER.quest("glyph_harvest", q -> q
-            .at(6.5, -3.5)
-            .task(Task.item(EffectHarvest.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_BREAK = CHAPTER.quest("glyph_break", q -> q
-            .at(3.5, -4.5)
-            .task(Task.item(EffectBreak.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_PICKUP = CHAPTER.quest("glyph_pickup", q -> q
-            .at(1.5, -2.5)
-            .task(Task.item(EffectPickup.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_LAUNCH = CHAPTER.quest("glyph_launch", q -> q
-            .at(4.5, -4.5)
-            .task(Task.item(EffectLaunch.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_DISPEL = CHAPTER.quest("glyph_dispel", q -> q
-            .at(5.5, -2.5)
-            .task(Task.item(EffectDispel.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_PULL = CHAPTER.quest("glyph_pull", q -> q
-            .at(8.5, -3.5)
-            .task(Task.item(EffectPull.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_GUST = CHAPTER.quest("glyph_gust", q -> q
-            .at(4.5, -3.5)
-            .task(Task.item(EffectKnockback.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest TIER_3_RUNES = CHAPTER.quest("tier_3_runes", q -> q
-            .at(11, -9.5)
-            .nodeScale(1.5)
-            .title("三级符文")
-            .desc(d -> d
-                    .line("制作三级符文需消耗10级经验值.")
-                    .line()
-                    .line("需使用{大法师的}{法术典籍}进行合成.", QuestStyle.YELLOW, QuestStyle.GREEN))
-            .task(Task.checkmark())
-            .dependsOn(SCRIBES_TABLE));
-
-    public static final Quest GLYPH_INTANGIBLE = CHAPTER.quest("glyph_intangible", q -> q
-            .at(6.5, -10.5)
-            .task(Task.item(EffectIntangible.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_SPLIT = CHAPTER.quest("glyph_split", q -> q
-            .at(5.5, -9.5)
-            .task(Task.item(AugmentSplit.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_SUMMON_VEX = CHAPTER.quest("glyph_summon_vex", q -> q
-            .at(6.5, -8.5)
-            .task(Task.item(EffectSummonVex.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_LIGHTNING = CHAPTER.quest("glyph_lightning", q -> q
-            .at(8.5, -10.5)
-            .task(Task.item(EffectLightning.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_BLINK = CHAPTER.quest("glyph_blink", q -> q
-            .at(7.5, -9.5)
-            .task(Task.item(EffectBlink.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_FANGS = CHAPTER.quest("glyph_fangs", q -> q
-            .at(8.5, -9.5)
-            .task(Task.item(EffectFangs.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_WITHER = CHAPTER.quest("glyph_wither", q -> q
-            .at(8.5, -8.5)
-            .task(Task.item(EffectWither.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_SUMMON_STEED = CHAPTER.quest("glyph_summon_steed", q -> q
-            .at(6.5, -4.5)
-            .task(Task.item(EffectSummonSteed.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_SUMMON_WOLVES = CHAPTER.quest("glyph_summon_wolves", q -> q
-            .at(9.5, -2.5)
-            .task(Task.item(EffectSummonWolves.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_UNDERFOOT = CHAPTER.quest("glyph_underfoot", q -> q
-            .at(1.5, -3.5)
-            .task(Task.item(MethodUnderfoot.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_SUMMON_DECOY = CHAPTER.quest("glyph_summon_decoy", q -> q
-            .at(7.5, -8.5)
-            .task(Task.item(EffectSummonDecoy.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_HEX = CHAPTER.quest("glyph_hex", q -> q
-            .at(6.5, -9.5)
-            .task(Task.item(EffectHex.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
+            .hiddenDependsOn(INFUSE_MAGIC_MATERIALS)
+            .dependsOn(Magic1Chapter.Q_5CFBA24B));
 
     public static final Quest IMBUEMENT_CHAMBER = CHAPTER.quest("imbuement_chamber", q -> q
             .at(25.5, 0)
@@ -1059,89 +463,24 @@ public final class Magic1Chapter {
             .task(Task.item(BlockRegistry.IMBUEMENT_BLOCK))
             .dependsOn(INFUSE_MAGIC_MATERIALS));
 
-    public static final Quest GLYPH_ORBIT = CHAPTER.quest("glyph_orbit", q -> q
-            .at(9.5, -9.5)
-            .task(Task.item(EffectOrbit.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_SENSITIVE = CHAPTER.quest("glyph_sensitive", q -> q
-            .at(0.5, -4)
-            .task(Task.item(AugmentSensitive.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_DECELERATE = CHAPTER.quest("glyph_decelerate", q -> q
-            .at(3.5, -6.5)
-            .task(Task.item(AugmentDecelerate.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_GLIDE = CHAPTER.quest("glyph_glide", q -> q
-            .at(7.5, -10.5)
-            .task(Task.item(EffectGlide.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_WIND_SHEAR = CHAPTER.quest("glyph_wind_shear", q -> q
-            .at(5.5, -6.5)
-            .task(Task.item(EffectWindshear.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_SUMMON_UNDEAD = CHAPTER.quest("glyph_summon_undead", q -> q
-            .at(9.5, -10.5)
-            .task(Task.item(EffectSummonUndead.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_LINGER = CHAPTER.quest("glyph_linger", q -> q
-            .at(9.5, -8.5)
-            .task(Task.item(EffectLinger.INSTANCE.getGlyph()))
-            .dependsOn(TIER_3_RUNES));
-
-    public static final Quest GLYPH_EVAPORATE = CHAPTER.quest("glyph_evaporate", q -> q
-            .at(2.5, -4.5)
-            .task(Task.item(EffectEvaporate.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_BOUNCE = CHAPTER.quest("glyph_bounce", q -> q
-            .at(3.5, -3.5)
-            .task(Task.item(EffectBounce.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
-    public static final Quest GLYPH_SENSE_MAGIC = CHAPTER.quest("glyph_sense_magic", q -> q
-            .at(5.5, -7.5)
-            .task(Task.item(EffectSenseMagic.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_NAME = CHAPTER.quest("glyph_name", q -> q
-            .at(4.5, -7.5)
-            .task(Task.item(EffectName.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_FIREWORK = CHAPTER.quest("glyph_firework", q -> q
-            .at(6.5, -7.5)
-            .task(Task.item(EffectFirework.INSTANCE.getGlyph()))
-            .dependsOn(TIER_2_RUNES));
-
-    public static final Quest GLYPH_TOSS = CHAPTER.quest("glyph_toss", q -> q
-            .at(6.5, -2.5)
-            .task(Task.item(EffectToss.INSTANCE.getGlyph()))
-            .dependsOn(TIER_1_RUNES));
-
     public static final Quest Q_5CFBA24B = CHAPTER.quest("q_5cfba24b", q -> q
             .at(10.5, -1)
+            .nodeScale(1.5)
             .icon(ItemsRegistry.SPELL_PARCHMENT)
             .desc(d -> d
-                    .line("手持法术书时按C键可打开法术创建界面.")
+                    .line("手持法术书时按C键可打开法术创建界面。")
                     .line()
-                    .line("每个法术必须包含施法形态.初始拥有三种基础形态:投射型、自身施放型与接触型.")
+                    .line("法术由施法形态、效果魔符、增强魔符{(可选)}组成。", DARK_GRAY)
                     .line()
-                    .line("效果部分决定法术生效方式,单个法术最多可叠加9种效果.")
+                    .line("初始解锁伤害与破坏魔符，以及三种施法形态。")
                     .line()
-                    .line("新手阶段可使用伤害与破坏效果.")
-                    .line()
-                    .line("选择形态与效果组合,命名后即可创建新法术."))
+                    .line("选择形态与魔符组合,命名后即可创建新法术。"))
             .task(Task.checkmark().title("创建你的第一个法术"))
             .dependsOn(NOVICE_SPELL_BOOK));
 
     public static final Quest Q_6B511C8B = CHAPTER.quest("q_6b511c8b", q -> q
             .at(8.5, -1)
+            .nodeScale(1.5)
             .iconStack(() -> QuestStacks.potion(Items.POTION, ModPotions.MANA_REGEN_POTION.get()))
             .subtitle("{魔能}", QuestStyle.GREEN)
             .desc(d -> d
@@ -1258,11 +597,9 @@ public final class Magic1Chapter {
     public static final Quest RITUAL_BRAZIER = CHAPTER.quest("ritual_brazier", q -> q
             .at(29, 4)
             .desc(d -> d
-                    .line("{仪式火盆}用于施放仪式,也可作为装饰.点燃火盆需对其使用光亮法术.", QuestStyle.GREEN)
+                    .line("{仪式火盆}用于施放仪式，也可用[item]点亮作为装饰。", GOLD, item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("ars_nouveau", "glyph_light"))))
                     .line()
-                    .line("进行仪式还需{奥术基座}{.因存在众多仪式类型,请使用}{破旧笔记}查阅每种仪式!", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.YELLOW)
-                    .line()
-                    .line("手持典籍时在{仪式台}{按Ctrl键即可操作.}", QuestStyle.GREEN, QuestStyle.WHITE))
+                    .line("因存在众多仪式类型，请使用[item]查阅仪式！", item(ItemsRegistry.WORN_NOTEBOOK)))
             .task(Task.item(BlockRegistry.RITUAL_BLOCK))
             .dependsOn(ARCANE_PEDESTAL));
 
@@ -1291,13 +628,8 @@ public final class Magic1Chapter {
             .task(Task.item(QuestExternalRefs.RITUAL_FERTILITY))
             .dependsOn(RITUAL_BRAZIER));
 
-    public static final Quest RITUAL_BURROWING = CHAPTER.quest("ritual_burrowing", q -> q
-            .at(27.5, 6.25)
-            .task(Task.item(QuestExternalRefs.RITUAL_BURROWING))
-            .dependsOn(RITUAL_BRAZIER));
-
     public static final Quest RITUAL_CHALLENGE = CHAPTER.quest("ritual_challenge", q -> q
-            .at(29, 7.5)
+            .at(29.75, 7)
             .task(Task.item(QuestExternalRefs.RITUAL_CHALLENGE))
             .dependsOn(RITUAL_BRAZIER));
 
@@ -1530,10 +862,11 @@ public final class Magic1Chapter {
 
     public static final Quest APPRENTICE_SPELL_BOOK = CHAPTER.quest("apprentice_spell_book", q -> q
             .at(12.5, -1)
+            .nodeScale(1.5)
             .desc(d -> d
                     .line("这是法术书的进阶升级版!")
                     .line()
-                    .line("将提升总体魔力值与魔力恢复速度,并允许你创建和使用二级符纹."))
+                    .line("提升总体魔力值与魔力恢复速度，并允许你创建和使用二级魔符。"))
             .task(Task.item(ItemsRegistry.APPRENTICE_SPELLBOOK))
             .hiddenDependsOn(LIVINGSTEEL_INGOT)
             .dependsOn(NOVICE_SPELL_BOOK));
@@ -1561,10 +894,11 @@ public final class Magic1Chapter {
 
     public static final Quest ARCHMAGE_SPELL_BOOK = CHAPTER.quest("archmage_spell_book", q -> q
             .at(14.5, -1)
+            .nodeScale(1.5)
             .desc(d -> d
-                    .line("要制作最终阶法术书,你需要击败{荒野奇美拉}.", QuestStyle.GREEN)
+                    .line("要制作最终阶法术书,你需要击败{荒野奇美拉}。", QuestStyle.GREEN)
                     .line()
-                    .line("这是需要通过{仪式火盆}完成的{魔法仪式}{.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
+                    .line("这是需要通过[item]完成的{魔法仪式}。", item(BlockRegistry.RITUAL_BLOCK), QuestStyle.GREEN))
             .task(Task.item(ItemsRegistry.ARCHMAGE_SPELLBOOK))
             .hiddenDependsOn(RITUAL_WILDEN_SUMMON, MANA_PEARL)
             .dependsOn(APPRENTICE_SPELL_BOOK));
@@ -1590,158 +924,20 @@ public final class Magic1Chapter {
             .dependsOn(MANA_PEARL));
 
     public static final Quest DAYBLOOM_MOTIF = CHAPTER.quest("daybloom_motif", q -> q
-            .at(12.5, 11.5)
+            .at(10.5, 12.5)
             .title("太阳花装饰")
             .desc(d -> d.line("如果你已经有光伏电站，打开UI放入一组太阳花，你就可以使用它来简易快速地获取魔力！"))
             .task(Task.item(BotaniaBlocks.motifDaybloom, 64))
             .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
 
-    public static final Quest RAINDELETIA = CHAPTER.quest("raindeletia", q -> q
-            .at(0.5, 12)
-            .task(Task.item(QuestExternalRefs.MythicBotanyItems.RAINDELETIA))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest WITHER_ACONITE = CHAPTER.quest("wither_aconite", q -> q
-            .at(0.5, 11)
-            .task(Task.item(QuestExternalRefs.MythicBotanyItems.WITHER_ACONITE))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest REIKARLILY = CHAPTER.quest("reikarlily", q -> q
-            .at(1.5, 11)
-            .task(Task.item(ExtrabotanyFlowerBlocks.reikarlily))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest BELLFLOWER = CHAPTER.quest("bellflower", q -> q
-            .at(1.5, 12)
-            .task(Task.item(ExtrabotanyFlowerBlocks.bellflower))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest STONESIA = CHAPTER.quest("stonesia", q -> q
-            .at(2.5, 13)
-            .task(Task.item(ExtrabotanyFlowerBlocks.stonesia))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest EDELWEISS = CHAPTER.quest("edelweiss", q -> q
-            .at(1.5, 13)
-            .task(Task.item(ExtrabotanyFlowerBlocks.edelweiss))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest SUNSHINE_LILY = CHAPTER.quest("sunshine_lily", q -> q
-            .at(3.5, 12)
-            .task(Task.item(ExtrabotanyFlowerBlocks.sunshineLily))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest MOONLIGHT_LILY = CHAPTER.quest("moonlight_lily", q -> q
-            .at(3.5, 13)
-            .task(Task.item(ExtrabotanyFlowerBlocks.moonlightLily))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest TWINSTAR = CHAPTER.quest("twinstar", q -> q
-            .at(3.5, 11)
-            .task(Task.item(ExtrabotanyFlowerBlocks.twinstar))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest OMNIVIOLET = CHAPTER.quest("omniviolet", q -> q
-            .at(2.5, 11)
-            .task(Task.item(ExtrabotanyFlowerBlocks.omniviolet))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest TINKLE = CHAPTER.quest("tinkle", q -> q
-            .at(4.5, 13)
-            .task(Task.item(ExtrabotanyFlowerBlocks.tinkle))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest BLOOD_ENCHANTRESS = CHAPTER.quest("blood_enchantress", q -> q
-            .at(2.5, 12)
-            .task(Task.item(ExtrabotanyFlowerBlocks.bloodEnchantress))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest TRADE_ORCHID = CHAPTER.quest("trade_orchid", q -> q
-            .at(2.5, 7)
-            .task(Task.item(ExtrabotanyFlowerBlocks.tradeOrchid))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest ANNOYINGFLOWER = CHAPTER.quest("annoyingflower", q -> q
-            .at(2.5, 9)
-            .task(Task.item(ExtrabotanyFlowerBlocks.annoyingflower))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest WOODIENIA = CHAPTER.quest("woodienia", q -> q
-            .at(2.5, 8)
-            .task(Task.item(ExtrabotanyFlowerBlocks.woodienia))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest SERENITIAN = CHAPTER.quest("serenitian", q -> q
-            .at(2.5, 10)
-            .task(Task.item(ExtrabotanyFlowerBlocks.serenitian))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest MIRROWTUNIA = CHAPTER.quest("mirrowtunia", q -> q
-            .at(1.5, 7)
-            .task(Task.item(ExtrabotanyFlowerBlocks.mirrowtunia))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest NECROFLEUR = CHAPTER.quest("necrofleur", q -> q
-            .at(1.5, 8)
-            .task(Task.item(ExtrabotanyFlowerBlocks.necrofleur))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest MANALINK = CHAPTER.quest("manalink", q -> q
-            .at(1.5, 9)
-            .task(Task.item(ExtrabotanyFlowerBlocks.manalink))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest ENCHANTER = CHAPTER.quest("enchanter", q -> q
-            .at(1.5, 10)
-            .task(Task.item(ExtrabotanyFlowerBlocks.enchanter))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
     public static final Quest AQUAPANTHUS = CHAPTER.quest("aquapanthus", q -> q
-            .at(8.5, 7)
+            .at(9, 8.5)
             .title("全自动给{水}", AQUA)
             .desc(d -> d
-                    .line("自动向附近的炼药锅和花药台注水，只消耗魔力不消耗水"))
+                    .line("自动向附近的炼药锅和花药台注水，只消耗{魔力}不需要水。", AQUA))
             .task(Task.item(QuestExternalRefs.MythicBotanyItems.AQUAPANTHUS))
-            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest EXOBLAZE = CHAPTER.quest("exoblaze", q -> q
-            .at(0.5, 8)
-            .task(Task.item(QuestExternalRefs.MythicBotanyItems.EXOBLAZE))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest HELLEBORE = CHAPTER.quest("hellebore", q -> q
-            .at(0.5, 9)
-            .task(Task.item(QuestExternalRefs.MythicBotanyItems.HELLEBORE))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest PETRUNIA = CHAPTER.quest("petrunia", q -> q
-            .at(0.5, 10)
-            .task(Task.item(QuestExternalRefs.MythicBotanyItems.PETRUNIA))
-            .hiddenDependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
+            .optional().hideUntilDepsVisible()
+            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
 
     public static final Quest ELVEN_SPREADER = CHAPTER.quest("elven_spreader", q -> q
             .at(20, -1)
@@ -1825,7 +1021,7 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("合成操纵之精华即可完成此任务")
                     .line()
-                    .line("{这并非是符文祭坛的合成材料，但它们会在下个阶段用到，所以我仍要求你在进入下个阶段前完成此任务}", QuestStyle.GRAY.italic()))
+                    .line("{这并非是符文祭坛的合成材料，但它们会在下个阶段用到，所以要求你在进入下个阶段前完成此任务}", QuestStyle.GRAY.italic()))
             .task(
                     Task.item(ItemsRegistry.MANIPULATION_ESSENCE),
                     Task.item(ItemsRegistry.ABJURATION_ESSENCE).optional(),
@@ -1834,7 +1030,8 @@ public final class Magic1Chapter {
                     Task.item(ItemsRegistry.AIR_ESSENCE).optional(),
                     Task.item(ItemsRegistry.FIRE_ESSENCE).optional(),
                     Task.item(ItemsRegistry.WATER_ESSENCE).optional())
-            .hiddenDependsOn(ELEMENTAL_STEAMS, ENCHANTING_APPARATUS));
+            .hiddenDependsOn(ELEMENTAL_STEAMS)
+            .dependsOn(ENCHANTING_APPARATUS));
 
     public static final Quest RUNIC_ALTAR = CHAPTER.quest("runic_altar", q -> q
             .at(39, -4)
@@ -1849,7 +1046,7 @@ public final class Magic1Chapter {
                     .line()
                     .line("{注意:}{符文祭坛}{配方中使用的符文部分作为催化剂不会被消耗.类似}{花药台}{,配方完成后空手右键点击祭坛可自动填充上次配方所需物品.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE))
             .task(Task.item(BotaniaBlocks.runeAltar))
-            .dependsOn(MANA_PEARL, VARIOUS_ESSENCES)
+            .dependsOn(MANA_PEARL, VARIOUS_ESSENCES, Magic1Chapter.STONE)
             .mainNode());
 
     public static final Quest WILDEN_TRIBUTE = CHAPTER.quest("wilden_tribute", q -> q
@@ -1859,9 +1056,12 @@ public final class Magic1Chapter {
 
     public static final Quest RITUAL_CONJURE_METEORITES = CHAPTER.quest("ritual_conjure_meteorites", q -> q
             .at(29, 11)
+            .nodeScale(1.5)
             .desc(d -> d
                     .line("请注意安全。")
                     .line("不建议在家中启用这个仪式。")
+                    .line()
+                    .line("{添加增强物品可以增加陨石半径，最多生效45个}", QuestStyle.YELLOW)
                     .line()
                     .line("可以在仪式中添加果实以修改陨石的中心位置。")
                     .image(QuestTextures.GUI_DIRECTION, 100, 100))
@@ -1870,6 +1070,7 @@ public final class Magic1Chapter {
 
     public static final Quest LARGE_PERFUSION_DEVICE = CHAPTER.quest("large_perfusion_device", q -> q
             .at(39, 6)
+            .nodeScale(1.5)
             .desc(d -> d.line("多方块 { 灌注室  附魔核心}", QuestStyle.DARK_PURPLE))
             .task(Task.item(ManaMultiBlock.LARGE_PERFUSION_DEVICE))
             .hiddenDependsOn(WILDEN_TRIBUTE, VARIOUS_ESSENCES, ENCHANTING_APPARATUS));
@@ -1894,6 +1095,8 @@ public final class Magic1Chapter {
 
     public static final Quest WILDEN_CYCLE_MORE_WILDEN_TRIBUTES = CHAPTER.quest("wilden_cycle_more_wilden_tributes", q -> q
             .at(31, 11)
+            .preset(QuestPreset.IMPORTANT)
+            .shape(QuestShape.HEXAGON)
             .icon(GTOMaterials.WildenEssence.getBucket())
             .title("{荒野循环}  更多的 { 荒野供物}", QuestStyle.DARK_PURPLE, QuestStyle.DARK_PURPLE)
             .task(Task.item(GTOMaterials.WildenEssence.getBucket()).optional(), Task.checkmark())
@@ -1905,7 +1108,7 @@ public final class Magic1Chapter {
             .title("末地：创世")
             .desc(d -> d
                     .line("远古之眼（Old Eye）- 在沙漠神庙中找到。")
-                    .line("下界之眼（Nether Eye）- 在下界要塞里找到。")
+                    .line("下界之眼（Nether Eye）- {需要前往下界}，在下界要塞里找到。", QuestStyle.YELLOW)
                     .line("寒冰之眼（Cold Eye）- 在雪屋中找到。")
                     .line("无赖之眼（Rogue Eye）- 在丛林神殿中找到。")
                     .line("漆黑之眼（Black Eye）- 从埋藏的箱子中找到。")
@@ -1954,6 +1157,9 @@ public final class Magic1Chapter {
 
     public static final Quest MANA_STEEL_WING = CHAPTER.quest("mana_steel_wing", q -> q
             .at(39, 11)
+            .nodeScale(3)
+            .desc(d -> d
+                    .line("{耐久}和{经验修补}对它有用！", GOLD, GOLD))
             .task(Task.item(GTOOrganItems.MANA_STEEL_WING))
             .hiddenDependsOn(INFUSE_MAGIC_MATERIALS));
 
@@ -1991,15 +1197,15 @@ public final class Magic1Chapter {
             .reward(Reward.item(Items.BLAZE_POWDER, 4)));
 
     public static final Quest NORMAL_MANA_PIPE = CHAPTER.quest("normal_mana_pipe", q -> q
-            .at(27.2, 1.88)
-            .nodeScale(1.5)
+            .at(26.7, 1.88)
+            .nodeScale(1.25)
             .desc(d -> d.line("它可以用来运输魔力或魔源，{并按 4 魔源 = 1 魔力互相换算}", QuestStyle.YELLOW))
             .reward(Reward.item(GTOTagPrefix.COIN, GTMaterials.Copper, 1))
             .dependsOn(INFUSE_MAGIC_MATERIALS)
             .task(Task.anyOf(1, GTOBlocks.MANA_PIPES[GTValues.ULV], GTOBlocks.MANA_PIPES[GTValues.LV], GTOBlocks.MANA_PIPES[GTValues.MV], GTOBlocks.MANA_PIPES[GTValues.HV], GTOBlocks.MANA_PIPES[GTValues.IV], GTOBlocks.MANA_PIPES[GTValues.EV])));
 
     public static final Quest HOT_LAFIUM_INGOT = CHAPTER.quest("hot_lafium_ingot", q -> q
-            .at(29.75, 7)
+            .at(29, 7.75)
             .title(" ")
             .subtitle("                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ")
             .desc(d -> d
@@ -2018,6 +1224,52 @@ public final class Magic1Chapter {
             .icon(Items.CARVED_PUMPKIN)
             .task(Task.checkmark().title("你 好食  已 尝"))
             .reward(Reward.item(QuestExternalRefs.FarmersDelightItems.STUFFED_PUMPKIN_BLOCK, 1)));
+
+    public static final Quest STONE = CHAPTER.quest("stone", q -> q
+            .at(36, -4)
+            .title("看看主线？")
+            .subtitle("过犹不及")
+            .nodeScale(1.5)
+            .desc(d -> d
+                    .line("{如果你马不停蹄地玩到了这里，可以考虑休息一下}", QuestStyle.GREEN)
+                    .line()
+                    .line("魔法路线与科技路线的耦合性不强，尽管你可以一直推进，但是{收益不一定高}", QuestStyle.YELLOW)
+                    .line()
+                    .line("{接下来魔法线的难度和复杂度会陡升，做好准备}", QuestStyle.RED))
+            .task(Task.checkmark()));
+
+    public static final Quest SUNSHINE_LILY = CHAPTER.quest("sunshine_lily", q -> q
+            .at(12, 11.5)
+            .desc(d -> d
+                    .line("凋零...")
+                    .line()
+                    .line("{也就大前期勉强能用}", DARK_GRAY.italic()))
+            .task(Task.item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "sunshine_lily"))))
+            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
+
+    public static final Quest RITUAL_BURROWING = CHAPTER.quest("ritual_burrowing", q -> q
+            .at(27.5, 6.25)
+            .task(Task.item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("ars_nouveau", "ritual_burrowing"))))
+            .dependsOn(RITUAL_BRAZIER));
+
+    public static final Quest ULV_MANA_GENERATOR = CHAPTER.quest("ulv_mana_generator", q -> q
+            .at(24.3, 1.88)
+            .subtitle("冲刺！冲！")
+            .desc(d -> d
+                    .line("非常强大的电力转魔力机器。"))
+            .shape(QuestShape.CIRCLE)
+            .nodeScale(1.25)
+            .dependsOn(INFUSE_MAGIC_MATERIALS)
+            .task(Task.anyOf(1, ManaMachine.MANA_GENERATOR[GTValues.ULV], ManaMachine.MANA_GENERATOR[GTValues.LV], ManaMachine.MANA_GENERATOR[GTValues.MV], ManaMachine.MANA_GENERATOR[GTValues.HV])));
+
+    public static final Quest SUPER_MANA_TANK = CHAPTER.quest("super_mana_tank", q -> q
+            .at(26.5, 9)
+            .subtitle("冲刺！冲！")
+            .desc(d -> d
+                    .line("无限！！！居然是无限魔力储量！！！"))
+            .nodeScale(1.25)
+            .task(Task.item(ManaMachine.SUPER_MANA_TANK))
+            .dependsOn(LV_MANA_MACHINE_HULL));
 
     static {
         CHAPTER.decorate(d -> d
