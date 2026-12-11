@@ -123,14 +123,20 @@ public class PulseMachineMaintenancePedestal extends NoEnergyMultiblockMachine i
         for (var machine : registered) {
             if (machine instanceof IIWirelessInteractor<?> interactor) interactor.removeNetMachineCache();
         }
-        core = null;
+        if (core != null) {
+            core.setPedestal(null);
+            core = null;
+        }
     }
 
     @Override
     public void onUnload() {
         super.onUnload();
         problems.clear();
-        core = null;
+        if (core != null) {
+            core.setPedestal(null);
+            core = null;
+        }
     }
 
     public boolean inRange(BlockPos pos) {

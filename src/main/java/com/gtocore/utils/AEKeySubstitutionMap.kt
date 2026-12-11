@@ -2,28 +2,23 @@ package com.gtocore.utils
 
 import appeng.api.stacks.AEKey
 import appeng.api.stacks.AEKeyObjectMap
-import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap
-
-import java.util.concurrent.ConcurrentHashMap
 
 class AEKeySubstitutionMap(priorityGroups: List<List<AEKey>>) {
 
-    // 缓存：从任意Key映射到其首选Key，用于极速查询。
-    private val keyToPreferredCache = ConcurrentHashMap<AEKey, AEKey>()
-
-    // 核心规则：从任意Key映射到其所在的整个优先级列表。
-    private val keyToPriorityGroup: Map<AEKey, List<AEKey>>
+    // 仅记录有替换规则的 Key -> 首选 Key；未命中的 Key 直接返回自身，避免无界缓存动态 NBT 物品。
+    private val keyToPreferred: AEKeyObjectMap<AEKey, AEKey>
 
     init {
-        val mapBuilder = AEKeyObjectMap<AEKey, List<AEKey>>()
+        val mapBuilder = AEKeyObjectMap<AEKey, AEKey>()
         priorityGroups.forEach { group ->
             if (group.isNotEmpty()) {
+                val preferred = group.first()
                 group.forEach { key ->
-                    mapBuilder[key] = group
+                    mapBuilder[key] = preferred
                 }
             }
         }
-        this.keyToPriorityGroup = mapBuilder
+        this.keyToPreferred = mapBuilder
     }
 
     /**
@@ -33,11 +28,8 @@ class AEKeySubstitutionMap(priorityGroups: List<List<AEKey>>) {
      * @return 替换后的首选AEKey。如果该Key没有定义替换规则，则返回其自身。
      */
     fun getSubstitution(key: AEKey): AEKey {
-        return keyToPreferredCache.computeIfAbsent(key) {
-            val priorityGroup = keyToPriorityGroup[key]
-            val preferredKey = priorityGroup?.firstOrNull() ?: key
-            return@computeIfAbsent preferredKey
-        }
+        if (keyToPreferred.isEmpty()) return key
+        return keyToPreferred[key] ?: key
     }
 
     companion object {
