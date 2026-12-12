@@ -78,6 +78,15 @@ public final class CraftingRecipeLoader {
                 "XCX", "XEX", 'X', new MaterialEntry(foil, Zinc), 'C', CustomTags.LV_CIRCUITS, 'E',
                 new MaterialEntry(plate, Ruby));
 
+        VanillaRecipeHelper.addShapelessRecipe("item_id_filter", ID_ITEM_FILTER.asStack(),
+                ITEM_FILTER.asItem(), CustomTags.LV_CIRCUITS, Items.PAPER);
+        VanillaRecipeHelper.addShapelessRecipe("fluid_id_filter", ID_FLUID_FILTER.asStack(),
+                FLUID_FILTER.asItem(), CustomTags.LV_CIRCUITS, Items.PAPER);
+        VanillaRecipeHelper.addShapelessRecipe("item_nbt_filter", NBT_ITEM_FILTER.asStack(),
+                ITEM_FILTER.asItem(), CustomTags.LV_CIRCUITS, Items.QUARTZ);
+        VanillaRecipeHelper.addShapelessRecipe("item_durability_filter", DURABILITY_ITEM_FILTER.asStack(),
+                ITEM_FILTER.asItem(), CustomTags.LV_CIRCUITS, Items.REDSTONE);
+
         VanillaRecipeHelper.addShapedRecipe("plank_to_wooden_shape", WOODEN_FORM_EMPTY.asItem(), "   ",
                 " X ", "s  ", 'X', ItemTags.PLANKS);
         VanillaRecipeHelper.addShapedRecipe("wooden_shape_brick", WOODEN_FORM_BRICK.asItem(), "k ", " X",
