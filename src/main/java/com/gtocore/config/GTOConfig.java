@@ -124,7 +124,6 @@ public final class GTOConfig {
         ConfigHolder.INSTANCE.machines.enableResearch = true;
         ConfigHolder.INSTANCE.machines.enableMaintenance = GTORules.GTM_MAINTENANCE.get();
         ConfigHolder.INSTANCE.machines.dualChamberPressurizationMode = GTORules.GTM_DUAL_CHAMBER.get();
-        ConfigHolder.INSTANCE.machines.enableWorldAccelerators = true;
         ConfigHolder.INSTANCE.machines.gt6StylePipesCables = true;
         ConfigHolder.INSTANCE.machines.doBedrockOres = true;
         ConfigHolder.INSTANCE.machines.bedrockOreDropTagPrefix = "raw";
