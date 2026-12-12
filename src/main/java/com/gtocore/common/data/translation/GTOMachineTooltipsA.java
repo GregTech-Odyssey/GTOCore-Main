@@ -457,7 +457,7 @@ public final class GTOMachineTooltipsA {
         t.heading(TipSlot.REQUIREMENTS, RunningRequirements);
         t.requirement(t.tr("玻璃等级限制了能量输出仓等级", "The glass tier limits the energy output hatch tier"));
         t.feature(t.tr("实际产出由等离子热值决定", "Actual output is determined by plasma heat value"));
-        t.statText(t.tr("基础并行：64", "Basic parallel: 64"));
+        t.statText(t.tr("基础并行：16", "Basic parallel: 16"));
         t.supported(t.tr("可使用激光源仓或256A及以上的无线动力仓输出能量", "Energy can be output through Laser Source Hatches or wireless dynamo hatches rated at 256A or higher"));
 
         t.heading(EfficiencyBonus);
@@ -467,7 +467,7 @@ public final class GTOMachineTooltipsA {
         t.heading(AfterModuleInstallation);
         t.bonus(t.tr("提升效率 x 2", "Efficiency is increased by x 2"));
         t.bonus(t.tr("基础并行 x 4", "Basic parallel x 4"));
-        t.bonus(t.tr("激光源仓的并行加成提升为 x 4", "The Laser Source Hatch parallel bonus is increased to x 4"));
+        t.bonus(t.tr("激光源仓的并行加成提升为 x 3", "The Laser Source Hatch parallel bonus is increased to x 3"));
 
         t.heading(Overclock);
         t.feature(t.tr("超频输出每级 ×4，不额外增加燃料并行", "Output x4 per overclock level without adding fuel parallel"));
