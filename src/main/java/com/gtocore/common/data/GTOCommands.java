@@ -62,13 +62,26 @@ public final class GTOCommands {
                     GTOUtils.gc();
                     return 1;
                 }))
-                .then(Commands.literal("leak").executes(ctx -> {
-                    var snap = MemoryLeakMonitor.snapshot();
-                    for (var line : MemoryLeakMonitor.buildReport(snap)) {
-                        ctx.getSource().sendSystemMessage(line);
-                    }
-                    return 1;
-                }))
+                .then(Commands.literal("leak")
+                        .executes(ctx -> {
+                            var snap = MemoryLeakMonitor.snapshot();
+                            MemoryLeakMonitor.logDetailedReport("manual /gtocore leak", snap);
+                            boolean allowDump = ctx.getSource().hasPermission(2);
+                            for (var line : MemoryLeakMonitor.buildReport(snap, allowDump)) {
+                                ctx.getSource().sendSystemMessage(line);
+                            }
+                            return 1;
+                        })
+                        .then(Commands.literal("gc").executes(ctx -> {
+                            MemoryLeakMonitor.runGcAndReport(ctx.getSource());
+                            return 1;
+                        }))
+                        .then(Commands.literal("dump")
+                                .requires(source -> source.hasPermission(2))
+                                .executes(ctx -> {
+                                    MemoryLeakMonitor.dumpHeapAsync(ctx.getSource());
+                                    return 1;
+                                })))
                 .then(Commands.literal("spark").then(Commands.literal("start").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal("Started profiling"), false);
                     SparkLaunchProfiler.start("all");

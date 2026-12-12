@@ -100,7 +100,7 @@ public final class ClientMemoryLeakFixes {
     }
 
     private static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
-        MemoryLeakMonitor.track(MemoryLeakMonitor.Category.PLAYER, event.getOldPlayer());
+        MemoryLeakMonitor.trackClientPlayerClone(event.getOldPlayer());
         clearClientLevelState();
         clearClientPlayerState();
         LocalPlayer newPlayer = event.getNewPlayer();
@@ -112,7 +112,7 @@ public final class ClientMemoryLeakFixes {
     }
 
     private static void onClientPlayerLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        MemoryLeakMonitor.track(MemoryLeakMonitor.Category.PLAYER, event.getPlayer());
+        MemoryLeakMonitor.trackClientPlayerLogout(event.getPlayer());
         clearClientLevelState();
         clearClientPlayerState();
     }
@@ -127,7 +127,7 @@ public final class ClientMemoryLeakFixes {
 
     private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         if (event.getEntity() instanceof RemotePlayer player) {
-            MemoryLeakMonitor.track(MemoryLeakMonitor.Category.PLAYER, player);
+            MemoryLeakMonitor.trackRemotePlayerLeave(player);
         }
     }
 
