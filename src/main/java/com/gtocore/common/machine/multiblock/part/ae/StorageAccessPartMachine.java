@@ -339,6 +339,21 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return amount;
         }
 
+        void rollbackExtract(AEKey what, long amount) {
+            if (amount <= 0 || uuid == null) return;
+            var data = getCellStorage();
+            if (data == CellDataStorage.EMPTY) return;
+            var map = data.getStoredMap();
+            if (map == null) {
+                map = new AEKeyLongMap<>();
+                data.setStoredMap(map);
+            }
+            map.insert(what, amount);
+            data.addBytes(what, amount);
+            data.markChanged(what);
+            dirty = true;
+        }
+
         @Override
         public long extract(AEKey what, long amount, Actionable mode, IActionSource source) {
             var data = getCellStorage();
@@ -500,7 +515,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
                                 if (inserted < possible) {
                                     if (export) {
-                                        super.insert(what, possible - inserted, Actionable.MODULATE, this.mySrc);
+                                        rollbackExtract(what, possible - inserted);
                                     } else {
                                         src.insert(what, possible - inserted, Actionable.MODULATE, this.mySrc);
                                     }
