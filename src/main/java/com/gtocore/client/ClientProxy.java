@@ -2,6 +2,7 @@ package com.gtocore.client;
 
 import com.gtocore.api.gui.GTOGuiTextures;
 import com.gtocore.api.research.techtree.ui.TechTreeStyle;
+import com.gtocore.client.forge.ClientMemoryLeakFixes;
 import com.gtocore.client.forge.DebugScreenInspector;
 import com.gtocore.client.forge.ForgeClientEvent;
 import com.gtocore.client.guide.ItemGuides;
@@ -168,6 +169,7 @@ public final class ClientProxy extends CommonProxy {
         QuestBookEntries.init();
         // Forge 总线监听显式注册（本包禁用 @SubscribeEvent，见 CODING_GUIDELINES「事件注册」）
         ForgeClientEvent.init();
+        ClientMemoryLeakFixes.init();
         JadeRecipeKeys.init();
         JerEmi.Client.init();
         MonitorClient.install();

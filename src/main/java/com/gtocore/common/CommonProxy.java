@@ -13,6 +13,7 @@ import com.gtocore.common.block.BlockMap;
 import com.gtocore.common.data.*;
 import com.gtocore.common.data.translation.GTOItemTooltips;
 import com.gtocore.common.forge.ForgeCommonEvent;
+import com.gtocore.common.forge.MemoryLeakFixes;
 import com.gtocore.common.item.TesseractTargetMarker;
 import com.gtocore.common.item.misc.OrganFood;
 import com.gtocore.common.machine.noenergy.game.GameLeaderboardBrowser;
@@ -128,6 +129,7 @@ public class CommonProxy {
         eventBus.addListener(CommonProxy::registerJumboFurnacePack);
         eventBus.addListener(CommonProxy::modConstruct);
         ForgeCommonEvent.init();
+        MemoryLeakFixes.init(eventBus);
     }
 
     public static void earlyStartup() {

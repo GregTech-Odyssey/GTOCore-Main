@@ -3,6 +3,7 @@ package com.gtocore.common.data;
 import com.gtocore.api.research.ResarchTagCommands;
 import com.gtocore.api.research.techtree.TechTreeCommands;
 import com.gtocore.common.forge.ForgeCommonEvent;
+import com.gtocore.common.forge.MemoryLeakMonitor;
 import com.gtocore.common.forge.ServerLangHook;
 import com.gtocore.common.machine.noenergy.game.GameLeaderboardBrowser;
 import com.gtocore.common.saved.DysonSphereSavaedData;
@@ -61,6 +62,30 @@ public final class GTOCommands {
                     GTOUtils.gc();
                     return 1;
                 }))
+                .then(Commands.literal("leak")
+                        .executes(ctx -> {
+                            boolean privileged = MemoryLeakMonitor.canDumpOnServer(ctx.getSource());
+                            var snap = MemoryLeakMonitor.snapshot();
+                            if (privileged) {
+                                MemoryLeakMonitor.logDetailedReport("manual /gtocore leak", snap);
+                            }
+                            for (var line : MemoryLeakMonitor.buildReport(snap, "/gtocore", privileged, privileged)) {
+                                ctx.getSource().sendSystemMessage(line);
+                            }
+                            return 1;
+                        })
+                        .then(Commands.literal("gc")
+                                .requires(MemoryLeakMonitor::canDumpOnServer)
+                                .executes(ctx -> {
+                                    MemoryLeakMonitor.runGcAndReportAsync(ctx.getSource(), "/gtocore", true, ctx.getSource().getServer()::execute);
+                                    return 1;
+                                }))
+                        .then(Commands.literal("dump")
+                                .requires(MemoryLeakMonitor::canDumpOnServer)
+                                .executes(ctx -> {
+                                    MemoryLeakMonitor.dumpHeapAsync(ctx.getSource(), ctx.getSource().getServer()::execute);
+                                    return 1;
+                                })))
                 .then(Commands.literal("spark").then(Commands.literal("start").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal("Started profiling"), false);
                     SparkLaunchProfiler.start("all");
