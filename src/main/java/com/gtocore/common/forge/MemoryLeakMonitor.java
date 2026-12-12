@@ -22,12 +22,17 @@ import net.minecraftforge.event.server.ServerStoppingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.loading.FMLPaths;
 
+import com.sun.management.GarbageCollectionNotificationInfo;
 import com.sun.management.HotSpotDiagnosticMXBean;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryPoolMXBean;
+import java.lang.management.MemoryType;
+import java.lang.management.MemoryUsage;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -37,9 +42,15 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
+
+import javax.management.NotificationEmitter;
+import javax.management.openmbean.CompositeData;
 
 /**
  * 内存泄漏监控与开发者诊断工具（替代 AllTheLeaks 的 MemoryMonitor）。
@@ -98,8 +109,7 @@ public final class MemoryLeakMonitor {
         }
     }
 
-    private static final int SAMPLE_INTERVAL_TICKS = 20;
-    private static final int CHECK_INTERVAL_SAMPLES = 5; // 每 5 秒检查一次告警条件
+    private static final int CHECK_INTERVAL_TICKS = 100; // 每 5 秒检查一次告警条件
     private static final long GRACE_PERIOD_MS = 60_000L;
     private static final long MIN_GC_CYCLES = 2L;
     private static final int CHUNK_LEAK_THRESHOLD = 64;
@@ -110,7 +120,8 @@ public final class MemoryLeakMonitor {
 
     private static final ReferenceQueue<Object> QUEUE = new ReferenceQueue<>();
     private static final ReferenceOpenHashSet<TrackedRef> TRACKED = new ReferenceOpenHashSet<>();
-    private static final List<GarbageCollectorMXBean> GC_BEANS = ManagementFactory.getGarbageCollectorMXBeans();
+    private static final List<GarbageCollectorMXBean> GC_CYCLE_BEANS = selectCycleGcBeans();
+    private static final Set<String> HEAP_POOL_NAMES = collectHeapPoolNames();
     private static final String GC_NAMES = buildGcNames();
     private static final long MAX_MEMORY_BYTES = Runtime.getRuntime().maxMemory();
 
@@ -119,19 +130,18 @@ public final class MemoryLeakMonitor {
     private static final AtomicInteger PLAYER_LOGOUTS = new AtomicInteger();
     private static final AtomicInteger SERVER_STOPS = new AtomicInteger();
     private static final AtomicBoolean DUMPING = new AtomicBoolean();
+    private static final AtomicBoolean GC_RUNNING = new AtomicBoolean();
 
-    private static long prevUsedBytes;
-    private static long minPostGcUsedBytes;
-    private static long lastPostGcUsedBytes;
+    private static volatile long minPostGcUsedBytes;
+    private static volatile long lastPostGcUsedBytes;
     private static int serverTickCounter;
-    private static int serverSampleCounter;
     private static int clientTickCounter;
-    private static int clientSampleCounter;
     private static long lastWarnAtMs;
 
     private MemoryLeakMonitor() {}
 
     public static void init() {
+        registerGcNotifications();
         IEventBus forgeBus = MinecraftForge.EVENT_BUS;
         forgeBus.addListener(MemoryLeakMonitor::onServerStopping);
         forgeBus.addListener(MemoryLeakMonitor::onLevelUnload);
@@ -208,7 +218,7 @@ public final class MemoryLeakMonitor {
         return new Snapshot(minMb, postGcMb, maxMb, percent, pending, servers, levels, players, chunks, groups);
     }
 
-    public static List<Component> buildReport(Snapshot snap, String cmdPrefix, boolean allowDump) {
+    public static List<Component> buildReport(Snapshot snap, String cmdPrefix, boolean allowGc, boolean allowDump) {
         List<Component> lines = new ArrayList<>(10);
         if (snap.postGcUsedMb() > 0) {
             long delta = snap.postGcUsedMb() - snap.minPostGcMb();
@@ -218,7 +228,7 @@ public final class MemoryLeakMonitor {
                     .withStyle(snap.isHighMemory() ? ChatFormatting.RED : ChatFormatting.GREEN));
         } else {
             long curMb = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
-            lines.add(Component.literal("[GTOCore] 当前内存：" + curMb + " / " + snap.maxMb() + " MB（等待首次 GC 采样）")
+            lines.add(Component.literal("[GTOCore] 当前内存：" + curMb + " / " + snap.maxMb() + " MB（等待首次 GC 通知）")
                     .withStyle(ChatFormatting.YELLOW));
         }
         lines.add(Component.literal("[GTOCore] GC：" + GC_NAMES + " | 待回收追踪：" + snap.pendingCount() +
@@ -241,7 +251,7 @@ public final class MemoryLeakMonitor {
         } else {
             lines.add(Component.literal("[GTOCore] 未检测到确认的滞留对象。").withStyle(ChatFormatting.GREEN));
         }
-        lines.add(buildActionBar(cmdPrefix, allowDump));
+        lines.add(buildActionBar(cmdPrefix, allowGc, allowDump));
         return lines;
     }
 
@@ -269,27 +279,43 @@ public final class MemoryLeakMonitor {
     }
 
     public static boolean canDumpOnServer(CommandSourceStack source) {
-        return !source.getServer().isDedicatedServer() || source.hasPermission(2);
+        if (source.hasPermission(2)) return true;
+        ServerPlayer player = source.getPlayer();
+        return player != null && source.getServer().isSingleplayerOwner(player.getGameProfile());
     }
 
-    public static void runGcAndReport(CommandSourceStack source, String cmdPrefix, boolean allowDump) {
-        source.sendSystemMessage(Component.literal("[GTOCore] 正在触发 GC 并复检滞留对象...").withStyle(ChatFormatting.YELLOW));
-        System.gc();
-        sampleHeap();
-        Snapshot snap = snapshot();
-        logDetailedReport("manual " + cmdPrefix + " leak gc", snap);
-        for (Component line : buildReport(snap, cmdPrefix, allowDump)) {
-            source.sendSystemMessage(line);
+    public static void runGcAndReportAsync(CommandSourceStack source, String cmdPrefix, boolean allowDump, Executor mainThread) {
+        if (!GC_RUNNING.compareAndSet(false, true)) {
+            source.sendSystemMessage(Component.literal("[GTOCore] 已有 GC 复检任务正在执行，请稍候。").withStyle(ChatFormatting.YELLOW));
+            return;
         }
+        source.sendSystemMessage(Component.literal("[GTOCore] 正在后台触发 GC 并复检滞留对象...").withStyle(ChatFormatting.YELLOW));
+        Thread t = new Thread(() -> {
+            try {
+                System.gc();
+                Snapshot snap = snapshot();
+                logDetailedReport("manual " + cmdPrefix + " leak gc", snap);
+                List<Component> lines = buildReport(snap, cmdPrefix, true, allowDump);
+                mainThread.execute(() -> {
+                    for (Component line : lines) {
+                        source.sendSystemMessage(line);
+                    }
+                });
+            } finally {
+                GC_RUNNING.set(false);
+            }
+        }, "GTOCore-LeakGc");
+        t.setDaemon(true);
+        t.start();
     }
 
-    public static void dumpHeapAsync(CommandSourceStack source) {
+    public static void dumpHeapAsync(CommandSourceStack source, Executor mainThread) {
         if (!DUMPING.compareAndSet(false, true)) {
             source.sendSystemMessage(Component.literal("[GTOCore] 已有堆转储任务正在执行，请稍候。").withStyle(ChatFormatting.YELLOW));
             return;
         }
         Snapshot snap = snapshot();
-        logDetailedReport("manual /gtocore leak dump", snap);
+        logDetailedReport("manual leak dump", snap);
         source.sendSystemMessage(Component.literal("[GTOCore] 正在后台导出堆转储（仅存活对象），期间可能短暂卡顿...").withStyle(ChatFormatting.YELLOW));
         Thread t = new Thread(() -> {
             try {
@@ -307,11 +333,16 @@ public final class MemoryLeakMonitor {
                                         .withUnderlined(true)
                                         .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, file.toString()))
                                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("点击复制路径")))));
-                source.sendSystemMessage(done);
-                source.sendSystemMessage(Component.literal("[GTOCore] 请将此文件提供给开发人员。").withStyle(ChatFormatting.YELLOW));
+                Component hint = Component.literal("[GTOCore] 注意：堆转储可能包含登录凭据，请勿公开发布，仅通过私有渠道提供给开发人员。")
+                        .withStyle(ChatFormatting.YELLOW);
+                mainThread.execute(() -> {
+                    source.sendSystemMessage(done);
+                    source.sendSystemMessage(hint);
+                });
             } catch (Throwable e) {
                 GTOCore.LOGGER.error("[LeakMonitor] Failed to dump heap", e);
-                source.sendSystemMessage(Component.literal("[GTOCore] 导出堆转储失败：" + e.getMessage()).withStyle(ChatFormatting.RED));
+                Component err = Component.literal("[GTOCore] 导出堆转储失败：" + e.getMessage()).withStyle(ChatFormatting.RED);
+                mainThread.execute(() -> source.sendSystemMessage(err));
             } finally {
                 DUMPING.set(false);
             }
@@ -321,12 +352,9 @@ public final class MemoryLeakMonitor {
     }
 
     public static void onClientTick(Player player) {
-        if (++clientTickCounter < SAMPLE_INTERVAL_TICKS) return;
+        if (++clientTickCounter < CHECK_INTERVAL_TICKS) return;
         clientTickCounter = 0;
-        sampleHeap();
-        if (++clientSampleCounter < CHECK_INTERVAL_SAMPLES) return;
-        clientSampleCounter = 0;
-        checkAndWarn(msg -> player.displayClientMessage(msg, false), "/gtocorec", true);
+        checkAndWarn(msg -> player.displayClientMessage(msg, false), "/gtocorec", true, true);
     }
 
     private static void onServerTick(TickEvent.ServerTickEvent event) {
@@ -334,21 +362,18 @@ public final class MemoryLeakMonitor {
         MinecraftServer server = event.getServer();
         // 单人模式由客户端 tick 统一采样与提示，避免重复提醒
         if (!server.isDedicatedServer()) return;
-        if (++serverTickCounter < SAMPLE_INTERVAL_TICKS) return;
+        if (++serverTickCounter < CHECK_INTERVAL_TICKS) return;
         serverTickCounter = 0;
-        sampleHeap();
-        if (++serverSampleCounter < CHECK_INTERVAL_SAMPLES) return;
-        serverSampleCounter = 0;
         checkAndWarn(msg -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 if (player.hasPermissions(2)) {
                     player.sendSystemMessage(msg);
                 }
             }
-        }, "/gtocore", true);
+        }, "/gtocore", true, true);
     }
 
-    private static void checkAndWarn(Consumer<Component> sender, String cmdPrefix, boolean allowDump) {
+    private static void checkAndWarn(Consumer<Component> sender, String cmdPrefix, boolean allowGc, boolean allowDump) {
         long now = System.currentTimeMillis();
         if (now - lastWarnAtMs < WARN_COOLDOWN_MS) return;
         Snapshot snap = snapshot();
@@ -360,31 +385,35 @@ public final class MemoryLeakMonitor {
         logDetailedReport(leaked ? "confirmed leak" : "high post-GC memory", snap);
 
         if (leaked) {
-            sender.accept(Component.literal("[GTOCore] 检测到疑似内存泄漏：" + formatCompactSummary(snap) + "。请用指令导出堆转储并提交至开发人员。")
+            sender.accept(Component.literal("[GTOCore] 检测到疑似内存泄漏：" + formatCompactSummary(snap) + "。请将 latest.log 中的 [LeakMonitor] 摘要，或导出堆转储后私信提交至开发人员。")
                     .withStyle(ChatFormatting.RED));
         } else {
-            sender.accept(Component.literal("[GTOCore] 检测到内存占用过高：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" + snap.percent() + "%），请用指令导出堆转储并提交至开发人员。")
+            sender.accept(Component.literal("[GTOCore] 检测到内存占用过高：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" + snap.percent() + "%），请将 latest.log 中的 [LeakMonitor] 摘要，或导出堆转储后私信提交至开发人员。")
                     .withStyle(ChatFormatting.RED));
         }
-        sender.accept(buildActionBar(cmdPrefix, allowDump));
+        sender.accept(buildActionBar(cmdPrefix, allowGc, allowDump));
     }
 
-    private static Component buildActionBar(String cmdPrefix, boolean allowDump) {
+    private static Component buildActionBar(String cmdPrefix, boolean allowGc, boolean allowDump) {
+        ClickEvent.Action action = "/gtocorec".equals(cmdPrefix) ? ClickEvent.Action.SUGGEST_COMMAND : ClickEvent.Action.RUN_COMMAND;
+        String clickHint = action == ClickEvent.Action.SUGGEST_COMMAND ? "（点击填入命令后按回车执行）" : "";
         MutableComponent bar = Component.literal("[GTOCore] 排查工具：").withStyle(ChatFormatting.GRAY)
-                .append(clickableButton("[查看详情]", cmdPrefix + " leak", "显示滞留对象、内存基线与事件统计", ChatFormatting.AQUA))
-                .append(Component.literal(" "))
-                .append(clickableButton("[GC 复检]", cmdPrefix + " leak gc", "手动触发 GC 后复检是否仍滞留", ChatFormatting.YELLOW));
+                .append(clickableButton("[查看详情]", action, cmdPrefix + " leak", "显示滞留对象、内存基线与事件统计" + clickHint, ChatFormatting.AQUA));
+        if (allowGc) {
+            bar.append(Component.literal(" "))
+                    .append(clickableButton("[GC 复检]", action, cmdPrefix + " leak gc", "后台触发 GC 后复检是否仍滞留" + clickHint, ChatFormatting.YELLOW));
+        }
         if (allowDump) {
             bar.append(Component.literal(" "))
-                    .append(clickableButton("[导出堆转储]", cmdPrefix + " leak dump", "后台导出 .hprof 到 heap_dump/ 供开发排查", ChatFormatting.GOLD));
+                    .append(clickableButton("[导出堆转储]", action, cmdPrefix + " leak dump", "后台导出 .hprof 到 heap_dump/（含敏感信息，请仅私发给开发）" + clickHint, ChatFormatting.GOLD));
         }
         return bar;
     }
 
-    private static Component clickableButton(String text, String command, String hover, ChatFormatting color) {
+    private static Component clickableButton(String text, ClickEvent.Action action, String command, String hover, ChatFormatting color) {
         return Component.literal(text).withStyle(Style.EMPTY
                 .withColor(color)
-                .withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, command))
+                .withClickEvent(new ClickEvent(action, command))
                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal(hover))));
     }
 
@@ -409,12 +438,61 @@ public final class MemoryLeakMonitor {
         return rem == 0 ? min + "m" : min + "m" + rem + "s";
     }
 
+    private static List<GarbageCollectorMXBean> selectCycleGcBeans() {
+        List<GarbageCollectorMXBean> all = ManagementFactory.getGarbageCollectorMXBeans();
+        List<GarbageCollectorMXBean> cycles = new ArrayList<>(all.size());
+        for (GarbageCollectorMXBean bean : all) {
+            if (!bean.getName().endsWith("Pauses")) {
+                cycles.add(bean);
+            }
+        }
+        return cycles.isEmpty() ? all : cycles;
+    }
+
+    private static Set<String> collectHeapPoolNames() {
+        Set<String> names = new ObjectOpenHashSet<>();
+        for (MemoryPoolMXBean pool : ManagementFactory.getMemoryPoolMXBeans()) {
+            if (pool.getType() == MemoryType.HEAP) {
+                names.add(pool.getName());
+            }
+        }
+        return names;
+    }
+
+    private static void registerGcNotifications() {
+        for (GarbageCollectorMXBean bean : GC_CYCLE_BEANS) {
+            if (bean instanceof NotificationEmitter emitter) {
+                emitter.addNotificationListener((notification, handback) -> {
+                    if (!GarbageCollectionNotificationInfo.GARBAGE_COLLECTION_NOTIFICATION.equals(notification.getType())) return;
+                    GarbageCollectionNotificationInfo info = GarbageCollectionNotificationInfo.from((CompositeData) notification.getUserData());
+                    Map<String, MemoryUsage> after = info.getGcInfo().getMemoryUsageAfterGc();
+                    long used = 0;
+                    for (Map.Entry<String, MemoryUsage> entry : after.entrySet()) {
+                        if (HEAP_POOL_NAMES.contains(entry.getKey())) {
+                            used += entry.getValue().getUsed();
+                        }
+                    }
+                    if (used > 0) {
+                        recordPostGcUsage(used);
+                    }
+                }, null, null);
+            }
+        }
+    }
+
+    private static synchronized void recordPostGcUsage(long used) {
+        lastPostGcUsedBytes = used;
+        if (minPostGcUsedBytes == 0 || used < minPostGcUsedBytes) {
+            minPostGcUsedBytes = used;
+        }
+    }
+
     private static String buildGcNames() {
-        if (GC_BEANS.isEmpty()) return "unknown";
+        if (GC_CYCLE_BEANS.isEmpty()) return "unknown";
         StringBuilder sb = new StringBuilder();
-        for (int i = 0, n = GC_BEANS.size(); i < n; i++) {
+        for (int i = 0, n = GC_CYCLE_BEANS.size(); i < n; i++) {
             if (i > 0) sb.append(" / ");
-            sb.append(GC_BEANS.get(i).getName());
+            sb.append(GC_CYCLE_BEANS.get(i).getName());
         }
         return sb.toString();
     }
@@ -440,22 +518,10 @@ public final class MemoryLeakMonitor {
         return cls;
     }
 
-    private static void sampleHeap() {
-        Runtime rt = Runtime.getRuntime();
-        long used = rt.totalMemory() - rt.freeMemory();
-        if (prevUsedBytes > used) {
-            lastPostGcUsedBytes = used;
-            if (minPostGcUsedBytes == 0 || used < minPostGcUsedBytes) {
-                minPostGcUsedBytes = used;
-            }
-        }
-        prevUsedBytes = used;
-    }
-
     private static long totalGcCount() {
         long sum = 0;
-        for (int i = 0, n = GC_BEANS.size(); i < n; i++) {
-            long c = GC_BEANS.get(i).getCollectionCount();
+        for (int i = 0, n = GC_CYCLE_BEANS.size(); i < n; i++) {
+            long c = GC_CYCLE_BEANS.get(i).getCollectionCount();
             if (c > 0) sum += c;
         }
         return sum;

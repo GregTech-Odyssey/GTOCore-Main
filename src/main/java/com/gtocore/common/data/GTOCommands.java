@@ -64,23 +64,26 @@ public final class GTOCommands {
                 }))
                 .then(Commands.literal("leak")
                         .executes(ctx -> {
+                            boolean privileged = MemoryLeakMonitor.canDumpOnServer(ctx.getSource());
                             var snap = MemoryLeakMonitor.snapshot();
-                            MemoryLeakMonitor.logDetailedReport("manual /gtocore leak", snap);
-                            boolean allowDump = MemoryLeakMonitor.canDumpOnServer(ctx.getSource());
-                            for (var line : MemoryLeakMonitor.buildReport(snap, "/gtocore", allowDump)) {
+                            if (privileged) {
+                                MemoryLeakMonitor.logDetailedReport("manual /gtocore leak", snap);
+                            }
+                            for (var line : MemoryLeakMonitor.buildReport(snap, "/gtocore", privileged, privileged)) {
                                 ctx.getSource().sendSystemMessage(line);
                             }
                             return 1;
                         })
-                        .then(Commands.literal("gc").executes(ctx -> {
-                            boolean allowDump = MemoryLeakMonitor.canDumpOnServer(ctx.getSource());
-                            MemoryLeakMonitor.runGcAndReport(ctx.getSource(), "/gtocore", allowDump);
-                            return 1;
-                        }))
+                        .then(Commands.literal("gc")
+                                .requires(MemoryLeakMonitor::canDumpOnServer)
+                                .executes(ctx -> {
+                                    MemoryLeakMonitor.runGcAndReportAsync(ctx.getSource(), "/gtocore", true, ctx.getSource().getServer()::execute);
+                                    return 1;
+                                }))
                         .then(Commands.literal("dump")
                                 .requires(MemoryLeakMonitor::canDumpOnServer)
                                 .executes(ctx -> {
-                                    MemoryLeakMonitor.dumpHeapAsync(ctx.getSource());
+                                    MemoryLeakMonitor.dumpHeapAsync(ctx.getSource(), ctx.getSource().getServer()::execute);
                                     return 1;
                                 })))
                 .then(Commands.literal("spark").then(Commands.literal("start").executes(ctx -> {

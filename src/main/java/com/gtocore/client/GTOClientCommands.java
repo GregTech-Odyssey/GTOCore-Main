@@ -39,17 +39,17 @@ public final class GTOClientCommands {
                         .executes(ctx -> {
                             var snap = MemoryLeakMonitor.snapshot();
                             MemoryLeakMonitor.logDetailedReport("manual /gtocorec leak", snap);
-                            for (var line : MemoryLeakMonitor.buildReport(snap, "/gtocorec", true)) {
+                            for (var line : MemoryLeakMonitor.buildReport(snap, "/gtocorec", true, true)) {
                                 ctx.getSource().sendSystemMessage(line);
                             }
                             return 1;
                         })
                         .then(Commands.literal("gc").executes(ctx -> {
-                            MemoryLeakMonitor.runGcAndReport(ctx.getSource(), "/gtocorec", true);
+                            MemoryLeakMonitor.runGcAndReportAsync(ctx.getSource(), "/gtocorec", true, Minecraft.getInstance()::execute);
                             return 1;
                         }))
                         .then(Commands.literal("dump").executes(ctx -> {
-                            MemoryLeakMonitor.dumpHeapAsync(ctx.getSource());
+                            MemoryLeakMonitor.dumpHeapAsync(ctx.getSource(), Minecraft.getInstance()::execute);
                             return 1;
                         })))
                 .then(Commands.literal("spark").then(Commands.literal("start").executes(ctx -> {
