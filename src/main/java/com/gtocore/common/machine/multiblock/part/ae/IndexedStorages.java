@@ -25,7 +25,7 @@ public final class IndexedStorages {
 
     public static long limitByBytes(long amount, double freeBytes, int perByte) {
         if (freeBytes <= 0) return 0;
-        return (long) Math.min(amount, freeBytes * perByte);
+        return Math.min(amount, (long) (freeBytes * perByte));
     }
 
     /// 把网络里其它真实存储的内容搬进 target；target 的 insert 会自己增量记账，调用方不需要再补字节
