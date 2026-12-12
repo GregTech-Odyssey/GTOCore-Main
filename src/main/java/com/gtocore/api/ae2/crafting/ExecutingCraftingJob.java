@@ -59,7 +59,6 @@ class ExecutingCraftingJob {
     final long usedBytes;
 
     final KeyCounter expectedOutputs = new KeyCounter();
-    final AEKeySet<AEKey> defsToPurge = new AEKeySet<>();
     final AEKeyLongMap<AEKey> totalConsumed = new AEKeyLongMap<>();
     final AEKeyLongMap<AEKey> currentConsumed = new AEKeyLongMap<>();
 
@@ -161,6 +160,9 @@ class ExecutingCraftingJob {
 
         if (data.contains("allocations", Tag.TAG_LIST)) {
             ListTag allocs = data.getList("allocations", Tag.TAG_COMPOUND);
+            if (allocs.isEmpty()) return;
+            var taskDefinitions = new AEKeySet<AEItemKey>(tasks.size());
+            for (var task : tasks.keySet()) taskDefinitions.add(task.getDefinition());
             for (int i = 0; i < allocs.size(); i++) {
                 CompoundTag alloc = allocs.getCompound(i);
                 AEKey itemKey = AEKey.fromTagGeneric(alloc.getCompound("item"));
@@ -171,7 +173,7 @@ class ExecutingCraftingJob {
                     CompoundTag p = pats.getCompound(j);
                     long quota = p.getLong("quota");
                     var pdKey = AEItemKey.fromTag(p);
-                    if (pdKey != null) {
+                    if (pdKey != null && taskDefinitions.contains(pdKey)) {
                         patMap.set(pdKey, quota);
                     }
                 }

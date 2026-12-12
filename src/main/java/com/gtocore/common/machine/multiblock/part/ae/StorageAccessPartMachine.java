@@ -257,6 +257,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public void setUUID(UUID uuid) {
+            flushPendingChanges();
             this.uuid = uuid;
             dataStorage = null;
             IStorageProvider.requestUpdate(getMainNode());
@@ -274,11 +275,15 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return dataStorage.getBytes();
         }
 
-        void tickUpdate() {
+        private void flushPendingChanges() {
             if (dirty) {
+                dataStorage.setSaveDirty();
                 dirty = false;
-                getCellStorage().setSaveDirty();
             }
+        }
+
+        void tickUpdate() {
+            flushPendingChanges();
             if (uuid == null || capacity == 0 || !isOnline) return;
             if (!check) {
                 counter++;
@@ -551,6 +556,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public void setUUID(UUID uuid) {
+            flushPendingChanges();
             this.uuid = uuid;
             dataStorage = null;
             IStorageProvider.requestUpdate(getMainNode());
@@ -568,11 +574,15 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return dataStorage.getBytes();
         }
 
-        void tickUpdate() {
+        private void flushPendingChanges() {
             if (dirty) {
+                dataStorage.setSaveDirty();
                 dirty = false;
-                getCellStorage().setSaveDirty();
             }
+        }
+
+        void tickUpdate() {
+            flushPendingChanges();
             if (uuid == null || capacity == 0 || !isOnline) return;
             if (!check) {
                 counter++;
