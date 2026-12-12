@@ -45,14 +45,6 @@ public final class MEDiskStorageMachine extends MEStorageMachine {
     }
 
     @Override
-    public void onLoad() {
-        if (isFormed()) {
-            componentBuses.bind(getAssembly(), this, this::onComponentBusChanged);
-        }
-        super.onLoad();
-    }
-
-    @Override
     public void onUnload() {
         componentBuses.unbind();
         super.onUnload();
