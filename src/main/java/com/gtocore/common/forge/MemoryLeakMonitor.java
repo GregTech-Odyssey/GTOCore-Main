@@ -360,10 +360,10 @@ public final class MemoryLeakMonitor {
         logDetailedReport(leaked ? "confirmed leak" : "high post-GC memory", snap);
 
         if (leaked) {
-            sender.accept(Component.literal("[GTOCore] 检测到疑似内存泄漏：" + formatCompactSummary(snap) + "。建议保存并重启游戏。")
+            sender.accept(Component.literal("[GTOCore] 检测到疑似内存泄漏：" + formatCompactSummary(snap) + "。请用指令导出堆转储并提交至开发人员。")
                     .withStyle(ChatFormatting.RED));
         } else {
-            sender.accept(Component.literal("[GTOCore] 检测到内存占用过高：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" + snap.percent() + "%），建议保存并重启游戏。")
+            sender.accept(Component.literal("[GTOCore] 检测到内存占用过高：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" + snap.percent() + "%），请用指令导出堆转储并提交至开发人员。")
                     .withStyle(ChatFormatting.RED));
         }
         sender.accept(buildActionBar(cmdPrefix, allowDump));
