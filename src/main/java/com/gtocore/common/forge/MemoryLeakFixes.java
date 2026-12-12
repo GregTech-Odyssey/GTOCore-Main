@@ -64,6 +64,7 @@ public final class MemoryLeakFixes {
 
     public static void init(IEventBus modEventBus) {
         initFakePlayerDummyConnection();
+        MemoryLeakMonitor.init();
         IEventBus forgeBus = MinecraftForge.EVENT_BUS;
         forgeBus.addListener(MemoryLeakFixes::onLevelUnload);
         forgeBus.addListener(MemoryLeakFixes::onServerStopped);

@@ -1,5 +1,6 @@
 package com.gtocore.client.forge;
 
+import com.gtocore.common.forge.MemoryLeakMonitor;
 import com.gtocore.integration.Mods;
 import com.gtocore.mixin.easyvillagers.VillagerItemAccessor;
 import com.gtocore.mixin.ftblibrary.BaseScreenAccessor;
@@ -10,12 +11,15 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 
@@ -81,6 +85,8 @@ public final class ClientMemoryLeakFixes {
         forgeBus.addListener(ClientMemoryLeakFixes::onClientLevelUnload);
         forgeBus.addListener(ClientMemoryLeakFixes::onClientPlayerClone);
         forgeBus.addListener(ClientMemoryLeakFixes::onClientPlayerLogout);
+        forgeBus.addListener(ClientMemoryLeakFixes::onClientTick);
+        forgeBus.addListener(ClientMemoryLeakFixes::onEntityLeaveLevel);
 
         if (Mods.MOUSETWEAKS.isLoaded()) initMouseTweaks();
         if (Mods.XAERO_MINIMAP.isLoaded()) initXaeroMinimap();
@@ -94,6 +100,7 @@ public final class ClientMemoryLeakFixes {
     }
 
     private static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
+        MemoryLeakMonitor.track(MemoryLeakMonitor.Category.PLAYER, event.getOldPlayer());
         clearClientLevelState();
         clearClientPlayerState();
         LocalPlayer newPlayer = event.getNewPlayer();
@@ -105,8 +112,23 @@ public final class ClientMemoryLeakFixes {
     }
 
     private static void onClientPlayerLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        MemoryLeakMonitor.track(MemoryLeakMonitor.Category.PLAYER, event.getPlayer());
         clearClientLevelState();
         clearClientPlayerState();
+    }
+
+    private static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null && !mc.isPaused()) {
+            MemoryLeakMonitor.onClientTick(mc.player);
+        }
+    }
+
+    private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof RemotePlayer player) {
+            MemoryLeakMonitor.track(MemoryLeakMonitor.Category.PLAYER, player);
+        }
     }
 
     private static void clearClientLevelState() {

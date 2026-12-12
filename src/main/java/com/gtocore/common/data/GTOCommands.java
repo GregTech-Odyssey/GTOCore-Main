@@ -3,6 +3,7 @@ package com.gtocore.common.data;
 import com.gtocore.api.research.ResarchTagCommands;
 import com.gtocore.api.research.techtree.TechTreeCommands;
 import com.gtocore.common.forge.ForgeCommonEvent;
+import com.gtocore.common.forge.MemoryLeakMonitor;
 import com.gtocore.common.forge.ServerLangHook;
 import com.gtocore.common.machine.noenergy.game.GameLeaderboardBrowser;
 import com.gtocore.common.saved.DysonSphereSavaedData;
@@ -59,6 +60,13 @@ public final class GTOCommands {
                 .then(Commands.literal("gc").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal("Start garbage cleanup"), false);
                     GTOUtils.gc();
+                    return 1;
+                }))
+                .then(Commands.literal("leak").executes(ctx -> {
+                    var snap = MemoryLeakMonitor.snapshot();
+                    for (var line : MemoryLeakMonitor.buildReport(snap)) {
+                        ctx.getSource().sendSystemMessage(line);
+                    }
                     return 1;
                 }))
                 .then(Commands.literal("spark").then(Commands.literal("start").executes(ctx -> {
