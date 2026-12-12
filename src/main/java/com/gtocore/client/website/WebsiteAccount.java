@@ -141,7 +141,7 @@ public final class WebsiteAccount {
 
     private static void verify(String candidate, Runnable close) {
         try {
-            var request = HttpRequest.newBuilder(URI.create(GTOWebsite.origin() + "/api/game/v1/account"))
+            var request = GTOWebsite.apiRequest("GET", "/api/game/v1/account")
                     .timeout(Duration.ofSeconds(15))
                     .header("User-Agent", USER_AGENT)
                     .header("Accept", "application/json")

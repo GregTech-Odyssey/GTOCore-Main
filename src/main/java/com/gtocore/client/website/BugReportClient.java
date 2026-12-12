@@ -257,7 +257,7 @@ public final class BugReportClient {
             body.addProperty("priority", "default");
             body.addProperty("environment", environment);
             if (!difficulty.isEmpty()) body.addProperty("difficulty", difficulty);
-            var request = HttpRequest.newBuilder(URI.create(GTOWebsite.origin() + "/api/game/v1/feedback-links"))
+            var request = GTOWebsite.apiRequest("POST", "/api/game/v1/feedback-links")
                     .timeout(Duration.ofSeconds(20))
                     .header("User-Agent", WebsiteAccount.USER_AGENT)
                     .header("Content-Type", "application/json")

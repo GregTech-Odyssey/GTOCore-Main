@@ -32,6 +32,7 @@ public final class XaeroMinimapHud implements HudPanelClient {
     @Nullable
     private static HudBoard.Entry placed;
     private static float renderScale;
+    private static int sizeQueryDepth;
 
     private XaeroMinimapHud() {}
 
@@ -67,6 +68,9 @@ public final class XaeroMinimapHud implements HudPanelClient {
         BOUNDS.setWidth(entry.width());
         BOUNDS.setHeight(entry.height());
         if (editing) MonitorHudEditorClient.previewBounds(entry, BOUNDS);
+        BOUNDS.setPosition(BOUNDS.getX() + HudBoard.INSET, BOUNDS.getY() + HudBoard.INSET);
+        BOUNDS.setWidth(Math.max(1, BOUNDS.getWidth() - 2 * HudBoard.INSET));
+        BOUNDS.setHeight(Math.max(1, BOUNDS.getHeight() - 2 * HudBoard.INSET));
         int side = Math.min(BOUNDS.getWidth(), BOUNDS.getHeight());
         context.x = BOUNDS.getX() + (BOUNDS.getWidth() - side) / 2;
         context.y = BOUNDS.getY();
@@ -82,10 +86,19 @@ public final class XaeroMinimapHud implements HudPanelClient {
     public static void end(GuiGraphics graphics) {
         XaeroMinimapPreview.end(graphics);
         renderScale = 0;
+        sizeQueryDepth = 0;
+    }
+
+    public static void beginSizeQuery() {
+        sizeQueryDepth++;
+    }
+
+    public static void endSizeQuery() {
+        if (sizeQueryDepth > 0) sizeQueryDepth--;
     }
 
     public static boolean rendering() {
-        return renderScale > 0;
+        return renderScale > 0 && sizeQueryDepth == 0;
     }
 
     public static float scale() {

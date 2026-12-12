@@ -1,5 +1,7 @@
 package com.gtocore.utils;
 
+import com.gtolib.api.website.GameApiSignature;
+
 import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.fml.loading.FMLPaths;
 
@@ -9,6 +11,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,6 +38,10 @@ public final class GTOWebsite {
 
     public static String origin() {
         return ORIGIN != null ? ORIGIN : SITE;
+    }
+
+    public static HttpRequest.Builder apiRequest(String method, String path) {
+        return GameApiSignature.sign(HttpRequest.newBuilder(URI.create(origin() + path)), method, path);
     }
 
     public static HttpClient http() {

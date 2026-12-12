@@ -240,7 +240,7 @@ public final class BugLogs {
         long total = bytes.length;
         progress.update(0, total);
         var body = HttpRequest.BodyPublishers.fromPublisher(HttpRequest.BodyPublishers.ofInputStream(() -> new CountingStream(bytes, progress)), total);
-        var request = HttpRequest.newBuilder(URI.create(GTOWebsite.origin() + "/api/game/v1/feedback-links/" + linkToken + "/files"))
+        var request = GTOWebsite.apiRequest("POST", "/api/game/v1/feedback-links/" + linkToken + "/files")
                 .timeout(Duration.ofMinutes(3))
                 .header("User-Agent", userAgent)
                 .header("Content-Type", "text/plain; charset=utf-8")
@@ -255,8 +255,9 @@ public final class BugLogs {
     public static String failure(HttpResponse<String> response) {
         try {
             var root = JsonParser.parseString(response.body()).getAsJsonObject();
-            if (root.has("detail")) return root.get("detail").getAsString();
-            if (root.has("error")) return "HTTP " + response.statusCode() + " " + root.get("error").getAsString();
+            if (root.has("message") && !root.get("message").isJsonNull()) return root.get("message").getAsString();
+            if (root.has("detail") && !root.get("detail").isJsonNull()) return root.get("detail").getAsString();
+            if (root.has("error") && !root.get("error").isJsonNull()) return "HTTP " + response.statusCode() + " " + root.get("error").getAsString();
         } catch (RuntimeException ignored) {}
         return "HTTP " + response.statusCode();
     }

@@ -834,7 +834,7 @@ final class Vanilla {
                 "ABA",
                 "B B",
                 "DBD",
-                'B', GTItems.FIELD_GENERATOR_EV, 'D', new MaterialEntry(TagPrefix.wireGtHex, GTMaterials.SamariumIronArsenideOxide), 'A', GTItems.SENSOR_IV.asItem());
+                'B', GTItems.FIELD_GENERATOR_EV.asItem(), 'D', new MaterialEntry(TagPrefix.wireGtHex, GTMaterials.SamariumIronArsenicOxide), 'A', GTItems.SENSOR_IV.asItem());
         VanillaRecipeHelper.addShapedRecipe(true, GTOCore.id("large_arc_generator"), GCYMMachines.LARGE_ARC_GENERATOR.asItem(),
                 "ABA",
                 "BCB",

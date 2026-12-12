@@ -791,8 +791,8 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
         DynamicHolder<LootRarity> currentRarity = ensureApotheosisRarity(inputRarityUpItem);
         if (!currentRarity.isBound()) return null;
         DynamicHolder<LootRarity> nextRarity = RarityRegistry.next(currentRarity);
-        if (!nextRarity.isBound() || nextRarity.get().getId().equals(currentRarity.get().getId())
-                || !nextRarity.get().getId().equals(rarity.get().getId())) return null;
+        if (!nextRarity.isBound() || nextRarity.getId().equals(currentRarity.getId())
+                || !nextRarity.getId().equals(rarity.getId())) return null;
 
         forcedRarityUpRecipeBuilder.inputItems(inputRarityUpItem, 1);
         forcedRarityUpRecipeBuilder.inputItems(inputMaterialItem, 2);
