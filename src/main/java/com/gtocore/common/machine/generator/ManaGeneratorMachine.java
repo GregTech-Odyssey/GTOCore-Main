@@ -30,7 +30,7 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import com.suried.gtoutils.schedule.Task;
-import vazkii.botania.api.mana.ManaEndpoint;
+import vazkii.botania.api.mana.ManaContainer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -58,7 +58,6 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
 
     @SaveToDisk
     private final NotifiableManaContainer manaContainer;
-    private final ManaEndpoint manaEndpoint;
     private final long energyPerTick;
     private final long manaPerTick;
     @SaveToDisk(defaultValue = "true")
@@ -70,7 +69,6 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
         energyPerTick = GTValues.V[tier];
         manaPerTick = manaPerTick(tier);
         manaContainer = new NotifiableManaContainer(this, IO.OUT, MANA_CAPACITY, MANA_CAPACITY);
-        manaEndpoint = ManaUnification.of(manaContainer, 20);
     }
 
     /** 某档次的每 tick 魔力产出（= 该档位电压 × 换算比）。 */
@@ -117,15 +115,15 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
         long mana = manaContainer.getCurrentMana();
         if (mana < 1) return;
         var facing = getFrontFacing();
-        var receiver = findManaReceiver(facing, null);
+        var receiver = findManaContainer(facing, null);
         if (receiver != null && !receiver.isFull()) {
-            ManaEndpoint.transfer(manaEndpoint, receiver, mana);
+            ManaContainer.transfer(manaContainer, receiver, manaContainer.getMaxTransfer(20));
         }
         mana = manaContainer.getCurrentMana();
         if (mana < 1) return;
         var jarTile = findSourceJar(facing);
         if (jarTile == null || !jarTile.canAcceptSource()) return;
-        ManaEndpoint.transfer(manaEndpoint, ManaUnification.of(jarTile), mana);
+        ManaContainer.transfer(manaContainer, ManaUnification.of(jarTile), manaContainer.getMaxTransfer(20));
     }
 
     private void generateMana() {

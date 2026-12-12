@@ -35,7 +35,7 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.suried.gtoutils.schedule.Task;
-import vazkii.botania.api.mana.ManaEndpoint;
+import vazkii.botania.api.mana.ManaContainer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -66,7 +66,6 @@ public final class MechanizedEndoflameMachine extends TieredMachine implements I
     private final NotifiableManaContainer manaContainer;
     @SaveToDisk
     private final NotifiableInventory<AEItemKey> fuelInventory;
-    private final ManaEndpoint manaEndpoint;
 
     @SaveToDisk(defaultValue = "0")
     private int burnTime;
@@ -77,7 +76,6 @@ public final class MechanizedEndoflameMachine extends TieredMachine implements I
     public MechanizedEndoflameMachine(MetaMachineBlockEntity holder, int tier) {
         super(holder, tier);
         manaContainer = new NotifiableManaContainer(this, IO.OUT, MANA_CAPACITY, MANA_CAPACITY);
-        manaEndpoint = ManaUnification.of(manaContainer, 20);
         fuelInventory = NotifiableInventory.items(this, 1, IO.IN);
     }
 
@@ -133,15 +131,15 @@ public final class MechanizedEndoflameMachine extends TieredMachine implements I
     private void outputMana() {
         long mana = manaContainer.getCurrentMana();
         if (mana <= 0) return;
-        var receiver = findManaReceiver(getFrontFacing(), null);
+        var receiver = findManaContainer(getFrontFacing(), null);
         if (receiver != null && !receiver.isFull()) {
-            ManaEndpoint.transfer(manaEndpoint, receiver, mana);
+            ManaContainer.transfer(manaContainer, receiver, manaContainer.getMaxTransfer(20));
             mana = manaContainer.getCurrentMana();
         }
         if (mana <= 0) return;
         var jar = findSourceJar(getFrontFacing());
         if (jar != null && jar.canAcceptSource()) {
-            ManaEndpoint.transfer(manaEndpoint, ManaUnification.of(jar), mana);
+            ManaContainer.transfer(manaContainer, ManaUnification.of(jar), manaContainer.getMaxTransfer(20));
         }
     }
 

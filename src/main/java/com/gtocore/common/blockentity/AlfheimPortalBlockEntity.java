@@ -32,8 +32,8 @@ public final class AlfheimPortalBlockEntity extends MetaMachineBlockEntity imple
     @Override
     @NotNull
     public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
-            return BotaniaForgeCapabilities.MANA_RECEIVER.orEmpty(cap, LazyOptional.of(this::getManaMachine));
+        if (cap == BotaniaForgeCapabilities.MANA_CONTAINER) {
+            return BotaniaForgeCapabilities.MANA_CONTAINER.orEmpty(cap, LazyOptional.of(this::getManaMachine));
         }
         return super.getCapability(cap, side);
     }

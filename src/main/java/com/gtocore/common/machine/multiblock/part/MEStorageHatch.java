@@ -39,7 +39,7 @@ import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaReceiver;
+import vazkii.botania.api.mana.ManaContainer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -77,7 +77,7 @@ public final class MEStorageHatch extends MultiblockPartMachine {
     @Nullable
     private MEStorage storage;
     @NotNull
-    private LazyOptional<ManaReceiver> capabilityMana = LazyOptional.empty();
+    private LazyOptional<ManaContainer> capabilityMana = LazyOptional.empty();
     @SyncToClient(listener = "onStorageCapabilityAvailabilityChanged")
     private boolean storageCapabilityAvailable;
 
@@ -116,7 +116,7 @@ public final class MEStorageHatch extends MultiblockPartMachine {
 
     @Override
     public @Nullable <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-        if (storage != null && cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
+        if (storage != null && cap == BotaniaForgeCapabilities.MANA_CONTAINER) {
             return side == null || side == getFrontFacing() ? capabilityMana.cast() : LazyOptional.empty();
         }
         return null;
@@ -126,15 +126,12 @@ public final class MEStorageHatch extends MultiblockPartMachine {
     public void onLoad() {
         super.onLoad();
         applyMarks();
-        manaHandler.setPos(getPos());
-        manaHandler.setLevel(getLevel());
     }
 
     @Override
     public void onUnload() {
         super.onUnload();
         unbindHandlers();
-        manaHandler.setLevel(null);
         storage = null;
         capabilityMana.invalidate();
         capabilityMana = LazyOptional.empty();
@@ -146,7 +143,7 @@ public final class MEStorageHatch extends MultiblockPartMachine {
         super.addedToController(controller);
         if (controller instanceof MultiblockMEStorageMachine machine) {
             bindHandlers(machine);
-            var mana = machine.getCapability(BotaniaForgeCapabilities.MANA_RECEIVER, null);
+            var mana = machine.getCapability(BotaniaForgeCapabilities.MANA_CONTAINER, null);
             if (mana != null && mana.isPresent()) {
                 manaHandler.setMap(machine.getKeyMap());
                 manaHandler.setStorageSupplier(machine.getStorageSupplier());

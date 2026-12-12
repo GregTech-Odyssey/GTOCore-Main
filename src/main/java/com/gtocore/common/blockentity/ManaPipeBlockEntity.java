@@ -9,7 +9,6 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
@@ -22,13 +21,11 @@ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaEndpoint;
-import vazkii.botania.api.mana.ManaPool;
-import vazkii.botania.api.mana.ManaReceiver;
+import vazkii.botania.api.mana.ManaContainer;
 
 import java.lang.ref.WeakReference;
 
-public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, ManaPipeProperties> implements ManaReceiver, ISourceTile {
+public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, ManaPipeProperties> implements ManaContainer, ISourceTile {
 
     private WeakReference<ManaPipeNet> currentPipeNet = new WeakReference<>(null);
     private final SideReceiver[] sideReceivers = new SideReceiver[GTUtil.DIRECTIONS.length];
@@ -43,10 +40,10 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
     @Override
     @NotNull
     public <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
+        if (cap == BotaniaForgeCapabilities.MANA_CONTAINER) {
             if ((side == null || isConnected(side)) && isWorkingEnabled() && getManaPipeNet() != null) {
-                ManaReceiver receiver = side == null ? this : sideReceiver(side);
-                return BotaniaForgeCapabilities.MANA_RECEIVER.orEmpty(cap, LazyOptional.of(() -> receiver));
+                ManaContainer receiver = side == null ? this : sideReceiver(side);
+                return BotaniaForgeCapabilities.MANA_CONTAINER.orEmpty(cap, LazyOptional.of(() -> receiver));
             }
             return LazyOptional.empty();
         }
@@ -99,9 +96,10 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
             var be = getNeighborBlockEntity(facing);
             if (be == null || be instanceof PipeBlockEntity<?, ?>) continue;
             var opposite = facing.getOpposite();
-            if (ManaRoutePath.receiverOf(be, opposite) instanceof ManaPool pool) {
+            var pool = ManaRoutePath.receiverOf(be, opposite);
+            if (pool != null && pool.canAutoExtractMana()) {
                 hasHandler = true;
-                ManaEndpoint.transfer(pool, this, availableMana());
+                ManaContainer.transfer(pool, this, availableMana());
             } else if (be instanceof ISourceTile sourceTile) {
                 hasHandler = true;
                 var sourceInTile = sourceTile.getSourceLong();
@@ -135,13 +133,18 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
     }
 
     @Override
-    public Level getManaReceiverLevel() {
-        return level;
+    public long getMaxIORate() {
+        return getNodeData().manaPerSecond();
     }
 
     @Override
-    public BlockPos getManaReceiverPos() {
-        return worldPosition;
+    public long getMaxMana() {
+        return getMaxMana(null);
+    }
+
+    private long getMaxMana(@Nullable Direction entry) {
+        var net = getManaPipeNet();
+        return net == null ? 0 : saturatedAdd(getCurrentMana(entry), acceptableMana(net, entry));
     }
 
     @Override
@@ -351,7 +354,7 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
 
     private long manaRouteSpace(ManaPipeNet net, @Nullable Direction entry) {
         var routes = net.getNetData(longPos, worldPosition);
-        var seen = routes.size > 1 ? new ReferenceOpenHashSet<ManaReceiver>(routes.size) : null;
+        var seen = routes.size > 1 ? new ReferenceOpenHashSet<ManaContainer>(routes.size) : null;
         long space = 0;
         for (var path : routes) {
             if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
@@ -422,7 +425,7 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
     }
 
     /// 从某一面送进来的魔力不再从同一面送回去，避免送出方（如超级魔力缸）把魔力绕一圈送回自己
-    private final class SideReceiver implements ManaReceiver {
+    private final class SideReceiver implements ManaContainer {
 
         private final Direction side;
 
@@ -431,13 +434,13 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
         }
 
         @Override
-        public Level getManaReceiverLevel() {
-            return level;
+        public long getMaxIORate() {
+            return ManaPipeBlockEntity.this.getMaxIORate();
         }
 
         @Override
-        public BlockPos getManaReceiverPos() {
-            return worldPosition;
+        public long getMaxMana() {
+            return ManaPipeBlockEntity.this.getMaxMana(side);
         }
 
         @Override

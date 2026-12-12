@@ -39,7 +39,7 @@ import com.mojang.datafixers.util.Either;
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaReceiver;
+import vazkii.botania.api.mana.ManaContainer;
 import vazkii.botania.api.recipe.RuneRitualRecipe;
 import vazkii.botania.client.fx.SparkleParticleData;
 import vazkii.botania.client.fx.WispParticleData;
@@ -61,7 +61,7 @@ import java.util.function.Consumer;
  * 右键大师符文支托检查阵型与投入，匹配就启动；潜行右键保持放入与取回。
  * </p>
  */
-public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaReceiver {
+public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaContainer {
 
     /** 内部魔力上限。 */
     public static final long MAX_MANA = 1_000_000L;
@@ -92,7 +92,7 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
     @SaveToDisk
     private CompoundTag specialData = new CompoundTag();
 
-    private final LazyOptional<ManaReceiver> manaReceiverCap = LazyOptional.of(() -> this);
+    private final LazyOptional<ManaContainer> manaReceiverCap = LazyOptional.of(() -> this);
 
     @Nullable
     private RuneRitualRecipe recipe;
@@ -124,7 +124,7 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
 
     @Override
     public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
-        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
+        if (cap == BotaniaForgeCapabilities.MANA_CONTAINER) {
             return manaReceiverCap.cast();
         }
         return super.getCapability(cap, side);
@@ -555,23 +555,13 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
     // ==================== 魔力 ====================
 
     @Override
-    public Level getManaReceiverLevel() {
-        return getLevel();
-    }
-
-    @Override
-    public BlockPos getManaReceiverPos() {
-        return getPos();
-    }
-
-    @Override
     public long getCurrentMana() {
         return mana;
     }
 
     @Override
-    public boolean isFull() {
-        return mana >= MAX_MANA;
+    public long getMaxMana() {
+        return MAX_MANA;
     }
 
     @Override

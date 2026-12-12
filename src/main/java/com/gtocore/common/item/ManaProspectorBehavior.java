@@ -29,7 +29,7 @@ import com.lowdragmc.lowdraglib.gui.modular.ModularUIContainer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaItem;
+import vazkii.botania.api.mana.ManaContainer;
 import vazkii.botania.common.block.mana.ManaPools;
 import vazkii.botania.common.handler.BotaniaSounds;
 
@@ -124,12 +124,12 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
 
     @Override
     public @NotNull <T> LazyOptional<T> getCapability(ItemStack itemStack, @NotNull Capability<T> cap) {
-        if (cap == BotaniaForgeCapabilities.MANA_ITEM) {
-            return BotaniaForgeCapabilities.MANA_ITEM.orEmpty(cap, LazyOptional.of(
-                    () -> new ManaItem() {
+        if (cap == BotaniaForgeCapabilities.MANA_CONTAINER) {
+            return BotaniaForgeCapabilities.MANA_CONTAINER.orEmpty(cap, LazyOptional.of(
+                    () -> new ManaContainer() {
 
                         @Override
-                        public long getMana() {
+                        public long getCurrentMana() {
                             return ManaProspectorBehavior.getMana(itemStack);
                         }
 
@@ -140,7 +140,7 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
 
                         @Override
                         public long addMana(long amount, boolean simulate) {
-                            long change = Math.min(amount, getMaxMana() - getMana());
+                            long change = Math.min(amount, getMaxMana() - getCurrentMana());
                             if (change <= 0) return 0;
                             if (!simulate) ManaProspectorBehavior.addMana(itemStack, change);
                             return change;
@@ -148,16 +148,12 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
 
                         @Override
                         public long removeMana(long amount, boolean simulate) {
-                            long change = Math.min(amount, getMana());
+                            long change = Math.min(amount, getCurrentMana());
                             if (change <= 0) return 0;
                             if (!simulate) ManaProspectorBehavior.addMana(itemStack, -change);
                             return change;
                         }
 
-                        @Override
-                        public boolean isNoExport() {
-                            return true;
-                        }
                     }));
         }
         return LazyOptional.empty();

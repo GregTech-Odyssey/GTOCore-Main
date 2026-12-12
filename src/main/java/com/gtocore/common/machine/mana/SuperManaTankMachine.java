@@ -20,7 +20,6 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.DyeColor;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.blockentity.SaveToItem;
@@ -32,24 +31,20 @@ import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaEndpoint;
-import vazkii.botania.api.mana.ManaPool;
-import vazkii.botania.api.mana.ManaReceiver;
-
-import java.util.Optional;
+import vazkii.botania.api.mana.ManaContainer;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * 超级魔力缸：单个方块存下 long 上限的魔力，并自动把存量输出给相邻的魔力接收方（魔力池、魔力机器、魔力管道）与魔源容器。
  * <p>
- * 本身实现 {@link ManaPool}，所以魔力管道会把它当魔力池直接抽取；两个方向都按 {@link ManaUnification} 的
+ * 允许魔力管道主动抽取；两个方向都按 {@link ManaUnification} 的
  * 4 魔源 = 1 魔力折算，输出魔源时只送 4 的整数倍，扣掉的魔力与送出的魔源严格等价。
  */
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGeneratorScanned
-public final class SuperManaTankMachine extends MetaMachine implements IManaMachine, ManaPool, ISourceTile, IControllable, IFancyUIMachine {
+public final class SuperManaTankMachine extends MetaMachine implements IManaMachine, ISourceTile, IControllable, IFancyUIMachine {
 
     /** 内部缓存上限：long 最大值。 */
     public static final long MAX_MANA = Long.MAX_VALUE;
@@ -66,7 +61,6 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     @SaveToItem
     @SaveToDisk
     private final NotifiableManaContainer manaContainer;
-    private final ManaEndpoint manaEndpoint;
     @SaveToDisk(defaultValue = "true")
     private boolean autoOutput = true;
     @Nullable
@@ -76,7 +70,6 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
         super(holder);
         // 上限给 long 最大值，但每秒 IO 上限只给 int 上限：容器算 rateMultiplier * maxIORate 时会溢出
         manaContainer = new NotifiableManaContainer(this, IO.BOTH, MAX_MANA, Integer.MAX_VALUE);
-        manaEndpoint = ManaUnification.of(manaContainer, 0);
     }
 
     @Override
@@ -90,8 +83,8 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     }
 
     @Override
-    public boolean isOutputtingPower() {
-        return autoOutput;
+    public boolean canAutoExtractMana() {
+        return true;
     }
 
     /** Botania 的上限是 int，这里按 int 上限报告（真实存量仍按 long 记）。 */
@@ -99,14 +92,6 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     public long getMaxMana() {
         return MAX_MANA;
     }
-
-    @Override
-    public Optional<DyeColor> getColor() {
-        return Optional.empty();
-    }
-
-    @Override
-    public void setColor(Optional<DyeColor> color) {}
 
     //////////////////////////////////////
     // ********** 自动输出 **********//
@@ -137,8 +122,8 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
             // 邻居缓存：方块状态与方块实体都直接取缓存，不再按坐标查找
             var be = holder.getNeighborBlockEntity(facing);
             if (be == null) continue;
-            // 走能力找接收方：魔力管道、ME 存储仓等只提供能力，方块实体本身不是 ManaReceiver
-            var receiver = be.getCapability(BotaniaForgeCapabilities.MANA_RECEIVER, facing.getOpposite()).orElse(null);
+            // 走能力找接收方：魔力管道、ME 存储仓等只提供能力，方块实体本身不是 ManaContainer
+            var receiver = be.getCapability(BotaniaForgeCapabilities.MANA_CONTAINER, facing.getOpposite()).orElse(null);
             if (receiver != null) {
                 outputMana(receiver);
             } else if (be instanceof ISourceTile sourceTile) {
@@ -147,14 +132,14 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
         }
     }
 
-    private void outputMana(ManaReceiver receiver) {
+    private void outputMana(ManaContainer receiver) {
         if (receiver == this || receiver.isFull() || !receiver.canReceiveManaFromBursts()) return;
-        ManaEndpoint.transfer(manaEndpoint, receiver, manaContainer.getCurrentMana());
+        ManaContainer.transfer(manaContainer, receiver, manaContainer.getCurrentMana());
     }
 
     private void outputSource(ISourceTile sourceTile) {
         if (sourceTile == this || !sourceTile.canAcceptSource()) return;
-        ManaEndpoint.transfer(manaEndpoint, ManaUnification.of(sourceTile), manaContainer.getCurrentMana());
+        ManaContainer.transfer(manaContainer, ManaUnification.of(sourceTile), manaContainer.getCurrentMana());
     }
 
     //////////////////////////////////////
@@ -217,7 +202,7 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
 
     @Override
     public long addSourceLong(long source) {
-        if (source > 0) manaContainer.addManaUnrestricted(ManaUnification.sourceToMana(source), false);
+        if (source > 0) manaContainer.addMana(ManaUnification.sourceToMana(source), false);
         return getSourceLong();
     }
 
@@ -231,7 +216,7 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     public long removeSourceLong(long amount) {
         if (amount > 0) {
             long mana = amount / ManaUnification.SOURCE_PER_MANA + (amount % ManaUnification.SOURCE_PER_MANA == 0 ? 0 : 1);
-            manaContainer.removeManaUnrestricted(mana, false);
+            manaContainer.removeMana(mana, false);
         }
         return getSourceLong();
     }

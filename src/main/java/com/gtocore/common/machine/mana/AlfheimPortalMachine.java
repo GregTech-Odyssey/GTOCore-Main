@@ -162,7 +162,7 @@ public class AlfheimPortalMachine extends SimpleManaStationMachine {
                 remaining -= pool.removeMana(remaining, false);
             } else if (blockEntity instanceof MetaMachineBlockEntity be && be != getHolder() &&
                     be.getMetaMachine() instanceof IManaMachine machine && machine.getManaContainer().getCurrentMana() > 0) {
-                        remaining -= machine.getManaContainer().removeManaUnrestricted(remaining, false);
+                        remaining -= machine.getManaContainer().removeMana(remaining, false);
                     }
         }
         return remaining <= 0;
