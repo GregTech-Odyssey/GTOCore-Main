@@ -2,6 +2,8 @@ package com.gtocore.common.machine.multiblock.part.ae.slots;
 
 import com.gtocore.common.machine.multiblock.part.ae.MEStockingHatchPartMachineV2;
 
+import com.gtolib.api.ae2.MEStockingRecovery;
+
 import appeng.api.config.Actionable;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEKey;
@@ -121,34 +123,33 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
 
         @Override
         public long extract(long amount, boolean simulate, boolean notify) {
-            if (this.stock != null && this.config != null) {
-                if (!machine.isOnline()) return 0;
-                var grid = machine.getMainNode().getGrid();
-                if (grid == null) return 0;
-                long maxExtract = Math.min(amount, Math.min(stock.amount(), getCapacity()));
-                long extracted = simulate ? maxExtract : grid.getStorageService().getInventory().extract(stock.what(), maxExtract, Actionable.MODULATE, machine.getActionSource());
-                if (extracted > 0) {
-                    if (!simulate) {
-                        machine.getThroughputCounter().remove(stock.what(), extracted);
-                        long remaining = stock.amount() - extracted;
-                        this.stock = remaining <= 0 ? null : ExportOnlyAESlot.copy(stock, remaining);
-                        if (notify) onContentsChanged();
-                    }
-                    return extracted;
-                }
+            var current = stock;
+            if (current == null || config == null || !machine.isOnline()) return 0;
+            long request = Math.min(amount, Math.min(current.amount(), getCapacity()));
+            if (request <= 0) return 0;
+            var grid = machine.getMainNode().getGrid();
+            if (grid == null) return 0;
+            var key = current.what();
+            // A failed recipe can leave this key waiting for space in the network.
+            if (machine.getPendingStockReturns().get(key) > 0) return 0;
+            long extracted = grid.getStorageService().getInventory().extract(key, request,
+                    simulate ? Actionable.SIMULATE : Actionable.MODULATE, machine.getActionSource());
+            if (!simulate) {
+                machine.getThroughputCounter().remove(key, extracted);
+                long remaining = current.amount() - extracted;
+                stock = extracted < request || remaining == 0 ? null : new GenericStack(key, remaining);
+                if (notify) onContentsChanged();
             }
-            return 0;
+            return extracted;
         }
 
         @Override
         void restore(AEFluidKey key, long amount) {
             var grid = machine.getMainNode().getGrid();
-            if (grid == null) return;
-            long inserted = grid.getStorageService().getInventory().insert(key, amount, Actionable.MODULATE, machine.getActionSource());
-            if (inserted > 0) {
-                machine.getThroughputCounter().add(key, inserted);
-                super.restore(key, inserted);
-            }
+            var network = grid == null ? null : grid.getStorageService().getInventory();
+            long inserted = MEStockingRecovery.restore(machine.getPendingStockReturns(), network,
+                    machine.getActionSource(), machine.getThroughputCounter(), key, amount);
+            if (inserted > 0) super.restore(key, inserted);
         }
 
         @Override

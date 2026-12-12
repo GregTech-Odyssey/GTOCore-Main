@@ -3,6 +3,7 @@ package com.gtocore.client;
 import com.gtocore.client.screen.MessageListScreen;
 import com.gtocore.client.website.BugReportClient;
 import com.gtocore.client.website.WebsiteConsent;
+import com.gtocore.common.forge.MemoryLeakMonitor;
 import com.gtocore.common.quest.hot.QuestHotConfig;
 import com.gtocore.utils.NotificationUtils;
 
@@ -34,6 +35,23 @@ public final class GTOClientCommands {
             return 1;
         }));
         dispatcher.register(Commands.literal(GTOCore.MOD_ID + "c")
+                .then(Commands.literal("leak")
+                        .executes(ctx -> {
+                            var snap = MemoryLeakMonitor.snapshot();
+                            MemoryLeakMonitor.logDetailedReport("manual /gtocorec leak", snap);
+                            for (var line : MemoryLeakMonitor.buildReport(snap, "/gtocorec", true, true)) {
+                                ctx.getSource().sendSystemMessage(line);
+                            }
+                            return 1;
+                        })
+                        .then(Commands.literal("gc").executes(ctx -> {
+                            MemoryLeakMonitor.runGcAndReportAsync(ctx.getSource(), "/gtocorec", true, Minecraft.getInstance()::execute);
+                            return 1;
+                        }))
+                        .then(Commands.literal("dump").executes(ctx -> {
+                            MemoryLeakMonitor.dumpHeapAsync(ctx.getSource(), Minecraft.getInstance()::execute);
+                            return 1;
+                        })))
                 .then(Commands.literal("spark").then(Commands.literal("start").executes(ctx -> {
                     SparkLaunchProfiler.start("all");
                     return 1;

@@ -322,10 +322,6 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
-            return insertLimited(what, amount, mode, Long.MAX_VALUE);
-        }
-
-        final long insertLimited(AEKey what, long amount, Actionable mode, long limit) {
             if (amount == 0 || uuid == null) return 0;
             var data = getCellStorage();
             if (data == CellDataStorage.EMPTY) return 0;
@@ -334,22 +330,18 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
                 if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
             }
             if (amount < 1) return 0;
-            var map = data.getStoredMap();
-            if (mode == Actionable.SIMULATE) {
-                long stored = map == null ? 0 : map.getAmount(what);
-                return stored >= limit ? 0 : Math.min(amount, limit - stored);
-            }
-            if (map == null) {
-                map = new AEKeyLongMap<>();
-                data.setStoredMap(map);
-            }
-            long inserted = map.insert(what, amount, limit);
-            if (inserted > 0) {
-                data.addBytes(what, inserted);
+            if (mode == Actionable.MODULATE) {
+                var map = data.getStoredMap();
+                if (map == null) {
+                    map = new AEKeyLongMap<>();
+                    data.setStoredMap(map);
+                }
+                map.insert(what, amount);
+                data.addBytes(what, amount);
                 data.markChanged(what);
                 dirty = true;
             }
-            return inserted;
+            return amount;
         }
 
         void rollbackExtract(AEKey what, long amount) {
@@ -777,8 +769,34 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         @Override
         public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
             long limit = insertLimit(what);
+            if (limit == Long.MAX_VALUE) return super.insert(what, amount, mode, source);
             if (limit == 0) return 0; // 0：禁止存入，连表都不用查
-            return insertLimited(what, amount, mode, limit);
+            if (amount == 0 || uuid == null) return 0;
+            var data = getCellStorage();
+            if (data == CellDataStorage.EMPTY) return 0;
+            if (!isInfinite) {
+                double free = capacity - data.getBytes();
+                if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
+            }
+            if (amount < 1) return 0;
+            if (mode != Actionable.MODULATE) {
+                var storedMap = data.getStoredMap();
+                long stored = storedMap == null ? 0 : storedMap.getAmount(what);
+                return stored >= limit ? 0 : Math.min(amount, limit - stored);
+            }
+            var map = data.getStoredMap();
+            if (map == null) {
+                map = new AEKeyLongMap<>();
+                data.setStoredMap(map);
+            }
+            long inserted = map.insert(what, amount, limit);
+            if (inserted > 0) {
+                data.addBytes(what, inserted);
+                data.markChanged(what);
+            }
+            if (inserted < 1) return 0;
+            dirty = true;
+            return inserted;
         }
 
         private long storedAmount(AEKey what) {

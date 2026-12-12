@@ -4,6 +4,7 @@ import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEItemSlot;
 import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEStockingItemList;
 
 import com.gtolib.GTOCore;
+import com.gtolib.api.ae2.MEStockingRecovery;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;
@@ -25,10 +26,13 @@ import appeng.api.networking.IGrid;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
+import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
+import com.gto.datasynclib.blockentity.SaveToItem;
 
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
@@ -44,6 +48,11 @@ public class MEStockingBusPartMachineV2 extends MEInputBusPartMachineV2 implemen
     @SaveToDataStick(setter = "setAutoPull", order = -1)
     @SaveToDisk(defaultValue = "false")
     private boolean autoPull;
+
+    @Getter
+    @SaveToDisk(key = "pendingStockReturns")
+    @SaveToItem(saveOnClone = false)
+    private KeyCounter pendingStockReturns = new KeyCounter();
 
     public MEStockingBusPartMachineV2(MetaMachineBlockEntity holder) {
         super(holder);
@@ -90,14 +99,15 @@ public class MEStockingBusPartMachineV2 extends MEInputBusPartMachineV2 implemen
 
     @Override
     void syncME() {
+        IGrid grid = getMainNode().getGrid();
+        if (grid == null) return;
+        MEStorage networkInv = grid.getStorageService().getInventory();
+        if (MEStockingRecovery.flush(pendingStockReturns, networkInv, getActionSourceField(), throughputCounter)) {
+            onChanged();
+        }
         if (autoPull) {
             refreshList();
         } else {
-            IGrid grid = this.getMainNode().getGrid();
-            if (grid == null) {
-                return;
-            }
-            MEStorage networkInv = grid.getStorageService().getInventory();
             for (ExportOnlyAEItemSlot slot : this.aeItemHandler.getInventory()) {
                 var config = slot.getConfig();
                 if (config != null) {
