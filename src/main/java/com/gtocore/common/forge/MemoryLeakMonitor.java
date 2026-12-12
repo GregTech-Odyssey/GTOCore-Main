@@ -308,6 +308,7 @@ public final class MemoryLeakMonitor {
                                         .withClickEvent(new ClickEvent(ClickEvent.Action.COPY_TO_CLIPBOARD, file.toString()))
                                         .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.literal("点击复制路径")))));
                 source.sendSystemMessage(done);
+                source.sendSystemMessage(Component.literal("[GTOCore] 请将此文件提供给开发人员。").withStyle(ChatFormatting.YELLOW));
             } catch (Throwable e) {
                 GTOCore.LOGGER.error("[LeakMonitor] Failed to dump heap", e);
                 source.sendSystemMessage(Component.literal("[GTOCore] 导出堆转储失败：" + e.getMessage()).withStyle(ChatFormatting.RED));
