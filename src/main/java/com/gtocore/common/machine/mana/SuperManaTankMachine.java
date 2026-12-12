@@ -22,7 +22,6 @@ import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.Level;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.blockentity.SaveToItem;
@@ -33,6 +32,7 @@ import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import vazkii.botania.api.BotaniaForgeCapabilities;
 import vazkii.botania.api.mana.ManaEndpoint;
 import vazkii.botania.api.mana.ManaPool;
 import vazkii.botania.api.mana.ManaReceiver;
@@ -56,8 +56,6 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     public static final long MAX_MANA = Long.MAX_VALUE;
     /** 每分钟输出一次（20 tick）。 */
     private static final int OUTPUT_INTERVAL = 20;
-    /** 未知魔力接收方按这个上限估算空位。 */
-    private static final int UNKNOWN_RECEIVER_CAPACITY = 10000000;
 
     @RegisterLanguage(cn = "魔力存量", en = "Stored Mana")
     private static final Component LINE_MANA = Component.translatable("gtocore.machine.super_mana_tank.mana");
@@ -134,20 +132,17 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
 
     private void tickOutput() {
         if (!autoOutput || manaContainer.getCurrentMana() <= 0) return;
-        Level level = getLevel();
-        if (level == null) return;
+        if (getLevel() == null) return;
         for (var facing : GTUtil.DIRECTIONS) {
             if (manaContainer.getCurrentMana() <= 0) return;
             // 邻居缓存：方块状态与方块实体都直接取缓存，不再按坐标查找
             var be = holder.getNeighborBlockEntity(facing);
             if (be == null) continue;
-            // TODO
-            // var receiver = XplatAbstractions.INSTANCE.findManaReceiver(level, getPos().relative(facing),
-            // holder.getNeighborBlockState(facing), be, facing.getOpposite());
-            // if (receiver != null) {
-            // outputMana(receiver);
-            // } else
-            if (be instanceof ISourceTile sourceTile) {
+            // 走能力找接收方：魔力管道、ME 存储仓等只提供能力，方块实体本身不是 ManaReceiver
+            var receiver = be.getCapability(BotaniaForgeCapabilities.MANA_RECEIVER, facing.getOpposite()).orElse(null);
+            if (receiver != null) {
+                outputMana(receiver);
+            } else if (be instanceof ISourceTile sourceTile) {
                 outputSource(sourceTile);
             }
         }

@@ -13,6 +13,7 @@ import com.gtocore.client.overlay.TravelTargetsClientHandler;
 import com.gtocore.client.renderer.GTORenderTypes;
 import com.gtocore.client.renderer.HappyWaterGodStatueRenderer;
 import com.gtocore.client.renderer.SolarGlobeGlowShader;
+import com.gtocore.client.renderer.blockentity.AlfheimPortalRenderer;
 import com.gtocore.client.renderer.entity.FrostCoatLayer;
 import com.gtocore.client.renderer.fx.DysonForceFieldRenderer;
 import com.gtocore.client.renderer.item.WirelessEnergyUnitItemDecorations;
@@ -21,8 +22,10 @@ import com.gtocore.client.website.WebsiteAccount;
 import com.gtocore.client.website.WebsiteConsent;
 import com.gtocore.common.CommonProxy;
 import com.gtocore.common.block.WirelessEnergyUnitBlock;
+import com.gtocore.common.blockentity.AlfheimPortalBlockEntity;
 import com.gtocore.common.data.GTOAEParts;
 import com.gtocore.common.data.GTOFluids;
+import com.gtocore.common.data.machines.ManaMachine;
 import com.gtocore.common.forge.ClientForge;
 import com.gtocore.common.item.misc.WingTrails;
 import com.gtocore.common.quest.hot.QuestHotConfig;
@@ -87,6 +90,7 @@ import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -140,6 +144,9 @@ public final class ClientProxy extends CommonProxy {
         eventBus.addListener(ClientProxy::registerReloadListeners);
         eventBus.addListener(WildcardRecipeTooltip::register);
         eventBus.addListener((EntityRenderersEvent.AddLayers event) -> FrostCoatLayer.addLayers(event));
+        eventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
+                (BlockEntityType<AlfheimPortalBlockEntity>) (BlockEntityType<?>) ManaMachine.BOTANIA_ALFHEIM_PORTAL.getBlockEntityType(),
+                AlfheimPortalRenderer::new));
         registerAEModels();
         AEKeyRendering.register(TagPrefixKeyType.TYPE, TagPrefixKey.class, new TagPrefixRenderer.AEKeyHandler());
         if (GTCEu.Mods.isShimmerLoaded()) eventBus.addListener(ClientProxy::registerLights);

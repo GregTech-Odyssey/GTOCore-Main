@@ -38,7 +38,6 @@ import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import dev.shadowsoffire.apotheosis.adventure.Adventure;
 import vazkii.botania.common.BotaniaBlocks;
 import vazkii.botania.common.BotaniaItems;
-import vazkii.botania.common.ExtraBotanyBlocks;
 import vazkii.botania.common.ExtraBotanyItems;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
@@ -747,7 +746,7 @@ public final class MagicRecipesA {
         // 魔法站点单方块：魔力流组装台（manaflow_assemble）用原魔法机器 + 魔力钢锭 + 魔力玻璃 + EV 力场发射器组装
         {
             ASSEMBLER_RECIPES.builder("pure_daisy_station")
-                    .inputItems(BotaniaBlocks.getBlock("pure_daisy").asItem())
+                    .inputItems(ManaMachine.BOTANIA_PURE_DAISY.asItem())
                     .inputItems(frameGt, GTMaterials.Bronze, 1)
                     .inputItems(BotaniaItems.getItem("light_blue_petal").asItem(), 12)
                     .inputItems(Items.LIGHT_BLUE_STAINED_GLASS_PANE, 6)
@@ -757,7 +756,7 @@ public final class MagicRecipesA {
                     .save();
 
             ASSEMBLER_RECIPES.builder("mana_pool_station")
-                    .inputItems(BotaniaBlocks.getBlock("mana_pool").asItem())
+                    .inputItems(ManaMachine.BOTANIA_MANA_POOL.asItem())
                     .inputItems(frameGt, GTMaterials.Bronze, 1)
                     .inputItems(BotaniaItems.getItem("light_blue_petal").asItem(), 12)
                     .inputItems(Items.LIGHT_BLUE_STAINED_GLASS_PANE, 6)
@@ -767,7 +766,7 @@ public final class MagicRecipesA {
                     .save();
 
             ASSEMBLER_RECIPES.builder("petal_apothecary_station")
-                    .inputItems(BotaniaBlocks.getBlock("apothecary_default").asItem())
+                    .inputItems(ManaMachine.BOTANIA_PETAL_APOTHECARY.asItem())
                     .inputItems(frameGt, GTMaterials.Bronze, 1)
                     .inputItems(BotaniaItems.getItem("light_blue_petal").asItem(), 12)
                     .inputItems(Items.LIGHT_BLUE_STAINED_GLASS_PANE, 6)
@@ -777,7 +776,7 @@ public final class MagicRecipesA {
                     .save();
 
             ASSEMBLER_RECIPES.builder("runic_altar_station")
-                    .inputItems(BotaniaBlocks.getBlock("runic_altar").asItem())
+                    .inputItems(ManaMachine.BOTANIA_RUNIC_ALTAR.asItem())
                     .inputItems(frameGt, GTMaterials.Bronze, 1)
                     .inputItems(BotaniaItems.getItem("light_blue_petal").asItem(), 12)
                     .inputItems(Items.LIGHT_BLUE_STAINED_GLASS_PANE, 6)
@@ -787,7 +786,7 @@ public final class MagicRecipesA {
                     .save();
 
             ASSEMBLER_RECIPES.builder("terra_plate_station")
-                    .inputItems(BotaniaBlocks.getBlock("terra_plate").asItem())
+                    .inputItems(ManaMachine.BOTANIA_TERRA_PLATE.asItem())
                     .inputItems(frameGt, GTMaterials.Bronze, 1)
                     .inputItems(BotaniaItems.getItem("light_blue_petal").asItem(), 12)
                     .inputItems(Items.LIGHT_BLUE_STAINED_GLASS_PANE, 6)
@@ -797,7 +796,7 @@ public final class MagicRecipesA {
                     .save();
 
             ASSEMBLER_RECIPES.builder("pedestal_station")
-                    .inputItems(ExtraBotanyBlocks.getBlock("pedestal_livingrock").asItem())
+                    .inputItems(ManaMachine.BOTANIA_PEDESTAL.asItem())
                     .inputItems(frameGt, GTMaterials.Bronze, 1)
                     .inputItems(BotaniaItems.getItem("light_blue_petal").asItem(), 12)
                     .inputItems(Items.LIGHT_BLUE_STAINED_GLASS_PANE, 6)
@@ -807,7 +806,7 @@ public final class MagicRecipesA {
                     .save();
 
             ASSEMBLER_RECIPES.builder("elven_portal_station")
-                    .inputItems(BotaniaBlocks.getBlock("alfheim_portal").asItem())
+                    .inputItems(ManaMachine.BOTANIA_ALFHEIM_PORTAL.asItem())
                     .inputItems(frameGt, GTMaterials.Bronze, 1)
                     .inputItems(BotaniaItems.getItem("light_blue_petal").asItem(), 12)
                     .inputItems(Items.LIGHT_BLUE_STAINED_GLASS_PANE, 6)
@@ -879,7 +878,7 @@ public final class MagicRecipesA {
                     .inputItems(TagPrefix.gemExquisite, GTOMaterials.Dragonstone, 4)
                     .inputItems(TagPrefix.gear, GTOMaterials.Alfsteel, 4)
                     .inputItems(BotaniaItems.getItem("pixie_dust"), 4)
-                    .inputItems(BotaniaBlocks.getBlock("alfheim_portal"), 4)
+                    .inputItems(ManaMachine.BOTANIA_ALFHEIM_PORTAL.asItem(), 4)
                     .inputItems("mythicbotany:alfheim_rune")
                     .inputItems("mythicbotany:asgard_rune")
                     .outputItems(ManaMultiBlock.ELF_EXCHANGE.asItem())

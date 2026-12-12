@@ -71,6 +71,8 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
 
     @SaveToDisk(defaultValue = "0")
     private long mana;
+    @SaveToDisk(defaultValue = "0")
+    private long manaConsumed;
 
     @SaveToDisk
     @SyncToClient
@@ -159,23 +161,44 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
                 cancelRitual();
                 return;
             }
-            int cost = recipe.getManaPerTick();
-            if (mana < cost) {
+            int ticks = recipe.getTicks();
+            long totalMana = recipe.getMana();
+            if (totalMana <= 0) {
+                progress++;
+                if (progress >= ticks) {
+                    finishRitual();
+                } else if (progress % SYNC_INTERVAL == 0) {
+                    updatePatterns(progress / (double) ticks);
+                    requestSync();
+                }
+                return;
+            }
+            long remaining = totalMana - manaConsumed;
+            if (remaining <= 0) {
+                finishRitual();
+                return;
+            }
+            // 最快 1 秒完成：每 tick 最多消耗总需求的 1/20；魔力不足时按实际扣除，最低为 0。
+            int maxRate = (int) ((totalMana + 19L) / 20L);
+            long wanted = Math.min(maxRate, remaining);
+            long paid = Math.min(wanted, mana);
+            if (paid <= 0) {
                 if (level.getGameTime() % NO_MANA_NOTIFY_INTERVAL == 0) {
                     notifyNoMana();
                 }
                 return;
             }
-            if (cost > 0) {
-                mana -= cost;
-                onChanged();
-            }
-            progress++;
-            if (progress >= recipe.getTicks()) {
-                finishRitual();
-            } else if (progress % SYNC_INTERVAL == 0) {
-                updatePatterns(progress / (double) recipe.getTicks());
+            mana -= paid;
+            manaConsumed += paid;
+            onChanged();
+            int newProgress = (int) Math.min(ticks, manaConsumed * (long) ticks / totalMana);
+            if (newProgress != progress) {
+                progress = newProgress;
+                updatePatterns(progress / (double) ticks);
                 requestSync();
+            }
+            if (manaConsumed >= totalMana || progress >= ticks) {
+                finishRitual();
             }
         }
     }
@@ -190,6 +213,9 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
         }
         if (level.getRecipeManager().byKey(new ResourceLocation(recipeId)).orElse(null) instanceof RuneRitualRecipe found) {
             recipe = found;
+            if (progress > 0 && manaConsumed == 0) {
+                manaConsumed = (long) found.getMana() * progress / found.getTicks();
+            }
         } else {
             resetRitual();
         }
@@ -309,6 +335,7 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
 
         this.recipe = recipe;
         this.recipeId = recipe.getId().toString();
+        this.manaConsumed = 0;
         this.progress = 0;
         this.transform = transformIdx;
         this.consumed = toListTag(consumedStacks);
@@ -387,6 +414,7 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
     private void resetRitual() {
         recipe = null;
         recipeId = "";
+        manaConsumed = 0;
         progress = 0;
         transform = 0;
         consumed = new ListTag();

@@ -4,6 +4,7 @@ import com.gtocore.api.data.tag.GTOTagPrefix;
 import com.gtocore.common.data.GTOBlocks;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMaterials;
+import com.gtocore.common.data.machines.ManaMachine;
 import com.gtocore.common.data.machines.MythicBotanyMachines;
 
 import com.gtolib.utils.RegistriesUtils;
@@ -901,7 +902,7 @@ public final class BotaniaRecipes {
             IndustrialAltarRecipe1("muspelheim_rune", 16000, new ItemStack(MythicBotanyItems.getItem("muspelheim_rune")), new Item[] { BotaniaItems.getItem("rune_fire"), BotaniaItems.getItem("rune_summer"), BotaniaItems.getItem("rune_wrath"), Items.MAGMA_BLOCK, Items.NETHER_BRICK });
             IndustrialAltarRecipe1("niflheim_rune", 16000, new ItemStack(MythicBotanyItems.getItem("niflheim_rune")), new Item[] { BotaniaItems.getItem("rune_water"), BotaniaItems.getItem("rune_winter"), BotaniaItems.getItem("rune_wrath"), Items.BLUE_ICE, Items.IRON_INGOT });
             IndustrialAltarRecipe1("asgard_rune", 16000, new ItemStack(MythicBotanyItems.getItem("asgard_rune")), new Item[] { BotaniaItems.getItem("rune_air"), BotaniaItems.getItem("rune_autumn"), BotaniaItems.getItem("rune_pride"), BotaniaItems.getItem("rainbow_rod"), Items.NETHERITE_INGOT });
-            IndustrialAltarRecipe1("vanaheim_rune", 16000, new ItemStack(MythicBotanyItems.getItem("vanaheim_rune")), new Item[] { BotaniaItems.getItem("rune_earth"), BotaniaItems.getItem("rune_spring"), BotaniaItems.getItem("rune_pride"), BotaniaBlocks.getBlock("alfheim_portal").asItem(), BotaniaItems.getItem("terrasteel_ingot") });
+            IndustrialAltarRecipe1("vanaheim_rune", 16000, new ItemStack(MythicBotanyItems.getItem("vanaheim_rune")), new Item[] { BotaniaItems.getItem("rune_earth"), BotaniaItems.getItem("rune_spring"), BotaniaItems.getItem("rune_pride"), ManaMachine.BOTANIA_ALFHEIM_PORTAL.asItem(), BotaniaItems.getItem("terrasteel_ingot") });
             IndustrialAltarRecipe1("helheim_rune", 16000, new ItemStack(MythicBotanyItems.getItem("helheim_rune")), new Item[] { BotaniaItems.getItem("rune_fire"), BotaniaItems.getItem("rune_autumn"), BotaniaItems.getItem("rune_envy"), Items.SKELETON_SKULL, Items.GOLD_INGOT });
             IndustrialAltarRecipe1("nidavellir_rune", 16000, new ItemStack(MythicBotanyItems.getItem("nidavellir_rune")), new Item[] { BotaniaItems.getItem("rune_earth"), BotaniaItems.getItem("rune_winter"), BotaniaItems.getItem("rune_sloth"), Items.IRON_BLOCK, Items.COPPER_INGOT });
             IndustrialAltarRecipe1("joetunheim_rune", 16000, new ItemStack(MythicBotanyItems.getItem("joetunheim_rune")), new Item[] { BotaniaItems.getItem("rune_earth"), BotaniaItems.getItem("rune_autumn"), BotaniaItems.getItem("rune_gluttony"), Items.BLACKSTONE, Items.BLACKSTONE });
@@ -922,7 +923,7 @@ public final class BotaniaRecipes {
 
         // 花药台（工业祭坛 2/3/4/5 号电路）
         {
-            IndustrialAltarRecipe3(3, "pure_daisy_flower", new ItemStack(BotaniaBlocks.getBlock("pure_daisy")), new Item[] { BotaniaItems.getItem("white_petal"), BotaniaItems.getItem("white_petal"), BotaniaItems.getItem("white_petal"), BotaniaItems.getItem("white_petal") });
+            IndustrialAltarRecipe3(3, "pure_daisy_flower", new ItemStack(ManaMachine.BOTANIA_PURE_DAISY.asItem()), new Item[] { BotaniaItems.getItem("white_petal"), BotaniaItems.getItem("white_petal"), BotaniaItems.getItem("white_petal"), BotaniaItems.getItem("white_petal") });
             IndustrialAltarRecipe3(3, "manastar_flower", new ItemStack(BotaniaBlocks.getBlock("manastar")), new Item[] { BotaniaItems.getItem("light_blue_petal"), BotaniaItems.getItem("green_petal"), BotaniaItems.getItem("red_petal"), BotaniaItems.getItem("cyan_petal") });
             IndustrialAltarRecipe3(3, "endoflame_flower", new ItemStack(BotaniaBlocks.getBlock("endoflame")), new Item[] { BotaniaItems.getItem("brown_petal"), BotaniaItems.getItem("brown_petal"), BotaniaItems.getItem("red_petal"), BotaniaItems.getItem("light_gray_petal") });
             IndustrialAltarRecipe3(3, "hydroangea_flowers", new ItemStack(BotaniaBlocks.getBlock("hydroangeas")), new Item[] { BotaniaItems.getItem("blue_petal"), BotaniaItems.getItem("blue_petal"), BotaniaItems.getItem("cyan_petal"), BotaniaItems.getItem("cyan_petal") });
@@ -1442,7 +1443,7 @@ public final class BotaniaRecipes {
                 .MANAt(1)
                 .save();
         MANA_INFUSER_RECIPES.builder(id)
-                .notConsumable(BotaniaBlocks.getBlock("pure_daisy").asItem())
+                .notConsumable(ManaMachine.BOTANIA_PURE_DAISY.asItem())
                 .inputItems(input, 32)
                 .outputItems(output, 32)
                 .duration(600)

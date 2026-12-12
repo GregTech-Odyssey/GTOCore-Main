@@ -3,6 +3,7 @@ package com.gtocore.data.recipe.magic;
 import com.gtocore.common.data.GTOBlocks;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMaterials;
+import com.gtocore.common.data.machines.ManaMachine;
 import com.gtocore.data.recipe.builder.ars.EnchantingApparatusRecipeBuilder;
 import com.gtocore.data.recipe.builder.ars.ImbuementRecipeBuilder;
 import com.gtocore.data.tag.Tags;
@@ -81,13 +82,13 @@ public final class ArsNouveauRecipes {
             EnchantingApparatusRecipe("frozen_pearl", Ingredient.of(Items.ENDER_PEARL), new ItemStack(RegistriesUtils.getItem("torchmaster:frozen_pearl")), 10000, false,
                     new Ingredient[] { Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE),
                             Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE) });
-            EnchantingApparatusRecipe("runic_altar", Ingredient.of(BotaniaItems.getItem("mana_pearl")), new ItemStack(BotaniaBlocks.getBlock("runic_altar")), 10000, false,
+            EnchantingApparatusRecipe("runic_altar", Ingredient.of(BotaniaItems.getItem("mana_pearl")), new ItemStack(ManaMachine.BOTANIA_RUNIC_ALTAR.asItem()), 10000, false,
                     new Ingredient[] { Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")),
                             Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")) });
-            EnchantingApparatusRecipe("terra_plate", Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), new ItemStack(BotaniaBlocks.getBlock("terra_plate")), 10000, false,
+            EnchantingApparatusRecipe("terra_plate", Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), new ItemStack(ManaMachine.BOTANIA_TERRA_PLATE.asItem()), 10000, false,
                     new Ingredient[] { Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)),
                             Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)) });
-            EnchantingApparatusRecipe("alfheim_portal", Ingredient.of(BotaniaBlocks.getBlock("livingwood")), new ItemStack(BotaniaBlocks.getBlock("alfheim_portal")), 10000, false,
+            EnchantingApparatusRecipe("alfheim_portal", Ingredient.of(BotaniaBlocks.getBlock("livingwood")), new ItemStack(ManaMachine.BOTANIA_ALFHEIM_PORTAL.asItem()), 10000, false,
                     new Ingredient[] { Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), Ingredient.of(BotaniaBlocks.getBlock("terrasteel_block")), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.InfusedGold)), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.Thaumium)),
                             Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), Ingredient.of(BotaniaBlocks.getBlock("terrasteel_block")), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.InfusedGold)), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.Thaumium)) });
 
@@ -316,15 +317,15 @@ public final class ArsNouveauRecipes {
                     new Ingredient[] { Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE),
                             Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE), Ingredient.of(Items.BLUE_ICE) },
                     new FluidStack[0]);
-            MultiblockImbuementRecipe(5, true, "runic_altar", Ingredient.of(BotaniaItems.getItem("mana_pearl")), new ItemStack(BotaniaBlocks.getBlock("runic_altar")), 10000,
+            MultiblockImbuementRecipe(5, true, "runic_altar", Ingredient.of(BotaniaItems.getItem("mana_pearl")), new ItemStack(ManaMachine.BOTANIA_RUNIC_ALTAR.asItem()), 10000,
                     new Ingredient[] { Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")),
                             Ingredient.of(BotaniaBlocks.getBlock("livingrock")), Ingredient.of(BotaniaBlocks.getBlock("livingrock")) },
                     new FluidStack[0]);
-            MultiblockImbuementRecipe(5, true, "terra_plate", Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), new ItemStack(BotaniaBlocks.getBlock("terra_plate")), 10000,
+            MultiblockImbuementRecipe(5, true, "terra_plate", Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), new ItemStack(ManaMachine.BOTANIA_TERRA_PLATE.asItem()), 10000,
                     new Ingredient[] { Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)),
                             Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)), Ingredient.of(ChemicalHelper.getItem(block, Runerock)) },
                     new FluidStack[0]);
-            MultiblockImbuementRecipe(5, true, "alfheim_portal", Ingredient.of(BotaniaBlocks.getBlock("livingwood")), new ItemStack(BotaniaBlocks.getBlock("alfheim_portal")), 10000,
+            MultiblockImbuementRecipe(5, true, "alfheim_portal", Ingredient.of(BotaniaBlocks.getBlock("livingwood")), new ItemStack(ManaMachine.BOTANIA_ALFHEIM_PORTAL.asItem()), 10000,
                     new Ingredient[] { Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), Ingredient.of(BotaniaBlocks.getBlock("terrasteel_block")), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.InfusedGold)), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.Thaumium)),
                             Ingredient.of(BotaniaBlocks.getBlock("manasteel_block")), Ingredient.of(BotaniaBlocks.getBlock("terrasteel_block")), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.InfusedGold)), Ingredient.of(ChemicalHelper.getItem(block, GTOMaterials.Thaumium)) },
                     new FluidStack[0]);

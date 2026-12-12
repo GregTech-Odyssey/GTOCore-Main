@@ -78,6 +78,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
@@ -117,6 +119,13 @@ public class CommonProxy {
         GTO.registerEventListeners(eventBus);
         // 神话植物学的机器用该命名空间注册，注册器由主模组自己挂到事件总线
         GTORegistration.MYTHICBOTANY.registerEventListeners(eventBus);
+        // 植物魔法方块自身的机器沿用各自命名空间，并放进植物魔法的创造标签
+        GTORegistration.BOTANIA.registerEventListeners(eventBus);
+        GTORegistration.EXTRABOTANY.registerEventListeners(eventBus);
+        var botaniaTab = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+                new ResourceLocation("botania", "gto_botania"));
+        GTORegistration.BOTANIA.defaultCreativeTab(botaniaTab);
+        GTORegistration.EXTRABOTANY.defaultCreativeTab(botaniaTab);
         GTOFluids.FLUID_TYPE.register(eventBus);
         GTOFluids.FLUID.register(eventBus);
         GTOEffects.init(eventBus);

@@ -601,7 +601,7 @@ public final class ManaMultiBlock {
                             .where('B', blocks(RegistriesUtils.getBlock("botania:livingrock_wall")))
                             .where('C', blocks(RegistriesUtils.getBlock("ars_nouveau:purple_archwood_log")))
                             .where('D', ManaFlowAssembler.manaPool(
-                                    BotaniaBlocks.getBlock("mana_pool"),
+                                    ManaMachine.BOTANIA_MANA_POOL.get(),
                                     BotaniaBlocks.getBlock("diluted_pool"),
                                     BotaniaBlocks.getBlock("fabulous_pool"),
                                     BotaniaBlocks.getBlock("creative_pool")))

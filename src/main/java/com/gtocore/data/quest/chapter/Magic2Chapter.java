@@ -249,7 +249,7 @@ public final class Magic2Chapter {
     public static final Quest TERRA_PLATE = CHAPTER.quest("terra_plate", q -> q
             .at(-0.3125, 1.875)
             .desc(d -> d.line("以棋盘格形式摆放5块活石与4块青金石，将凝聚板置于中央活石上即可完成构建"))
-            .task(Task.item(BotaniaBlocks.getBlock("terra_plate")))
+            .task(Task.item(ManaMachine.BOTANIA_TERRA_PLATE.asItem()))
             .dependsOn(CRAFT_RUNEROCK)
             .mainNode());
 
@@ -273,7 +273,7 @@ public final class Magic2Chapter {
                     .line()
                     .line("{后面的推进将需要大量材料，做好准备再来吧}", RED))
             .task(
-                    Task.item(BotaniaBlocks.getBlock("alfheim_portal")),
+                    Task.item(ManaMachine.BOTANIA_ALFHEIM_PORTAL.asItem()),
                     Task.item(BotaniaBlocks.getBlock("natura_pylon"), 2),
                     Task.item(BotaniaBlocks.getBlock("glimmering_livingwood_log"), 3),
                     Task.item(BotaniaBlocks.getBlock("livingwood"), 8))
@@ -519,7 +519,7 @@ public final class Magic2Chapter {
 
     public static final Quest PEDESTAL_LIVINGROCK = CHAPTER.quest("pedestal_livingrock", q -> q
             .at(9.13, 11.25)
-            .task(Task.item(ExtraBotanyBlocks.getBlock("pedestal_livingrock")))
+            .task(Task.item(ManaMachine.BOTANIA_PEDESTAL.asItem()))
             .dependsOn(Magic1Chapter.LIVINGROCK));
 
     public static final Quest SPIRIT_FRAGMENT = CHAPTER.quest("spirit_fragment", q -> q

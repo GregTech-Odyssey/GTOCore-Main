@@ -10,6 +10,7 @@
 - 注册、客户端接线、数据校验都在 `BotaniaRegistration`，由 `Botania` 的 `@Mod` 构造调用；新增内容写进这条调用链。
 - 不要在主模组添加植物魔法专用入口，也不要用主模组的事件总线注册植物魔法内容。
 - 神话植物学、额外植物学的方块与物品用植物魔法自己的 `BotaniaRegistrate` 注册；主仓只保留神话植物学机器的注册（`GTORegistration.MYTHICBOTANY`），机器创造标签在 `MythicBotanyMachines` 里指向植物魔法的标签。
+- 植物魔法的基础工作方块（花药台、白雏菊、符文祭坛、泰拉凝聚板、锻造祭坛、魔力池、精灵门核心）由主仓用 `GTORegistration.BOTANIA` / `GTORegistration.EXTRABOTANY` 注册成魔法站点机器，电压与 `ManaMachine` 的对应站点一致；渲染使用 `BotaniaMachineRenderer`：方块绘制原方块模型，物品通过原版模型管理器获取原物品模型，不叠加机器输出面；碰撞箱按原方块设置；主模组在构造时挂这两个注册器并设置创造标签。魔力池的存储与火花已移除，转换后按站点配方工作。精灵门核心由 `AlfheimPortalMachine` 继承魔法站点，迁移原方块实体的 5×5×5 结构校验、pylons 统计、耗魔、传送和门面渲染，结构成型时暂停配方；客户端通过 `Botania` 的 `AlfheimPortalAccess` 查询门状态。
 
 ## 语言与数据生成
 

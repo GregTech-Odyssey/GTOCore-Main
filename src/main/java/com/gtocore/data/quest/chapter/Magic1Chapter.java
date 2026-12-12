@@ -68,7 +68,7 @@ public final class Magic1Chapter {
                     .line("{合成时只需将配方物品投入花药台.}{空手右键}{可取出已放置的物品.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
                     .line()
                     .line("{完成首次合成后,20秒内}{空手右键}可快速重复上次配方,方便批量制作!", QuestStyle.WHITE, QuestStyle.GREEN))
-            .task(Task.item(BotaniaBlocks.getBlock("apothecary_default")))
+            .task(Task.item(ManaMachine.BOTANIA_PETAL_APOTHECARY.asItem()))
             .dependsOn(WELCOME_TO_THE_MAGIC_LINE));
 
     public static final Quest OUR_FIRST_FLOWER = CHAPTER.quest("our_first_flower", q -> q
@@ -79,7 +79,7 @@ public final class Magic1Chapter {
                     .line("{白雏菊}是您最早制作的神奇花卉之一!", QuestStyle.GREEN)
                     .line()
                     .line("该花卉能将周围8格内的{原木}或{石头}分别转化为{活木}或{活石},转化范围为以花为中心的1格半径区域.", QuestStyle.DARK_GREEN, QuestStyle.BLUE, QuestStyle.DARK_GREEN, QuestStyle.BLUE))
-            .task(Task.item(BotaniaBlocks.getBlock("pure_daisy")))
+            .task(Task.item(ManaMachine.BOTANIA_PURE_DAISY.asItem()))
             .dependsOn(APOTHECARY_DEFAULT));
 
     public static final Quest LIVINGROCK = CHAPTER.quest("livingrock", q -> q
@@ -102,7 +102,7 @@ public final class Magic1Chapter {
                     .line("{要}{生成魔力},您需要制作{产能花},例如{火红莲}.", QuestStyle.WHITE, QuestStyle.AQUA, QuestStyle.GREEN, QuestStyle.RED)
                     .line()
                     .line("提示:{魔力池}{可以存储1,000,000魔力.手持}{森林法杖}观察池体可查看当前魔力储量.", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN))
-            .task(Task.item(BotaniaBlocks.getBlock("mana_pool")), Task.item(BotaniaBlocks.getBlock("endoflame")).optional())
+            .task(Task.item(ManaMachine.BOTANIA_MANA_POOL.asItem()), Task.item(BotaniaBlocks.getBlock("endoflame")).optional())
             .dependsOn(LIVINGROCK));
 
     public static final Quest FERTILIZER = CHAPTER.quest("fertilizer", q -> q
@@ -1045,7 +1045,7 @@ public final class Magic1Chapter {
                     .line("{放置完材料后,手持法杖悬停于祭坛上方可查看合成进度.完成后将活石投入祭坛,用法杖收取符文.}", QuestStyle.WHITE)
                     .line()
                     .line("{注意:}{符文祭坛}{配方中使用的符文部分作为催化剂不会被消耗.类似}{花药台}{,配方完成后空手右键点击祭坛可自动填充上次配方所需物品.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE))
-            .task(Task.item(BotaniaBlocks.getBlock("runic_altar")))
+            .task(Task.item(ManaMachine.BOTANIA_RUNIC_ALTAR.asItem()))
             .dependsOn(MANA_PEARL, VARIOUS_ESSENCES, Magic1Chapter.STONE)
             .mainNode());
 
