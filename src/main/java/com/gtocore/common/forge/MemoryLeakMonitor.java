@@ -208,7 +208,7 @@ public final class MemoryLeakMonitor {
         return new Snapshot(minMb, postGcMb, maxMb, percent, pending, servers, levels, players, chunks, groups);
     }
 
-    public static List<Component> buildReport(Snapshot snap, boolean allowDump) {
+    public static List<Component> buildReport(Snapshot snap, String cmdPrefix, boolean allowDump) {
         List<Component> lines = new ArrayList<>(10);
         if (snap.postGcUsedMb() > 0) {
             long delta = snap.postGcUsedMb() - snap.minPostGcMb();
@@ -241,7 +241,7 @@ public final class MemoryLeakMonitor {
         } else {
             lines.add(Component.literal("[GTOCore] 未检测到确认的滞留对象。").withStyle(ChatFormatting.GREEN));
         }
-        lines.add(buildActionBar(allowDump));
+        lines.add(buildActionBar(cmdPrefix, allowDump));
         return lines;
     }
 
@@ -268,14 +268,17 @@ public final class MemoryLeakMonitor {
         GTOCore.LOGGER.warn(sb.toString());
     }
 
-    public static void runGcAndReport(CommandSourceStack source) {
+    public static boolean canDumpOnServer(CommandSourceStack source) {
+        return !source.getServer().isDedicatedServer() || source.hasPermission(2);
+    }
+
+    public static void runGcAndReport(CommandSourceStack source, String cmdPrefix, boolean allowDump) {
         source.sendSystemMessage(Component.literal("[GTOCore] 正在触发 GC 并复检滞留对象...").withStyle(ChatFormatting.YELLOW));
         System.gc();
         sampleHeap();
         Snapshot snap = snapshot();
-        logDetailedReport("manual /gtocore leak gc", snap);
-        boolean allowDump = source.hasPermission(2);
-        for (Component line : buildReport(snap, allowDump)) {
+        logDetailedReport("manual " + cmdPrefix + " leak gc", snap);
+        for (Component line : buildReport(snap, cmdPrefix, allowDump)) {
             source.sendSystemMessage(line);
         }
     }
@@ -322,7 +325,7 @@ public final class MemoryLeakMonitor {
         sampleHeap();
         if (++clientSampleCounter < CHECK_INTERVAL_SAMPLES) return;
         clientSampleCounter = 0;
-        checkAndWarn(msg -> player.displayClientMessage(msg, false), player.hasPermissions(2));
+        checkAndWarn(msg -> player.displayClientMessage(msg, false), "/gtocorec", true);
     }
 
     private static void onServerTick(TickEvent.ServerTickEvent event) {
@@ -341,10 +344,10 @@ public final class MemoryLeakMonitor {
                     player.sendSystemMessage(msg);
                 }
             }
-        }, true);
+        }, "/gtocore", true);
     }
 
-    private static void checkAndWarn(Consumer<Component> sender, boolean allowDump) {
+    private static void checkAndWarn(Consumer<Component> sender, String cmdPrefix, boolean allowDump) {
         long now = System.currentTimeMillis();
         if (now - lastWarnAtMs < WARN_COOLDOWN_MS) return;
         Snapshot snap = snapshot();
@@ -362,17 +365,17 @@ public final class MemoryLeakMonitor {
             sender.accept(Component.literal("[GTOCore] 检测到内存占用过高：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" + snap.percent() + "%），建议保存并重启游戏。")
                     .withStyle(ChatFormatting.RED));
         }
-        sender.accept(buildActionBar(allowDump));
+        sender.accept(buildActionBar(cmdPrefix, allowDump));
     }
 
-    private static Component buildActionBar(boolean allowDump) {
+    private static Component buildActionBar(String cmdPrefix, boolean allowDump) {
         MutableComponent bar = Component.literal("[GTOCore] 排查工具：").withStyle(ChatFormatting.GRAY)
-                .append(clickableButton("[查看详情]", "/gtocore leak", "显示滞留对象、内存基线与事件统计", ChatFormatting.AQUA))
+                .append(clickableButton("[查看详情]", cmdPrefix + " leak", "显示滞留对象、内存基线与事件统计", ChatFormatting.AQUA))
                 .append(Component.literal(" "))
-                .append(clickableButton("[GC 复检]", "/gtocore leak gc", "手动触发 GC 后复检是否仍滞留", ChatFormatting.YELLOW));
+                .append(clickableButton("[GC 复检]", cmdPrefix + " leak gc", "手动触发 GC 后复检是否仍滞留", ChatFormatting.YELLOW));
         if (allowDump) {
             bar.append(Component.literal(" "))
-                    .append(clickableButton("[导出堆转储]", "/gtocore leak dump", "后台导出 .hprof 到 heap_dump/ 供开发排查", ChatFormatting.GOLD));
+                    .append(clickableButton("[导出堆转储]", cmdPrefix + " leak dump", "后台导出 .hprof 到 heap_dump/ 供开发排查", ChatFormatting.GOLD));
         }
         return bar;
     }

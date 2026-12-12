@@ -66,18 +66,19 @@ public final class GTOCommands {
                         .executes(ctx -> {
                             var snap = MemoryLeakMonitor.snapshot();
                             MemoryLeakMonitor.logDetailedReport("manual /gtocore leak", snap);
-                            boolean allowDump = ctx.getSource().hasPermission(2);
-                            for (var line : MemoryLeakMonitor.buildReport(snap, allowDump)) {
+                            boolean allowDump = MemoryLeakMonitor.canDumpOnServer(ctx.getSource());
+                            for (var line : MemoryLeakMonitor.buildReport(snap, "/gtocore", allowDump)) {
                                 ctx.getSource().sendSystemMessage(line);
                             }
                             return 1;
                         })
                         .then(Commands.literal("gc").executes(ctx -> {
-                            MemoryLeakMonitor.runGcAndReport(ctx.getSource());
+                            boolean allowDump = MemoryLeakMonitor.canDumpOnServer(ctx.getSource());
+                            MemoryLeakMonitor.runGcAndReport(ctx.getSource(), "/gtocore", allowDump);
                             return 1;
                         }))
                         .then(Commands.literal("dump")
-                                .requires(source -> source.hasPermission(2))
+                                .requires(MemoryLeakMonitor::canDumpOnServer)
                                 .executes(ctx -> {
                                     MemoryLeakMonitor.dumpHeapAsync(ctx.getSource());
                                     return 1;
