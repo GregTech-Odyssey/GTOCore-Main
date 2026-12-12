@@ -102,6 +102,7 @@ public interface ITagFilterMachine extends IDropSaveMachine {
         private static UIElement filterSection(Component title, String scrollerId, boolean isItem, Supplier<String> getter, Consumer<String> setter) {
             var lookup = isItem ? TagLookupView.items(scrollerId, getter, setter, setter, LOOKUP_ITEM, LOOKUP_ONLY) :
                     TagLookupView.fluids(scrollerId, getter, setter, setter, LOOKUP_FLUID, LOOKUP_ONLY);
+            lookup.getField().setRightClickClear(false);
             var titleRow = Form.controlRow(title, InfoIcon.info(TOOLTIP_0, TOOLTIP_1));
             return UIElement.section(LayoutStyle.AUTO).addChildren(titleRow, lookup);
         }

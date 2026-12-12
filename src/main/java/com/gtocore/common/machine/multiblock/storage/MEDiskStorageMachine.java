@@ -82,8 +82,20 @@ public final class MEDiskStorageMachine extends MEStorageMachine {
 
     /** 输入总线里的存储组件增减：容量立刻跟着变。 */
     private void onComponentBusChanged() {
-        if (isRemote() || !isFormed || accessPartMachine == null) return;
-        accessPartMachine.setCapacity(getStorageCapacity());
+        if (isRemote() || !isFormed) return;
+        double capacity = getStorageCapacity();
+        if (capacity <= 0) {
+            if (accessPartMachine != null) {
+                unloadContainer();
+                onChanged();
+            }
+            return;
+        }
+        if (accessPartMachine == null || accessPartMachine.uuid == null) {
+            loadContainer();
+        } else {
+            accessPartMachine.setCapacity(capacity);
+        }
         onChanged();
     }
 

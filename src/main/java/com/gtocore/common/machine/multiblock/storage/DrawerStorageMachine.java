@@ -309,7 +309,10 @@ public final class DrawerStorageMachine extends MultiblockMEStorageMachine imple
         var controls = ControlPanel.of(this);
         controls.addInt(ITEM_LIMIT, this::getItemTypes, this::setItemTypeLimit, () -> Math.min(Math.max(1, usedItemTypes), drawers.getItemTypes()), drawers::getItemTypes, TYPE_LIMIT_TIP);
         controls.addInt(FLUID_LIMIT, this::getFluidTypes, this::setFluidTypeLimit, () -> Math.min(Math.max(1, usedFluidTypes), drawers.getFluidTypes()), drawers::getFluidTypes, TYPE_LIMIT_TIP);
-        controls.addToggle(OVERFLOW_LABEL, () -> voidOverflow, value -> voidOverflow = value, OVERFLOW_TOOLTIP);
+        controls.addToggle(OVERFLOW_LABEL, () -> voidOverflow, value -> {
+            voidOverflow = value;
+            onChanged();
+        }, OVERFLOW_TOOLTIP);
         return Form.page().addChildren(MachineDisplay.page(this), controls.build());
     }
 

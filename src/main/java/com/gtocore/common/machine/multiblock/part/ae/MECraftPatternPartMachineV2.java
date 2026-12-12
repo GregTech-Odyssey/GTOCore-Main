@@ -116,6 +116,7 @@ public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPat
             if (addAmount > Math.max(0, machine.capacity.items() - amount)) return false;
             if (output == null) output = itemKey;
             amount += addAmount;
+            markAsChanged();
             machine.onContentsChanged.run();
             return true;
         }
@@ -124,6 +125,7 @@ public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPat
         public void onPatternChange() {
             output = null;
             amount = 0;
+            markAsChanged();
         }
 
         @Override

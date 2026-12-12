@@ -100,7 +100,7 @@ public class CraftingCPUMenuMixin extends AEBaseMenu implements IActionHolder, I
         }, player);
     }
 
-    @Inject(method = "broadcastChanges", at = @At("HEAD"), remap = false)
+    @Inject(method = "broadcastChanges", at = @At("HEAD"))
     private void gto$onBroadcastChangesFirst(CallbackInfo ci) {
         if (isServerSide()) {
             gto$paused = cpu != null && gto$isPaused();

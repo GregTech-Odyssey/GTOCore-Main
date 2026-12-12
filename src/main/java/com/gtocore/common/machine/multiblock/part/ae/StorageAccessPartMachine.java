@@ -257,6 +257,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public void setUUID(UUID uuid) {
+            flushPendingChanges();
             this.uuid = uuid;
             dataStorage = null;
             IStorageProvider.requestUpdate(getMainNode());
@@ -274,11 +275,15 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return dataStorage.getBytes();
         }
 
-        void tickUpdate() {
+        private void flushPendingChanges() {
             if (dirty) {
+                dataStorage.setSaveDirty();
                 dirty = false;
-                getCellStorage().setSaveDirty();
             }
+        }
+
+        void tickUpdate() {
+            flushPendingChanges();
             if (uuid == null || capacity == 0 || !isOnline) return;
             if (!check) {
                 counter++;
@@ -339,6 +344,21 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return amount;
         }
 
+        void rollbackExtract(AEKey what, long amount) {
+            if (amount <= 0 || uuid == null) return;
+            var data = getCellStorage();
+            if (data == CellDataStorage.EMPTY) return;
+            var map = data.getStoredMap();
+            if (map == null) {
+                map = new AEKeyLongMap<>();
+                data.setStoredMap(map);
+            }
+            map.insert(what, amount);
+            data.addBytes(what, amount);
+            data.markChanged(what);
+            dirty = true;
+        }
+
         @Override
         public long extract(AEKey what, long amount, Actionable mode, IActionSource source) {
             var data = getCellStorage();
@@ -368,7 +388,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         @Override
         public KeyCounter getAvailableStacks() {
             var data = getCellStorage();
-            if (data == CellDataStorage.EMPTY) KeyCounter.empty();
+            if (data == CellDataStorage.EMPTY) return KeyCounter.empty();
             return data.cache.getAvailableStacksCache();
         }
     }
@@ -499,7 +519,11 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
                                 var inserted = StorageHelper.poweredInsert(energy, destination, what, possible, this.mySrc);
 
                                 if (inserted < possible) {
-                                    src.insert(what, possible - inserted, Actionable.MODULATE, this.mySrc);
+                                    if (export) {
+                                        rollbackExtract(what, possible - inserted);
+                                    } else {
+                                        src.insert(what, possible - inserted, Actionable.MODULATE, this.mySrc);
+                                    }
                                 }
 
                                 if (inserted > 0) {
@@ -532,6 +556,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public void setUUID(UUID uuid) {
+            flushPendingChanges();
             this.uuid = uuid;
             dataStorage = null;
             IStorageProvider.requestUpdate(getMainNode());
@@ -549,11 +574,15 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return dataStorage.getBytes();
         }
 
-        void tickUpdate() {
+        private void flushPendingChanges() {
             if (dirty) {
+                dataStorage.setSaveDirty();
                 dirty = false;
-                getCellStorage().setSaveDirty();
             }
+        }
+
+        void tickUpdate() {
+            flushPendingChanges();
             if (uuid == null || capacity == 0 || !isOnline) return;
             if (!check) {
                 counter++;
@@ -643,7 +672,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         @Override
         public KeyCounter getAvailableStacks() {
             var data = getCellStorage();
-            if (data == BigCellDataStorage.EMPTY) KeyCounter.empty();
+            if (data == BigCellDataStorage.EMPTY) return KeyCounter.empty();
             return data.cache.getAvailableStacksCache();
         }
     }
@@ -722,6 +751,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         @SaveToDisk(defaultValue = "false")
         @SyncToClient
         private boolean outputLimitEnabled;
+        @SaveToDisk(defaultValue = "false")
         @SyncToClient
         private boolean editingOutput;
         @SaveToDisk
