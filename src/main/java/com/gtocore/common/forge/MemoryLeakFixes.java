@@ -2,13 +2,12 @@ package com.gtocore.common.forge;
 
 import com.gtocore.integration.Mods;
 import com.gtocore.mixin.mc.ConnectionAccessor;
-import com.gtocore.mixin.mc.PlayerAdvancementsAccessor;
 
 import com.gtolib.GTOCore;
 
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.util.FakePlayer;
@@ -51,16 +50,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
  * 从 AllTheLeaks 抽离的通用侧内存泄漏清理与事件监听（不依赖 UpdateableLevel 全局弱引用表）。
  */
 public final class MemoryLeakFixes {
-
-    // 供 PlayerListFakeAdvancementMixin 隔离 FakePlayer 的进度表，避免假人进度常驻在 PlayerList 中
-    public static final Map<UUID, PlayerAdvancements> FAKE_ADVANCEMENTS = new HashMap<>();
 
     private static Connection fakePlayerDummyConnection;
     private static VarHandle archClientReceivables;
@@ -84,22 +79,16 @@ public final class MemoryLeakFixes {
 
     private static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel().isClientSide()) return;
-        var it = FAKE_ADVANCEMENTS.entrySet().iterator();
-        while (it.hasNext()) {
-            if (it.next().getValue() instanceof PlayerAdvancementsAccessor accessor) {
-                var player = accessor.gtocore$getPlayer();
-                if (player.level() == event.getLevel()) {
-                    if (player.connection != null && player.connection.player instanceof FakePlayer) {
-                        player.connection.player = null;
-                    }
-                    it.remove();
-                }
-            }
+        if (fakePlayerDummyConnection != null &&
+                fakePlayerDummyConnection.getPacketListener() instanceof ServerGamePacketListenerImpl listener &&
+                listener.player instanceof FakePlayer &&
+                listener.player.level() == event.getLevel() &&
+                fakePlayerDummyConnection instanceof ConnectionAccessor accessor) {
+            accessor.gtocore$setPacketListener(null);
         }
     }
 
     private static void onServerStopped(ServerStoppedEvent event) {
-        FAKE_ADVANCEMENTS.clear();
         if (fakePlayerDummyConnection instanceof ConnectionAccessor accessor) {
             accessor.gtocore$setPacketListener(null);
         }
