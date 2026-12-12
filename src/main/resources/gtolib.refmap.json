@@ -629,6 +629,23 @@
       "lastQuickMoved": "f_97724_:Lnet/minecraft/world/item/ItemStack;",
       "lastClickSlot": "f_97709_:Lnet/minecraft/world/inventory/Slot;",
       "doubleclick": "f_97723_:Z"
+    },
+    "com/gtocore/mixin/mc/EntityTickListMixin": {
+      "forEach": "Lnet/minecraft/world/level/entity/EntityTickList;m_156910_(Ljava/util/function/Consumer;)V",
+      "Lnet/minecraft/world/level/entity/EntityTickList;iterated:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;": "Lnet/minecraft/world/level/entity/EntityTickList;f_156905_:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;"
+    },
+    "com/gtocore/mixin/mc/ItemStackLeakMixin": {
+      "setEntityRepresentation": "Lnet/minecraft/world/item/ItemStack;m_41636_(Lnet/minecraft/world/entity/Entity;)V"
+    },
+    "com/gtocore/mixin/mc/ConnectionAccessor": {
+      "packetListener": "f_129470_:Lnet/minecraft/network/PacketListener;"
+    },
+    "com/gtocore/mixin/mc/PlayerListFakeAdvancementMixin": {
+      "getPlayerAdvancements": "Lnet/minecraft/server/players/PlayerList;m_11296_(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/server/PlayerAdvancements;"
+    },
+    "com/gtocore/mixin/mc/RandomizableContainerBlockEntityMixin": {
+      "isEmpty": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7983_()Z",
+      "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;getItems()Lnet/minecraft/core/NonNullList;": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7086_()Lnet/minecraft/core/NonNullList;"
     }
   },
   "data": {
@@ -1262,6 +1279,23 @@
         "lastQuickMoved": "f_97724_:Lnet/minecraft/world/item/ItemStack;",
         "lastClickSlot": "f_97709_:Lnet/minecraft/world/inventory/Slot;",
         "doubleclick": "f_97723_:Z"
+      },
+      "com/gtocore/mixin/mc/EntityTickListMixin": {
+        "forEach": "Lnet/minecraft/world/level/entity/EntityTickList;m_156910_(Ljava/util/function/Consumer;)V",
+        "Lnet/minecraft/world/level/entity/EntityTickList;iterated:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;": "Lnet/minecraft/world/level/entity/EntityTickList;f_156905_:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;"
+      },
+      "com/gtocore/mixin/mc/ItemStackLeakMixin": {
+        "setEntityRepresentation": "Lnet/minecraft/world/item/ItemStack;m_41636_(Lnet/minecraft/world/entity/Entity;)V"
+      },
+      "com/gtocore/mixin/mc/ConnectionAccessor": {
+        "packetListener": "f_129470_:Lnet/minecraft/network/PacketListener;"
+      },
+      "com/gtocore/mixin/mc/PlayerListFakeAdvancementMixin": {
+        "getPlayerAdvancements": "Lnet/minecraft/server/players/PlayerList;m_11296_(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/server/PlayerAdvancements;"
+      },
+      "com/gtocore/mixin/mc/RandomizableContainerBlockEntityMixin": {
+        "isEmpty": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7983_()Z",
+        "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;getItems()Lnet/minecraft/core/NonNullList;": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7086_()Lnet/minecraft/core/NonNullList;"
       }
     }
   }

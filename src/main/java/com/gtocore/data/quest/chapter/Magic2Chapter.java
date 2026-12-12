@@ -32,6 +32,7 @@ import vazkii.botania.common.BotaniaBlocks;
 import vazkii.botania.common.BotaniaItems;
 import vazkii.botania.common.ExtraBotanyBlocks;
 import vazkii.botania.common.ExtraBotanyItems;
+import vazkii.botania.common.entity.BotaniaEntities;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -390,7 +391,7 @@ public final class Magic2Chapter {
             .at(9.38, 4.13)
             .title("神话凝聚板")
             .desc(d -> d
-                    .line("[item]{现在可以运行所有凝聚配方}", item(BotaniaBlocks.terraPlate), RED.bold())
+                    .line("[item]{现在可以运行所有凝聚配方}", item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER), RED.bold())
                     .line()
                     .line("{因此不需要}[item]{了，可以直接跳过这个任务}", RED.bold(), item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER), RED.bold())
                     .line()
@@ -592,7 +593,7 @@ public final class Magic2Chapter {
                     .line("游戏难度与参与仪式的人数将共同影响战利品的数量")
                     .line()
                     .line("有了盖亚之魂，你就可以通过{召唤魔法陨石}来大大减轻魔法材料的压力", YELLOW))
-            .task(Task.item(BotaniaItems.getItem("life_essence")), Task.kill(BotaniaEntities.DOPPLEGANGER, 1).icon(BotaniaBlocks.gaiaHead))
+            .task(Task.item(BotaniaItems.getItem("life_essence")), Task.kill(BotaniaEntities.DOPPLEGANGER.get(), 1))
             .dependsOn(SUMMON_GUARDIAN_OF_GAIA)
             .mainNode());
 
@@ -711,7 +712,7 @@ public final class Magic2Chapter {
             .desc(d -> d
                     .line("也可以使用[item]来召唤。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "nature_orb"))))
                     .line()
-                    .line("[item]的使用方法可以在[item]中查看", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "nature_orb"))), item(BotaniaItems.lexicon)))
+                    .line("[item]的使用方法可以在[item]中查看", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "nature_orb"))), item(BotaniaItems.LEXICON.get())))
             .task(Task.item(ExtraBotanyItems.getItem("challenge_ticket")))
             .dependsOn(GUARDIAN_OF_GAIA_2_0));
 

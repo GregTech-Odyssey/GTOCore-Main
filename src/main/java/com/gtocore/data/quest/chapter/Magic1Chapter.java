@@ -34,9 +34,8 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModPotions;
 import com.teamremastered.endrem.registers.ERItems;
-import vazkii.botania.common.block.BotaniaBlocks;
-import vazkii.botania.common.block.BotaniaFlowerBlocks;
-import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.BotaniaBlocks;
+import vazkii.botania.common.BotaniaItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -317,9 +316,9 @@ public final class Magic1Chapter {
                     .line()
                     .line("最普通的被动产能花是[item]，白天会自动生产微量魔力，但{所有被动产能花都会慢慢枯萎}。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "sunshine_lily"))), QuestStyle.YELLOW)
                     .line()
-                    .line("最普通的主动产能花是[item]，通过消耗附近煤炭等可燃物来生产魔力。", item(BotaniaFlowerBlocks.endoflame))
+                    .line("最普通的主动产能花是[item]，通过消耗附近煤炭等可燃物来生产魔力。", item(BotaniaBlocks.getBlock("endoflame")))
                     .line()
-                    .line("{可以通过}[item]查阅各花朵的具体功能.", QuestStyle.WHITE, item(BotaniaItems.lexicon)))
+                    .line("{可以通过}[item]查阅各花朵的具体功能.", QuestStyle.WHITE, item(BotaniaItems.LEXICON.get())))
             .task(Task.checkmark().title("{功能类植物}", QuestStyle.GREEN))
             .dependsOn(APOTHECARY_DEFAULT)
             .hideUntilDepsVisible(false));

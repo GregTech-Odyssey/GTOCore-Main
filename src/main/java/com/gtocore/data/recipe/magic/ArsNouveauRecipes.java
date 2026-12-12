@@ -260,12 +260,6 @@ public final class ArsNouveauRecipes {
             MultiblockImbuementRecipe(5, true, "enchanters_mirror", Ingredient.of(BlockRegistry.SOURCE_GEM_BLOCK), new ItemStack(ItemsRegistry.ENCHANTERS_MIRROR), 10000,
                     new Ingredient[] { Ingredient.of(net.minecraftforge.common.Tags.Items.GLASS), Ingredient.of(net.minecraftforge.common.Tags.Items.GLASS), Ingredient.of(ItemsRegistry.MANIPULATION_ESSENCE.get()), Ingredient.of(ItemsRegistry.MANIPULATION_ESSENCE.get()), RecipeDatagen.ARCHWOOD_LOG, RecipeDatagen.ARCHWOOD_LOG, Ingredient.of(Items.GOLD_INGOT), Ingredient.of(Items.GOLD_INGOT) },
                     new FluidStack[0]);
-            MultiblockImbuementRecipe(5, true, "timer_spell_turret", Ingredient.of(BlockRegistry.BASIC_SPELL_TURRET), new ItemStack(BlockRegistry.TIMER_SPELL_TURRET), 10000,
-                    new Ingredient[] { Ingredient.of(Items.CLOCK) },
-                    new FluidStack[0]);
-            MultiblockImbuementRecipe(5, true, "enchanted_spell_turret", Ingredient.of(BlockRegistry.BASIC_SPELL_TURRET), new ItemStack(BlockRegistry.ENCHANTED_SPELL_TURRET), 10000,
-                    new Ingredient[] { Ingredient.of(BlockRegistry.SOURCE_GEM_BLOCK), Ingredient.of(Items.BLAZE_ROD), Ingredient.of(Items.BLAZE_ROD) },
-                    new FluidStack[0]);
             MultiblockImbuementRecipe(5, true, "relay_collector", Ingredient.of(BlockRegistry.RELAY), new ItemStack(BlockRegistry.RELAY_COLLECTOR), 10000,
                     new Ingredient[] { Ingredient.of(net.minecraftforge.common.Tags.Items.CHESTS), Ingredient.of(net.minecraftforge.common.Tags.Items.CHESTS), Ingredient.of(net.minecraftforge.common.Tags.Items.CHESTS), Ingredient.of(net.minecraftforge.common.Tags.Items.CHESTS) },
                     new FluidStack[0]);
@@ -626,12 +620,6 @@ public final class ArsNouveauRecipes {
                     "BCB",
                     " A ",
                     'A', RegistriesUtils.getItemStack("ars_nouveau:source_gem"), 'B', new MaterialEntry(TagPrefix.ingot, GTOMaterials.InfusedGold), 'C', new ItemStack(Items.MUSHROOM_STEW.asItem()));
-
-            VanillaRecipeHelper.addShapedRecipe(GTOCore.id("basic_spell_turret"), RegistriesUtils.getItemStack("ars_nouveau:basic_spell_turret"),
-                    "AAA",
-                    "ACB",
-                    "BBB",
-                    'A', RegistriesUtils.getItemStack("ars_nouveau:source_gem"), 'B', new MaterialEntry(TagPrefix.ingot, GTOMaterials.InfusedGold), 'C', new ItemStack(Items.REDSTONE_BLOCK.asItem()));
 
             VanillaRecipeHelper.addShapedRecipe(GTOCore.id("archwood_chest"), RegistriesUtils.getItemStack("ars_nouveau:archwood_chest"),
                     "AAA",
