@@ -165,13 +165,13 @@ public final class RuneRitualEmiCategory extends EmiRecipeCategory {
 
             if (recipe.getMana() > 0) {
                 widgets.addDrawable(0, 0, WIDTH, HEIGHT, (gui, mouseX, mouseY, delta) -> renderManaBar(gui, MANA_X, MANA_Y, 0x0000FF, 0.75F, recipe.getMana(),
-                        (int) Math.min(Integer.MAX_VALUE, CentralRuneHolderMachine.MAX_MANA)));
+                        CentralRuneHolderMachine.MAX_MANA));
                 widgets.addTooltipText(List.of(Component.translatable("emi.mythicbotany.rune_ritual.mana",
-                        recipe.getMana(), (recipe.getMana() + 19L) / 20L)), MANA_X, MANA_Y, 102, 5);
+                        recipe.getMana(), 1 + (recipe.getMana() - 1) / 20)), MANA_X, MANA_Y, 102, 5);
             }
         }
 
-        private static void renderManaBar(GuiGraphics gui, int x, int y, int color, float alpha, int mana, int maxMana) {
+        private static void renderManaBar(GuiGraphics gui, int x, int y, int color, float alpha, long mana, long maxMana) {
             RenderSystem.setShaderColor(1F, 1F, 1F, alpha);
             gui.blit(MANA_BAR, x, y, 0, 0, 102, 5);
             int percentage = maxMana <= 0 ? 0 : Math.max(0, (int) ((double) mana / (double) maxMana * 100));

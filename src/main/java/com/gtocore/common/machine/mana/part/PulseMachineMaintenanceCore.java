@@ -42,7 +42,7 @@ public class PulseMachineMaintenanceCore extends TieredPartMachine implements Ma
     }
 
     @Override
-    public int getCurrentMana() {
+    public long getCurrentMana() {
         return 0;
     }
 
@@ -52,10 +52,15 @@ public class PulseMachineMaintenanceCore extends TieredPartMachine implements Ma
     }
 
     @Override
-    public void receiveMana(int mana) {
-        if (mana >= 240 && pedestal != null) {
-            pedestal.resolveRandomProblem();
-        }
+    public long addMana(long amount, boolean simulate) {
+        if (amount < 240 || pedestal == null) return 0;
+        if (!simulate) pedestal.resolveRandomProblem();
+        return 240;
+    }
+
+    @Override
+    public long removeMana(long amount, boolean simulate) {
+        return 0;
     }
 
     @Override

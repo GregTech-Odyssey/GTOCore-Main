@@ -7,7 +7,6 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.capability.IManaContainer;
 import com.gtolib.api.machine.mana.feature.IManaMachine;
 import com.gtolib.api.machine.mana.trait.NotifiableManaContainer;
-import com.gtolib.utils.MathUtil;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.IControllable;
@@ -97,8 +96,8 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
 
     /** Botania 的上限是 int，这里按 int 上限报告（真实存量仍按 long 记）。 */
     @Override
-    public int getMaxMana() {
-        return MathUtil.saturatedCast(MAX_MANA);
+    public long getMaxMana() {
+        return MAX_MANA;
     }
 
     @Override

@@ -23,6 +23,7 @@ import com.gtolib.api.GTOValues;
 import com.gtolib.api.blockentity.ManaMachineBlockEntity;
 import com.gtolib.api.machine.SimpleNoEnergyMachine;
 import com.gtolib.api.machine.mana.ManaAmplifierPartMachine;
+import com.gtolib.api.recipe.GTORecipeModifiers;
 import com.gtolib.api.registries.GTORegistration;
 import com.gtolib.utils.RLUtils;
 
@@ -280,7 +281,7 @@ public final class ManaMachine {
                 .nonYAxisRotation()
                 .editableUI(SimpleNoEnergyMachine.EDITABLE_UI_CREATOR.apply(GTOCore.id(name), recipeType))
                 .recipeType(recipeType)
-                .noRecipeModifier()
+                .recipeModifier(GTORecipeModifiers.MANA_OVERCLOCKING)
                 .renderer(() -> new CompositeMachineRenderer(GTOCore.id("block/machine/magic/frame"),
                         GTOCore.id("block/machine/magic/inner/" + name)))
                 .blockProp(p -> p.noOcclusion().isViewBlocking((state, level, pos) -> false))
@@ -325,7 +326,7 @@ public final class ManaMachine {
                 .nonYAxisRotation()
                 .editableUI(SimpleNoEnergyMachine.EDITABLE_UI_CREATOR.apply(GTOCore.id(name), recipeType))
                 .recipeType(recipeType)
-                .noRecipeModifier()
+                .recipeModifier(GTORecipeModifiers.MANA_OVERCLOCKING)
                 .shape(shape)
                 .renderer(() -> new BotaniaMachineRenderer(model, itemModel))
                 .blockProp(p -> {
@@ -348,7 +349,7 @@ public final class ManaMachine {
             .nonYAxisRotation()
             .editableUI(SimpleNoEnergyMachine.EDITABLE_UI_CREATOR.apply(GTOCore.id("alfheim_portal"), GTORecipeTypes.ELVEN_PORTAL_RECIPES))
             .recipeType(GTORecipeTypes.ELVEN_PORTAL_RECIPES)
-            .noRecipeModifier()
+            .recipeModifier(GTORecipeModifiers.MANA_OVERCLOCKING)
             .shape(Shapes.block())
             .renderer(() -> new BotaniaMachineRenderer(new ResourceLocation("botania", "block/alfheim_portal"),
                     new ResourceLocation("botania", "item/alfheim_portal")))

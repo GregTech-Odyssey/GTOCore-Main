@@ -35,7 +35,7 @@ public final class ManaExtractHatchPartMachine extends ManaHatchPartMachine {
                 var facing = getFrontFacing();
                 var receiver = this.findManaReceiver(facing, null);
                 if (receiver instanceof ManaPool || receiver instanceof IManaMachine) {
-                    if (ManaEndpoint.transfer(receiver, manaEndpoint, receiver.getCurrentManaLong()) <= 0) return;
+                    if (ManaEndpoint.transfer(receiver, manaEndpoint, receiver.getCurrentMana()) <= 0) return;
                 }
                 var jarTile = findSourceJar(facing);
                 if (jarTile == null) return;

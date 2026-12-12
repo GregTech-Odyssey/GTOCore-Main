@@ -39,15 +39,20 @@ public final class ManaUnification {
         };
     }
 
+    public static long addMana(ISourceTile tile, long amount, boolean simulate) {
+        if (amount <= 0) return 0;
+        long given = tile.addSource(manaToSource(Math.min(amount, MAX_SOURCE)), simulate);
+        long extra = given % SOURCE_PER_MANA;
+        if (extra != 0 && !simulate) tile.removeSource(extra, false);
+        return sourceToMana(given);
+    }
+
     public static ManaEndpoint of(ISourceTile tile) {
         return new ManaEndpoint() {
 
             @Override
             public long addMana(long amount, boolean simulate) {
-                long given = tile.addSource(manaToSource(amount), simulate);
-                long extra = given % SOURCE_PER_MANA;
-                if (extra != 0 && !simulate) tile.removeSource(extra, false);
-                return sourceToMana(given);
+                return ManaUnification.addMana(tile, amount, simulate);
             }
 
             @Override

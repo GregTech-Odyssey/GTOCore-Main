@@ -10,7 +10,8 @@ import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.common.item.ProspectorScannerBehavior;
 import com.gregtechceu.gtceu.uiwidgets.prospector.ProspectorMapView;
 
-import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.LongTag;
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -37,12 +38,12 @@ import java.util.List;
 public final class ManaProspectorBehavior extends ProspectorScannerBehavior implements IComponentCapability, IItemLifeCycle, IDurabilityBar {
 
     private static final String MANA_KEY = "mana";
-    public static final ItemDataComponentKey<Integer, IntTag> MANA = ItemDataComponentKey.create(MANA_KEY, IntTag::valueOf, IntTag::getAsInt);
+    public static final ItemDataComponentKey<Long, NumericTag> MANA = ItemDataComponentKey.create(MANA_KEY, LongTag::valueOf, NumericTag::getAsLong);
     private static final int CONSUMPTION_PER_TICK = 10;
     private static final int CONSUMPTION_PER_CHUNK = 500;
 
     private final int radius;
-    private int maxMana;
+    private long maxMana;
     private double costMultiplier;
 
     private ManaProspectorBehavior(int radius, ProspectorMode<?>... modes) {
@@ -57,15 +58,15 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
         return behavior;
     }
 
-    private static int getMana(ItemStack stack) {
-        return IDataComponentItem.getInt(stack, MANA);
+    private static long getMana(ItemStack stack) {
+        return IDataComponentItem.getLong(stack, MANA);
     }
 
-    private static void addMana(ItemStack stack, int mana) {
+    private static void addMana(ItemStack stack, long mana) {
         IDataComponentItem.set(stack, MANA, Math.max(0, getMana(stack) + mana));
     }
 
-    private static boolean checkAndConsumeMana(ItemStack stack, int consumption) {
+    private static boolean checkAndConsumeMana(ItemStack stack, long consumption) {
         if (getMana(stack) < consumption) {
             return false;
         }
@@ -82,7 +83,7 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
 
     @Override
     public boolean drainEnergy(@NotNull ItemStack stack, boolean simulate) {
-        int consumption = (int) (CONSUMPTION_PER_CHUNK * costMultiplier);
+        long consumption = (long) (CONSUMPTION_PER_CHUNK * costMultiplier);
         if (getMana(stack) < consumption) {
             return false; // Not enough mana
         }
@@ -113,7 +114,7 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
         if (entity instanceof Player player && !player.isCreative()) {
             // check if the player is opening the prospector menu
             if (isSelected && player.containerMenu instanceof ModularUIContainer ui && ProspectorMapView.isOpen(ui.getModularUI())) {
-                if (!checkAndConsumeMana(stack, (int) (CONSUMPTION_PER_TICK * 10 * costMultiplier))) {
+                if (!checkAndConsumeMana(stack, (long) (CONSUMPTION_PER_TICK * 10 * costMultiplier))) {
                     preCancelScan(player, stack);
                     player.closeContainer();
                 }
@@ -128,18 +129,29 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
                     () -> new ManaItem() {
 
                         @Override
-                        public int getMana() {
+                        public long getMana() {
                             return ManaProspectorBehavior.getMana(itemStack);
                         }
 
                         @Override
-                        public int getMaxMana() {
+                        public long getMaxMana() {
                             return maxMana;
                         }
 
                         @Override
-                        public void addMana(int mana) {
-                            ManaProspectorBehavior.addMana(itemStack, mana);
+                        public long addMana(long amount, boolean simulate) {
+                            long change = Math.min(amount, getMaxMana() - getMana());
+                            if (change <= 0) return 0;
+                            if (!simulate) ManaProspectorBehavior.addMana(itemStack, change);
+                            return change;
+                        }
+
+                        @Override
+                        public long removeMana(long amount, boolean simulate) {
+                            long change = Math.min(amount, getMana());
+                            if (change <= 0) return 0;
+                            if (!simulate) ManaProspectorBehavior.addMana(itemStack, -change);
+                            return change;
                         }
 
                         @Override
@@ -154,7 +166,7 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
     @Override
     public void appendTooltips(ItemStack stack, @Nullable Level level, List<Component> tooltipComponents, TooltipFlag isAdvanced) {
         super.appendTooltips(stack, level, tooltipComponents, isAdvanced);
-        int mana = getMana(stack);
+        long mana = getMana(stack);
         String formattedManaPool = String.format("%.2f", mana / (double) ManaPools.Pool.MAX_MANA);
         String formattedMaxMana = String.format("%.2f", maxMana / (double) ManaPools.Pool.MAX_MANA);
         tooltipComponents.add(Tips.mana(mana, maxMana));
@@ -168,7 +180,7 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
 
     @Override
     public int getMaxDurability(ItemStack stack) {
-        return maxMana;
+        return (int) Math.min(Integer.MAX_VALUE, maxMana);
     }
 
     @Override
@@ -176,7 +188,7 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
         return 0x98edff;
     }
 
-    public record Tier(int radius, ProspectorMode<?>[] modes, int maxMana, double manaCostMultiplier) {}
+    public record Tier(int radius, ProspectorMode<?>[] modes, long maxMana, double manaCostMultiplier) {}
 
     public static final Tier ULV = new Tier(1, new ProspectorMode<?>[] { ProspectorMode.ORE }, 500000, 1); // half pool
     public static final Tier LV = new Tier(4, new ProspectorMode<?>[] { ProspectorMode.ORE, ProspectorMode.FLUID }, 2000000, 0.8); // 2

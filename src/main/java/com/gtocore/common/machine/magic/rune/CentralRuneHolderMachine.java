@@ -179,7 +179,7 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
                 return;
             }
             // 最快 1 秒完成：每 tick 最多消耗总需求的 1/20；魔力不足时按实际扣除，最低为 0。
-            int maxRate = (int) ((totalMana + 19L) / 20L);
+            long maxRate = 1 + (totalMana - 1) / 20;
             long wanted = Math.min(maxRate, remaining);
             long paid = Math.min(wanted, mana);
             if (paid <= 0) {
@@ -191,7 +191,9 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
             mana -= paid;
             manaConsumed += paid;
             onChanged();
-            int newProgress = (int) Math.min(ticks, manaConsumed * (long) ticks / totalMana);
+            int newProgress = manaConsumed >= totalMana ? ticks :
+                    (int) Math.min(ticks - 1, manaConsumed <= Long.MAX_VALUE / ticks ?
+                            manaConsumed * ticks / totalMana : (long) ((double) manaConsumed / totalMana * ticks));
             if (newProgress != progress) {
                 progress = newProgress;
                 updatePatterns(progress / (double) ticks);
@@ -214,7 +216,9 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
         if (level.getRecipeManager().byKey(new ResourceLocation(recipeId)).orElse(null) instanceof RuneRitualRecipe found) {
             recipe = found;
             if (progress > 0 && manaConsumed == 0) {
-                manaConsumed = (long) found.getMana() * progress / found.getTicks();
+                long total = found.getMana();
+                int ticks = found.getTicks();
+                manaConsumed = total / ticks * progress + total % ticks * progress / ticks;
             }
         } else {
             resetRitual();
@@ -561,12 +565,7 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
     }
 
     @Override
-    public int getCurrentMana() {
-        return (int) Math.min(Integer.MAX_VALUE, mana);
-    }
-
-    @Override
-    public long getCurrentManaLong() {
+    public long getCurrentMana() {
         return mana;
     }
 
@@ -576,15 +575,25 @@ public class CentralRuneHolderMachine extends RuneHolderMachine implements ManaR
     }
 
     @Override
-    public void receiveMana(int amount) {
-        if (amount == 0) {
-            return;
-        }
-        long before = mana;
-        mana = Math.max(0, Math.min(MAX_MANA, mana + amount));
-        if (mana != before) {
+    public long addMana(long amount, boolean simulate) {
+        long change = Math.min(amount, MAX_MANA - mana);
+        if (change <= 0) return 0;
+        if (!simulate) {
+            mana += change;
             onChanged();
         }
+        return change;
+    }
+
+    @Override
+    public long removeMana(long amount, boolean simulate) {
+        long change = Math.min(amount, mana);
+        if (change <= 0) return 0;
+        if (!simulate) {
+            mana -= change;
+            onChanged();
+        }
+        return change;
     }
 
     @Override
