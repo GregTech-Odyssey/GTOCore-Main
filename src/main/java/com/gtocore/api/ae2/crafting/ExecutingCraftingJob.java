@@ -68,9 +68,7 @@ class ExecutingCraftingJob {
         submitted.computeIfAbsent(provider, ignored -> new Object2LongOpenHashMap<>(1)).addTo(pattern, executions);
     }
 
-    final AEKeySet<AEKey> purgeDefsLocal = new AEKeySet<>();
-
-    final AEKeyObjectMap<AEKey, Object2LongOpenHashMap<IPatternDetails>> allocations = new AEKeyObjectMap<>();
+    final AEKeyObjectMap<AEKey, AEKeyLongMap<AEItemKey>> allocations = new AEKeyObjectMap<>();
 
     ExecutingCraftingJob(ICraftingPlan plan, ListCraftingInventory.ChangeListener changeListener, CraftingLink link, @Nullable Integer playerId, KeyCounter missingIng) {
         this(plan, changeListener, link, playerId);
@@ -93,11 +91,10 @@ class ExecutingCraftingJob {
             var src = accessor.getGtocore$allocations();
             if (src != null && !src.isEmpty()) {
                 src.reference2ObjectEntrySet().fastForEach(e -> {
-                    var map = new Object2LongOpenHashMap<IPatternDetails>();
                     var inner = e.getValue();
-                    if (inner != null && !inner.isEmpty()) {
-                        map.putAll(inner);
-                    }
+                    if (inner == null || inner.isEmpty()) return;
+                    var map = new AEKeyLongMap<AEItemKey>(inner.size());
+                    inner.object2LongEntrySet().fastForEach(pe -> map.insert(pe.getKey().getDefinition(), pe.getLongValue()));
                     this.allocations.put(e.getKey(), map);
                 });
             }
@@ -115,7 +112,7 @@ class ExecutingCraftingJob {
             long value = entry.getLongValue();
             tasks.computeIfAbsent(key, p -> new LongHolder(0)).value += value;
             for (var output : key.getOutputs()) {
-                var amount = output.amount() * value * output.what().getAmountPerUnit();
+                var amount = output.amount() * value;
                 tt.gtolib$addMaxItems(amount, output.what().getType());
             }
         });
@@ -168,15 +165,14 @@ class ExecutingCraftingJob {
                 CompoundTag alloc = allocs.getCompound(i);
                 AEKey itemKey = AEKey.fromTagGeneric(alloc.getCompound("item"));
                 if (itemKey == null) continue;
-                Object2LongOpenHashMap<IPatternDetails> patMap = new Object2LongOpenHashMap<>();
                 ListTag pats = alloc.getList("patterns", Tag.TAG_COMPOUND);
+                var patMap = new AEKeyLongMap<AEItemKey>(pats.size());
                 for (int j = 0; j < pats.size(); j++) {
                     CompoundTag p = pats.getCompound(j);
                     long quota = p.getLong("quota");
                     var pdKey = AEItemKey.fromTag(p);
-                    var det = PatternDetailsHelper.decodePattern(pdKey, cpu.cluster.getLevel());
-                    if (det != null) {
-                        patMap.put(det, quota);
+                    if (pdKey != null) {
+                        patMap.set(pdKey, quota);
                     }
                 }
                 if (!patMap.isEmpty()) {
@@ -216,10 +212,9 @@ class ExecutingCraftingJob {
             alloc.put("item", e.getKey().toTagGeneric());
             ListTag pats = new ListTag();
             var map = e.getValue();
-            map.object2LongEntrySet().fastForEach(pe -> {
-                var details = pe.getKey();
-                var ptag = details.getDefinition().toTag();
-                ptag.putLong("quota", pe.getLongValue());
+            map.fastForEach((def, quota) -> {
+                var ptag = def.toTag();
+                ptag.putLong("quota", quota);
                 pats.add(ptag);
             });
             alloc.put("patterns", pats);

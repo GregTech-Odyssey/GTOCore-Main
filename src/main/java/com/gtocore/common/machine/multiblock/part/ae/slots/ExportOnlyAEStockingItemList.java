@@ -125,14 +125,13 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
                 if (!machine.isOnline()) return 0;
                 var grid = machine.getMainNode().getGrid();
                 if (grid == null) return 0;
-                long extracted = simulate ? Math.min(amount, Math.min(stock.amount(), getCapacity())) : grid.getStorageService().getInventory().extract(stock.what(), amount, Actionable.MODULATE, machine.getActionSource());
+                long maxExtract = Math.min(amount, Math.min(stock.amount(), getCapacity()));
+                long extracted = simulate ? maxExtract : grid.getStorageService().getInventory().extract(stock.what(), maxExtract, Actionable.MODULATE, machine.getActionSource());
                 if (extracted > 0) {
                     if (!simulate) {
                         machine.getThroughputCounter().remove(stock.what(), extracted);
-                        this.stock = ExportOnlyAESlot.copy(stock, stock.amount() - extracted);
-                        if (this.stock.amount() == 0) {
-                            this.stock = null;
-                        }
+                        long remaining = stock.amount() - extracted;
+                        this.stock = remaining <= 0 ? null : ExportOnlyAESlot.copy(stock, remaining);
                         if (notify) onContentsChanged();
                     }
                     return extracted;

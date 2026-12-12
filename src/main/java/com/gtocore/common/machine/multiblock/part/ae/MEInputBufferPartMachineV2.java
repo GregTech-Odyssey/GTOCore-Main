@@ -150,7 +150,6 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
                 slot.syncME(grid);
             }
             this.updateSubscription();
-            configureWatchers();
         }
     }
 
@@ -379,6 +378,13 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
         private boolean disconnected = false;
 
         MultiCraftingTracker craftingTracker = new MultiCraftingTracker(this, CONFIG_SLOTS * 2);
+
+        @SaveToDisk(defaultValue = "0")
+        private int virtualItemSlots;
+        @SaveToDisk(defaultValue = "0")
+        private int virtualFluidSlots;
+        @SaveToDisk(defaultValue = "false")
+        private boolean virtualCircuit;
 
         private final MEVirtualInputState virtualInputState;
         private final MEVirtualInputAvailability virtualInputAvailability = new MEVirtualInputAvailability();
@@ -714,6 +720,9 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
 
         @Override
         public @NotNull Object writeValue(@NotNull ValueOps ops) {
+            virtualItemSlots = virtualInputState.getVirtualItemSlots();
+            virtualFluidSlots = virtualInputState.getVirtualFluidSlots();
+            virtualCircuit = virtualInputState.isVirtualCircuit();
             return fieldDataManager.get().writeToValue(ops);
         }
 
@@ -728,6 +737,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
                 }
             }
             fieldDataManager.get().readFromValue(data, ops);
+            virtualInputState.restoreState(virtualItemSlots, virtualFluidSlots, virtualCircuit);
         }
 
         @Override

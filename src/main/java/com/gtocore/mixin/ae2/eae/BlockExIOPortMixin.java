@@ -21,7 +21,7 @@ public abstract class BlockExIOPortMixin extends BlockBaseGui<TileExIOPort> {
      * @author .
      * @reason .
      */
-    @Overwrite(remap = false)
+    @Overwrite
     public void neighborChanged(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Block blockIn, @NotNull BlockPos fromPos, boolean isMoving) {
         TileExIOPort te = this.getBlockEntity(level, pos);
         if (te != null) {

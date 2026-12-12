@@ -60,6 +60,7 @@ public class ExportOnlyAEItemSlot extends ExportOnlyAESlot {
                     this.stock = null;
                 }
                 if (notify) onContentsChanged();
+                else markAsChanged();
             }
             return extracted;
         }
@@ -69,6 +70,7 @@ public class ExportOnlyAEItemSlot extends ExportOnlyAESlot {
     void restore(AEItemKey key, long amount) {
         var s = this.stock;
         this.stock = s == null ? new GenericStack(key, amount) : new GenericStack(s.what(), s.amount() + amount);
+        markAsChanged();
     }
 
     @Override

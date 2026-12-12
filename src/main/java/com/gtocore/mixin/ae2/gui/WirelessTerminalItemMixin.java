@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(WirelessTerminalItem.class)
 public abstract class WirelessTerminalItemMixin implements IUniversalWirelessTerminalItem {
 
-    @Inject(remap = false, method = "getConfigManager", at = @At("TAIL"))
+    @Inject(remap = false, method = "getConfigManager", at = @At(value = "INVOKE", target = "Lappeng/util/ConfigManager;readFromNBT(Lnet/minecraft/nbt/CompoundTag;)V"))
     private void gto$ae2$getConfigManager(ItemStack target, CallbackInfoReturnable<IConfigManager> cir, @Local(name = "out") ConfigManager out) {
         out.registerSetting(ExtendedSettings.TERMINAL_SHOW_MOLECULAR_ASSEMBLERS, ShowMolecularAssembler.ALL);
     }

@@ -368,7 +368,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         @Override
         public KeyCounter getAvailableStacks() {
             var data = getCellStorage();
-            if (data == CellDataStorage.EMPTY) KeyCounter.empty();
+            if (data == CellDataStorage.EMPTY) return KeyCounter.empty();
             return data.cache.getAvailableStacksCache();
         }
     }
@@ -499,7 +499,11 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
                                 var inserted = StorageHelper.poweredInsert(energy, destination, what, possible, this.mySrc);
 
                                 if (inserted < possible) {
-                                    src.insert(what, possible - inserted, Actionable.MODULATE, this.mySrc);
+                                    if (export) {
+                                        super.insert(what, possible - inserted, Actionable.MODULATE, this.mySrc);
+                                    } else {
+                                        src.insert(what, possible - inserted, Actionable.MODULATE, this.mySrc);
+                                    }
                                 }
 
                                 if (inserted > 0) {
@@ -643,7 +647,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         @Override
         public KeyCounter getAvailableStacks() {
             var data = getCellStorage();
-            if (data == BigCellDataStorage.EMPTY) KeyCounter.empty();
+            if (data == BigCellDataStorage.EMPTY) return KeyCounter.empty();
             return data.cache.getAvailableStacksCache();
         }
     }
@@ -722,6 +726,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         @SaveToDisk(defaultValue = "false")
         @SyncToClient
         private boolean outputLimitEnabled;
+        @SaveToDisk(defaultValue = "false")
         @SyncToClient
         private boolean editingOutput;
         @SaveToDisk

@@ -173,7 +173,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
     }
 
-    private static void purgePatternEverywhere(AEKeyObjectMap<AEKey, Object2LongOpenHashMap<IPatternDetails>> allocations, Object patternDefinition) {
+    private static void purgePatternEverywhere(AEKeyObjectMap<AEKey, AEKeyLongMap<AEItemKey>> allocations, AEItemKey patternDefinition) {
         if (allocations == null || allocations.isEmpty() || patternDefinition == null) return;
         for (var outIt = allocations.reference2ObjectEntrySet().fastIterator(); outIt.hasNext();) {
             var out = outIt.next();
@@ -182,12 +182,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 outIt.remove();
                 continue;
             }
-            for (var inIt = inner.object2LongEntrySet().fastIterator(); inIt.hasNext();) {
-                var pe = inIt.next();
-                if (pe.getKey().getDefinition().equals(patternDefinition)) {
-                    inIt.remove();
-                }
-            }
+            inner.remove(patternDefinition);
             if (inner.isEmpty()) {
                 outIt.remove();
             }
@@ -210,25 +205,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (progress.value <= 0) {
                 it.remove();
                 continue;
-            }
-
-            // 寻找样板和对应的可用优先物品名额
-            if (!job.allocations.isEmpty()) {
-                job.defsToPurge.clear();
-                for (var outerIt = job.allocations.reference2ObjectEntrySet().fastIterator(); outerIt.hasNext();) {
-                    var outer = outerIt.next();
-                    var inner = outer.getValue();
-                    if (inner == null || inner.isEmpty()) continue;
-                    for (var peIt = inner.object2LongEntrySet().fastIterator(); peIt.hasNext();) {
-                        var pe = peIt.next();
-                        if (pe.getLongValue() <= 0) {
-                            job.defsToPurge.add(pe.getKey().getDefinition());
-                        }
-                    }
-                }
-                for (var def : job.defsToPurge) {
-                    purgePatternEverywhere(job.allocations, def);
-                }
             }
 
             var pattern = task.getKey();
@@ -406,11 +382,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         private long getAllocationQuota(AEKey key, AEItemKey definition) {
             var allocations = job.allocations.get(key);
             if (allocations == null || allocations.isEmpty()) return Long.MAX_VALUE;
-            for (var it = allocations.object2LongEntrySet().fastIterator(); it.hasNext();) {
-                var allocation = it.next();
-                if (allocation.getKey().getDefinition().equals(definition)) return allocation.getLongValue();
-            }
-            return 0;
+            return allocations.getAmount(definition);
         }
 
         private void returnInputs() {
@@ -452,32 +424,25 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 job.waitingFor.insert(expectedOutput.getKey(), expectedOutput.getLongValue(), Actionable.MODULATE);
             }
 
-            job.purgeDefsLocal.clear();
-            var detailsDef = details.getDefinition();
-            for (var ce : job.currentConsumed) {
-                var key = ce.getKey();
-                var map = job.allocations.get(key);
-                if (map == null || map.isEmpty()) continue;
-                IPatternDetails matchedKey = null;
-                for (var aeIt = map.object2LongEntrySet().fastIterator(); aeIt.hasNext();) {
-                    var ae = aeIt.next();
-                    if (ae.getKey().getDefinition().equals(detailsDef)) {
-                        matchedKey = ae.getKey();
-                        break;
+            if (!job.allocations.isEmpty()) {
+                var detailsDef = details.getDefinition();
+                boolean purge = false;
+                for (var ce : job.currentConsumed) {
+                    var map = job.allocations.get(ce.getKey());
+                    if (map == null || map.isEmpty()) continue;
+                    long q = map.getAmount(detailsDef);
+                    if (q > 0) {
+                        long newQ = q - ce.getLongValue();
+                        if (newQ <= 0) {
+                            purge = true;
+                        } else {
+                            map.set(detailsDef, newQ);
+                        }
                     }
                 }
-                if (matchedKey != null) {
-                    long q = map.getLong(matchedKey);
-                    long newQ = q - ce.getLongValue();
-                    if (newQ <= 0) {
-                        job.purgeDefsLocal.add(detailsDef);
-                    } else {
-                        map.put(matchedKey, newQ);
-                    }
+                if (purge) {
+                    purgePatternEverywhere(job.allocations, detailsDef);
                 }
-            }
-            for (var def : job.purgeDefsLocal) {
-                purgePatternEverywhere(job.allocations, def);
             }
 
             progress.value -= parallel;
@@ -789,7 +754,13 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             for (var stack : possibleInputs) {
                 if (!counter.contains(stack.what())) continue;
                 long amount = combineSubstitutes ? 1 : stack.amount();
-                var extracted = sourceInv.extract(stack.what(), amount * remaining, Actionable.MODULATE);
+                long toExtract = amount * remaining;
+                if (amount > 1) {
+                    long sim = sourceInv.extract(stack.what(), toExtract, Actionable.SIMULATE);
+                    toExtract = (sim / amount) * amount;
+                    if (toExtract == 0) continue;
+                }
+                var extracted = sourceInv.extract(stack.what(), toExtract, Actionable.MODULATE);
                 if (extracted == 0) continue;
                 list.add(stack.what(), extracted);
                 remaining -= (extracted / amount);
@@ -816,11 +787,25 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     private static long getMaxParallel(long maxParallel, IPatternDetails details, AEKeyLongMap<AEKey> sourceInv) {
         if (sourceInv.isEmpty()) return 0;
-        var seen = new AEKeySet<AEKey>();
-        for (IPatternDetails.IInput input : details.getInputs()) {
+        var inputs = details.getInputs();
+        AEKeyLongMap<AEKey> singleRequired = null;
+        AEKeySet<AEKey> seen = null;
+        for (IPatternDetails.IInput input : inputs) {
+            var possible = input.getPossibleInputs();
+            if (possible.length == 1) {
+                var stack = possible[0];
+                long perCraft = stack.amount() * input.getMultiplier();
+                if (inputs.length == 1) {
+                    return Math.min(maxParallel, sourceInv.getAmount(stack.what()) / perCraft);
+                }
+                if (singleRequired == null) singleRequired = new AEKeyLongMap<>(inputs.length);
+                singleRequired.insert(stack.what(), perCraft);
+                continue;
+            }
             long extracted = 0;
-            seen.clear();
-            for (var stack : input.getPossibleInputs()) {
+            if (seen == null) seen = new AEKeySet<>(possible.length);
+            else seen.clear();
+            for (var stack : possible) {
                 if (seen.add(stack.what())) {
                     extracted += sourceInv.getAmount(stack.what()) / stack.amount();
                 }
@@ -828,6 +813,14 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             maxParallel = Math.min(maxParallel, extracted / input.getMultiplier());
             if (maxParallel < 1) {
                 return 0;
+            }
+        }
+        if (singleRequired != null) {
+            for (var entry : singleRequired) {
+                maxParallel = Math.min(maxParallel, sourceInv.getAmount(entry.getKey()) / entry.getLongValue());
+                if (maxParallel < 1) {
+                    return 0;
+                }
             }
         }
         return maxParallel;

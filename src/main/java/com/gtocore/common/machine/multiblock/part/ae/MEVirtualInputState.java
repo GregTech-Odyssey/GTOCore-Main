@@ -79,6 +79,26 @@ final class MEVirtualInputState {
         Circuits.set(circuitStorage, 0, Math.min(configuration, Circuits.MAX));
     }
 
+    int getVirtualItemSlots() {
+        return virtualItemSlots;
+    }
+
+    int getVirtualFluidSlots() {
+        return virtualFluidSlots;
+    }
+
+    void restoreState(int itemSlots, int fluidSlots, boolean circuit) {
+        this.virtualItemSlots = itemSlots;
+        this.virtualFluidSlots = fluidSlots;
+        this.virtualCircuit = circuit;
+        for (int slot = 0; slot < itemUiHandlers.length; slot++) {
+            itemUiHandlers[slot].setLock((itemSlots & (1 << slot)) != 0);
+        }
+        for (int slot = 0; slot < fluidLocks.length; slot++) {
+            fluidLocks[slot].setLock((fluidSlots & (1 << slot)) != 0);
+        }
+    }
+
     boolean isVirtualCircuit() {
         return virtualCircuit;
     }

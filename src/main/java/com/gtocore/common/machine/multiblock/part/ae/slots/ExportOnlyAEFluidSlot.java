@@ -61,6 +61,7 @@ public class ExportOnlyAEFluidSlot extends ExportOnlyAESlot {
                 this.stock = null;
             }
             if (notify) onContentsChanged();
+            else markAsChanged();
         }
         return drained;
     }
@@ -68,6 +69,7 @@ public class ExportOnlyAEFluidSlot extends ExportOnlyAESlot {
     void restore(AEFluidKey key, long amount) {
         var s = this.stock;
         this.stock = s == null ? new GenericStack(key, amount) : new GenericStack(s.what(), s.amount() + amount);
+        markAsChanged();
     }
 
     @Override

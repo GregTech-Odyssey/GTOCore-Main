@@ -73,8 +73,11 @@ public class SimpleCraftingTerminal extends AbstractTerminalPart
         this.getMainNode().setIdlePowerUsage(0);
     }
 
+    private int openMenus;
+
     @Override
     public void onMenuOpen() {
+        openMenus++;
         if (getLevel() instanceof ServerLevel serverLevel && !Task.isActive(subscription)) {
             subscription = Schedulers.of(serverLevel).repeat(Cadence.every(10), this, SimpleCraftingTerminal::tickStorage, SimpleCraftingTerminal::isDetached);
         }
@@ -97,7 +100,10 @@ public class SimpleCraftingTerminal extends AbstractTerminalPart
 
     @Override
     public void onMenuClose() {
-        subscription = Task.cancel(subscription);
+        if (--openMenus <= 0) {
+            openMenus = 0;
+            subscription = Task.cancel(subscription);
+        }
     }
 
     @Override

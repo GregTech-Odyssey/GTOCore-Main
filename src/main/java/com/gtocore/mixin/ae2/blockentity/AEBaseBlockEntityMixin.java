@@ -13,8 +13,6 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import appeng.blockentity.AEBaseBlockEntity;
 
-import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
-
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,7 +24,6 @@ import java.util.Map;
 public class AEBaseBlockEntityMixin extends BlockEntity implements IDirectionCacheBlockEntity {
 
     @Shadow(remap = false)
-    @Mutable
     @Final
     private static Map<BlockEntityType<?>, Item> REPRESENTATIVE_ITEMS;
     @Unique
@@ -34,11 +31,6 @@ public class AEBaseBlockEntityMixin extends BlockEntity implements IDirectionCac
 
     public AEBaseBlockEntityMixin(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
         super(type, pos, blockState);
-    }
-
-    @Inject(method = "<clinit>", at = @At("TAIL"))
-    private static void gtolib$init(CallbackInfo ci) {
-        REPRESENTATIVE_ITEMS = new O2OOpenCacheHashMap<>();
     }
 
     @Inject(method = "<init>", at = @At("TAIL"), remap = false)
