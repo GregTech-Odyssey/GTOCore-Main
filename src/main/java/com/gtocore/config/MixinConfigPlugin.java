@@ -57,6 +57,7 @@ public final class MixinConfigPlugin extends AbstractMixinConfigPlugin {
             return Mods.EASY_VILLAGERS.isLoaded();
         }
         return switch (mixinClassName) {
+            case "com.gtocore.mixin.mc.EntityFluidStreamMixin" -> FMLLoader.getLoadingModList().getModFileById("radium") == null && FMLLoader.getLoadingModList().getModFileById("alltheleaks") == null;
             case "com.gtocore.mixin.sophisticatedcore.CraftingUpgradeTweakUIPartMixin" -> Mods.SOPHISTICATEDCORE.isLoaded() && FMLLoader.getLoadingModList().getModFileById("craftingtweaks") != null;
             case "com.gtocore.mixin.ae2.search.RepoSearchMixin", "com.gtocore.mixin.ae2.search.AEKeyMixin" -> Mods.LANG.isLoaded();
             case "com.gtocore.mixin.adastra.ServerboundLandOnSpaceStationPacketMixin" -> Mods.FTBTEAMS.isLoaded();
