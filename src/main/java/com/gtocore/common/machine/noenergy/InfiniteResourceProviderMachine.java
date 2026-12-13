@@ -226,6 +226,11 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
     }
 
     @Override
+    public boolean isInfinite() {
+        return true;
+    }
+
+    @Override
     public boolean supportsKeyType(AEKeyType<?> aeKeyType) {
         return aeKeyType == AEKeyTypes.ITEMS || aeKeyType == AEKeyTypes.FLUIDS;
     }

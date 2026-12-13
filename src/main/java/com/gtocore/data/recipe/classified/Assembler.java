@@ -3074,7 +3074,7 @@ final class Assembler {
 
         ASSEMBLER_RECIPES.recipeBuilder("slaughterhouse")
                 .inputItems(TagPrefix.frameGt, GTMaterials.Steel)
-                .inputItems(GTMachines.WORLD_ACCELERATOR[GTValues.LV].asItem())
+                .inputItems(GTItems.FIELD_GENERATOR_LV)
                 .inputItems(CustomTags.LV_CIRCUITS, 4)
                 .inputItems(TagPrefix.wireGtHex, GTOMaterials.PulsatingAlloy, 2)
                 .inputItems(GTItems.ELECTRIC_MOTOR_LV, 8)

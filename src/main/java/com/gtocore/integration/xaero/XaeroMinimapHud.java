@@ -32,6 +32,7 @@ public final class XaeroMinimapHud implements HudPanelClient {
     @Nullable
     private static HudBoard.Entry placed;
     private static float renderScale;
+    private static int sizeQueryDepth;
 
     private XaeroMinimapHud() {}
 
@@ -63,10 +64,19 @@ public final class XaeroMinimapHud implements HudPanelClient {
         if (entry == null) return false;
         boolean editing = XaeroMinimapPreview.editing();
         if (entry.interactionOnly() && !(mc.screen instanceof MonitorHudScreen) && !editing) return false;
-        BOUNDS.setPosition(entry.left(context.screenWidth), entry.top(context.screenHeight));
+        int width = layout.layoutSize(context.screenWidth), height = layout.layoutSize(context.screenHeight);
+        BOUNDS.setPosition(entry.left(width), entry.top(height));
         BOUNDS.setWidth(entry.width());
         BOUNDS.setHeight(entry.height());
         if (editing) MonitorHudEditorClient.previewBounds(entry, BOUNDS);
+        float scale = layout.scale();
+        int left = Math.round((BOUNDS.getX() + HudBoard.INSET) * scale);
+        int top = Math.round((BOUNDS.getY() + HudBoard.INSET) * scale);
+        int right = Math.round((BOUNDS.getX() + BOUNDS.getWidth() - HudBoard.INSET) * scale);
+        int bottom = Math.round((BOUNDS.getY() + BOUNDS.getHeight() - HudBoard.INSET) * scale);
+        BOUNDS.setPosition(left, top);
+        BOUNDS.setWidth(Math.max(1, right - left));
+        BOUNDS.setHeight(Math.max(1, bottom - top));
         int side = Math.min(BOUNDS.getWidth(), BOUNDS.getHeight());
         context.x = BOUNDS.getX() + (BOUNDS.getWidth() - side) / 2;
         context.y = BOUNDS.getY();
@@ -82,10 +92,19 @@ public final class XaeroMinimapHud implements HudPanelClient {
     public static void end(GuiGraphics graphics) {
         XaeroMinimapPreview.end(graphics);
         renderScale = 0;
+        sizeQueryDepth = 0;
+    }
+
+    public static void beginSizeQuery() {
+        sizeQueryDepth++;
+    }
+
+    public static void endSizeQuery() {
+        if (sizeQueryDepth > 0) sizeQueryDepth--;
     }
 
     public static boolean rendering() {
-        return renderScale > 0;
+        return renderScale > 0 && sizeQueryDepth == 0;
     }
 
     public static float scale() {

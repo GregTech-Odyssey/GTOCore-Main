@@ -224,6 +224,11 @@ public final class VirtualItemProviderMachine extends MetaMachine implements IUI
     }
 
     @Override
+    public boolean isInfinite() {
+        return true;
+    }
+
+    @Override
     public boolean supportsKeyType(AEKeyType<?> aeKeyType) {
         return aeKeyType == AEKeyTypes.ITEMS;
     }

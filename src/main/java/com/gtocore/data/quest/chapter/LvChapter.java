@@ -956,12 +956,6 @@ public final class LvChapter {
             .task(Task.item(GTItems.FIELD_GENERATOR_LV))
             .dependsOn(STEEL_FIELD_GENERATOR_CASING, Q_1X_MANGANESE_PHOSPHIDE_WIRE));
 
-    public static final Quest LV_WORLD_ACCELERATOR = CHAPTER.quest("lv_world_accelerator", q -> q
-            .at(7.5, 5)
-            .desc(d -> d.line("在某些时候有用，不过目前最大的作用还是用来组装{工业屠宰场}", GOLD))
-            .task(Task.item(GTMachines.WORLD_ACCELERATOR[GTValues.LV]))
-            .dependsOn(LV_FIELD_GENERATOR));
-
     public static final Quest SLAUGHTERHOUSE = CHAPTER.quest("slaughterhouse", q -> q
             .at(9, 5)
             .preset(QuestPreset.IMPORTANT)
@@ -971,7 +965,7 @@ public final class LvChapter {
                     .line()
                     .line("产出的资源在后面都有高效的替代方法"))
             .task(Task.item(MultiBlockD.SLAUGHTERHOUSE))
-            .dependsOn(LV_WORLD_ACCELERATOR));
+            .dependsOn(LV_FIELD_GENERATOR));
 
     public static final Quest MAKE_TIME_GO_FASTER = CHAPTER.quest("make_time_go_faster", q -> q
             .at(7.5, 2)

@@ -25,6 +25,7 @@ public record ItemGuideCatalogue(List<Locale> locales, List<String> versions, Li
     static final int MAX_ARTICLES = 5000;
     static final int MAX_LINKS = 20000;
     static final int MAX_TITLE = 300;
+    static final int MAX_AUTHOR = 48;
     static final int MAX_LOCALES = 32;
     static final int MAX_LOCALE_NAME = 32;
     static final List<String> FALLBACK_LOCALES = List.of("en", "zh", "ja", "ru", "es", "pt");
@@ -36,10 +37,15 @@ public record ItemGuideCatalogue(List<Locale> locales, List<String> versions, Li
 
     public record Locale(String id, String name) {}
 
-    public record Article(String id, String sourceLocale, long published, @Nullable String voltage, Map<String, String> titles) {
+    public record Article(String id, String category, String sourceLocale, long published, @Nullable String voltage,
+                          boolean pinned, @Nullable String author, int reads, Map<String, String> titles) {
 
         public boolean hasLocale(String locale) {
             return titles.containsKey(locale);
+        }
+
+        public boolean isOfficialDoc() {
+            return "docs".equals(category);
         }
     }
 
@@ -118,8 +124,14 @@ public record ItemGuideCatalogue(List<Locale> locales, List<String> versions, Li
         } catch (DateTimeParseException e) {
             return null;
         }
+        String category = stringOf(object.get("category"));
+        if (category == null || category.isEmpty()) category = "guide";
         String voltage = stringOf(object.get("voltage"));
         if (voltage != null && !VOLTAGE.matcher(voltage).matches()) voltage = null;
+        boolean pinned = boolOf(object, "pinned");
+        String author = clean(stringOf(object.get("author")));
+        if (author != null && author.length() > MAX_AUTHOR) author = author.substring(0, MAX_AUTHOR);
+        int reads = Math.max(0, intOf(object, "reads"));
         var titles = new Object2ObjectOpenHashMap<String, String>();
         if (object.get("title") instanceof JsonObject given) {
             for (var locale : locales) {
@@ -128,7 +140,7 @@ public record ItemGuideCatalogue(List<Locale> locales, List<String> versions, Li
             }
         }
         if (!titles.containsKey(source)) return null;
-        return new Article(id, source, when, voltage, Collections.unmodifiableMap(titles));
+        return new Article(id, category, source, when, voltage, pinned, author, reads, Collections.unmodifiableMap(titles));
     }
 
     @Nullable
@@ -153,6 +165,11 @@ public record ItemGuideCatalogue(List<Locale> locales, List<String> versions, Li
         var element = object.get(key);
         if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) return -1;
         return element.getAsInt();
+    }
+
+    private static boolean boolOf(JsonObject object, String key) {
+        var element = object.get(key);
+        return element != null && element.isJsonPrimitive() && element.getAsJsonPrimitive().isBoolean() && element.getAsBoolean();
     }
 
     @Nullable

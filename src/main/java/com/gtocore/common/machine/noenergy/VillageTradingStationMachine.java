@@ -19,7 +19,6 @@ import com.gregtechceu.gtceu.api.misc.TickTimeMonitor;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
 import com.gregtechceu.gtceu.api.transfer.key.KeyInventory;
 import com.gregtechceu.gtceu.api.transfer.key.StackInventory;
-import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTTickTimeMonitors;
 import com.gregtechceu.gtceu.uipro.Horizontal;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
@@ -133,25 +132,27 @@ public class VillageTradingStationMachine extends MetaMachine implements IAutoOu
 
     @SaveToDisk(defaultValue = "0")
     private int tire = 0;
-    // 补货时间间隔 -225×，交易乘数 4×
+    // 力场发生器与集控核心用于村民交易强化，保留原有等级效果。
     private static final Map<Item, Integer> ENHANCE_INDEX_MAP = Map.ofEntries(
-            Map.entry(GTMachines.WORLD_ACCELERATOR[LV].asItem(), 1),
-            Map.entry(GTMachines.WORLD_ACCELERATOR[MV].asItem(), 2),
-            Map.entry(GTMachines.WORLD_ACCELERATOR[HV].asItem(), 3),
-            Map.entry(GTMachines.WORLD_ACCELERATOR[EV].asItem(), 4),
-            Map.entry(GTMachines.WORLD_ACCELERATOR[IV].asItem(), 5),
-            Map.entry(GTMachines.WORLD_ACCELERATOR[LuV].asItem(), 6),
-            Map.entry(GTMachines.WORLD_ACCELERATOR[ZPM].asItem(), 7),
-            Map.entry(GTMachines.WORLD_ACCELERATOR[UV].asItem(), 8),
+            Map.entry(FIELD_GENERATOR[0], 1),
+            Map.entry(FIELD_GENERATOR[1], 2),
+            Map.entry(FIELD_GENERATOR[2], 3),
+            Map.entry(FIELD_GENERATOR[3], 4),
+            Map.entry(FIELD_GENERATOR[4], 5),
+            Map.entry(FIELD_GENERATOR[5], 6),
+            Map.entry(FIELD_GENERATOR[6], 7),
+            Map.entry(FIELD_GENERATOR[7], 8),
             Map.entry(INTEGRATED_CONTROL_CORE_UV.asItem(), 9),
             Map.entry(INTEGRATED_CONTROL_CORE_UHV.asItem(), 10),
             Map.entry(INTEGRATED_CONTROL_CORE_UEV.asItem(), 11),
             Map.entry(INTEGRATED_CONTROL_CORE_UIV.asItem(), 12));
     private static final Item[] ENHANCE_ITEMS = {
             Items.AIR,
-            GTMachines.WORLD_ACCELERATOR[LV].asItem(), GTMachines.WORLD_ACCELERATOR[MV].asItem(), GTMachines.WORLD_ACCELERATOR[HV].asItem(), GTMachines.WORLD_ACCELERATOR[EV].asItem(),
-            GTMachines.WORLD_ACCELERATOR[IV].asItem(), GTMachines.WORLD_ACCELERATOR[LuV].asItem(), GTMachines.WORLD_ACCELERATOR[ZPM].asItem(), GTMachines.WORLD_ACCELERATOR[UV].asItem(),
-            INTEGRATED_CONTROL_CORE_UV.asItem(), INTEGRATED_CONTROL_CORE_UHV.asItem(), INTEGRATED_CONTROL_CORE_UEV.asItem(), INTEGRATED_CONTROL_CORE_UIV.asItem() };
+            FIELD_GENERATOR[0], FIELD_GENERATOR[1], FIELD_GENERATOR[2], FIELD_GENERATOR[3],
+            FIELD_GENERATOR[4], FIELD_GENERATOR[5], FIELD_GENERATOR[6], FIELD_GENERATOR[7],
+            INTEGRATED_CONTROL_CORE_UV.asItem(), INTEGRATED_CONTROL_CORE_UHV.asItem(),
+            INTEGRATED_CONTROL_CORE_UEV.asItem(), INTEGRATED_CONTROL_CORE_UIV.asItem()
+    };
 
     private static final Item VILLAGER_ITEM = RegistriesUtils.getItem("easy_villagers:villager");
 

@@ -301,7 +301,7 @@ public final class BaseNodes {
                     new ResearchRequirements.Builder()
                             .setCWUNeeded(64 * 20 * 960L)
                             .addMaterialNeeded(MATERIAL, 768)
-                            .setEureka(GTMachines.WORLD_ACCELERATOR[ZPM], eurekaRate1)
+                            .setEureka(GTItems.FIELD_GENERATOR_ZPM, eurekaRate1)
                             .build())
             .tier(2)
             .prerequisites(NuclearPhysics)

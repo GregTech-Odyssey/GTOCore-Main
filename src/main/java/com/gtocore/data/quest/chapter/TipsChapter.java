@@ -475,7 +475,7 @@ public final class TipsChapter {
     public static final Quest MEANS_OF_ACCELERATION = CHAPTER.quest("means_of_acceleration", q -> q
             .at(7, -0.5)
             .nodeScale(1)
-            .icon(GTMachines.WORLD_ACCELERATOR[GTValues.UV])
+            .icon(GTOItems.INTEGRATED_CONTROL_CORE_UV)
             .title("提速的手段")
             .subtitle("机器太慢，人生太短")
             .desc(d -> d
@@ -1082,7 +1082,7 @@ public final class TipsChapter {
             .desc(d -> d
                     .line("更强大的[item]", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("easy_villagers", "auto_trader"))))
                     .line()
-                    .line("通过消耗{力场发生器}和放入{世界加速器}或{集控核心}，可以{大大提升交易量}", GOLD, GOLD, GOLD, YELLOW)
+                    .line("通过消耗{力场发生器}进行{交易次数升级}，并在强化槽放入{力场发生器}或{集控核心}，可以{大大提升交易量}", GOLD, YELLOW, GOLD, GOLD, YELLOW)
                     .line()
                     .line("不过提升起来会有点贵..."))
             .nodeScale(1)

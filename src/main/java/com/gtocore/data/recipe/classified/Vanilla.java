@@ -832,9 +832,9 @@ final class Vanilla {
                 'B', GTItems.PORTABLE_SCANNER.asItem(), 'A', new MaterialEntry(TagPrefix.plate, GTMaterials.Steel));
         VanillaRecipeHelper.addShapedRecipe(true, GTOCore.id("drilling_control_center"), MultiBlockG.DRILLING_CONTROL_CENTER.asItem(),
                 "ABA",
-                "BCB",
+                "B B",
                 "DBD",
-                'B', GTItems.FIELD_GENERATOR_IV.asItem(), 'D', new MaterialEntry(TagPrefix.wireGtHex, GTMaterials.SamariumIronArsenicOxide), 'C', GTMachines.WORLD_ACCELERATOR[GTValues.EV].asItem(), 'A', GTItems.SENSOR_IV.asItem());
+                'B', GTItems.FIELD_GENERATOR_EV.asItem(), 'D', new MaterialEntry(TagPrefix.wireGtHex, GTMaterials.SamariumIronArsenicOxide), 'A', GTItems.SENSOR_IV.asItem());
         VanillaRecipeHelper.addShapedRecipe(true, GTOCore.id("large_arc_generator"), GCYMMachines.LARGE_ARC_GENERATOR.asItem(),
                 "ABA",
                 "BCB",

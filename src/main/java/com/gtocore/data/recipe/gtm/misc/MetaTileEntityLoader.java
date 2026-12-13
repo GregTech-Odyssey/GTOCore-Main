@@ -837,9 +837,6 @@ public final class MetaTileEntityLoader {
                 MOTOR, 'P', PISTON);
         registerMachineRecipe(GTMachines.ITEM_COLLECTOR, "MRM", "RHR", "CWC", 'M', MOTOR, 'R', ROTOR, 'H',
                 HULL, 'C', CIRCUIT, 'W', CABLE);
-        if (ConfigHolder.INSTANCE.machines.enableWorldAccelerators)
-            registerMachineRecipe(GTMachines.WORLD_ACCELERATOR, "FSF", "EHE", "FSF", 'F', FIELD_GENERATOR,
-                    'S', SENSOR, 'E', EMITTER, 'H', HULL);
         registerMachineRecipe(GTMachines.BLOCK_BREAKER, "MGM", "CHC", "WSW", 'M', MOTOR, 'H', HULL, 'C',
                 CIRCUIT, 'W', CABLE, 'S', Tags.Items.CHESTS_WOODEN, 'G', GRINDER);
         registerMachineRecipe(GTMachines.MINER, "MMM", "WHW", "CSC", 'M', MOTOR, 'W', CABLE, 'H', HULL, 'C',
