@@ -314,7 +314,6 @@ dependencies {
 
     // Applied Energistics 2
     modImplementation("com.glodblock.github.extendedae:extendedae-forge-1.20.1:$extendedae_version")
-    modImplementation("curse.maven:merequester-688367:5689932")
     modImplementation("curse.maven:ae2-toggleable-view-cell-1141472:8054118")
 
     // Ad Astra
