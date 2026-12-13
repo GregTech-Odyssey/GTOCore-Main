@@ -1082,7 +1082,7 @@ public final class TipsChapter {
             .desc(d -> d
                     .line("更强大的[item]", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("easy_villagers", "auto_trader"))))
                     .line()
-                    .line("通过消耗{力场发生器}进行{交易次数升级}，并在强化槽放入{力场发生器}或{集控核心}，可以{大大提升交易量}", GOLD, YELLOW, GOLD, GOLD, YELLOW)
+                    .line("通过消耗{力场发生器}进行{交易次数升级}，并在强化槽放入{力场发生器}或{集控核心}，可以{大大提升交易量}", GOLD, YELLOW, GOLD, GOLD, GOLD, YELLOW)
                     .line()
                     .line("不过提升起来会有点贵..."))
             .nodeScale(1)
