@@ -687,8 +687,7 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
             Enchantment enchantment = entry.getKey();
             int currentLevel = mergedEnchantments.getOrDefault(enchantment, 0);
             if (currentLevel == 0) {
-                if (mergedEnchantments.size() >= MAX_ENCHANTMENTS_PER_ITEM || !enchantment.canEnchant(targetStack)
-                        || !EnchantmentHelper.isEnchantmentCompatible(mergedEnchantments.keySet(), enchantment)) continue;
+                if (mergedEnchantments.size() >= MAX_ENCHANTMENTS_PER_ITEM || !enchantment.canEnchant(targetStack) || !EnchantmentHelper.isEnchantmentCompatible(mergedEnchantments.keySet(), enchantment)) continue;
             }
             int newLevel = Math.min(entry.getValue(), Math.min(MAX_ENCHANTMENT_LEVEL, Math.max(1, enchantment.getMaxLevel())));
             if (newLevel > currentLevel) {
@@ -791,8 +790,7 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
         DynamicHolder<LootRarity> currentRarity = ensureApotheosisRarity(inputRarityUpItem);
         if (!currentRarity.isBound()) return null;
         DynamicHolder<LootRarity> nextRarity = RarityRegistry.next(currentRarity);
-        if (!nextRarity.isBound() || nextRarity.getId().equals(currentRarity.getId())
-                || !nextRarity.getId().equals(rarity.getId())) return null;
+        if (!nextRarity.isBound() || nextRarity.getId().equals(currentRarity.getId()) || !nextRarity.getId().equals(rarity.getId())) return null;
 
         forcedRarityUpRecipeBuilder.inputItems(inputRarityUpItem, 1);
         forcedRarityUpRecipeBuilder.inputItems(inputMaterialItem, 2);
