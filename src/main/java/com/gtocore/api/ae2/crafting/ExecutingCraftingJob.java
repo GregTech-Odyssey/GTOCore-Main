@@ -61,6 +61,7 @@ class ExecutingCraftingJob {
     final KeyCounter expectedOutputs = new KeyCounter();
     final AEKeyLongMap<AEKey> totalConsumed = new AEKeyLongMap<>();
     final AEKeyLongMap<AEKey> currentConsumed = new AEKeyLongMap<>();
+    AEKeySet<AEKey> seenCandidates;
 
     void recordSubmission(ICraftingProvider provider, IPatternDetails pattern, long executions) {
         if (submitted == null) submitted = new Reference2ObjectOpenHashMap<>(1);

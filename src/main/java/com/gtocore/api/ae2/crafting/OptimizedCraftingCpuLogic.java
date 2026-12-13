@@ -339,6 +339,14 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             }
             job.expectedOutputs.clear();
             var inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+            // 多个可替代槽可能共用同一份库存。提取失败已退回原料，缩小副本的批量重试。
+            if (inputs == null && details instanceof IParallelPatternDetails scaled && !(pattern instanceof ParallelAEProcessingPattern)) {
+                while (inputs == null && requestedParallel > 1) {
+                    requestedParallel >>>= 1;
+                    scaled.parallel(requestedParallel);
+                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+                }
+            }
             if (inputs == null) return;
 
             long allocatedParallel = pattern instanceof ParallelAEProcessingPattern ? requestedParallel :
@@ -785,11 +793,11 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         return inputHolder;
     }
 
-    private static long getMaxParallel(long maxParallel, IPatternDetails details, AEKeyLongMap<AEKey> sourceInv) {
+    private long getMaxParallel(long maxParallel, IPatternDetails details, AEKeyLongMap<AEKey> sourceInv) {
         if (sourceInv.isEmpty()) return 0;
         var inputs = details.getInputs();
-        AEKeyLongMap<AEKey> singleRequired = null;
-        AEKeySet<AEKey> seen = null;
+        var singleRequired = job.totalConsumed;
+        singleRequired.clear();
         for (IPatternDetails.IInput input : inputs) {
             var possible = input.getPossibleInputs();
             if (possible.length == 1) {
@@ -798,12 +806,12 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 if (inputs.length == 1) {
                     return Math.min(maxParallel, sourceInv.getAmount(stack.what()) / perCraft);
                 }
-                if (singleRequired == null) singleRequired = new AEKeyLongMap<>(inputs.length);
                 singleRequired.insert(stack.what(), perCraft);
                 continue;
             }
             long extracted = 0;
-            if (seen == null) seen = new AEKeySet<>(possible.length);
+            var seen = job.seenCandidates;
+            if (seen == null) job.seenCandidates = seen = new AEKeySet<>(possible.length);
             else seen.clear();
             for (var stack : possible) {
                 if (seen.add(stack.what())) {
@@ -815,13 +823,9 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 return 0;
             }
         }
-        if (singleRequired != null) {
-            for (var entry : singleRequired) {
-                maxParallel = Math.min(maxParallel, sourceInv.getAmount(entry.getKey()) / entry.getLongValue());
-                if (maxParallel < 1) {
-                    return 0;
-                }
-            }
+        for (var entry : singleRequired) {
+            maxParallel = Math.min(maxParallel, sourceInv.getAmount(entry.getKey()) / entry.getLongValue());
+            if (maxParallel < 1) return 0;
         }
         return maxParallel;
     }
