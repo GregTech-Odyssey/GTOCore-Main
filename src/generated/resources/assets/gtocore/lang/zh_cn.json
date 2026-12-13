@@ -8156,6 +8156,7 @@
   "gtocore.monitor.hud.color.hint": "用色轮调整色相和饱和度，用滑条调整亮度。",
   "gtocore.monitor.hud.color.reset": "恢复默认",
   "gtocore.monitor.hud.editor.title": "HUD 布局",
+  "gtocore.monitor.hud.grid_width": "HUD 网格宽度（像素）",
   "gtocore.monitor.hud.group.join_background": "合并背景",
   "gtocore.monitor.hud.group.no_space": "屏幕空间不足，无法组合选中的组件。",
   "gtocore.monitor.hud.group.settings": "组合设置",

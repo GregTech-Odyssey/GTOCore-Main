@@ -8156,6 +8156,7 @@
   "gtocore.monitor.hud.color.hint": "Use the wheel for hue and saturation and the slider for brightness.",
   "gtocore.monitor.hud.color.reset": "Reset Color",
   "gtocore.monitor.hud.editor.title": "HUD Layout",
+  "gtocore.monitor.hud.grid_width": "HUD Grid Width (px)",
   "gtocore.monitor.hud.group.join_background": "Join Backgrounds",
   "gtocore.monitor.hud.group.no_space": "The selected panels do not fit on the screen.",
   "gtocore.monitor.hud.group.settings": "Group Settings",
