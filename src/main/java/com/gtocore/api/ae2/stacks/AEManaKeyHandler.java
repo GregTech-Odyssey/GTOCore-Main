@@ -74,5 +74,4 @@ public final class AEManaKeyHandler implements ManaContainer {
         if (applied > 0) onChange.accept(ManaKey.KEY, -applied);
         return applied;
     }
-
 }

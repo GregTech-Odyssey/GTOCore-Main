@@ -153,7 +153,6 @@ public final class ManaProspectorBehavior extends ProspectorScannerBehavior impl
                             if (!simulate) ManaProspectorBehavior.addMana(itemStack, -change);
                             return change;
                         }
-
                     }));
         }
         return LazyOptional.empty();

@@ -255,31 +255,8 @@ public final class Magic1Chapter {
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
-    public static final Quest THAUMIUM_MANA_FLOWER = CHAPTER.quest("thaumium_mana_flower", q -> q
-            .at(23.5, 4)
-            .title("神秘的魔力莲花")
-            .desc(d -> d
-                    .line("{黑莲花}仅存于宝箱中,可投入非空{魔力池}{为其注入少量魔力.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
-            .task(Task.anyOf(1, BotaniaItems.getItem("black_lotus"), BotaniaItems.getItem("blacker_lotus")).title("{黑莲花}", QuestStyle.GREEN))
-            .hiddenDependsOn(MANA)
-            .optional().hideUntilDepsVisible());
-
-    public static final Quest MANA_CONTAINER_REGULATION = CHAPTER.quest("mana_container_regulation", q -> q
-            .at(21, 8)
-            .title("魔力存储调控")
-            .desc(d -> d
-                    .line("{魔力分配器}可将输入魔力脉冲分流至多个{魔力池}{.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{火花}用于定向传输魔力,在{植物魔法}{进阶中至关重要.}", QuestStyle.LIGHT_PURPLE, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
-                    .line()
-                    .line("{在}{魔力池}{与接收方块上各放置火花,即可\"无线传输\"魔力.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{使用}{森林法杖}潜行-{右击}{可移除火花.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
-            .task(Task.item(BotaniaBlocks.getBlock("mana_distributor")))
-            .dependsOn(MANA));
-
     public static final Quest PORTABLE_MANA_STORAGE = CHAPTER.quest("portable_mana_storage", q -> q
-            .at(23, 8)
+            .at(22, 7.5)
             .title("便携式魔力存储")
             .desc(d -> d
                     .line("{魔力石板}是便携式{魔力池}{!}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
@@ -301,49 +278,6 @@ public final class Magic1Chapter {
             .desc(d -> d.line("将{魔力之戒}{与泰拉钢锭合成可升级为}{高阶魔力之戒},魔力储存容量提升至4倍.", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.LIGHT_PURPLE))
             .task(Task.item(BotaniaItems.getItem("mana_ring_greater")))
             .dependsOn(MANA_RING));
-
-    public static final Quest FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER = CHAPTER.quest("functional_flower_and_generating_flower", q -> q
-            .at(10.5, 10)
-            .nodeScale(1.5)
-            .title("功能花、产能花")
-            .desc(d -> d
-                    .line("{花药台}{可以制造多种花朵，这些花朵分为两大类：}{功能花}和{产能花}。", GOLD, QuestStyle.WHITE, LIGHT_PURPLE, LIGHT_PURPLE)
-                    .line()
-                    .line("{功能花}是辅助日常事务的花卉。例如{漏斗花}会像漏斗一样运作，吸收周围一定范围内的物品。", LIGHT_PURPLE, QuestStyle.GRAY)
-                    .line("部分{功能花}{需要消耗}{魔力}才能运作。", LIGHT_PURPLE, QuestStyle.WHITE, AQUA)
-                    .line()
-                    .line("{产能花}是通过不同方式产生{魔力}的花卉，可以分为主动产能花和被动产能花两类。", LIGHT_PURPLE, AQUA)
-                    .line()
-                    .line("最普通的被动产能花是[item]，白天会自动生产微量魔力，但{所有被动产能花都会慢慢枯萎}。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "sunshine_lily"))), QuestStyle.YELLOW)
-                    .line()
-                    .line("最普通的主动产能花是[item]，通过消耗附近煤炭等可燃物来生产魔力。", item(BotaniaBlocks.getBlock("endoflame")))
-                    .line()
-                    .line("{可以通过}[item]查阅各花朵的具体功能.", QuestStyle.WHITE, item(BotaniaItems.LEXICON.get())))
-            .task(Task.checkmark().title("{功能类植物}", QuestStyle.GREEN))
-            .dependsOn(APOTHECARY_DEFAULT)
-            .hideUntilDepsVisible(false));
-
-    public static final Quest USE_FIRE_TO_GENERATE_MANA = CHAPTER.quest("use_fire_to_generate_mana", q -> q
-            .at(9, 11.5)
-            .title("使用{火}产生魔力", QuestStyle.RED)
-            .desc(d -> d
-                    .line("{火红莲}会吸收附近掉落的可燃物品/方块(逐个吸收)，通过焚烧这些材料来生成{魔力}。", QuestStyle.RED, QuestStyle.AQUA))
-            .task(Task.item(BotaniaBlocks.getBlock("endoflame")))
-            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .hideUntilDepsVisible());
-
-    public static final Quest THIS_IS_A_HOPPER = CHAPTER.quest("this_is_a_hopper", q -> q
-            .at(12, 8.5)
-            .title("这是一个漏斗")
-            .desc(d -> d
-                    .line("吸收附近的物品到身边的容器。")
-                    .line()
-                    .line("连接到魔力池时消耗少量{魔力}扩大吸收范围。", AQUA)
-                    .line()
-                    .line("使用[item]来查看功能花的作用范围。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("botania", "monocle")))))
-            .task(Task.item(BotaniaBlocks.getBlock("manastar")))
-            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
-            .optional().hideUntilDepsVisible());
 
     public static final Quest NOVICE_SPELL_BOOK = CHAPTER.quest("novice_spell_book", q -> q
             .at(10.5, 2)
@@ -408,28 +342,6 @@ public final class Magic1Chapter {
                     Task.item(TagPrefix.ingot, GTOMaterials.OriginalBronze))
             .dependsOn(MANA, BOTANIA_S_UNIVERSAL_TOOL)
             .mainNode());
-
-    public static final Quest MANA_CONDUCTION = CHAPTER.quest("mana_conduction", q -> q
-            .at(22, -1)
-            .nodeScale(1.5)
-            .title("魔力传导")
-            .desc(d -> d
-                    .line("{魔力发射器}通过发射{魔力脉冲}{引导魔力流向.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{使用}{森林法杖}将发射器绑定至方块即可设定脉冲方向.持杖时还能查看魔力缓冲器及{魔力脉冲}{状态.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
-            .task(Task.item(BotaniaBlocks.getBlock("mana_spreader")))
-            .dependsOn(BOTANIA_S_UNIVERSAL_TOOL));
-
-    public static final Quest REDSTONE_SPREADER = CHAPTER.quest("redstone_spreader", q -> q
-            .at(22, -3)
-            .nodeScale(1.5)
-            .desc(d -> d
-                    .line("将{红石}与{魔力发射器}结合可制作{红石魔力发射器}.", QuestStyle.DARK_RED, QuestStyle.GREEN, QuestStyle.GREEN)
-                    .line()
-                    .line("该装置可通过红石信号控制,仅在接收到红石脉冲时才会发射魔力脉冲."))
-            .task(Task.item(BotaniaBlocks.getBlock("redstone_spreader")))
-            .dependsOn(MANA_CONDUCTION)
-            .optional());
 
     public static final Quest SCRIBES_TABLE = CHAPTER.quest("scribes_table", q -> q
             .at(10.5, -3.5)
@@ -922,38 +834,6 @@ public final class Magic1Chapter {
             .task(Task.item(ManaMultiBlock.MANA_INFUSER))
             .dependsOn(MANA_PEARL));
 
-    public static final Quest DAYBLOOM_MOTIF = CHAPTER.quest("daybloom_motif", q -> q
-            .at(10.5, 12.5)
-            .title("太阳花装饰")
-            .desc(d -> d.line("如果你已经有光伏电站，打开UI放入一组太阳花，你就可以使用它来简易快速地获取魔力！"))
-            .task(Task.item(BotaniaBlocks.getBlock("daybloom_motif"), 64))
-            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
-
-    public static final Quest AQUAPANTHUS = CHAPTER.quest("aquapanthus", q -> q
-            .at(9, 8.5)
-            .title("全自动给{水}", AQUA)
-            .desc(d -> d
-                    .line("自动向附近的炼药锅和花药台注水，只消耗{魔力}不需要水。", AQUA))
-            .task(Task.item(QuestExternalRefs.MythicBotanyItems.AQUAPANTHUS))
-            .optional().hideUntilDepsVisible()
-            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
-
-    public static final Quest ELVEN_SPREADER = CHAPTER.quest("elven_spreader", q -> q
-            .at(20, -1)
-            .nodeScale(1.5)
-            .desc(d -> d.line("快一些"))
-            .task(Task.item(BotaniaBlocks.getBlock("elven_spreader")))
-            .dependsOn(MANA_CONDUCTION, Magic2Chapter.OPEN_WARP_GATE)
-            .optional());
-
-    public static final Quest GAIA_SPREADER = CHAPTER.quest("gaia_spreader", q -> q
-            .at(18, -1)
-            .nodeScale(1.5)
-            .desc(d -> d.line("更快一些"))
-            .task(Task.item(BotaniaBlocks.getBlock("gaia_spreader")))
-            .dependsOn(MANA_CONDUCTION, Magic2Chapter.GAIA)
-            .optional());
-
     public static final Quest MANASTEEL_CASING = CHAPTER.quest("manasteel_casing", q -> q
             .at(24.5, 7)
             .nodeScale(1.25)
@@ -1196,12 +1076,12 @@ public final class Magic1Chapter {
             .reward(Reward.item(Items.BLAZE_POWDER, 4)));
 
     public static final Quest NORMAL_MANA_PIPE = CHAPTER.quest("normal_mana_pipe", q -> q
-            .at(26.7, 1.88)
+            .at(22, -0.62)
             .nodeScale(1.25)
             .desc(d -> d.line("它可以用来运输魔力或魔源，{并按 4 魔源 = 1 魔力互相换算}", QuestStyle.YELLOW))
             .reward(Reward.item(GTOTagPrefix.COIN, GTMaterials.Copper, 1))
-            .dependsOn(INFUSE_MAGIC_MATERIALS)
-            .task(Task.anyOf(1, GTOBlocks.MANA_PIPES[GTValues.ULV], GTOBlocks.MANA_PIPES[GTValues.LV], GTOBlocks.MANA_PIPES[GTValues.MV], GTOBlocks.MANA_PIPES[GTValues.HV], GTOBlocks.MANA_PIPES[GTValues.IV], GTOBlocks.MANA_PIPES[GTValues.EV])));
+            .task(Task.anyOf(1, GTOBlocks.MANA_PIPES[GTValues.ULV], GTOBlocks.MANA_PIPES[GTValues.LV], GTOBlocks.MANA_PIPES[GTValues.MV], GTOBlocks.MANA_PIPES[GTValues.HV], GTOBlocks.MANA_PIPES[GTValues.IV], GTOBlocks.MANA_PIPES[GTValues.EV]))
+            .dependsOn(BOTANIA_S_UNIVERSAL_TOOL));
 
     public static final Quest HOT_LAFIUM_INGOT = CHAPTER.quest("hot_lafium_ingot", q -> q
             .at(29, 7.75)
@@ -1237,29 +1117,20 @@ public final class Magic1Chapter {
                     .line("{接下来魔法线的难度和复杂度会陡升，做好准备}", QuestStyle.RED))
             .task(Task.checkmark()));
 
-    public static final Quest SUNSHINE_LILY = CHAPTER.quest("sunshine_lily", q -> q
-            .at(12, 11.5)
-            .desc(d -> d
-                    .line("凋零...")
-                    .line()
-                    .line("{也就大前期勉强能用}", DARK_GRAY.italic()))
-            .task(Task.item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "sunshine_lily"))))
-            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
-
     public static final Quest RITUAL_BURROWING = CHAPTER.quest("ritual_burrowing", q -> q
             .at(27.5, 6.25)
             .task(Task.item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("ars_nouveau", "ritual_burrowing"))))
             .dependsOn(RITUAL_BRAZIER));
 
     public static final Quest ULV_MANA_GENERATOR = CHAPTER.quest("ulv_mana_generator", q -> q
-            .at(24.3, 1.88)
+            .at(11.8, 8.5)
             .subtitle("冲刺！冲！")
             .desc(d -> d
                     .line("非常强大的电力转魔力机器。"))
             .shape(QuestShape.CIRCLE)
             .nodeScale(1.25)
-            .dependsOn(INFUSE_MAGIC_MATERIALS)
-            .task(Task.anyOf(1, ManaMachine.MANA_GENERATOR[GTValues.ULV], ManaMachine.MANA_GENERATOR[GTValues.LV], ManaMachine.MANA_GENERATOR[GTValues.MV], ManaMachine.MANA_GENERATOR[GTValues.HV])));
+            .task(Task.anyOf(1, ManaMachine.MANA_GENERATOR[GTValues.ULV], ManaMachine.MANA_GENERATOR[GTValues.LV], ManaMachine.MANA_GENERATOR[GTValues.MV], ManaMachine.MANA_GENERATOR[GTValues.HV]))
+            .dependsOn(APOTHECARY_DEFAULT));
 
     public static final Quest SUPER_MANA_TANK = CHAPTER.quest("super_mana_tank", q -> q
             .at(26.5, 9)
@@ -1269,6 +1140,16 @@ public final class Magic1Chapter {
             .nodeScale(1.25)
             .task(Task.item(ManaMachine.SUPER_MANA_TANK))
             .dependsOn(LV_MANA_MACHINE_HULL));
+
+    public static final Quest MECHANIZED_ENDOFLAME = CHAPTER.quest("mechanized_endoflame", q -> q
+            .at(9.5, 8.5)
+            .shape(QuestShape.CIRCLE)
+            .nodeScale(1.25)
+            .title("生产魔力")
+            .desc(d -> d
+                    .line("向其中放入煤炭以产生魔力"))
+            .task(Task.item(ManaMachine.MECHANIZED_ENDOFLAME))
+            .dependsOn(APOTHECARY_DEFAULT));
 
     static {
         CHAPTER.decorate(d -> d
