@@ -1,8 +1,10 @@
 package com.gtocore.api.research.techtree.ui;
 
+import com.gtocore.api.research.TeamDataCenterSavedData;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeManager;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyUIProvider;
 import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
@@ -17,6 +19,7 @@ import com.gregtechceu.gtceu.uipro.window.MachineWindow;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -45,12 +48,11 @@ import java.util.function.Supplier;
  */
 public final class TechTreePage {
 
-    /** 研究窗口里画布的最小默认尺寸：20 × 10 格；屏幕大时按屏幕撑大（见 {@code CanvasView.fillScreen}）。 */
     public static final int CANVAS_WIDTH = 20 * UISizes.SLOT_SIZE;
     public static final int CANVAS_HEIGHT = 10 * UISizes.SLOT_SIZE;
-    /// 撑大的上限：40 × 24 格
-    private static final int CANVAS_MAX_WIDTH = 40 * UISizes.SLOT_SIZE;
-    private static final int CANVAS_MAX_HEIGHT = 24 * UISizes.SLOT_SIZE;
+    private static final int CANVAS_MIN_WIDTH = 14 * UISizes.SLOT_SIZE;
+    private static final int CANVAS_MIN_HEIGHT = 10 * UISizes.SLOT_SIZE;
+    private static final float SCREEN_FILL_RATIO = 0.90f;
     /// 研究窗口里画布以外占的宽：窗口左右内边距（详情卡片浮在画布里，不另占宽度）
     private static final int RESERVED_WIDTH = 2 * UISizes.WINDOW_PADDING_X;
     /// 画布以外占的高：顶上标签栏 + 窗口上下内边距 + 标题栏与间距
@@ -73,6 +75,8 @@ public final class TechTreePage {
         Supplier<? extends Collection<TechNode>> researchingAll;
         @Nullable
         Function<Consumer<TechNode>, IFancyUIProvider> home;
+        @Nullable
+        TeamResearchQueueUI.Context queueContext;
 
         /** 调试器：详情里显示"强制解锁"。 */
         public Options force() {
@@ -99,6 +103,12 @@ public final class TechTreePage {
 
         public Options home(Function<Consumer<TechNode>, IFancyUIProvider> home) {
             this.home = home;
+            return this;
+        }
+
+        public Options teamQueue(Player player, @Nullable TeamDataCenterSavedData.DataCenterPos initialSlot) {
+            this.queueContext = new TeamResearchQueueUI.Context(player, initialSlot);
+            this.researchingAll = this.queueContext::researchingNodes;
             return this;
         }
 
@@ -167,7 +177,9 @@ public final class TechTreePage {
                 return;
             }
             var tree = trees.get(index - 1);
-            var view = createView(tree, options, UISizes.CONTROL_HEIGHT + UISizes.SECTION_GAP).setOnClientOtherTree(this::focus);
+            boolean remote = window.getGui() != null ? window.getGui().entityPlayer.level().isClientSide : GTCEu.isClientThread();
+            int[] size = remote ? computeClientCanvasSize(false, UISizes.CONTROL_HEIGHT + UISizes.SECTION_GAP) : new int[] { CANVAS_WIDTH, CANVAS_HEIGHT };
+            var view = createView(tree, options, size[0], size[1]).setOnClientOtherTree(this::focus);
             content.addChild(view);
             if (pendingFocus != null && pendingFocus.getManager() == tree) {
                 var node = pendingFocus;
@@ -322,32 +334,65 @@ public final class TechTreePage {
     private static Widget create(FancyMachineUIWidget widget, TreeTab tab) {
         var tabs = tab.tabs;
         var options = tabs.options;
-        var view = createView(tab.manager, options, 0);
-        if (!(widget instanceof MachineWindow window)) return view;
-        tabs.window = window;
-        view.setOnClientOtherTree(node -> {
-            var target = tabs.tabOf(node.getManager());
-            if (target == null) return;
-            tabs.pendingFocus = node;
-            window.selectTab(target);
-        });
-        // 客户端：从别的树跳过来——切标签重建了本页，定位并打开该节点的详情
-        var pending = tabs.pendingFocus;
-        if (pending != null && pending.getManager() == tab.manager) {
-            tabs.pendingFocus = null;
-            view.showDetails(pending);
+        boolean remote = widget.getGui() != null ? widget.getGui().entityPlayer.level().isClientSide : GTCEu.isClientThread();
+        boolean hasQueue = options.queueContext != null;
+        int[] size = remote ? computeClientCanvasSize(hasQueue, 0) : new int[] { CANVAS_WIDTH, CANVAS_HEIGHT };
+        var view = createView(tab.manager, options, size[0], size[1]);
+        if (hasQueue) view.setQueueContext(options.queueContext);
+        if (widget instanceof MachineWindow window) {
+            tabs.window = window;
+            view.setOnClientOtherTree(node -> {
+                var target = tabs.tabOf(node.getManager());
+                if (target == null) return;
+                tabs.pendingFocus = node;
+                window.selectTab(target);
+            });
+            // 客户端：从别的树跳过来——切标签重建了本页，定位并打开该节点的详情
+            var pending = tabs.pendingFocus;
+            if (pending != null && pending.getManager() == tab.manager) {
+                tabs.pendingFocus = null;
+                view.showDetails(pending);
+            }
+            if (options.initialFocus != null) bindInitialFocus(view, tabs, options.initialFocus);
         }
-        if (options.initialFocus != null) bindInitialFocus(view, tabs, options.initialFocus);
-        return view;
+        if (!hasQueue) return view;
+        Consumer<TechNode> focusNode = node -> {
+            if (node.getManager() == tab.manager) view.showDetails(node);
+            else tabs.focus(node);
+        };
+        var row = UIElement.row(LayoutStyle.AUTO).layout(l -> l.gapAll(UISizes.SECTION_GAP));
+        row.addChildren(view, TeamResearchQueueUI.createPanel(options.queueContext, focusNode, remote, size[1]));
+        return row;
     }
 
-    private static TechTreeView createView(TechTreeManager manager, Options options, int extraHeight) {
-        var view = new TechTreeView(manager, "techtree.canvas", CANVAS_WIDTH, CANVAS_HEIGHT)
+    private static TechTreeView createView(TechTreeManager manager, Options options, int width, int height) {
+        var view = new TechTreeView(manager, "techtree.canvas.v2", width, height)
                 .setDetailsOptions(options.force, options.extra);
         if (options.researching != null) view.setResearching(options.researching);
         if (options.researchingAll != null) view.setResearchingAll(options.researchingAll);
-        view.getCanvas().fillScreen(RESERVED_WIDTH, RESERVED_HEIGHT + extraHeight, CANVAS_MAX_WIDTH, CANVAS_MAX_HEIGHT);
         return view;
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private static int[] computeClientCanvasSize(boolean hasQueue, int extraHeight) {
+        var mcWindow = Minecraft.getInstance().getWindow();
+        int screenW = mcWindow.getGuiScaledWidth();
+        int screenH = mcWindow.getGuiScaledHeight();
+        var area = MachineWindow.clientScreenArea();
+        double ratio = (double) screenW / Math.max(1, screenH);
+        int winW = Math.min(Math.round(screenW * SCREEN_FILL_RATIO), area.width());
+        int winH = Math.min(Math.round(screenH * SCREEN_FILL_RATIO), area.height());
+        int fromH = (int) Math.round(winH * ratio);
+        if (winW > fromH) {
+            winW = fromH;
+        } else {
+            winH = (int) Math.round(winW / ratio);
+        }
+        int reservedW = RESERVED_WIDTH + (hasQueue ? TeamResearchQueueUI.PANEL_WIDTH + UISizes.SECTION_GAP : 0);
+        int reservedH = RESERVED_HEIGHT + extraHeight;
+        int canvasW = Math.max(CANVAS_MIN_WIDTH, winW - reservedW);
+        int canvasH = Math.max(CANVAS_MIN_HEIGHT, winH - reservedH);
+        return new int[] { canvasW, canvasH };
     }
 
     /**

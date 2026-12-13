@@ -93,8 +93,12 @@ public final class TechNodeDetails {
     private static final String EUREKA_TRIGGERED = "gtocore.techtree.details.eureka_triggered";
     @RegisterLanguage(cn = "研究进度加成%s%%", en = "Research progress bonus: %s%%")
     private static final String EUREKA_BONUS = "gtocore.techtree.details.eureka_bonus";
-    @RegisterLanguage(cn = "解锁需求：", en = "Unlock Requirements:")
+    @RegisterLanguage(cn = "研究消耗：", en = "Research Cost:")
     private static final String REQUIREMENTS_LABEL = "gtocore.research.side_tab.requirements";
+    @RegisterLanguage(cn = "学识要求：", en = "Knowledge Requirements:")
+    private static final String KNOWLEDGE_REQUIREMENTS_LABEL = "gtocore.research.side_tab.knowledge_requirements";
+    @RegisterLanguage(cn = "消耗算力持续投入并累计至目标值", en = "Consumes CWU over time until accumulated to target")
+    private static final String CWU_CONSUME_HINT = "gtocore.techtree.details.cwu_consume_hint";
     @RegisterLanguage(cn = "前置节点：", en = "Prerequisites:")
     private static final String PREREQUISITES_LABEL = "gtocore.research.side_tab.prerequisites";
     @RegisterLanguage(cn = "点击跳转", en = "Click to navigate")
@@ -105,9 +109,9 @@ public final class TechNodeDetails {
     static final String TIER = "gtocore.techtree.details.tier";
     @RegisterLanguage(cn = "前置科技尚未全部解锁", en = "Not all prerequisites are unlocked yet")
     private static final String LOCKED_REASON = "gtocore.techtree.details.locked_reason";
-    @RegisterLanguage(cn = "前置科技已全部解锁，满足解锁需求即可解锁", en = "All prerequisites are unlocked; meet the requirements to unlock it")
+    @RegisterLanguage(cn = "前置科技已全部解锁，满足研究消耗与学识要求即可解锁", en = "All prerequisites are unlocked; meet the research cost and knowledge requirements to unlock it")
     private static final String AVAILABLE_REASON = "gtocore.techtree.details.available_reason";
-    @RegisterLanguage(cn = "点击查看获取途径", en = "Click to see how to obtain it")
+    @RegisterLanguage(cn = "不消耗，团队累计达标即可（点击查看获取途径）", en = "Not consumed; team total threshold only (click to see how to obtain)")
     private static final String TAG_HINT = "gtocore.techtree.details.tag_hint";
     @RegisterLanguage(cn = "强制解锁", en = "Force unlock")
     private static final String FORCE_UNLOCK = "gtocore.techtree.details.force_unlock";
@@ -119,6 +123,7 @@ public final class TechNodeDetails {
     private static final Component FORCE_UNLOCK_LABEL = Component.translatable(FORCE_UNLOCK);
     public static final Component ALREADY_UNLOCKED_TIP = Component.translatable(ALREADY_UNLOCKED);
     private static final Component REQUIREMENTS_LABEL_TEXT = Component.translatable(REQUIREMENTS_LABEL);
+    private static final Component KNOWLEDGE_REQUIREMENTS_LABEL_TEXT = Component.translatable(KNOWLEDGE_REQUIREMENTS_LABEL);
     private static final Component PREREQUISITES_LABEL_TEXT = Component.translatable(PREREQUISITES_LABEL);
 
     /// 标题、说明文字的最大宽度：一个装满 9 槽的区块的内宽
@@ -175,14 +180,16 @@ public final class TechNodeDetails {
         }
 
         var requirements = node.getRequirements();
-        if (requirements != null && (requirements.getCwuNeeded() > 0 || !requirements.getMaterialNeeded().isEmpty())) {
-            var section = UIElement.section().addChild(TextLine.constant(LayoutStyle.AUTO, REQUIREMENTS_LABEL_TEXT));
-            if (requirements.getCwuNeeded() > 0) {
-                section.addChild(cwuBar(node, player));
-                if (requirements.getEureka() != null) section.addChild(eurekaRow(requirements, player));
-            }
-            for (var tag : sortedTags(node)) section.addChild(new ResearchTagBar(node, tag, player));
-            column.addChild(section);
+        if (requirements != null && (requirements.getCwuNeeded() > 0 || requirements.getEureka() != null)) {
+            var unlockSection = UIElement.section().addChild(TextLine.constant(LayoutStyle.AUTO, REQUIREMENTS_LABEL_TEXT));
+            if (requirements.getCwuNeeded() > 0) unlockSection.addChild(cwuBar(node, player));
+            if (requirements.getEureka() != null) unlockSection.addChild(eurekaRow(requirements, player));
+            column.addChild(unlockSection);
+        }
+        if (requirements != null && !requirements.getMaterialNeeded().isEmpty()) {
+            var knowledgeSection = UIElement.section().addChild(TextLine.constant(LayoutStyle.AUTO, KNOWLEDGE_REQUIREMENTS_LABEL_TEXT));
+            for (var tag : sortedTags(node)) knowledgeSection.addChild(new ResearchTagBar(node, tag, player));
+            column.addChild(knowledgeSection);
         }
 
         // 可解锁：配方产物取决于配方数据（两端可能不同），区块与格子照建，由服务端判定显示
@@ -286,6 +293,8 @@ public final class TechNodeDetails {
                 return context != null && context.hasScanned(eureka) ? Component.translatable(CWU_EUREKA_DESC, percent) :
                         Component.translatable(CWU_NO_EUREKA_DESC, eureka.getDisplayName(), percent);
             });
+        } else {
+            bar.bindDetail(() -> Component.translatable(CWU_CONSUME_HINT));
         }
         return bar;
     }

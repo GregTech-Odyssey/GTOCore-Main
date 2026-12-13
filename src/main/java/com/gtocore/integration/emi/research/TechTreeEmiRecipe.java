@@ -1,5 +1,7 @@
 package com.gtocore.integration.emi.research;
 
+import com.gtocore.api.research.ExResearchManager;
+import com.gtocore.api.research.STCDataItemHelper;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.api.research.techtree.ui.TechNodeDetails;
@@ -39,7 +41,9 @@ import dev.emi.emi.screen.EmiScreenManager;
 import dev.vfyjxf.taffy.style.AlignItems;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 public final class TechTreeEmiRecipe extends ModularEmiRecipe<Widget> implements EmiPageLayout.Paged {
@@ -69,8 +73,22 @@ public final class TechTreeEmiRecipe extends ModularEmiRecipe<Widget> implements
         super(() -> PLACEHOLDER);
         this.node = node;
         this.techNodeInput = List.of(new TechNodeEmiStack(node));
-        this.recipeOutputs = EmiResearchHelper.toEmiStacks(node.getRecipePrimaryOutputs());
+        this.recipeOutputs = buildOutputs(node);
         this.widget = () -> createWidget(node, frame);
+    }
+
+    private static List<EmiStack> buildOutputs(TechNode node) {
+        var outputs = new ArrayList<>(EmiResearchHelper.toEmiStacks(node.getRecipePrimaryOutputs()));
+        if (!node.getRecipes().isEmpty()) {
+            var recipes = new ArrayList<>(node.getRecipes());
+            recipes.sort(Comparator.comparing(r -> r.id));
+            for (var recipe : recipes) {
+                if (!ExResearchManager.hasRenderableMainOutput(recipe)) continue;
+                var stack = STCDataItemHelper.createStcStack(node, recipe);
+                if (!stack.isEmpty()) outputs.add(EmiStack.of(stack));
+            }
+        }
+        return outputs;
     }
 
     public static void register(EmiRegistry registry) {

@@ -26,14 +26,12 @@ import com.gtocore.data.quest.chapter.OresChapter;
 import com.gtocore.data.quest.chapter.PeriodicTableChapter;
 import com.gtocore.data.quest.chapter.ProgressChapter;
 import com.gtocore.data.quest.chapter.RareDustChapter;
+import com.gtocore.data.quest.chapter.ResearchSystemChapter;
 import com.gtocore.data.quest.chapter.ShopChapter;
 import com.gtocore.data.quest.chapter.SopDatabaseChapter;
 import com.gtocore.data.quest.chapter.SpaceStationChapter;
 import com.gtocore.data.quest.chapter.SteamChapter;
 import com.gtocore.data.quest.chapter.StoneageChapter;
-import com.gtocore.data.quest.chapter.TechnodeChapter;
-import com.gtocore.data.quest.chapter.TechtreeChapter;
-import com.gtocore.data.quest.chapter.TechtreeFtbqChapter;
 import com.gtocore.data.quest.chapter.TipsChapter;
 import com.gtocore.data.quest.chapter.TitlesChapter;
 import com.gtocore.data.quest.chapter.UevChapter;
@@ -85,9 +83,7 @@ public final class QuestBookContents {
     public static final QuestGroup TECH_TREE = QuestGroup.of("tech_tree", g -> g
             .title("科技树")
             .chapters(
-                    TechtreeChapter.CHAPTER,
-                    TechtreeFtbqChapter.CHAPTER,
-                    TechnodeChapter.CHAPTER));
+                    ResearchSystemChapter.CHAPTER));
 
     public static final QuestGroup MULTIBLOCK = QuestGroup.of("multiblock", g -> g
             .title("多方块机器")

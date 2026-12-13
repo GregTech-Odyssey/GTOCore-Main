@@ -870,7 +870,7 @@ public final class TipsChapter {
             .desc(d -> d
                     .line("在配方页面点击研究条件，即可查看所需的{科技节点}。", AQUA)
                     .line()
-                    .line("节点解锁后，可用{数据导出机}或{数据中心}导出配方。", GOLD, GOLD)
+                    .line("节点解锁后，可用{配方刻录机}或{科研数据中心}刻录配方。", GOLD, GOLD)
                     .line()
                     .line("将载有配方的数据载体放入对应等级的{数据访问仓}。", GOLD)
                     .line()
