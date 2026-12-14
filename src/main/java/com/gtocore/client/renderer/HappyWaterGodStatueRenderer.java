@@ -4,6 +4,7 @@ import com.gtocore.common.block.HappyWaterGodStatue;
 import com.gtocore.common.data.GTOBlocks;
 
 import com.gtolib.GTOCore;
+import com.gtolib.utils.RLUtils;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
@@ -77,7 +78,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class HappyWaterGodStatueRenderer implements BlockEntityRenderer<HappyWaterGodStatue.Entity> {
 
     private static final String NAME = "suriedxinxin";
-    private static final ResourceLocation WHITE = new ResourceLocation("textures/misc/white.png");
+    private static final ResourceLocation WHITE = RLUtils.mc("textures/misc/white.png");
     private static final float HALF_SQRT_3 = (float) (Math.sqrt(3.0) / 2.0);
     private static final float RAMP_SECONDS = 8.0F;
     private static final float DISCO_SECONDS = 23.0F;

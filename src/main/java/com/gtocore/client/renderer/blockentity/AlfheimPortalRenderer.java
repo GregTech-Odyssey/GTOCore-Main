@@ -2,6 +2,8 @@ package com.gtocore.client.renderer.blockentity;
 
 import com.gtocore.common.blockentity.AlfheimPortalBlockEntity;
 
+import com.gtolib.utils.RLUtils;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
@@ -27,7 +29,7 @@ public class AlfheimPortalRenderer implements BlockEntityRenderer<AlfheimPortalB
     public AlfheimPortalRenderer(BlockEntityRendererProvider.Context context) {
         this.portalSprite = Objects.requireNonNull(
                 Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                        .apply(new net.minecraft.resources.ResourceLocation("botania", "block/alfheim_portal_swirl")));
+                        .apply(RLUtils.bot("block/alfheim_portal_swirl")));
     }
 
     @Override

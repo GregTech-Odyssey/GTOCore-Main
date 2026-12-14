@@ -4,6 +4,7 @@ import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMaterials;
 
 import com.gtolib.GTOCore;
+import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
@@ -200,7 +201,7 @@ public final class CraftingRecipeLoader {
                 "CDC",
                 'A', Items.GLASS_PANE, 'B', new FluidContainerIngredient(Water.getFluid(1000)), 'C', new MaterialEntry(TagPrefix.ingot, GTMaterials.Iron), 'D', Items.DIRT);
 
-        VanillaRecipeHelper.addShapedFluidContainerRecipe(new ResourceLocation("extrabotany", "feather_of_jingwei", null), RegistriesUtils.getItemStack("extrabotany:feather_of_jingwei"),
+        VanillaRecipeHelper.addShapedFluidContainerRecipe(RLUtils.exbot("feather_of_jingwei"), RegistriesUtils.getItemStack("extrabotany:feather_of_jingwei"),
                 "ABA",
                 "ACA",
                 "ADA",

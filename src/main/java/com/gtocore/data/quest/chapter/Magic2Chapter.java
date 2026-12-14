@@ -80,7 +80,8 @@ public final class Magic2Chapter {
 
     public static final Quest TERRA_PLATE = CHAPTER.quest("terra_plate", q -> q
             .at(-0.3125, 1.875)
-            .desc(d -> d.line("以棋盘格形式摆放5块活石与4块青金石，将凝聚板置于中央活石上即可完成构建"))
+            .desc(d -> d
+                    .line("泰拉凝聚板遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。"))
             .task(Task.item(ManaMachine.BOTANIA_TERRA_PLATE.asItem()))
             .dependsOn(CRAFT_RUNEROCK)
             .mainNode());
@@ -117,11 +118,7 @@ public final class Magic2Chapter {
             .title("精灵交易")
             .subtitle("不要向里面投喂面包！")
             .desc(d -> d
-                    .line("虽然无法进入{精灵传送门}，但可通过向门内投掷特定物品进行{精灵交易}{，每次交易均会消耗魔力!}", LIGHT_PURPLE, DARK_GREEN, WHITE)
-                    .line()
-                    .line("{材料可用于升级装备，例如制作}{精灵魔力发射器}", WHITE, DARK_GREEN)
-                    .line()
-                    .line("{将}{植物魔法辞典}{投入传送门可升级为附有}{精灵学}{的版本，获取更多}{植物魔法}{进阶知识}", WHITE, GREEN, WHITE, YELLOW, WHITE, LIGHT_PURPLE, WHITE))
+                    .line("{精灵传送门}{遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。}", LIGHT_PURPLE, WHITE))
             .task(
                     Task.item(BotaniaItems.getItem("lexicon")),
                     Task.item(BotaniaItems.getItem("elementium_ingot")),
@@ -148,25 +145,6 @@ public final class Magic2Chapter {
                     .line()
                     .line("亦或者到达LuV使用{中子活化器}制作下界合金粉", GOLD))
             .task(Task.item(QuestExternalRefs.MythicBotanyItems.ASGARD_RUNE).optional(), Task.checkmark())
-            .dependsOn(Magic2Chapter.ALFSTEEL));
-
-    public static final Quest MYTHIC_COALESCENCE_PLATE = CHAPTER.quest("mythic_coalescence_plate", q -> q
-            .at(9.38, 4.13)
-            .title("神话凝聚板")
-            .desc(d -> d
-                    .line("[item]{现在可以运行所有凝聚配方}", item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER), RED.bold())
-                    .line()
-                    .line("{因此不需要}[item]{了，可以直接跳过这个任务}", RED.bold(), item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER), RED.bold())
-                    .line()
-                    .line("以5块微光石构成棋盘格基底,其余4格放置金块,最后在中央微光石上安置精灵凝聚板.")
-                    .line()
-                    .line("类似泰拉钢聚合,需用{火花}{传输魔力.火花需装备支配增强方可运作灌注器.}", GREEN, WHITE)
-                    .line()
-                    .line("{现在能生产精灵钢!}", WHITE))
-            .task(
-                    Task.item(QuestExternalRefs.MythicBotanyItems.MANA_INFUSER).optional(),
-                    Task.item(BotaniaBlocks.getBlock("shimmerrock"), 5).optional(),
-                    Task.item(Items.GOLD_BLOCK, 4).optional(), Task.checkmark())
             .dependsOn(Magic2Chapter.ALFSTEEL));
 
     public static final Quest ALFSTEEL = CHAPTER.quest("alfsteel", q -> q
@@ -427,9 +405,7 @@ public final class Magic2Chapter {
             .at(14.375, 0)
             .title("{盖亚装备与饰品}", GREEN)
             .desc(d -> d
-                    .line("诸多蕴含{盖亚魂}之力的饰品等待探索!记得查看详情!", GREEN)
-                    .line()
-                    .line("所有描述均可于{辞典} {植物魔法}中找到.", GREEN, LIGHT_PURPLE))
+                    .line("诸多蕴含{盖亚魂}之力的饰品等待探索!记得查看详情!", GREEN))
             .task(
                     Task.anyOf(1, BotaniaItems.getItem("black_hole_talisman"), BotaniaItems.getItem("spawner_mover"), BotaniaItems.getItem("astrolabe"), BotaniaItems.getItem("holy_cloak"), BotaniaItems.getItem("diva_charm"), BotaniaItems.getItem("super_lava_pendant"), BotaniaItems.getItem("unholy_cloak"), BotaniaItems.getItem("laputa_shard"), BotaniaItems.getItem("super_cloud_pendant"), BotaniaItems.getItem("flight_tiara"), BotaniaBlocks.getBlock("mana_bomb"), BotaniaItems.getItem("missile_rod"), BotaniaItems.getItem("balance_cloak"), BotaniaItems.getItem("super_travel_belt")).title("盖亚饰品"))
             .dependsOn(GAIA)
@@ -522,9 +498,7 @@ public final class Magic2Chapter {
     public static final Quest YGGDRASIL_BRANCH = CHAPTER.quest("yggdrasil_branch", q -> q
             .at(3.75, 3.75)
             .desc(d -> d
-                    .line("放入[item]后向{世界树的枝干}中注入大量魔力", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("mythicbotany", "gjallar_horn_empty"))), GOLD)
-                    .line()
-                    .line("可以凝结出{智慧之泉水}", GOLD))
+                    .line("使用 魔力灌注机 和 {世界树的枝干} 向 [item]，可以凝结出{智慧之泉水}", GOLD, item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("mythicbotany", "gjallar_horn_empty"))), GOLD))
             .task(Task.item(QuestExternalRefs.MythicBotanyItems.YGGDRASIL_BRANCH))
             .dependsOn(CRAFT_TERRASTEEL_THAUMIUM));
 

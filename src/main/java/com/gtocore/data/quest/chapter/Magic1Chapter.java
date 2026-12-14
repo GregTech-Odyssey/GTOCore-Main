@@ -62,11 +62,7 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("现在我们已经拥有基础花卉,可以通过{花药台}将普通植物转化为功能性产能花!", QuestStyle.GREEN)
                     .line()
-                    .line("要激活{神秘花}{花瓣的能量,需先向花药台注入}{水}.可通过{右键}{使用水桶或直接投掷水桶完成注水.}", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.AQUA, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{合成时只需将配方物品投入花药台.}{空手右键}{可取出已放置的物品.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{完成首次合成后,20秒内}{空手右键}可快速重复上次配方,方便批量制作!", QuestStyle.WHITE, QuestStyle.GREEN))
+                    .line("花药台遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。"))
             .task(Task.item(ManaMachine.BOTANIA_PETAL_APOTHECARY.asItem()))
             .dependsOn(WELCOME_TO_THE_MAGIC_LINE));
 
@@ -77,7 +73,7 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("{白雏菊}是您最早制作的神奇花卉之一!", QuestStyle.GREEN)
                     .line()
-                    .line("该花卉能将周围8格内的{原木}或{石头}分别转化为{活木}或{活石},转化范围为以花为中心的1格半径区域.", QuestStyle.DARK_GREEN, QuestStyle.BLUE, QuestStyle.DARK_GREEN, QuestStyle.BLUE))
+                    .line("白雏菊遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。"))
             .task(Task.item(ManaMachine.BOTANIA_PURE_DAISY.asItem()))
             .dependsOn(APOTHECARY_DEFAULT));
 
@@ -96,12 +92,8 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("现在我们制作了{活石},可以开始合成{魔力池}了.", QuestStyle.AQUA, QuestStyle.GREEN)
                     .line()
-                    .line("{魔力池}{是储存魔力的核心设施.当池中存储足够魔力后,即可将特定资源转化为魔能材料.转换时只需将物品投入注有魔力的池中即可.}", QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{要}{生成魔力},您需要制作{产能花},例如{火红莲}.", QuestStyle.WHITE, QuestStyle.AQUA, QuestStyle.GREEN, QuestStyle.RED)
-                    .line()
-                    .line("提示:{魔力池}{可以存储1,000,000魔力.手持}{森林法杖}观察池体可查看当前魔力储量.", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN))
-            .task(Task.item(ManaMachine.BOTANIA_MANA_POOL.asItem()), Task.item(BotaniaBlocks.getBlock("endoflame")).optional())
+                    .line("魔力池遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。"))
+            .task(Task.item(ManaMachine.BOTANIA_MANA_POOL.asItem()))
             .dependsOn(LIVINGROCK));
 
     public static final Quest FERTILIZER = CHAPTER.quest("fertilizer", q -> q
@@ -254,30 +246,6 @@ public final class Magic1Chapter {
             .reward(Reward.item(BotaniaItems.getItem("green_petal"), 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
-
-    public static final Quest PORTABLE_MANA_STORAGE = CHAPTER.quest("portable_mana_storage", q -> q
-            .at(22, 7.5)
-            .title("便携式魔力存储")
-            .desc(d -> d
-                    .line("{魔力石板}是便携式{魔力池}{!}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{投入池中可充/放魔力,使用}{森林法杖}潜行-{右击}{切换模式.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{注:石板不会消失.}", QuestStyle.WHITE))
-            .task(Task.item(BotaniaItems.getItem("mana_tablet")))
-            .dependsOn(MANA));
-
-    public static final Quest MANA_RING = CHAPTER.quest("mana_ring", q -> q
-            .at(22, 9)
-            .desc(d -> d.line("{魔力之戒}是可佩戴的{魔力石板}{,}{可装备}{如饰品般使用.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE))
-            .task(Task.item(BotaniaItems.getItem("mana_ring")))
-            .dependsOn(PORTABLE_MANA_STORAGE));
-
-    public static final Quest MANA_RING_GREATER = CHAPTER.quest("mana_ring_greater", q -> q
-            .at(22, 11)
-            .desc(d -> d.line("将{魔力之戒}{与泰拉钢锭合成可升级为}{高阶魔力之戒},魔力储存容量提升至4倍.", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.LIGHT_PURPLE))
-            .task(Task.item(BotaniaItems.getItem("mana_ring_greater")))
-            .dependsOn(MANA_RING));
 
     public static final Quest NOVICE_SPELL_BOOK = CHAPTER.quest("novice_spell_book", q -> q
             .at(10.5, 2)
@@ -919,11 +887,7 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("{符文}是{植物魔法}{中众多高阶合成配方的重要组件,需在}{符文祭坛}{上制作.}", QuestStyle.BLUE, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
                     .line()
-                    .line("{使用符文祭坛时,首先将所需符文的材料放置其上.可通过}{右键点击}{或直接投掷物品完成.祭坛还需魔力供应,请确保连接一台接收魔力的}{魔力发射器}{.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
-                    .line()
-                    .line("{放置完材料后,手持法杖悬停于祭坛上方可查看合成进度.完成后将活石投入祭坛,用法杖收取符文.}", QuestStyle.WHITE)
-                    .line()
-                    .line("{注意:}{符文祭坛}{配方中使用的符文部分作为催化剂不会被消耗.类似}{花药台}{,配方完成后空手右键点击祭坛可自动填充上次配方所需物品.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE))
+                    .line("{符文祭坛遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。}", QuestStyle.WHITE))
             .task(Task.item(ManaMachine.BOTANIA_RUNIC_ALTAR.asItem()))
             .dependsOn(MANA_PEARL, VARIOUS_ESSENCES, Magic1Chapter.STONE)
             .mainNode());
@@ -1149,6 +1113,13 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("向其中放入煤炭以产生魔力"))
             .task(Task.item(ManaMachine.MECHANIZED_ENDOFLAME))
+            .dependsOn(APOTHECARY_DEFAULT));
+
+    public static final Quest MECHANIZED_PETAL_APOTHECARY = CHAPTER.quest("mechanized_petal_apothecary", q -> q
+            .at(12, 4)
+            .desc(d -> d
+                    .line("接受了更高级的机械化改造"))
+            .task(Task.anyOf(1, ManaMachine.PURE_DAISY_STATION, ManaMachine.MANA_POOL_STATION, ManaMachine.PETAL_APOTHECARY_STATION, ManaMachine.RUNIC_ALTAR_STATION, ManaMachine.TERRA_PLATE_STATION, ManaMachine.PEDESTAL_STATION, ManaMachine.ELVEN_PORTAL_STATION, ManaMachine.IMBUEMENT_CHAMBER_STATION, ManaMachine.ENCHANTING_APPARATUS_STATION))
             .dependsOn(APOTHECARY_DEFAULT));
 
     static {

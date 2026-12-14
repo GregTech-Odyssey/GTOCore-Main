@@ -5,12 +5,12 @@ import com.gtocore.common.machine.magic.rune.CentralRuneHolderMachine;
 import com.gtocore.common.machine.magic.rune.RuneHolderMachine;
 
 import com.gtolib.api.registries.GTORegistration;
+import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -27,7 +27,7 @@ public final class MythicBotanyMachines {
     static {
         // 机器沿用神话植物学的命名空间，创造标签跟复刻内容一起放进植物魔法的标签
         GTORegistration.MYTHICBOTANY.defaultCreativeTab(
-                ResourceKey.create(Registries.CREATIVE_MODE_TAB, new ResourceLocation("botania", "gto_botania")));
+                ResourceKey.create(Registries.CREATIVE_MODE_TAB, RLUtils.bot("gto_botania")));
     }
 
     private static final VoxelShape HOLDER_SHAPE = Shapes.or(
@@ -39,7 +39,7 @@ public final class MythicBotanyMachines {
             .noneRotation()
             .shape(HOLDER_SHAPE)
             .blockProp(BlockBehaviour.Properties::noOcclusion)
-            .renderer(() -> new RuneHolderMachineRenderer(new ResourceLocation("mythicbotany", "block/rune_holder")))
+            .renderer(() -> new RuneHolderMachineRenderer(RLUtils.mybot("block/rune_holder")))
             .hasTESR(true)
             .register();
 
@@ -48,7 +48,7 @@ public final class MythicBotanyMachines {
             .noneRotation()
             .shape(HOLDER_SHAPE)
             .blockProp(BlockBehaviour.Properties::noOcclusion)
-            .renderer(() -> new RuneHolderMachineRenderer(new ResourceLocation("mythicbotany", "block/central_rune_holder")))
+            .renderer(() -> new RuneHolderMachineRenderer(RLUtils.mybot("block/central_rune_holder")))
             .hasTESR(true)
             .register();
 }

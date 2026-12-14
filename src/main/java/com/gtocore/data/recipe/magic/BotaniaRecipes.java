@@ -7,6 +7,7 @@ import com.gtocore.common.data.GTOMaterials;
 import com.gtocore.common.data.machines.ManaMachine;
 import com.gtocore.common.data.machines.MythicBotanyMachines;
 
+import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.RegistriesUtils;
 import com.gtolib.utils.TagUtils;
 
@@ -18,7 +19,6 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipes;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -638,7 +638,7 @@ public final class BotaniaRecipes {
                     Ingredient.of(ChemicalHelper.getItem(gemFlawless, SoulJadeCrystal)),
                     Ingredient.of(ChemicalHelper.getItem(gemFlawless, RemnantSpiritStone)));
             RuneRitualRecipe mead = new RuneRitualRecipe(
-                    new ResourceLocation("mythicbotany", "mythicbotany_rune_rituals/kvasir_mead"), "",
+                    RLUtils.mybot("mythicbotany_rune_rituals/kvasir_mead"), "",
                     Ingredient.of(MythicBotanyItems.MB_KVASIR_BLOOD.get()), runes,
                     10_000_000, 18_000, inputs,
                     List.of(MythicBotanyItems.MB_KVASIR_MEAD.asStack()), null, null);
@@ -1260,10 +1260,10 @@ public final class BotaniaRecipes {
 
             // 符文支托与大师符文支托
             {
-                VanillaRecipeHelper.addShapedRecipe(new ResourceLocation("mythicbotany", "rune_holder"),
+                VanillaRecipeHelper.addShapedRecipe(RLUtils.mybot("rune_holder"),
                         MythicBotanyMachines.RUNE_HOLDER.asStack(),
                         " w ", "wdw", 'w', Tags.Items.INGOTS_IRON, 'd', BotaniaItems.getItem("mana_powder"));
-                VanillaRecipeHelper.addShapedRecipe(new ResourceLocation("mythicbotany", "central_rune_holder"),
+                VanillaRecipeHelper.addShapedRecipe(RLUtils.mybot("central_rune_holder"),
                         MythicBotanyMachines.CENTRAL_RUNE_HOLDER.asStack(),
                         " w ", "wsw", " d ",
                         'w', Tags.Items.GEMS_EMERALD,
