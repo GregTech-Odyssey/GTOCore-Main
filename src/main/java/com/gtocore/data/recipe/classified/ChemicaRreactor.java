@@ -3452,6 +3452,33 @@ final class ChemicaRreactor {
                 .duration(300)
                 .save();
 
+        CHEMICAL_RECIPES.builder("divinylbenzene")
+                .catalyst(GTOMaterials.ZnFeAlClCatalyst)
+                .inputFluids(GTMaterials.Ethylbenzene, 1000)
+                .inputFluids(GTMaterials.Ethylene, 1000)
+                .outputFluids(GTOMaterials.Divinylbenzene, 2000)
+                .EUt(400)
+                .duration(100)
+                .save();
+
+        LARGE_CHEMICAL_RECIPES.builder("sodium_polystyrene_sulfonate")
+                .inputItems(TagPrefix.dust, GTMaterials.SodiumHydroxide, 3)
+                .inputFluids(GTOMaterials.Polystyrene, 1000)
+                .inputFluids(GTMaterials.Dichloroethane, 1000)
+                .inputFluids(GTMaterials.SulfuricAcid, 1000)
+                .outputFluids(GTOMaterials.SodiumPolystyreneSulfonate, 3000)
+                .EUt(400)
+                .duration(100)
+                .save();
+
+        CHEMICAL_RECIPES.builder("tetramethylammonium_chloride")
+                .inputFluids(GTOMaterials.Trimethylamine, 1000)
+                .inputFluids(GTMaterials.Chloromethane, 1000)
+                .outputFluids(GTOMaterials.TetramethylammoniumChloride, 1000)
+                .EUt(400)
+                .duration(100)
+                .save();
+
         LARGE_CHEMICAL_RECIPES.builder("osmium_tetroxide_dust")
                 .inputItems(GTOTagPrefix.dust, GTMaterials.Osmium)
                 .outputItems(GTOTagPrefix.dust, GTMaterials.OsmiumTetroxide, 5)
