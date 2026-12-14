@@ -3,7 +3,7 @@
   "includes": ["../common/common.json", "../common/player_inventory.json"],
   "background": {
     "texture": "guis/tag_storage_bus.png",
-    "srcRect": [0, 0, 176, 207]
+    "srcRect": [0, 0, 176, 209]
   },
   "text": {
     "dialog_title": {

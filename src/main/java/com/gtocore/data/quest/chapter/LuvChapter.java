@@ -251,7 +251,7 @@ public final class LuvChapter {
             .desc(d -> d
                     .line("这个阶段开始的部件需要装配线制作，并且需要解锁对应的科技节点")
                     .line()
-                    .line("{前往}{科技树}{章节组来查看全新的研究线！}", YELLOW, link(TechtreeChapter.IV_SCANNER), YELLOW))
+                    .line("{前往}{科研体系}{章节查看全新的研究线！}", YELLOW, link(ResearchSystemChapter.SCANNER_IV), YELLOW))
             .task(Task.techNode(ComponentNodes.ComponentInAssemblyLineluv), Task.item(GTItems.ELECTRIC_MOTOR_LuV))
             .dependsOn(WELCOME_TO_THE_DRAMA_PRESSURE_STAGE, IvChapter.ASSEMBLY_LINE));
 
@@ -615,15 +615,6 @@ public final class LuvChapter {
             .task(Task.checkmark()));
 
     public static final QuestLink ME_WILDCARD_PATTERN_BUFFER_COPY_1_COPY_1 = CHAPTER.copy(AeChapter.ME_WILDCARD_PATTERN_BUFFER_COPY_1, 25.5, 0.5);
-
-    public static final Quest DATA_CENTER_AGGREGATION_TERMINAL = CHAPTER.quest("data_center_aggregation_terminal", q -> q
-            .at(14, 3.5)
-            .desc(d -> d
-                    .line("我想你应该还不急着部署一大堆数据中心同时推科技")
-                    .line()
-                    .line("。。。万一你想呢"))
-            .task(Task.item(GTOItems.DATA_CENTER_AGGREGATION_TERMINAL))
-            .dependsOn(DATA_CENTER));
 
     public static final Quest NEUTRON_IRRADIATION_HATCH_COPY_1 = CHAPTER.quest("neutron_irradiation_hatch_copy_1", q -> q
             .at(9.5, -8)

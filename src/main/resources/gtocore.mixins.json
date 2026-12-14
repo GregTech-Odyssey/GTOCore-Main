@@ -76,6 +76,7 @@
     "xaero.MapProcessorMixin",
     "xaero.WorldDataHandlerMixin",
     "xaero.minimap.GuiUtilsMixin",
+    "xaero.minimap.MinimapConfigClientUtilsMixin",
     "xaero.minimap.MinimapProcessorMixin",
     "xaero.minimap.MinimapRendererMixin"
   ],

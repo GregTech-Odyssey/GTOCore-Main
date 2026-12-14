@@ -512,9 +512,9 @@ jobs:
       - name: Verify Seal runtime
         run: |
           set -euo pipefail
-          test -s libs/gto-seal-runtime-1.0.jar
+          test -s libs/gto-seal-runtime-2.0.0.jar
           # Seal 必须含 ITransformationService SPI，且不得打进 gtocore
-          jar tf libs/gto-seal-runtime-1.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
+          jar tf libs/gto-seal-runtime-2.0.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
           echo "OK: seal runtime has ITransformationService SPI"
           test -f GTOLib/protect/proguard-release-rules.pro
           test -s GTOLib/protect/gto-seal-packager.jar
@@ -554,8 +554,8 @@ jobs:
           TMP=$(mktemp -d)
           unzip -p "$GTO" gtolib.refmap.json > "$TMP/gtolib.refmap.json"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); n=len(d.get("mappings") or {}); assert n>=10, n; print("OK: gtolib.refmap mappings=", n)' "$TMP/gtolib.refmap.json"
-          test -s build/libs/gto-seal-runtime-1.0.jar
-          jar tf build/libs/gto-seal-runtime-1.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
+          test -s build/libs/gto-seal-runtime-2.0.0.jar
+          jar tf build/libs/gto-seal-runtime-2.0.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
           echo "OK: gto-seal-runtime SPI present"
           # ResourceLocationMixn 必须已 reobf 成 SRG（与 maven gtolib-forge 一致）
           python3 -c "import zipfile,sys; d=zipfile.ZipFile(sys.argv[1]).read('com/gtolib/mixin/mc/ResourceLocationMixn.class').decode('latin-1'); assert 'f_135804_' in d and 'm_245413_' in d and 'assertValidNamespace' not in d; print('OK: ResourceLocationMixn SRG names present')" "$GTO"
@@ -649,7 +649,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gto-seal-runtime
-          path: build/libs/gto-seal-runtime-1.0.jar
+          path: build/libs/gto-seal-runtime-2.0.0.jar
           if-no-files-found: error
           retention-days: 7
 

@@ -201,8 +201,8 @@ public final class BaseNodes {
             .prerequisites(DataBase)
             .build();
 
-    public static final TechNode ScanStation = MainTree.builder("scan_station", "扫描站", "Scan Station")
-            .description("将晶片中的数据进行扫描与分析，获取其中的科研数据，并积累到团队知识库中", "Scan and analyze the data in the chip, obtain the research data, and accumulate it into the team knowledge base")
+    public static final TechNode ScanStation = MainTree.builder("scan_station", "样本解析站", "Sample Analysis Station")
+            .description("将样本晶片中的数据解析并入库，转化为团队共享的研究点数", "Analyze data stored in sample crystals and convert it into team-shared research points")
             .icon(GTOItems.DATA_CRYSTAL_MK1)
             .prerequisites("data_base")
             .requirements(
@@ -212,8 +212,8 @@ public final class BaseNodes {
                             .build())
             .build();
 
-    public static final TechNode DataCenter = MainTree.builder("data_in_research", "科研数据中心", "Data Center in Research")
-            .description("科研数据中心是一个用于存储和处理科研数据的高性能计算平台，相比于数据库，它可以将其中标准化的生产数据与积累的科研数据进行整合，推进基地技术迭代", "The research data center is a high-performance computing platform for storing and processing research data. Compared to databases, it can integrate standardized production data with accumulated research data, promoting base technology iteration")
+    public static final TechNode DataCenter = MainTree.builder("data_in_research", "科研数据中心", "Research Data Center")
+            .description("科研数据中心用于存储配方数据并接收算力推进科技研究，放置后自动绑定至当前队伍并在科技树右侧研究队列中提供槽位", "The Research Data Center stores recipe data and consumes computation to advance tech nodes; placing one binds it to your team and adds a slot to the tech tree research queue")
             .requirements(
                     new ResearchRequirements.Builder().setCWUNeeded(20)
                             .addMaterialNeeded(DATA_STORAGE, 14)
@@ -221,16 +221,6 @@ public final class BaseNodes {
                             .setEureka(GTResearchMachines.DATA_BANK, 1.0f).build())
             .icon(GTResearchMachines.DATA_BANK)
             .prerequisites(DataBase)
-            .build();
-
-    public static final TechNode DataCenterAggregationTerminal = MainTree.builder("data_center_aggregation_terminal", "便捷式多数据中心聚合终端", "Portable Data Center Aggregation Terminal")
-            .description("将多台数据中心的科研控制台聚合进一台手持终端，统一查看各台的研究状态，并远程分配与取消研究", "Aggregates the research consoles of several Data Centers into one handheld terminal to monitor their research and assign or cancel it remotely")
-            .requirements(
-                    new ResearchRequirements.Builder().setCWUNeeded(32 * 20 * 60L)
-                            .addMaterialNeeded(COMPUTATION, 60)
-                            .setEureka(ExResearchMachines.DATA_CENTER, 1.0f).build())
-            .icon(GTOItems.DATA_CENTER_AGGREGATION_TERMINAL)
-            .prerequisites(DataCenter)
             .build();
 
     public static final TechNode CrystalTechMainframe = MainTree.builder("crystal_tech_mainframe", "晶体技术主机", "Crystal Technology Mainframe")
@@ -301,7 +291,7 @@ public final class BaseNodes {
                     new ResearchRequirements.Builder()
                             .setCWUNeeded(64 * 20 * 960L)
                             .addMaterialNeeded(MATERIAL, 768)
-                            .setEureka(GTMachines.WORLD_ACCELERATOR[ZPM], eurekaRate1)
+                            .setEureka(GTItems.FIELD_GENERATOR_ZPM, eurekaRate1)
                             .build())
             .tier(2)
             .prerequisites(NuclearPhysics)
@@ -404,8 +394,8 @@ public final class BaseNodes {
             .tier(3)
             .build();
 
-    public static final TechNode DataCenterOverclocking = addRewardDescription(MainTree.builder("data_center_overclocking", "数据中心超频", "Data Center Overclocking")
-            .description("用更高的算力来推动数据中心的研究进度，实现更快的数据处理和科研成果的产出", "Use higher computing power to accelerate the research progress of the data center, achieving faster data processing and output of scientific research results")
+    public static final TechNode DataCenterOverclocking = addRewardDescription(MainTree.builder("data_center_overclocking", "科研数据中心超频", "Research Data Center Overclocking")
+            .description("用更高的算力推动科研数据中心的研究进度，实现更快的科研推进效率", "Use higher computing power to accelerate research progress in the Research Data Center")
             .icon(ExResearchMachines.DATA_CENTER.asStack())
             .prerequisites(BiowareSupercomputing)
             .requirements(
@@ -415,7 +405,7 @@ public final class BaseNodes {
                             .setEureka(GTOItems.HIGHLY_CONCURRENT_INTENSIVE_OPTICAL_COMPUTING_CHANNEL, eurekaRate1)
                             .build())
             .tier(3)
-            .build(), "数据中心每使用3倍于最大算力的算力处理节点时，速度提升至2倍", "When the data center uses 3 times the maximum computing power of the computing node, the speed is increased to 2 times");
+            .build(), "科研数据中心每使用3倍于最大算力的算力处理节点时，速度提升至2倍", "When the Research Data Center uses 3 times its maximum CWU cap on a node, research speed doubles");
 
     public static final TechNode BedrockMining = MainTree.builder("bedrock_production", "基岩开采与加工", "Bedrock Mining and Processing")
             .description("你就不好奇MC里最坚不可摧的方块里面的物质组成吗？", "Aren't you curious about the material composition of the most indestructible block in Minecraft?")

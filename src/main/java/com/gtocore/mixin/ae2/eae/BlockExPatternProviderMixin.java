@@ -21,7 +21,7 @@ public abstract class BlockExPatternProviderMixin extends BlockBaseGui<TileExPat
      * @author .
      * @reason .
      */
-    @Overwrite(remap = false)
+    @Overwrite
     public void neighborChanged(@NotNull BlockState state, @NotNull Level level, @NotNull BlockPos pos, @NotNull Block blockIn, @NotNull BlockPos fromPos, boolean isMoving) {
         TileExPatternProvider be = this.getBlockEntity(level, pos);
         if (be != null) {

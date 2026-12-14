@@ -328,11 +328,13 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
     void addProxy(MEPatternBufferProxyPartMachineV2 proxy) {
         proxies.add(proxy.getPos());
         proxyMachines.add(proxy);
+        onChanged();
     }
 
     void removeProxy(MEPatternBufferProxyPartMachineV2 proxy) {
         proxies.remove(proxy.getPos());
         proxyMachines.remove(proxy);
+        onChanged();
     }
 
     /// 镜像所在区块卸载：保留绑定位置，只是暂时拿不到它那台机器
@@ -853,6 +855,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             if (!lock) virtualInputAvailability.clear();
             this.lock = lock;
             lockableInventory.setLock(lock);
+            markAsChanged();
         }
 
         public boolean isMissingVirtualItemSlot(int slot) {
@@ -870,6 +873,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             } else {
                 this.recipe = null;
             }
+            markAsChanged();
         }
 
         public boolean isEmpty() {
