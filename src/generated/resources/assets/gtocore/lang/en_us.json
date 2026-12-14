@@ -6718,6 +6718,7 @@
   "gtocore.machine.me.capacity_default": "Default capacity: 1,000 items or 1,000 buckets per type",
   "gtocore.machine.me.capacity_expert": "Base capacity is zero. Install a storage component before use.",
   "gtocore.machine.me.capacity_heading": "Buffer Capacity",
+  "gtocore.machine.me.capacity_normal_upgrade": "With a component installed, capacity is base capacity + %s × component capacity. An infinite component removes the limit.",
   "gtocore.machine.me.capacity_pattern": "Each pattern slot has its own capacity",
   "gtocore.machine.me.capacity_upgrade": "Storage components add capacity: +1,024 with 1k or +4,096 with 4k. An infinite component removes the limit",
   "gtocore.machine.me_big_storage_access_hatch.tooltip.0": "Use BigInteger Storage",
