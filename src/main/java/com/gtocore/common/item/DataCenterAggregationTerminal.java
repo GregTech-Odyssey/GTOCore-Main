@@ -1,5 +1,6 @@
 package com.gtocore.common.item;
 
+import com.gtocore.api.research.techtree.ui.TechTreeBrowser;
 import com.gtocore.common.machine.multiblock.electric.research.DataCenter;
 import com.gtocore.common.machine.multiblock.electric.research.DataCenterAggregationUI;
 
@@ -176,11 +177,7 @@ public enum DataCenterAggregationTerminal implements IItemUIFactory, IAddInforma
     public InteractionResultHolder<ItemStack> use(Item item, Level level, Player player, InteractionHand usedHand) {
         var stack = player.getItemInHand(usedHand);
         if (player instanceof ServerPlayer serverPlayer) {
-            if (getBindings(stack).isEmpty()) {
-                serverPlayer.displayClientMessage(Component.translatable(MESSAGE_UNBOUND, stack.getHoverName()).withStyle(ChatFormatting.YELLOW), true);
-            } else {
-                HeldItemUIFactory.INSTANCE.openUI(serverPlayer, usedHand);
-            }
+            TechTreeBrowser.open(serverPlayer, -1);
         }
         return InteractionResultHolder.success(stack);
     }

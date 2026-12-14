@@ -62,9 +62,9 @@ public abstract class ExportOnlyAESlot extends AbstractDataSerializable implemen
         }
         long target = Math.min(this.config.amount(), getCapacity());
         if (this.stock == null) {
-            return copy(this.config, target);
+            return target > 0 ? copy(this.config, target) : null;
         }
-        if (this.stock.amount() <= target) {
+        if (this.stock.amount() < target) {
             return copy(this.config, target - this.stock.amount());
         }
         return null;
@@ -91,6 +91,7 @@ public abstract class ExportOnlyAESlot extends AbstractDataSerializable implemen
     }
 
     final void onContentsChanged() {
+        markAsChanged();
         if (handler != null) handler.onContentsChanged();
     }
 
@@ -135,6 +136,7 @@ public abstract class ExportOnlyAESlot extends AbstractDataSerializable implemen
     @Override
     public void setConfig(@Nullable final GenericStack config) {
         this.config = config;
+        markAsChanged();
     }
 
     @Override

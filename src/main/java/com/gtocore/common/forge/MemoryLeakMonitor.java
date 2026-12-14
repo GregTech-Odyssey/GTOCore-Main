@@ -23,16 +23,18 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 import com.sun.management.GarbageCollectionNotificationInfo;
+import com.sun.management.GarbageCollectorMXBean;
 import com.sun.management.HotSpotDiagnosticMXBean;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 
-import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryType;
 import java.lang.management.MemoryUsage;
+import java.lang.management.RuntimeMXBean;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
@@ -54,8 +56,8 @@ import javax.management.openmbean.CompositeData;
 
 /**
  * 内存泄漏监控与开发者诊断工具（替代 AllTheLeaks 的 MemoryMonitor）。
- * 仅通过 ReferenceQueue 排空判定对象是否被回收，绝不调用 WeakReference#get()，
- * 避免 ZGC 读屏障导致被追踪对象被意外保活，也不产生死弱引用堆积。
+ * 用 ReferenceQueue 清理记录，用 refersTo(null) 检查已清除但尚未入队的引用。
+ * 不读取引用对象，避免 ZGC 读屏障导致被追踪对象被意外保活。
  */
 public final class MemoryLeakMonitor {
 
@@ -72,6 +74,7 @@ public final class MemoryLeakMonitor {
         final String label;
         final long trackedAtMs;
         final long gcCountAtTrack;
+        boolean reported;
 
         TrackedRef(Object referent, ReferenceQueue<Object> queue, Category category, String label, long nowMs, long gcCount) {
             super(referent, queue);
@@ -96,11 +99,18 @@ public final class MemoryLeakMonitor {
         }
     }
 
-    public record Snapshot(long minPostGcMb, long postGcUsedMb, long maxMb, int percent, int pendingCount,
+    private record HeapSample(long minUsed, long used, long highSinceMs, long sampledAtMs) {
+
+        long sustainedHighSinceMs() {
+            return highSinceMs >= 0 && sampledAtMs - highSinceMs >= HIGH_MEMORY_GRACE_MS ? highSinceMs : -1;
+        }
+    }
+
+    public record Snapshot(long minPostGcMb, long postGcUsedMb, long maxMb, int percent, long sustainedHighSinceMs, int pendingCount,
                            int leakedServers, int leakedLevels, int leakedPlayers, int leakedChunks,
                            List<LeakedGroup> groups) {
 
-        public boolean hasConfirmedLeak() {
+        public boolean hasSuspectedLeak() {
             return leakedServers > 0 || leakedLevels > 0 || leakedPlayers > 0 || leakedChunks >= CHUNK_LEAK_THRESHOLD;
         }
 
@@ -114,13 +124,15 @@ public final class MemoryLeakMonitor {
     private static final long MIN_GC_CYCLES = 2L;
     private static final int CHUNK_LEAK_THRESHOLD = 64;
     private static final int HIGH_MEMORY_PERCENT = 85;
+    private static final long HIGH_MEMORY_GRACE_MS = 60_000L;
     private static final long WARN_COOLDOWN_MS = 300_000L; // 5 分钟冷却，避免刷屏
     private static final int CHAT_GROUP_LIMIT = 6;
     private static final DateTimeFormatter DUMP_TIME_FMT = DateTimeFormatter.ofPattern("yyyyMMdd_HHmmss");
 
     private static final ReferenceQueue<Object> QUEUE = new ReferenceQueue<>();
     private static final ReferenceOpenHashSet<TrackedRef> TRACKED = new ReferenceOpenHashSet<>();
-    private static final List<GarbageCollectorMXBean> GC_CYCLE_BEANS = selectCycleGcBeans();
+    private static final RuntimeMXBean JVM = ManagementFactory.getRuntimeMXBean();
+    private static final GarbageCollectorMXBean MAJOR_GC_BEAN = findMajorGcBean();
     private static final Set<String> HEAP_POOL_NAMES = collectHeapPoolNames();
     private static final String GC_NAMES = buildGcNames();
     private static final long MAX_MEMORY_BYTES = Runtime.getRuntime().maxMemory();
@@ -132,11 +144,11 @@ public final class MemoryLeakMonitor {
     private static final AtomicBoolean DUMPING = new AtomicBoolean();
     private static final AtomicBoolean GC_RUNNING = new AtomicBoolean();
 
-    private static volatile long minPostGcUsedBytes;
-    private static volatile long lastPostGcUsedBytes;
+    private static volatile HeapSample heapSample = new HeapSample(0, 0, -1, 0);
     private static int serverTickCounter;
     private static int clientTickCounter;
-    private static long lastWarnAtMs;
+    private static long lastWarnAtMs = -WARN_COOLDOWN_MS;
+    private static long warnedHighMemorySinceMs = -1;
 
     private MemoryLeakMonitor() {}
 
@@ -153,8 +165,8 @@ public final class MemoryLeakMonitor {
 
     public static void track(Category category, Object target, String label) {
         if (target == null) return;
-        long now = System.currentTimeMillis();
-        long gc = totalGcCount();
+        long now = JVM.getUptime();
+        long gc = majorGcCount();
         synchronized (TRACKED) {
             drainQueueLocked();
             TRACKED.add(new TrackedRef(target, QUEUE, category, label, now, gc));
@@ -176,21 +188,27 @@ public final class MemoryLeakMonitor {
     }
 
     public static Snapshot snapshot() {
-        long now = System.currentTimeMillis();
-        long gc = totalGcCount();
+        return snapshot(false, MIN_GC_CYCLES);
+    }
+
+    private static Snapshot snapshot(boolean forWarning, long minGcCycles) {
+        long now = JVM.getUptime();
+        long gc = majorGcCount();
         int servers = 0;
         int levels = 0;
         int players = 0;
         int chunks = 0;
         int pending;
         Object2ObjectOpenHashMap<String, LeakedGroup> map = new Object2ObjectOpenHashMap<>();
+        ObjectArrayList<TrackedRef> unreported = forWarning ? new ObjectArrayList<>() : null;
         synchronized (TRACKED) {
             drainQueueLocked();
             pending = TRACKED.size();
             for (TrackedRef ref : TRACKED) {
+                if (forWarning && ref.reported) continue;
                 long ageMs = now - ref.trackedAtMs;
                 long survivedGc = gc - ref.gcCountAtTrack;
-                if (ageMs < GRACE_PERIOD_MS || survivedGc < MIN_GC_CYCLES) continue;
+                if (ageMs < GRACE_PERIOD_MS || survivedGc < minGcCycles || ref.refersTo(null)) continue;
                 switch (ref.category) {
                     case SERVER -> servers++;
                     case LEVEL -> levels++;
@@ -206,16 +224,24 @@ public final class MemoryLeakMonitor {
                 long ageSec = ageMs / 1000L;
                 if (ageSec > group.maxAgeSec) group.maxAgeSec = ageSec;
                 if (survivedGc > group.maxSurvivedGc) group.maxSurvivedGc = survivedGc;
+                if (unreported != null) unreported.add(ref);
+            }
+            if (unreported != null && (servers > 0 || levels > 0 || players > 0 || chunks >= CHUNK_LEAK_THRESHOLD)) {
+                for (TrackedRef ref : unreported) {
+                    if (ref.category != Category.CHUNK || chunks >= CHUNK_LEAK_THRESHOLD) ref.reported = true;
+                }
             }
         }
         List<LeakedGroup> groups = new ArrayList<>(map.values());
+        if (forWarning && chunks < CHUNK_LEAK_THRESHOLD) groups.removeIf(g -> g.category == Category.CHUNK);
         groups.sort(Comparator.comparingInt((LeakedGroup g) -> g.category.ordinal())
                 .thenComparingInt((LeakedGroup g) -> -g.count));
-        long minMb = minPostGcUsedBytes >> 20;
-        long postGcMb = lastPostGcUsedBytes >> 20;
+        HeapSample sample = heapSample;
+        long minMb = sample.minUsed() >> 20;
+        long postGcMb = sample.used() >> 20;
         long maxMb = MAX_MEMORY_BYTES >> 20;
-        int percent = maxMb > 0 ? (int) ((postGcMb * 100L) / maxMb) : 0;
-        return new Snapshot(minMb, postGcMb, maxMb, percent, pending, servers, levels, players, chunks, groups);
+        return new Snapshot(minMb, postGcMb, maxMb, heapPercent(sample.used()), sample.sustainedHighSinceMs(),
+                pending, servers, levels, players, chunks, groups);
     }
 
     public static List<Component> buildReport(Snapshot snap, String cmdPrefix, boolean allowGc, boolean allowDump) {
@@ -223,12 +249,12 @@ public final class MemoryLeakMonitor {
         if (snap.postGcUsedMb() > 0) {
             long delta = snap.postGcUsedMb() - snap.minPostGcMb();
             String deltaStr = delta >= 0 ? "+" + delta : String.valueOf(delta);
-            lines.add(Component.literal("[GTOCore] GC 后内存：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" +
+            lines.add(Component.literal("[GTOCore] 老年代 GC 后内存：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" +
                     snap.percent() + "%，基线 " + snap.minPostGcMb() + " MB，变化 " + deltaStr + " MB）")
                     .withStyle(snap.isHighMemory() ? ChatFormatting.RED : ChatFormatting.GREEN));
         } else {
             long curMb = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
-            lines.add(Component.literal("[GTOCore] 当前内存：" + curMb + " / " + snap.maxMb() + " MB（等待首次 GC 通知）")
+            lines.add(Component.literal("[GTOCore] 当前内存：" + curMb + " / " + snap.maxMb() + " MB（等待老年代 GC 采样）")
                     .withStyle(ChatFormatting.YELLOW));
         }
         lines.add(Component.literal("[GTOCore] GC：" + GC_NAMES + " | 待回收追踪：" + snap.pendingCount() +
@@ -236,12 +262,12 @@ public final class MemoryLeakMonitor {
                 " / 登出 " + PLAYER_LOGOUTS.get() + " / 停服 " + SERVER_STOPS.get())
                 .withStyle(ChatFormatting.GRAY));
 
-        if (snap.hasConfirmedLeak()) {
-            lines.add(Component.literal("[GTOCore] 检测到疑似内存泄漏（存活 >=60s 且经历 >=2 次 GC）：").withStyle(ChatFormatting.RED));
+        if (snap.hasSuspectedLeak()) {
+            lines.add(Component.literal("[GTOCore] 疑似内存泄漏。以下对象在老年代 GC 后仍然存活。").withStyle(ChatFormatting.YELLOW));
             int shown = Math.min(CHAT_GROUP_LIMIT, snap.groups().size());
             for (int i = 0; i < shown; i++) {
                 LeakedGroup g = snap.groups().get(i);
-                lines.add(Component.literal("  - " + g.label + " ×" + g.count + "（最长 " + formatDuration(g.maxAgeSec) + "，经历 " + g.maxSurvivedGc + " 次 GC）")
+                lines.add(Component.literal("  - " + g.label + " ×" + g.count + "（最长 " + formatDuration(g.maxAgeSec) + "，经历 " + g.maxSurvivedGc + " 次老年代 GC）")
                         .withStyle(ChatFormatting.GOLD));
             }
             if (snap.groups().size() > shown) {
@@ -249,7 +275,7 @@ public final class MemoryLeakMonitor {
                         .withStyle(ChatFormatting.GRAY));
             }
         } else {
-            lines.add(Component.literal("[GTOCore] 未检测到确认的滞留对象。").withStyle(ChatFormatting.GREEN));
+            lines.add(Component.literal("[GTOCore] 暂无疑似滞留对象。").withStyle(ChatFormatting.GREEN));
         }
         lines.add(buildActionBar(cmdPrefix, allowGc, allowDump));
         return lines;
@@ -267,12 +293,12 @@ public final class MemoryLeakMonitor {
                 .append(", playerLogout=").append(PLAYER_LOGOUTS.get())
                 .append(", serverStop=").append(SERVER_STOPS.get()).append(']');
         if (!snap.groups().isEmpty()) {
-            sb.append("\n  Confirmed retained objects (>=60s & >=2 GC):");
+            sb.append("\n  Suspected retained objects:");
             for (LeakedGroup g : snap.groups()) {
                 sb.append("\n  - ").append(g.label)
                         .append(" x").append(g.count)
                         .append(" (maxAge=").append(formatDuration(g.maxAgeSec))
-                        .append(", maxSurvivedGC=").append(g.maxSurvivedGc).append(')');
+                        .append(", maxSurvivedMajorGC=").append(g.maxSurvivedGc).append(')');
             }
         }
         GTOCore.LOGGER.warn(sb.toString());
@@ -292,11 +318,16 @@ public final class MemoryLeakMonitor {
         source.sendSystemMessage(Component.literal("[GTOCore] 正在后台触发 GC 并复检滞留对象...").withStyle(ChatFormatting.YELLOW));
         Thread t = new Thread(() -> {
             try {
+                long gcCountBefore = majorGcCount();
                 System.gc();
-                Snapshot snap = snapshot();
+                boolean rechecked = majorGcCount() > gcCountBefore;
+                Snapshot snap = snapshot(false, rechecked ? 1 : MIN_GC_CYCLES);
                 logDetailedReport("manual " + cmdPrefix + " leak gc", snap);
                 List<Component> lines = buildReport(snap, cmdPrefix, true, allowDump);
                 mainThread.execute(() -> {
+                    if (!rechecked) {
+                        source.sendSystemMessage(Component.literal("[GTOCore] 本次复检未观测到老年代 GC。").withStyle(ChatFormatting.YELLOW));
+                    }
                     for (Component line : lines) {
                         source.sendSystemMessage(line);
                     }
@@ -374,22 +405,23 @@ public final class MemoryLeakMonitor {
     }
 
     private static void checkAndWarn(Consumer<Component> sender, String cmdPrefix, boolean allowGc, boolean allowDump) {
-        long now = System.currentTimeMillis();
+        long now = JVM.getUptime();
         if (now - lastWarnAtMs < WARN_COOLDOWN_MS) return;
-        Snapshot snap = snapshot();
-        boolean highMem = snap.isHighMemory();
-        boolean leaked = snap.hasConfirmedLeak();
+        Snapshot snap = snapshot(true, MIN_GC_CYCLES);
+        boolean highMem = snap.sustainedHighSinceMs() >= 0 && snap.sustainedHighSinceMs() != warnedHighMemorySinceMs;
+        boolean leaked = snap.hasSuspectedLeak();
         if (!highMem && !leaked) return;
         lastWarnAtMs = now;
 
-        logDetailedReport(leaked ? "confirmed leak" : "high post-GC memory", snap);
+        logDetailedReport(leaked ? "suspected retention" : "sustained high post-GC memory", snap);
 
         if (leaked) {
-            sender.accept(Component.literal("[GTOCore] 检测到疑似内存泄漏：" + formatCompactSummary(snap) + "。请将 latest.log 中的 [LeakMonitor] 摘要，或导出堆转储后私信提交至开发人员。")
-                    .withStyle(ChatFormatting.RED));
-        } else {
-            sender.accept(Component.literal("[GTOCore] 检测到内存占用过高：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" + snap.percent() + "%），请将 latest.log 中的 [LeakMonitor] 摘要，或导出堆转储后私信提交至开发人员。")
-                    .withStyle(ChatFormatting.RED));
+            sender.accept(Component.literal("[GTOCore] 疑似内存泄漏：" + formatCompactSummary(snap)).withStyle(ChatFormatting.YELLOW));
+        }
+        if (highMem) {
+            warnedHighMemorySinceMs = snap.sustainedHighSinceMs();
+            sender.accept(Component.literal("[GTOCore] GC 后内存占用持续偏高：" + snap.postGcUsedMb() + " / " + snap.maxMb() + " MB（" + snap.percent() + "%）")
+                    .withStyle(ChatFormatting.YELLOW));
         }
         sender.accept(buildActionBar(cmdPrefix, allowGc, allowDump));
     }
@@ -438,15 +470,16 @@ public final class MemoryLeakMonitor {
         return rem == 0 ? min + "m" : min + "m" + rem + "s";
     }
 
-    private static List<GarbageCollectorMXBean> selectCycleGcBeans() {
-        List<GarbageCollectorMXBean> all = ManagementFactory.getGarbageCollectorMXBeans();
-        List<GarbageCollectorMXBean> cycles = new ArrayList<>(all.size());
-        for (GarbageCollectorMXBean bean : all) {
-            if (!bean.getName().endsWith("Pauses")) {
-                cycles.add(bean);
+    private static GarbageCollectorMXBean findMajorGcBean() {
+        for (var bean : ManagementFactory.getGarbageCollectorMXBeans()) {
+            // G1 Concurrent GC 统计的是并发周期中的停顿，同一个周期可能产生多条通知。
+            switch (bean.getName()) {
+                case "G1 Old Generation", "ZGC Cycles", "ZGC Major Cycles", "Shenandoah Cycles", "PS MarkSweep", "MarkSweepCompact" -> {
+                    if (bean instanceof GarbageCollectorMXBean major) return major;
+                }
             }
         }
-        return cycles.isEmpty() ? all : cycles;
+        return null;
     }
 
     private static Set<String> collectHeapPoolNames() {
@@ -460,41 +493,44 @@ public final class MemoryLeakMonitor {
     }
 
     private static void registerGcNotifications() {
-        for (GarbageCollectorMXBean bean : GC_CYCLE_BEANS) {
-            if (bean instanceof NotificationEmitter emitter) {
-                emitter.addNotificationListener((notification, handback) -> {
-                    if (!GarbageCollectionNotificationInfo.GARBAGE_COLLECTION_NOTIFICATION.equals(notification.getType())) return;
-                    GarbageCollectionNotificationInfo info = GarbageCollectionNotificationInfo.from((CompositeData) notification.getUserData());
-                    Map<String, MemoryUsage> after = info.getGcInfo().getMemoryUsageAfterGc();
-                    long used = 0;
-                    for (Map.Entry<String, MemoryUsage> entry : after.entrySet()) {
-                        if (HEAP_POOL_NAMES.contains(entry.getKey())) {
-                            used += entry.getValue().getUsed();
-                        }
-                    }
-                    if (used > 0) {
-                        recordPostGcUsage(used);
-                    }
-                }, null, null);
+        if (!(MAJOR_GC_BEAN instanceof NotificationEmitter emitter)) return;
+        emitter.addNotificationListener((notification, handback) -> {
+            if (!GarbageCollectionNotificationInfo.GARBAGE_COLLECTION_NOTIFICATION.equals(notification.getType())) return;
+            GarbageCollectionNotificationInfo info = GarbageCollectionNotificationInfo.from((CompositeData) notification.getUserData());
+            Map<String, MemoryUsage> after = info.getGcInfo().getMemoryUsageAfterGc();
+            long used = 0;
+            for (Map.Entry<String, MemoryUsage> entry : after.entrySet()) {
+                if (HEAP_POOL_NAMES.contains(entry.getKey())) {
+                    used += entry.getValue().getUsed();
+                }
             }
-        }
+            recordPostGcUsage(used, info.getGcInfo().getEndTime());
+        }, null, null);
     }
 
-    private static synchronized void recordPostGcUsage(long used) {
-        lastPostGcUsedBytes = used;
-        if (minPostGcUsedBytes == 0 || used < minPostGcUsedBytes) {
-            minPostGcUsedBytes = used;
+    private static synchronized void recordPostGcUsage(long used, long sampledAtMs) {
+        HeapSample previous = heapSample;
+        long minUsed = previous.minUsed() == 0 ? used : Math.min(previous.minUsed(), used);
+        long highSinceMs = -1;
+        if (heapPercent(used) >= HIGH_MEMORY_PERCENT) {
+            highSinceMs = previous.highSinceMs() >= 0 ? previous.highSinceMs() : sampledAtMs;
         }
+        heapSample = new HeapSample(minUsed, used, highSinceMs, sampledAtMs);
+    }
+
+    private static int heapPercent(long bytes) {
+        return (int) (bytes * 100L / MAX_MEMORY_BYTES);
     }
 
     private static String buildGcNames() {
-        if (GC_CYCLE_BEANS.isEmpty()) return "unknown";
         StringBuilder sb = new StringBuilder();
-        for (int i = 0, n = GC_CYCLE_BEANS.size(); i < n; i++) {
-            if (i > 0) sb.append(" / ");
-            sb.append(GC_CYCLE_BEANS.get(i).getName());
+        for (var bean : ManagementFactory.getGarbageCollectorMXBeans()) {
+            String name = bean.getName();
+            if (name.endsWith("Pauses")) continue;
+            if (!sb.isEmpty()) sb.append(" / ");
+            sb.append(name);
         }
-        return sb.toString();
+        return sb.isEmpty() ? "unknown" : sb.toString();
     }
 
     private static String levelLabel(Object level) {
@@ -518,13 +554,8 @@ public final class MemoryLeakMonitor {
         return cls;
     }
 
-    private static long totalGcCount() {
-        long sum = 0;
-        for (int i = 0, n = GC_CYCLE_BEANS.size(); i < n; i++) {
-            long c = GC_CYCLE_BEANS.get(i).getCollectionCount();
-            if (c > 0) sum += c;
-        }
-        return sum;
+    private static long majorGcCount() {
+        return MAJOR_GC_BEAN == null ? 0 : Math.max(0, MAJOR_GC_BEAN.getCollectionCount());
     }
 
     private static void drainQueueLocked() {

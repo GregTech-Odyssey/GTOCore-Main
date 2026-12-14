@@ -115,6 +115,20 @@ public class ExportOnlyAEItemList extends NotifiableContentHandler implements IR
         for (int i = 0, logSize = plan.logSize(); i < logSize; i++) {
             if (plan.logMember(i) == member && !plan.logIsFluid(i) && plan.logConsumes(i)) taken[plan.logToken(i)] += plan.logAmount(i);
         }
+        // Search uses the ME cache. Check only the selected slots against live storage.
+        if (isStocking()) {
+            for (int s = 0; s < n; s++) {
+                long want = taken[s];
+                if (want <= 0) continue;
+                var slot = inventory[s];
+                long available = slot.extract(want, true, false);
+                if (available < want) {
+                    var stock = slot.stock;
+                    if (stock != null) slot.setStock(available == 0 ? null : ExportOnlyAESlot.copy(stock, available));
+                    return false;
+                }
+            }
+        }
         boolean changed = false;
         for (int s = 0; s < n; s++) {
             long want = taken[s];
@@ -126,6 +140,7 @@ public class ExportOnlyAEItemList extends NotifiableContentHandler implements IR
             taken[s] = got;
             if (got < want) {
                 restore(s);
+                if (isStocking()) onContentsChanged();
                 return false;
             }
             changed = true;
