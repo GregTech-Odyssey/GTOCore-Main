@@ -669,8 +669,10 @@ public final class GCYMMachines {
             .block(CASING_WATERTIGHT)
             .structure(definition -> {
                 TraceabilityPredicate casingPredicate = blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(40);
-                TraceabilityPredicate itemOutputPredicate = GTOPredicates.abilityBlocks(GTOPartAbility.ITEMS_OUTPUT_BUS, GTAEMachines.ITEM_EXPORT_BUS_ME.get()).setMaxLayerLimited(1);
-                TraceabilityPredicate fluidOutputPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X, GTAEMachines.FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
+                TraceabilityPredicate itemOutputPredicate = GTOPredicates.abilityBlocks(GTOPartAbility.ITEMS_OUTPUT_BUS,
+                        GTAEMachines.ITEM_EXPORT_BUS_ME.get(), GTAEMachines.LEGACY_ITEM_EXPORT_BUS_ME.get()).setMaxLayerLimited(1);
+                TraceabilityPredicate fluidOutputPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
+                        GTAEMachines.FLUID_EXPORT_HATCH_ME.get(), GTAEMachines.LEGACY_FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
                 var symbols = Symbols.create()
                         .where('S', controller(definition))
                         .wherePart('Y', casingPredicate.or(abilities(IMPORT_ITEMS))

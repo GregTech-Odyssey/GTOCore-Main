@@ -47,7 +47,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPatternPartMachineV2.InternalSlot> implements IWailaDisplayProvider {
 
     @AdditionalHolder
-    protected final MEStorageCapacity capacity = new MEStorageCapacity(this, this::isCapacityLimited);
+    protected final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
 
     protected boolean isCapacityLimited() {
         return GTORules.ME_CAPACITY_LIMIT.get();

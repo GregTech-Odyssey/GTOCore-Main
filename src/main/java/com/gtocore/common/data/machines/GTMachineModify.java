@@ -189,7 +189,8 @@ public final class GTMachineModify {
     }
 
     private static Structure distillationTower(MultiblockMachineDefinition definition) {
-        TraceabilityPredicate exportPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X, GTAEMachines.FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
+        TraceabilityPredicate exportPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
+                GTAEMachines.FLUID_EXPORT_HATCH_ME.get(), GTAEMachines.LEGACY_FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
         TraceabilityPredicate maint = autoAbilities(true, false, false).setMaxGlobalLimited(1);
         var symbols = Symbols.create()
                 .where('S', Predicates.controller(definition))

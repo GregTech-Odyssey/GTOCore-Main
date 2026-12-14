@@ -77,6 +77,8 @@ import static com.gtocore.api.machine.part.GTOPartAbility.EXTRA_ENERGY_HATCH;
 import static com.gtocore.common.data.GTORecipeTypes.CHEMICAL_VAPOR_DEPOSITION_RECIPES;
 import static com.gtocore.common.data.GTORecipeTypes.PHYSICAL_VAPOR_DEPOSITION_RECIPES;
 import static com.gtocore.common.data.machines.GTAEMachines.FLUID_IMPORT_HATCH_ME;
+import static com.gtocore.common.data.machines.GTAEMachines.LEGACY_FLUID_IMPORT_HATCH_ME;
+import static com.gtocore.common.data.machines.GTAEMachines.LEGACY_STOCKING_IMPORT_HATCH_ME;
 import static com.gtocore.common.data.machines.GTAEMachines.STOCKING_IMPORT_HATCH_ME;
 import static com.gtocore.utils.register.MachineRegisterUtils.multiblock;
 import static com.gtocore.utils.register.MachineRegisterUtils.registerTieredMultis;
@@ -201,7 +203,9 @@ public final class MultiBlockG {
                             .wherePart('G', blocks(GTBlocks.PLASTCRETE.get())
                                     .or(blocks(GTMachines.ITEM_IMPORT_BUS[ULV].get()).setMaxGlobalLimited(1))
                                     .or(abilities(IMPORT_FLUIDS_1X, IMPORT_FLUIDS_4X, IMPORT_FLUIDS_9X)
-                                            .or(blocks(FLUID_IMPORT_HATCH_ME.get(), STOCKING_IMPORT_HATCH_ME.get())).setMaxGlobalLimited(2))
+                                            .or(blocks(FLUID_IMPORT_HATCH_ME.get(), STOCKING_IMPORT_HATCH_ME.get(),
+                                                    LEGACY_FLUID_IMPORT_HATCH_ME.get(), LEGACY_STOCKING_IMPORT_HATCH_ME.get()))
+                                            .setMaxGlobalLimited(2))
                                     .or(abilities(EXPORT_ITEMS).setExactLimit(1)))
                             .where('H', controller(definition))
                             .where('W', fluids(Fluids.WATER)))
@@ -684,7 +688,7 @@ public final class MultiBlockG {
                             .where('A', GTOPredicates.frame(GTOMaterials.HastelloyN))
                             .where('B', blocks(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING.get()))
                             .where('C', blocks(GTOBlocks.ZIRCONIA_CERAMIC_HIGH_STRENGTH_BENDING_RESISTANCE_MECHANICAL_BLOCK.get()).setMinGlobalLimited(20)
-                                    .or(blocks(GTAEMachines.ME_CRAFT_PATTERN_PART_MACHINE.get()))
+                                    .or(blocks(GTAEMachines.ME_CRAFT_PATTERN_PART_MACHINE.get(), GTAEMachines.LEGACY_ME_CRAFT_PATTERN_PART_MACHINE.get()))
                                     .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2)))
                             .where('D', blocks(GTOBlocks.NAQUADAH_BOROSILICATE_GLASS.get()))
                             .where('E', blocks(GTOBlocks.MAGTECH_CASING.get()))
@@ -713,8 +717,10 @@ public final class MultiBlockG {
                     .symbols(Symbols.create()
                             .where('F', blocks(GTOBlocks.MULTI_FUNCTIONAL_CASING.get())
                                     .setMinGlobalLimited(10)
-                                    .or(blocks(GTAEMachines.MOLECULAR_ASSEMBLY_FACTORY_PATTERN_HATCH.get()).setMaxGlobalLimited(9))
-                                    .or(blocks(GTAEMachines.MOLECULAR_ASSEMBLY_FACTORY_PULL_PATTERN_HATCH.get()).setMaxGlobalLimited(9))
+                                    .or(blocks(GTAEMachines.MOLECULAR_ASSEMBLY_FACTORY_PATTERN_HATCH.get(),
+                                            GTAEMachines.LEGACY_MOLECULAR_ASSEMBLY_FACTORY_PATTERN_HATCH.get()).setMaxGlobalLimited(9))
+                                    .or(blocks(GTAEMachines.MOLECULAR_ASSEMBLY_FACTORY_PULL_PATTERN_HATCH.get(),
+                                            GTAEMachines.LEGACY_MOLECULAR_ASSEMBLY_FACTORY_PULL_PATTERN_HATCH.get()).setMaxGlobalLimited(9))
                                     .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1)))
                             .where('G', blocks(AEBlocks.QUARTZ_VIBRANT_GLASS.block()))
                             .where('M', GTOPredicates.integralFramework())

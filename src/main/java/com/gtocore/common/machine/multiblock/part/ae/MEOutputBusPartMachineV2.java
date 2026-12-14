@@ -34,7 +34,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MEOutputBusPartMachineV2 extends StatusTrackedMEPartMachine {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = new MEStorageCapacity(this, this::isCapacityLimited);
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
 
     protected boolean isCapacityLimited() {
         return GTORules.ME_CAPACITY_LIMIT.get();
