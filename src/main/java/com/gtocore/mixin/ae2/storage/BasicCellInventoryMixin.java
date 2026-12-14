@@ -287,7 +287,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Override
     public KeyCounter getAvailableStacks() {
         var data = gtolib$getCellStorage();
-        if (data == CellDataStorage.EMPTY) KeyCounter.empty();
+        if (data == CellDataStorage.EMPTY) return KeyCounter.empty();
         return data.cache.getAvailableStacksCache();
     }
 
@@ -311,6 +311,9 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     private long innerInsert(AEKey what, long amount, Actionable mode) {
         if (gtolib$getUUID() == null) {
+            if (mode == Actionable.SIMULATE) {
+                return Math.min(amount, Math.min(gtolib$totalAmount, maxItemsPerType));
+            }
             UUID uuid = UUID.randomUUID();
             i.getOrCreateTag().putUUID(CELL_UUID, uuid);
             gtolib$cache = CellDataStorage.get(uuid);
@@ -322,11 +325,13 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         if (amount < 1) return 0;
         if (mode == Actionable.MODULATE) {
             amount = map.insert(what, amount, maxItemsPerType);
-            if (amount > 0) data.addBytes(what, amount);
-            data.markDirty(what);
-            saveChanges();
+            if (amount > 0) {
+                data.addBytes(what, amount);
+                data.markDirty(what);
+                saveChanges();
+            }
         } else if (maxItemsPerType < gtolib$totalAmount) {
-            amount = Math.min(amount, maxItemsPerType - map.getAmount(what));
+            amount = Math.max(0L, Math.min(amount, maxItemsPerType - map.getAmount(what)));
         }
         return amount;
     }
