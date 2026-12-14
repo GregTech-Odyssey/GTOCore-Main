@@ -467,6 +467,12 @@ public final class GTOMaterials {
     public static Material TS1;
     // Oleflex Catalyst
     public static Material OleflexCatalyst;
+    // GTO独家秘方可乐乳酸
+    public static Material GTOExclusiveColaLacticAcid;
+    // 乳酸
+    public static Material LacticAcid;
+    // 金苹果香精
+    public static Material GoldenAppleFlavoring;
 
     // 小行星碎渣
     public static Material AsteroidFragment;

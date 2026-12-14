@@ -73,7 +73,7 @@ public class DataExportMachine extends WorkableTieredMachine implements ICustomR
     }
 
     @Override
-    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player, boolean batch) {
+    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player) {
         in = dataStack.copy();
         ResearchManager.writeResearchToNBT(dataStack.getOrCreateTag(), recipe.id.toString(), recipe.recipeType);
         out = dataStack;
