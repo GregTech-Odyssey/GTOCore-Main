@@ -3453,7 +3453,7 @@ final class ChemicaRreactor {
                 .save();
 
         CHEMICAL_RECIPES.builder("divinylbenzene")
-                .catalyst(GTOMaterials.ZnFeAlClCatalyst)
+                .inputItems(TagPrefix.dust, GTOMaterials.AluminiumChloride)
                 .inputFluids(GTMaterials.Ethylbenzene, 1000)
                 .inputFluids(GTMaterials.Ethylene, 1000)
                 .outputFluids(GTOMaterials.Divinylbenzene, 2000)

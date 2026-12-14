@@ -22,6 +22,7 @@ import com.gtolib.api.GTOValues;
 import com.gtolib.api.client.YLayeredModelBuilder;
 import com.gtolib.utils.RLUtils;
 
+import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.ActiveBlock;
 import com.gregtechceu.gtceu.api.item.ITagPrefixItem;
@@ -692,6 +693,9 @@ public final class GTOBlocks {
     public static final BlockEntry<ActiveBlock> ACCELERATOR_ELECTROMAGNETIC_COIL_CONSTRAINT_CASING_UV = createAcceleratorCoil("accelerator_electromagnetic_coil_constraint_casing_uv", "UV加速器磁约束线圈机械方块", GTOCore.id("block/casings/accelerator/accelerator_electromagnetic_coil_constraint_casing_uv"));
     public static final BlockEntry<ActiveBlock> ACCELERATOR_ELECTROMAGNETIC_COIL_CONSTRAINT_CASING_UHV = createAcceleratorCoil("accelerator_electromagnetic_coil_constraint_casing_uhv", "UHV加速器磁约束线圈机械方块", GTOCore.id("block/casings/accelerator/accelerator_electromagnetic_coil_constraint_casing_uhv"));
 
+    public static final BlockEntry<Block> RO_MEMBRANE_MODULE = createCasingBlock("ro_membrane_module", "反渗透膜组件", GTOCore.id("block/compressor_pipe_casing"));
+    public static final BlockEntry<Block> ION_EXCHANGE_MODULE = createCasingBlock("ion_exchange_module", "离子交换膜组件", GTOCore.id("block/casings/cleanroom/law_filter_casing"));
+    public static final BlockEntry<Block> DUAL_UV_MODULE = createCasingBlock("dual_uv_module", "双波段紫外灯组", GTCEu.id("block/lamps/purple"));
     public static final BlockEntry<Block> ANODE_ADSORPTION_RESIN = createCasingBlock("anode_adsorption_resin", "阳极吸附树脂", GTOCore.id("block/anode_adsorption_resin"));
     public static final BlockEntry<Block> CATHODE_ADSORPTION_RESIN = createCasingBlock("cathode_adsorption_resin", "阴极吸附树脂", GTOCore.id("block/cathode_adsorption_resin"));
 
