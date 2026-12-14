@@ -270,9 +270,47 @@ final class Assembler {
                 .duration(200)
                 .save();
 
+        ASSEMBLER_RECIPES.builder("ro_membrane_module")
+                .inputItems(GTOItems.RO_MEMBRANE, 4)
+                .inputItems(TagPrefix.frameGt, GTMaterials.StainlessSteel)
+                .inputItems(TagPrefix.plate, GTMaterials.Polytetrafluoroethylene, 4)
+                .outputItems(GTOBlocks.RO_MEMBRANE_MODULE.asItem(), 4)
+                .EUt(480)
+                .duration(200)
+                .save();
+
+        ASSEMBLER_RECIPES.builder("ion_exchange_module")
+                .inputItems(GTOItems.ION_EXCHANGE_MEMBRANE, 4)
+                .inputItems(TagPrefix.frameGt, GTMaterials.Titanium)
+                .inputItems(TagPrefix.plate, GTMaterials.Polytetrafluoroethylene, 2)
+                .outputItems(GTOBlocks.ION_EXCHANGE_MODULE.asItem(), 4)
+                .EUt(1920)
+                .duration(200)
+                .save();
+
+        ASSEMBLER_RECIPES.builder("dual_uv_light")
+                .inputItems(GTItems.VOLTAGE_COIL_IV, 2)
+                .inputItems(CustomTags.IV_CIRCUITS)
+                .inputItems(AEBlocks.QUARTZ_GLASS.block().asItem(), 2)
+                .inputItems(TagPrefix.plate, GTMaterials.TungstenCarbide, 2)
+                .inputFluids(GTMaterials.Mercury, 100)
+                .outputItems(GTOItems.DUAL_UV_LIGHT.asItem(), 4)
+                .EUt(7680)
+                .duration(200)
+                .save();
+
+        ASSEMBLER_RECIPES.builder("dual_uv_module")
+                .inputItems(GTOItems.DUAL_UV_LIGHT, 4)
+                .inputItems(TagPrefix.frameGt, GTMaterials.Titanium)
+                .inputItems(GTOBlocks.CHEMICAL_GRADE_GLASS.asItem(), 4)
+                .outputItems(GTOBlocks.DUAL_UV_MODULE.asItem(), 4)
+                .EUt(7680)
+                .duration(200)
+                .save();
+
         ASSEMBLER_RECIPES.recipeBuilder("clarifier_purification_unit")
                 .inputItems(GTOItems.ACTIVATED_CARBON_FILTER_MESH, 8)
-                .inputItems(GTBlocks.FILTER_CASING.asItem(), 2)
+                .inputItems(GTOBlocks.RO_MEMBRANE_MODULE.asItem(), 4)
                 .inputItems(GTItems.ELECTRIC_PUMP_HV, 4)
                 .inputItems(CustomTags.EV_CIRCUITS, 4)
                 .inputItems(TagPrefix.pipeLargeFluid, GTMaterials.Gold, 8)
@@ -586,8 +624,8 @@ final class Assembler {
                 .inputItems(GTItems.FLUID_REGULATOR_ZPM, 8)
                 .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.Trinium, 8)
                 .inputItems(CustomTags.ZPM_CIRCUITS, 8)
-                .inputItems(TagPrefix.rotor, GTMaterials.NaquadahAlloy, 4)
-                .inputItems(TagPrefix.rodLong, GTMaterials.RoseGold, 16)
+                .inputItems(GTOBlocks.CATHODE_ADSORPTION_RESIN.asItem(), 4)
+                .inputItems(GTOBlocks.ANODE_ADSORPTION_RESIN.asItem(), 4)
                 .inputItems(TagPrefix.plateDouble, GTMaterials.NaquadahAlloy, 16)
                 .inputFluids(GTOMaterials.Indalloy140, 576)
                 .outputItems(MultiBlockB.PH_NEUTRALIZATION_PURIFICATION_UNIT.asItem())
@@ -2318,7 +2356,7 @@ final class Assembler {
 
         ASSEMBLER_RECIPES.recipeBuilder("ozonation_purification_unit")
                 .inputItems(TagPrefix.frameGt, GTMaterials.TungstenSteel)
-                .inputItems(GTOBlocks.OZONE_CASING.asItem(), 4)
+                .inputItems(GTOBlocks.ION_EXCHANGE_MODULE.asItem(), 4)
                 .inputItems(GTItems.ELECTRIC_MOTOR_IV, 8)
                 .inputItems(TagPrefix.cableGtQuadruple, GTMaterials.Graphene, 4)
                 .inputItems(CustomTags.IV_CIRCUITS, 4)
@@ -2345,7 +2383,7 @@ final class Assembler {
 
         ASSEMBLER_RECIPES.recipeBuilder("flocculation_purification_unit")
                 .inputItems(TagPrefix.frameGt, GTMaterials.Ultimet)
-                .inputItems(GTOBlocks.HIGH_PRESSURE_RESISTANT_CASING.asItem(), 4)
+                .inputItems(GTOBlocks.DUAL_UV_MODULE.asItem(), 4)
                 .inputItems(GTItems.ELECTRIC_PUMP_LuV, 8)
                 .inputItems(TagPrefix.ring, GTMaterials.HastelloyC276, 32)
                 .inputItems(CustomTags.LuV_CIRCUITS, 8)

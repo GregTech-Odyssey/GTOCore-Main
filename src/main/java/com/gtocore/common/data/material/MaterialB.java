@@ -5925,5 +5925,37 @@ public final class MaterialB {
                 .iconSet(DULL)
                 .flags(GENERATE_CATALYST)
                 .buildAndRegister().setFormula("Pt-Sn/Al2O3");
+
+        ReverseOsmosisWater = material("ro_water", "RO 水")
+                .fluid()
+                .components(Hydrogen, 2, Oxygen, 1)
+                .color(0x0058cd)
+                .iconSet(FLUID)
+                .flags(DISABLE_DECOMPOSITION)
+                .buildAndRegister();
+
+        ElectrodeionizationWater = material("edi_water", "EDI 水")
+                .fluid()
+                .components(Hydrogen, 2, Oxygen, 1)
+                .color(0x0058cd)
+                .iconSet(FLUID)
+                .flags(DISABLE_DECOMPOSITION)
+                .buildAndRegister();
+
+        UltravioletWater = material("uv_water", "UV 水")
+                .fluid()
+                .components(Hydrogen, 2, Oxygen, 1)
+                .color(0x0058cd)
+                .iconSet(FLUID)
+                .flags(DISABLE_DECOMPOSITION)
+                .buildAndRegister();
+
+        MixedBedPolishingWater = material("mbp_water", "混床抛光水")
+                .fluid()
+                .components(Hydrogen, 2, Oxygen, 1)
+                .color(0x0058cd)
+                .iconSet(FLUID)
+                .flags(DISABLE_DECOMPOSITION)
+                .buildAndRegister();
     }
 }

@@ -728,5 +728,56 @@ public final class MaterialC {
                 .color(0xefcf9c)
                 .iconSet(FLUID)
                 .buildAndRegister();
+
+        Polypropylene = material("polypropylene", "聚丙烯")
+                .fluid()
+                .polymer()
+                .components(Carbon, 3, Hydrogen, 6)
+                .flags(DISABLE_DECOMPOSITION, GENERATE_FOIL)
+                .color(0x9f9f5f)
+                .iconSet(DULL)
+                .buildAndRegister();
+
+        Divinylbenzene = material("divinylbenzene", "二乙烯基苯")
+                .fluid()
+                .color(0xff6730)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C10H10");
+
+        DivinylbenzeneFraction = material("divinylbenzene_fraction", "富二乙烯苯馏分")
+                .fluid()
+                .color(0xff6730)
+                .iconSet(DULL)
+                .buildAndRegister();
+
+        SodiumPolystyreneSulfonate = material("sodium_polystyrene_sulfonate", "聚苯乙烯磺酸钠")
+                .fluid()
+                .iconSet(DULL)
+                .color(0xF59E0B)
+                .buildAndRegister().setFormula("(C8H7NaO3S)n");
+
+        TetramethylammoniumChloride = material("tetramethylammonium_chloride", "四甲基氯化铵")
+                .fluid()
+                .iconSet(DULL)
+                .color(0x3BB2F6)
+                .buildAndRegister().setFormula("C4H12NCl");
+
+        CathodeResin = material("cathode_resin", "阴极功能树脂")
+                .fluid()
+                .iconSet(DULL)
+                .color(0x3BB2F6)
+                .buildAndRegister();
+
+        AnodeResin = material("anode_resin", "阳极功能树脂")
+                .fluid()
+                .iconSet(DULL)
+                .color(0xF59E0B)
+                .buildAndRegister();
+
+        PolymerBackbone = material("polymer_backbone", "高分子骨架")
+                .fluid()
+                .iconSet(DULL)
+                .color(0x808080)
+                .buildAndRegister();
     }
 }
