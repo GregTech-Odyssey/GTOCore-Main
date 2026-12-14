@@ -969,7 +969,7 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_EXTRACT, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.ARC);
 
-    public static final RecipeType CRYSTAL_SCAN_RECIPES = register("crystal_scan", "晶片扫描", ELECTRIC)
+    public static final RecipeType CRYSTAL_SCAN_RECIPES = register("crystal_scan", "样本解析", ELECTRIC)
             .setMaxIOSize(1, 0, 0, 0)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setEUIO(IO.IN)
@@ -1005,7 +1005,7 @@ public final class GTORecipeTypes {
             })
             .setSound(GTSoundEntries.MOTOR);
 
-    public static final RecipeType BEAM_GUIDED_COMPUTATION_TESTING_RECIPES = register("beam_guided_computation_testing", "射线束引导计算测试", ELECTRIC)
+    public static final RecipeType BEAM_GUIDED_COMPUTATION_TESTING_RECIPES = register("beam_guided_computation_testing", "光学共振测试", ELECTRIC)
             .setMaxIOSize(2, 1, 2, 0)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setEUIO(IO.IN)

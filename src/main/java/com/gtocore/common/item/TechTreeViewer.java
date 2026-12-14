@@ -40,12 +40,12 @@ public class TechTreeViewer implements IItemUIFactory {
 
     @Override
     public ModularUI createUI(HeldItemUIFactory.HeldItemHolder heldItemHolder, Player player) {
-        return new ModularUI(176, 166, heldItemHolder, player).widget(createWindow());
+        return new ModularUI(176, 166, heldItemHolder, player).widget(createWindow(player));
     }
 
     /** 研究窗口（两端都会调用）。 */
-    public MachineWindow createWindow() {
-        var options = new TechTreePage.Options().force();
+    public MachineWindow createWindow(Player player) {
+        var options = new TechTreePage.Options().force().teamQueue(player, null);
         boolean editors = editorTabsEnabled && (GTCEu.isDev() || GTOConfig.INSTANCE.devMode.enableCustomRecipes);
         var extraTabs = editors ? new IFancyUIProvider[] { TechNodeEditor.INSTANCE, DataScanningEditor.INSTANCE } : new IFancyUIProvider[0];
         return TechTreePage.window(options, extraTabs);

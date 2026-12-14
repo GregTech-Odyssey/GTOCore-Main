@@ -82,7 +82,8 @@ public class TechTreeView extends UIElement {
     public static final byte UNLOCKED = 2;
 
     private final TechTreeManager manager;
-    private static final float DEFAULT_SCALE = 0.8f;
+    private static final float DEFAULT_SCALE = 0.72f;
+    private static final int PICKER_FLAG = 1 << 29;
     private final CanvasView canvas;
     private final CardHost details;
     private final SyncValue<NodeStates> states;
@@ -91,10 +92,11 @@ public class TechTreeView extends UIElement {
     @Nullable
     private Supplier<? extends Collection<TechNode>> researchingAllSource;
     private int[] researchingCodes = NO_CODES;
-    /// 详情里显示"强制解锁"、末尾追加的区块（两端设置要一致）
     private boolean force;
     @Nullable
     private BiConsumer<UIElement, TechNode> extraDetails;
+    @Nullable
+    private TeamResearchQueueUI.Context queueContext;
     /// 服务端状态缓存：解锁数据修改计数与队伍都没变时直接复用
     private int cachedModCount = -1;
     @Nullable
@@ -129,7 +131,8 @@ public class TechTreeView extends UIElement {
         canvas.setDefaultScale(DEFAULT_SCALE);
         canvas.setInitialView(view -> view.showStart(UISizes.SLOT_SIZE, false));
         var locate = ZoomBar.dockButton(UITheme.CANVAS_LOCATE, LOCATE, () -> {
-            var selected = decodeNode(details.getArgument());
+            int arg = details.getArgument();
+            var selected = arg >= 0 ? decodeNode(arg & ~PICKER_FLAG) : null;
             if (selected != null) navigateTo(selected);
         });
         var help = InfoIcon.of(Level.NORMAL, HELP_CLICK, CanvasView.HELP_PAN, CanvasView.HELP_ZOOM);
@@ -143,9 +146,27 @@ public class TechTreeView extends UIElement {
     /** 节点详情卡片（两端都会调用）：只接受本树的节点，编码不合法（可能来自客户端）时拒绝。 */
     @Nullable
     private Popup createDetails(int code) {
+        if ((code & PICKER_FLAG) != 0) {
+            int raw = code & ~PICKER_FLAG;
+            var node = decodeNode(raw);
+            if (node == null || node.getManager() != manager || queueContext == null) return null;
+            return TeamResearchQueueUI.createSlotPickerPopup(node, queueContext, () -> details.open(raw));
+        }
         var node = decodeNode(code);
         if (node == null || node.getManager() != manager) return null;
-        return Popup.of(nameOf(node), column -> TechNodeDetails.build(column, node, new Navigator(this::player, this::showDetails), force, extraDetails));
+        var q = queueContext;
+        BiConsumer<UIElement, TechNode> extra = q != null ? (section, n) -> TeamResearchQueueUI.attachNodeResearchControls(section, n, q, this::openSlotPicker) : extraDetails;
+        return Popup.of(nameOf(node), column -> TechNodeDetails.build(column, node, new Navigator(this::player, this::showDetails), force, extra));
+    }
+
+    public TechTreeView setQueueContext(@Nullable TeamResearchQueueUI.Context queueContext) {
+        this.queueContext = queueContext;
+        return this;
+    }
+
+    public void openSlotPicker(TechNode node) {
+        if (node.getManager() != manager || queueContext == null) return;
+        details.open(PICKER_FLAG | encodeNode(node));
     }
 
     // ==================== 配置（使用方） ====================
@@ -235,9 +256,10 @@ public class TechTreeView extends UIElement {
     @OnlyIn(Dist.CLIENT)
     public void drawInBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
         int selection = details.getArgument();
-        if (selection != frameSelection) {
-            frameSelection = selection;
-            frameSelectedNode = decodeNode(selection);
+        int nodeCode = selection >= 0 ? (selection & ~PICKER_FLAG) : -1;
+        if (nodeCode != frameSelection) {
+            frameSelection = nodeCode;
+            frameSelectedNode = decodeNode(nodeCode);
         }
         super.drawInBackground(graphics, mouseX, mouseY, partialTicks);
     }

@@ -39,17 +39,18 @@ import java.util.PriorityQueue;
  */
 public final class TechTreeAutoLayout {
 
-    /** 节点见方的边长（世界单位）。 */
-    public static final int NODE_SIZE = 26;
+    public static final int NODE_WIDTH = 124;
+    public static final int NODE_HEIGHT = 76;
+    public static final int NODE_SIZE = NODE_WIDTH;
     /// 同一列里相邻两点中心的最小间距：节点与节点、节点与虚拟点（连线从节点之间穿过）、虚拟点与虚拟点
-    private static final int NODE_GAP = 48;
-    private static final int NODE_DUMMY_GAP = 24;
-    private static final int DUMMY_GAP = 6;
+    private static final int NODE_GAP = 96;
+    private static final int NODE_DUMMY_GAP = 48;
+    private static final int DUMMY_GAP = 8;
     /// 节点一侧相邻出入口的间距，与出入口离节点上下边的最小距离
-    private static final int PORT_GAP = 6;
-    private static final int PORT_MARGIN = 3;
+    private static final int PORT_GAP = 8;
+    private static final int PORT_MARGIN = 6;
     /// 列与列之间通道的最小宽度，与轨道间距
-    private static final int MIN_CHANNEL = 38;
+    private static final int MIN_CHANNEL = 52;
     private static final int TRACK_SPACING = 6;
     private static final int ORDER_SWEEPS = 24;
     private static final int TRANSPOSE_PASSES = 8;
@@ -473,7 +474,7 @@ public final class TechTreeAutoLayout {
             if (k == 0) return;
             int[] sorted = neighbors.toIntArray();
             IntArrays.quickSort(sorted, (a, b) -> Integer.compare(pos[a], pos[b]));
-            double spacing = k > 1 ? Math.min(PORT_GAP, (NODE_SIZE - 2.0 * PORT_MARGIN) / (k - 1)) : 0;
+            double spacing = k > 1 ? Math.min(PORT_GAP, (NODE_HEIGHT - 2.0 * PORT_MARGIN) / (k - 1)) : 0;
             for (int i = 0; i < k; i++) {
                 int offset = (int) Math.round((i - (k - 1) / 2.0) * spacing);
                 offsets.put(exit ? edgeKey(v, sorted[i]) : edgeKey(sorted[i], v), offset);
@@ -759,13 +760,13 @@ public final class TechTreeAutoLayout {
 
             // 列的横坐标、轨道的横坐标、分区线
             int[] columnX = new int[columnCount];
-            for (int c = 1; c < columnCount; c++) columnX[c] = columnX[c - 1] + NODE_SIZE + channelWidth[c - 1];
+            for (int c = 1; c < columnCount; c++) columnX[c] = columnX[c - 1] + NODE_WIDTH + channelWidth[c - 1];
             int[][] trackX = new int[channelWidth.length][];
             IntArrayList separators = new IntArrayList();
             for (int c = 0; c < channelWidth.length; c++) {
                 int slots = trackCount[c] + (boundary[c] ? 1 : 0);
                 int separatorSlot = boundary[c] ? slots / 2 : -1;
-                int start = columnX[c] + NODE_SIZE, width = channelWidth[c];
+                int start = columnX[c] + NODE_WIDTH, width = channelWidth[c];
                 trackX[c] = new int[trackCount[c]];
                 for (int slot = 0, track = 0; slot < slots; slot++) {
                     int x = start + Math.round((slot + 1) * (float) width / (slots + 1));
@@ -777,7 +778,7 @@ public final class TechTreeAutoLayout {
             // 节点位置
             Map<TechNode, TechTreeLayout.NodePlacement> placements = new IdentityKeyObjectMap<>(n);
             List<TechNode> orderedNodes = new ArrayList<>(n);
-            int half = NODE_SIZE / 2;
+            int half = NODE_HEIGHT / 2;
             int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE;
             for (int c = 0; c < columnCount; c++) {
                 var layer = layers[c];
@@ -811,7 +812,7 @@ public final class TechTreeAutoLayout {
                 int[] path = edgePaths.get(e);
                 int first = path[0], last = path[path.length - 1];
                 points.clear();
-                points.add(columnX[column.getInt(first)] + NODE_SIZE);
+                points.add(columnX[column.getInt(first)] + NODE_WIDTH);
                 points.add(y[first] + portOffset(first, path[1]));
                 for (int i = 0; i + 1 < path.length; i++) {
                     int u = path[i], v = path[i + 1], c = column.getInt(u);

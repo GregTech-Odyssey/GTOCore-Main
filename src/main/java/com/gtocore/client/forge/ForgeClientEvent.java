@@ -10,6 +10,7 @@ import com.gtocore.client.GTOKeyBind;
 import com.gtocore.client.MaterialTypeTooltips;
 import com.gtocore.client.QuestBookEntries;
 import com.gtocore.client.SpaceResourceTooltips;
+import com.gtocore.client.TechTreeKeyBind;
 import com.gtocore.client.Tooltips;
 import com.gtocore.client.model.ProjectedItemMaskProvider;
 import com.gtocore.client.overlay.ReceiverTransmitterClientHandler;
@@ -197,6 +198,7 @@ public final class ForgeClientEvent {
         Minecraft mc = Minecraft.getInstance();
         updateHudScreen(mc);
         QuestBookEntries.tick(mc);
+        TechTreeKeyBind.tick(mc);
         if (mc.player instanceof IEnhancedPlayer) {
             boolean isShiftDown = Screen.hasShiftDown();
             if (isShiftDown != lastShiftState) {

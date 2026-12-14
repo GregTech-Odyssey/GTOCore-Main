@@ -82,7 +82,10 @@ public class MEStorageMachine extends NoRecipeLogicMultiblockMachine implements 
         if (player) {
             accessPartMachine.setUUID(getOwnerUUID());
         } else {
-            if (uuid == null) uuid = UUID.randomUUID();
+            if (uuid == null) {
+                uuid = UUID.randomUUID();
+                onChanged();
+            }
             accessPartMachine.setUUID(uuid);
         }
         accessPartMachine.setCapacity(capacity);
@@ -144,6 +147,7 @@ public class MEStorageMachine extends NoRecipeLogicMultiblockMachine implements 
         controls.addChoice(MODE, 2, i -> i == 0 ? MACHINES : PLAYER,
                 () -> player ? 1 : 0, i -> {
                     player = i == 1;
+                    onChanged();
                     onMachineChanged();
                 });
         return super.createUIWidget().addChild(controls.build());

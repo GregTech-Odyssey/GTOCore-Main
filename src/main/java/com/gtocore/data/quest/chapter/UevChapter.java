@@ -245,6 +245,9 @@ public final class UevChapter {
             .shape(QuestShape.HEART)
             .preset(QuestPreset.END)
             .subtitle("毕业了")
+            .desc(d -> d
+                    .line("毕业了，恭喜你，感谢你游玩格雷科技新征程。")
+                    .line("若您通过正常流程通关，右键此雕像，有小惊喜哦。"))
             .reward(
                     Reward.item(GTMachines.CREATIVE_ITEM, 99L),
                     Reward.item(GTMachines.CREATIVE_FLUID, 99L),

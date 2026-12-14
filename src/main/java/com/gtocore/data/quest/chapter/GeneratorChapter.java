@@ -22,6 +22,8 @@ import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import net.minecraft.world.item.Items;
 
 import static com.gtolib.api.quest.QuestStyle.*;
+import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 public final class GeneratorChapter {
 
@@ -370,23 +372,24 @@ public final class GeneratorChapter {
 
     public static final Quest GENERATE_POWER_DIRECTLY_USING_PLASMA_GOODBYE = CHAPTER.quest("generate_power_directly_using_plasma_goodbye", q -> q
             .at(6, -9)
-            .nodeScale(2)
+            .nodeScale(1.5)
             .title("直接使用等离子发电,告别中间商赚差价.")
             .subtitle("划算的生意")
             .desc(d -> d
-                    .line("极限发电取决于激光仓的电压等级和输入的燃料燃值")
+                    .line("发电量主要取决于激光仓的电压等级和超频次数")
                     .line()
-                    .line("{LuV}阶段使用氦有2A {UIV}，使用氖有2A {UXV}的发电量", LIGHT_PURPLE, DARK_GREEN, YELLOW)
-                    .line("{ZPM}阶段使用氦或氧有1A {UXV}，使用锡有1A {OpV}的发电量", RED, YELLOW, BLUE)
+                    .line("你需要{大量的等离子体}，甚至可能需要为它单独建设一座{狂飙一号}", RED, GOLD)
+                    .line()
+                    .line("{LuV}阶段使用氦有极限2A {UIV}，使用氖有极限2A {UXV}的发电量", LIGHT_PURPLE, DARK_GREEN, YELLOW)
+                    .line("{ZPM}阶段使用氦或氧有极限1A {UXV}，使用锡有极限1A {OpV}的发电量", RED, YELLOW, BLUE)
                     .line()
                     .line("{UV}阶段解锁附属模块", DARK_AQUA)
                     .line()
-                    .line("{UV}阶段使用氦或氧有不超频1A {MAX+1}，极限1A {MAX+4}的发电量", DARK_AQUA, RED, RED)
-                    .line("{UHV}阶段使用氦或氧有不超频1A {MAX+2}，极限1A {MAX+5}的发电量", DARK_RED, RED, RED)
-                    .line("以此类推")
-                    .line("{MAX}阶段使用氦或氧有不超频1A {MAX+7}，极限1A {MAX+10}的发电量", RED, RED, RED)
+                    .line("{UV}阶段使用氦或氧有不超频2A {OpV}，极限2A {MAX+2}的发电量", DARK_AQUA, BLUE, RED)
+                    .line("{UHV}阶段使用氦或氧有不超频1.6A {MAX}，极限1.6A {MAX+3}的发电量", DARK_RED, RED, RED)
+                    .line("{UEV}阶段使用氦或氧有不超频1.2A {MAX+1}，极限1.2A {MAX+4}的发电量", GREEN, RED, RED)
                     .line()
-                    .line("{这真不是挂？}", DARK_GRAY.italic()))
+                    .line("{给我一些时间启动...}", DARK_GRAY.italic()))
             .task(Task.item(GeneratorMultiblock.MAGNETIC_FLUID_GENERATOR))
             .dependsOn(LuvChapter.PRECISION_ASSEMBLER));
 
@@ -405,6 +408,10 @@ public final class GeneratorChapter {
             .subtitle("人类科技的尽头是烧开水")
             .desc(d -> d
                     .line("使用[item]或{热交换机冷却等离子体}获取足够的超临界蒸汽", item(MultiBlockD.FISSION_REACTOR), GOLD)
+                    .line()
+                    .line("{ZPM}使用[item]有1.5A {UEV}的产能", RED, item(TagPrefix.turbineRotor, GTMaterials.HSSE), GREEN)
+                    .line()
+                    .line("之后每提升一级电压产能大致翻倍")
                     .line()
                     .line("{哈啊！究极烧开水！}", DARK_GRAY.italic()))
             .nodeScale(1.5)
@@ -446,6 +453,8 @@ public final class GeneratorChapter {
             .nodeScale(1.5)
             .desc(d -> d
                     .line("新时代发电机，榨干燃料中的所有能量")
+                    .line()
+                    .line("通过制作高级但复杂的电解液，你有机会在{LuV}阶段就获得{MAX}级别的产能", LIGHT_PURPLE, RED)
                     .line()
                     .line("{这不是挂？}", DARK_GRAY.italic()))
             .task(Task.item(GeneratorMultiblock.FUEL_CELL_GENERATOR))
