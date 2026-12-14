@@ -27,6 +27,7 @@ import com.gtocore.config.GTORules;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
+import com.gtolib.api.machine.trait.MEStorageCapacity;
 import com.gtolib.api.rule.RuleManager;
 import com.gtolib.api.rule.RulePreset;
 import com.gtolib.utils.NumberUtils;
@@ -59,11 +60,15 @@ public final class GTOMachineTooltips {
     private static final String ME_CAPACITY_EXPERT = "gtocore.machine.me.capacity_expert";
     @RegisterLanguage(cn = "存储组件可增加容量：1k增加1024，4k增加4096。无限组件取消上限", en = "Storage components add capacity: +1,024 with 1k or +4,096 with 4k. An infinite component removes the limit")
     public static final String ME_CAPACITY_UPGRADE = "gtocore.machine.me.capacity_upgrade";
+    @RegisterLanguage(cn = "装入组件后，容量为基础容量 + %s × 组件容量。无限组件取消上限。", en = "With a component installed, capacity is base capacity + %s × component capacity. An infinite component removes the limit.")
+    private static final String ME_CAPACITY_NORMAL_UPGRADE = "gtocore.machine.me.capacity_normal_upgrade";
     @RegisterLanguage(cn = "各样板槽独立计算容量", en = "Each pattern slot has its own capacity")
     public static final String ME_CAPACITY_PATTERN = "gtocore.machine.me.capacity_pattern";
 
     private static final Component ME_CAPACITY_DEFAULT_TEXT = Component.translatable(ME_CAPACITY_DEFAULT);
     private static final Component ME_CAPACITY_EXPERT_TEXT = Component.translatable(ME_CAPACITY_EXPERT);
+    private static final Component ME_CAPACITY_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_UPGRADE);
+    private static final Component ME_CAPACITY_NORMAL_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_NORMAL_UPGRADE, MEStorageCapacity.NORMAL_HATCH_MULTIPLIER);
 
     private GTOMachineTooltips() {}
 
@@ -71,19 +76,23 @@ public final class GTOMachineTooltips {
         return RuleManager.current().base() == RulePreset.EXPERT ? ME_CAPACITY_EXPERT_TEXT : ME_CAPACITY_DEFAULT_TEXT;
     }
 
+    private static Component meCapacityUpgradeTooltip() {
+        return RuleManager.current().base() == RulePreset.NORMAL ? ME_CAPACITY_NORMAL_UPGRADE_TEXT : ME_CAPACITY_UPGRADE_TEXT;
+    }
+
     public static final TipSpec deprecatedMachineTooltips = GTOTips.of(t -> t.attention(Component.translatable("gtocore.item.deprecated")));
     public static final TipSpec meCapacityTooltips = GTOTips.of(t -> {
         if (GTORules.ME_CAPACITY_LIMIT.get()) {
             t.heading(Component.translatable(ME_CAPACITY_HEADING));
             t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
-            t.feature(Component.translatable(ME_CAPACITY_UPGRADE));
+            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
         }
     });
     public static final TipSpec mePatternCapacityTooltips = GTOTips.of(t -> {
         if (GTORules.ME_CAPACITY_LIMIT.get()) {
             t.heading(Component.translatable(ME_CAPACITY_HEADING));
             t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
-            t.feature(Component.translatable(ME_CAPACITY_UPGRADE));
+            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
             t.feature(Component.translatable(ME_CAPACITY_PATTERN));
         }
     });

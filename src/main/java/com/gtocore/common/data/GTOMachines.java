@@ -388,7 +388,8 @@ public final class GTOMachines {
             .tips(Tips.stat(Component.translatable(HeatInterfaceCover.GENERATION_RATE, 1.6)))
             .renderer(() -> new HeaterRenderer(LV))
             .register();
-    public static final MachineDefinition DATA_EXPORT_MACHINE = machine("data_export_machine", "数据导出机", DataExportMachine::new)
+    public static final MachineDefinition DATA_EXPORT_MACHINE = machine("data_export_machine", "配方刻录机", DataExportMachine::new)
+            .langValue("Recipe Exporter")
             .tier(IV)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
             .nonYAxisRotation()

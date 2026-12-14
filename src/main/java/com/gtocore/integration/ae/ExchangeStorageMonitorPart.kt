@@ -49,7 +49,8 @@ class ExchangeStorageMonitorPart(partItem: IPartItem<*>) :
     var humanRate: String = "-"
     var rateColorState: RateColorState = RateColorState.NEUTRAL
 
-    private val ringBuffer = RingBuffer(3600)
+    private var ringBuffer: RingBuffer? = null
+    private fun getOrCreateRingBuffer(): RingBuffer = ringBuffer ?: RingBuffer(3600).also { ringBuffer = it }
     private var lastSecondValue: Long = 0L
     private var lastMinuteValue: Long = 0L
     private var lastHourValue: Long = 0L
@@ -75,28 +76,33 @@ class ExchangeStorageMonitorPart(partItem: IPartItem<*>) :
             if (size < capacity) size++
         }
 
-        fun findClosest(targetTick: Long): Pair<Long, Long>? {
-            if (size == 0) return null
-
-            var bestIndex = -1
-            var bestDiff = Long.MAX_VALUE
-
-            for (i in 0 until size) {
-                val actualIndex = ((head - 1 - i + capacity) % capacity) * 2
-                val tick = data[actualIndex]
-                val diff = abs(tick - targetTick)
-                if (diff < bestDiff) {
-                    bestDiff = diff
-                    bestIndex = actualIndex
+        fun findClosestIndex(targetTick: Long): Int {
+            if (size == 0) return -1
+            val oldest = (head - size + capacity) % capacity
+            var lo = 0
+            var hi = size - 1
+            while (lo < hi) {
+                val mid = (lo + hi) ushr 1
+                val tick = data[((oldest + mid) % capacity) * 2]
+                if (tick < targetTick) {
+                    lo = mid + 1
+                } else {
+                    hi = mid
                 }
             }
-
-            return if (bestIndex >= 0) {
-                data[bestIndex] to data[bestIndex + 1]
-            } else {
-                null
+            var bestIdx = ((oldest + lo) % capacity) * 2
+            if (lo > 0) {
+                val prevIdx = ((oldest + lo - 1) % capacity) * 2
+                if (abs(data[prevIdx] - targetTick) <= abs(data[bestIdx] - targetTick)) {
+                    bestIdx = prevIdx
+                }
             }
+            return bestIdx
         }
+
+        fun tickAt(index: Int): Long = data[index]
+
+        fun valueAt(index: Int): Long = data[index + 1]
 
         fun clear() {
             head = 0
@@ -214,20 +220,15 @@ class ExchangeStorageMonitorPart(partItem: IPartItem<*>) :
 
     override fun writeToStream(data: FriendlyByteBuf?) {
         super.writeToStream(data)
-        data?.writeLong(lastValue)
-        data?.writeInt(laseEnum.id)
-        data?.writeLong(lastTick)
         data?.writeUtf(humanRate)
-        data?.writeUtf(rateColorState.name)
+        data?.writeByte(rateColorState.ordinal)
     }
 
     override fun readFromStream(data: FriendlyByteBuf?): Boolean {
         val stream = super.readFromStream(data)
-        lastValue = data?.readLong() ?: 0L
-        laseEnum = WorkRoutine.fromId(data?.readInt() ?: 0) ?: WorkRoutine.MINUTE
-        lastTick = data?.readLong() ?: 0L
         humanRate = data?.readUtf() ?: "-"
-        rateColorState = data?.readUtf().let { RateColorState.fromString(it ?: "") }
+        val ordinal = data?.readByte()?.toInt() ?: RateColorState.NEUTRAL.ordinal
+        rateColorState = RateColorState.entries.getOrElse(ordinal) { RateColorState.NEUTRAL }
         return stream
     }
     // ////////////////////////////////
@@ -291,7 +292,7 @@ class ExchangeStorageMonitorPart(partItem: IPartItem<*>) :
 
         val hasChanged = amount != lastValue
 
-        ringBuffer.put(currentTick, amount)
+        getOrCreateRingBuffer().put(currentTick, amount)
 
         val shouldCalculate = shouldRecalculate(currentTick, hasChanged)
         if (shouldCalculate) {
@@ -330,8 +331,9 @@ class ExchangeStorageMonitorPart(partItem: IPartItem<*>) :
     }
 
     private fun initializeHistoryData(currentTick: Long) {
-        ringBuffer.clear()
-        ringBuffer.put(currentTick, amount)
+        val buf = getOrCreateRingBuffer()
+        buf.clear()
+        buf.put(currentTick, amount)
         lastSecondValue = amount
         lastMinuteValue = amount
         lastHourValue = amount
@@ -347,28 +349,32 @@ class ExchangeStorageMonitorPart(partItem: IPartItem<*>) :
     // //////////////////////////////
 
     private fun updateReferenceDataOptimized(currentTick: Long) {
+        val buf = ringBuffer ?: return
         val oneSecondAgo = currentTick - 1.seconds.toTicks()
         val oneMinuteAgo = currentTick - 1.minutes.toTicks()
         val oneHourAgo = currentTick - 1.hours.toTicks()
 
         if (currentTick - lastSecondTick >= 1.seconds.toTicks()) {
-            ringBuffer.findClosest(oneSecondAgo)?.let { (tick, value) ->
-                lastSecondValue = value
-                lastSecondTick = tick
+            val idx = buf.findClosestIndex(oneSecondAgo)
+            if (idx >= 0) {
+                lastSecondTick = buf.tickAt(idx)
+                lastSecondValue = buf.valueAt(idx)
             }
         }
 
         if (currentTick - lastMinuteTick >= 1.minutes.toTicks()) {
-            ringBuffer.findClosest(oneMinuteAgo)?.let { (tick, value) ->
-                lastMinuteValue = value
-                lastMinuteTick = tick
+            val idx = buf.findClosestIndex(oneMinuteAgo)
+            if (idx >= 0) {
+                lastMinuteTick = buf.tickAt(idx)
+                lastMinuteValue = buf.valueAt(idx)
             }
         }
 
         if (currentTick - lastHourTick >= 1.hours.toTicks()) {
-            ringBuffer.findClosest(oneHourAgo)?.let { (tick, value) ->
-                lastHourValue = value
-                lastHourTick = tick
+            val idx = buf.findClosestIndex(oneHourAgo)
+            if (idx >= 0) {
+                lastHourTick = buf.tickAt(idx)
+                lastHourValue = buf.valueAt(idx)
             }
         }
     }

@@ -91,6 +91,13 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
         }
     }
 
+    @Inject(method = "removeNode", at = @At("TAIL"), remap = false)
+    private void gto$removeNode(IGridNode gridNode, CallbackInfo ci) {
+        if (gridNode.getOwner() instanceof CraftingInterfacePartMachine) {
+            updateList = true;
+        }
+    }
+
     /**
      * @author .
      * @reason .
@@ -120,17 +127,8 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
         gto$markMapCraftingChanged();
     }
 
-    /**
-     * @author .
-     * @reason .
-     */
-    @Overwrite(remap = false)
-    public void addLink(CraftingLink link) {
-        if (link.isStandalone()) {
-            return;
-        }
-        link.setNexus(craftingLinks.computeIfAbsent(link.getCraftingID(), id -> new CraftingLinkNexus(link.getCraftingID())));
-    }
+    @Shadow(remap = false)
+    public abstract void addLink(CraftingLink link);
 
     /**
      * @author .

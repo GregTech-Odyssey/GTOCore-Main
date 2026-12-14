@@ -59,7 +59,7 @@ final class SeparationRecipes {
                 .inputItems(dust, Oilsands)
                 .chancedOutput(new ItemStack(Blocks.SAND), Chance.of(5000).risePerOverclock(5000))
                 .outputFluids((GTORules.FLUID_TIER.isExpert() ? HeavyOilWithSand : OilHeavy).getFluid(50))
-                .duration(200).EUt(30).save();
+                .duration(15).EUt(7).save();
 
         CENTRIFUGE_RECIPES.recipeBuilder("nether_wart_separation").duration(144).EUt(5)
                 .inputItems(Items.NETHER_WART)

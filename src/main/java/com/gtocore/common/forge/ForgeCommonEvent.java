@@ -1,6 +1,7 @@
 package com.gtocore.common.forge;
 
 import com.gtocore.api.electrochemistry.ElectrochemistryMigration;
+import com.gtocore.api.research.TeamDataCenterSavedData;
 import com.gtocore.api.research.TeamResearchSavedData;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
 import com.gtocore.common.block.ChargeBomb;
@@ -26,7 +27,6 @@ import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
-import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.tool.VajraItem;
 import com.gtolib.api.machine.feature.IVacuumMachine;
@@ -395,6 +395,7 @@ public final class ForgeCommonEvent {
             var dataStorage = serverLevel.getDataStorage();
             TechTreeSavedData.INSTANCE = FastSavedData.getFromFile(TechTreeSavedData.DATA_NAME, dataStorage, TechTreeSavedData::load, TechTreeSavedData::loadLegacy);
             TeamResearchSavedData.INSTANCE = FastSavedData.getFromFile(TeamResearchSavedData.DATA_NAME, dataStorage, TeamResearchSavedData::load, TeamResearchSavedData::loadLegacy);
+            TeamDataCenterSavedData.INSTANCE = FastSavedData.getFromFile(TeamDataCenterSavedData.DATA_NAME, dataStorage, TeamDataCenterSavedData::load, null);
             if (TechTreeSavedData.INSTANCE == null) {
                 TechTreeSavedData.INSTANCE = new TechTreeSavedData();
                 dataStorage.cache.put(TechTreeSavedData.DATA_NAME, TechTreeSavedData.INSTANCE);
@@ -402,6 +403,10 @@ public final class ForgeCommonEvent {
             if (TeamResearchSavedData.INSTANCE == null) {
                 TeamResearchSavedData.INSTANCE = new TeamResearchSavedData();
                 dataStorage.cache.put(TeamResearchSavedData.DATA_NAME, TeamResearchSavedData.INSTANCE);
+            }
+            if (TeamDataCenterSavedData.INSTANCE == null) {
+                TeamDataCenterSavedData.reset();
+                dataStorage.cache.put(TeamDataCenterSavedData.DATA_NAME, TeamDataCenterSavedData.INSTANCE);
             }
             DysonSphereSavaedData.INSTANCE = serverLevel.getDataStorage().computeIfAbsent(DysonSphereSavaedData::new, DysonSphereSavaedData::new, "dyson_sphere_data");
             RecipeRunLimitSavaedData.INSTANCE = serverLevel.getDataStorage().computeIfAbsent(RecipeRunLimitSavaedData::new, RecipeRunLimitSavaedData::new, "recipe_run_limit_data");
@@ -417,6 +422,7 @@ public final class ForgeCommonEvent {
     public static void onServerStoppedEvent(ServerStoppedEvent event) {
         TechTreeSavedData.INSTANCE = new TechTreeSavedData();
         TeamResearchSavedData.INSTANCE = new TeamResearchSavedData();
+        TeamDataCenterSavedData.reset();
         DysonSphereSavaedData.INSTANCE = new DysonSphereSavaedData();
         RecipeRunLimitSavaedData.INSTANCE = new RecipeRunLimitSavaedData();
         VoidWorldTimeSavedData.INSTANCE = new VoidWorldTimeSavedData();
@@ -512,7 +518,6 @@ public final class ForgeCommonEvent {
     }
 
     public static void remapIds(MissingMappingsEvent event) {
-        MEHatchMigration.remap(event);
         SuperStorageMigration.remap(event);
         ElectrochemistryMigration.remap(event);
         SpeedCards.remap(event);

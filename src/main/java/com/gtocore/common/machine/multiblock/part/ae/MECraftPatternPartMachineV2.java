@@ -47,7 +47,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPatternPartMachineV2.InternalSlot> implements IWailaDisplayProvider {
 
     @AdditionalHolder
-    protected final MEStorageCapacity capacity = new MEStorageCapacity(this, this::isCapacityLimited);
+    protected final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
 
     protected boolean isCapacityLimited() {
         return GTORules.ME_CAPACITY_LIMIT.get();
@@ -116,6 +116,7 @@ public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPat
             if (addAmount > Math.max(0, machine.capacity.items() - amount)) return false;
             if (output == null) output = itemKey;
             amount += addAmount;
+            markAsChanged();
             machine.onContentsChanged.run();
             return true;
         }
@@ -124,6 +125,7 @@ public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPat
         public void onPatternChange() {
             output = null;
             amount = 0;
+            markAsChanged();
         }
 
         @Override

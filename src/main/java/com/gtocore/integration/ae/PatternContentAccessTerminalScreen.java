@@ -12,6 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 import appeng.api.config.Settings;
 import appeng.api.config.TerminalStyle;
 import appeng.client.gui.AEBaseScreen;
+import appeng.client.gui.style.PaletteColor;
 import appeng.client.gui.style.ScreenStyle;
 import appeng.client.gui.widgets.Scrollbar;
 import appeng.client.gui.widgets.SettingToggleButton;
@@ -146,6 +147,8 @@ public class PatternContentAccessTerminalScreen extends AEBaseScreen<PatternCont
         blit(guiGraphics, offsetX, currentY + this.visibleRows * ROW_HEIGHT, FOOTER_BBOX);
 
         Font font = this.getMinecraft().font;
+        int textColor = style.getColor(PaletteColor.DEFAULT_TEXT_COLOR).toARGB();
+        int highlightColor = (style.getColor(PaletteColor.SELECTION_COLOR).toARGB() & 0xFFFFFF) | 0x80000000;
 
         for (int i = 0; i < this.visibleRows; ++i) {
             int absoluteRowIndex = scrollLevel + i;
@@ -164,7 +167,7 @@ public class PatternContentAccessTerminalScreen extends AEBaseScreen<PatternCont
                     guiGraphics.drawString(font,
                             Component.translatable(REPLACEMENT_LIST_NAME, listIndex),
                             offsetX + 12, currentY + 9 - font.lineHeight / 2,
-                            0x000000, false);
+                            textColor, false);
                 }
             } else {
                 int listIndex = absoluteRowIndex / 2;
@@ -172,7 +175,7 @@ public class PatternContentAccessTerminalScreen extends AEBaseScreen<PatternCont
                 if (firstValidItem != -1) {
                     int highlightX = offsetX + 8 + firstValidItem * SLOT_SIZE;
                     int highlightY = currentY + 1;
-                    fillRect(guiGraphics, new Rect2i(highlightX, highlightY, 16, 16), 0x80aaaaFF);
+                    fillRect(guiGraphics, new Rect2i(highlightX, highlightY, 16, 16), highlightColor);
                 }
             }
 

@@ -62,6 +62,7 @@ import com.gtolib.api.client.FluidNameOverlay;
 import com.gtolib.api.client.YLayeredModelLoader;
 import com.gtolib.api.emi.stack.TagPrefixRenderer;
 import com.gtolib.api.machine.storage.SuperStorageClient;
+import com.gtolib.api.player.OrganPenalties;
 import com.gtolib.api.wireless.energy.client.XaeroMachineMap;
 import com.gtolib.drone.client.DroneClient;
 import com.gtolib.drone.client.DroneHud;
@@ -171,6 +172,7 @@ public final class ClientProxy extends CommonProxy {
         GuiExPatternTerminal.setScreenInitializer(screen -> screen.addToLeftToolbar(new PatternEncoderStatsButton(button -> screen.switchToScreen(new PatternEncoderStatsScreen<>(screen, PatternEncoderStats.collect(screen.getPatternRecords().values()))))));
         SuperStorageClient.init();
         GTOKeyBind.init();
+        TechTreeKeyBind.init();
         QuestBookEntries.init();
         // Forge 总线监听显式注册（本包禁用 @SubscribeEvent，见 CODING_GUIDELINES「事件注册」）
         ForgeClientEvent.init();
@@ -189,6 +191,7 @@ public final class ClientProxy extends CommonProxy {
         TesseractClientHandler.init();
         TravelEvents.Client.init();
         WingTrails.Client.init();
+        OrganPenalties.Client.init();
         TravelParticleHandler.init();
         DroneClient.init();
         if (QuestHotConfig.enabled()) QuestHotReload.init();

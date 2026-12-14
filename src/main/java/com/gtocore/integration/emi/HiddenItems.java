@@ -1,6 +1,8 @@
 package com.gtocore.integration.emi;
 
 import com.gtocore.common.data.GTOBlocks;
+import com.gtocore.common.data.GTOItems;
+import com.gtocore.common.data.machines.ExResearchMachines;
 import com.gtocore.integration.Mods;
 import com.gtocore.integration.biomeswevegone.BYGWoodTypes;
 
@@ -26,6 +28,10 @@ public class HiddenItems {
         hide(BlockRegisterUtils.REACTOR_CORE.asItem());
         deprecate(GTResearchMachines.RESEARCH_STATION.asItem());
         deprecate(GTResearchMachines.OBJECT_HOLDER.asItem());
+        deprecate(ExResearchMachines.ANALYSIS_AND_RESEARCH_CENTER.asItem());
+        deprecate(ExResearchMachines.ANALYZE_HOLDER.asItem());
+        deprecate(ExResearchMachines.DATA_GENERATE_HOLDER.asItem());
+        deprecate(GTOItems.DATA_CENTER_AGGREGATION_TERMINAL.asItem());
         deprecate(ModItems.WHEAT_DOUGH.get());
         deprecate(RegistriesUtils.getItem("morered:red_alloy_ingot"));
         deprecate(EPPItemAndBlock.CIRCUIT_CUTTER.asItem());

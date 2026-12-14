@@ -289,7 +289,8 @@ public final class MultiBlockD {
             .workableCasingRenderer(GTOCore.id("block/casings/space_elevator_mechanical_casing"), GTCEu.id("block/multiblock/gcym/large_assembler"))
             .register();
 
-    public static final MultiblockMachineDefinition ENGINEERED_DATA_MODULE = multiblock("engineered_data_module", "太空电梯工程信息模块", (holder) -> new SpaceElevatorDataModuleMachine(holder, false))
+    public static final MultiblockMachineDefinition ENGINEERED_DATA_MODULE = multiblock("engineered_data_module", "太空电梯星际工程模块", (holder) -> new SpaceElevatorDataModuleMachine(holder, false))
+            .langValue("Space Elevator Interstellar Engineering Module")
             .mountedOn(GTOMachineProtocols.SPACE_ELEVATOR_MODULE)
             .nonYAxisRotation()
             .recipeTypes(DUMMY_RECIPES)
