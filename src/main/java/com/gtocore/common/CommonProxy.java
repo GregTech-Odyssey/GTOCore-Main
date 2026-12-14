@@ -51,7 +51,6 @@ import com.gtolib.api.ae2.me2in1.Me2in1Menu;
 import com.gtolib.api.ae2.me2in1.Wireless;
 import com.gtolib.api.ae2.me2in1.emi.CategoryMappingSubMenu;
 import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
-import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.IItem;
 import com.gtolib.api.item.terminal.UnifiedTerminal;
@@ -124,7 +123,6 @@ public class CommonProxy {
         eventBus.addListener(EventPriority.HIGHEST, CommonProxy::commonSetup);
         eventBus.addListener(CommonProxy::initMenu);
         eventBus.addListener(SuperStorageMigration::aliases);
-        eventBus.addListener(MEHatchMigration::aliases);
         eventBus.addListener(Datagen::onGatherData);
         eventBus.addListener(CommonProxy::registerJumboFurnacePack);
         eventBus.addListener(CommonProxy::modConstruct);
