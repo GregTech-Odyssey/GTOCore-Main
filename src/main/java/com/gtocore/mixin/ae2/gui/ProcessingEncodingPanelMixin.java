@@ -49,27 +49,27 @@ public abstract class ProcessingEncodingPanelMixin extends EncodingModePanel {
 
     @Inject(method = "<init>", at = @At("TAIL"), remap = false)
     private void init(PatternEncodingTermScreen<?> screen, WidgetContainer widgets, CallbackInfo ci) {
-        gtolib$multipleTow = new TinyTextButton(Component.literal("×2"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(2),
+        gtolib$multipleTow = new TinyTextButton(screen.getStyle(), Component.literal("×2"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(2),
                 Component.translatable("gtocore.pattern.multiply", 2),
                 Component.translatable("gtocore.pattern.tooltip.multiply", 2));
 
-        gtolib$multipleThree = new TinyTextButton(Component.literal("×3"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(3),
+        gtolib$multipleThree = new TinyTextButton(screen.getStyle(), Component.literal("×3"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(3),
                 Component.translatable("gtocore.pattern.multiply", 3),
                 Component.translatable("gtocore.pattern.tooltip.multiply", 3));
 
-        gtolib$multipleFive = new TinyTextButton(Component.literal("×5"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(5),
+        gtolib$multipleFive = new TinyTextButton(screen.getStyle(), Component.literal("×5"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(5),
                 Component.translatable("gtocore.pattern.multiply", 5),
                 Component.translatable("gtocore.pattern.tooltip.multiply", 5));
 
-        gtolib$dividingTow = new TinyTextButton(Component.literal("÷2"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(-2),
+        gtolib$dividingTow = new TinyTextButton(screen.getStyle(), Component.literal("÷2"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(-2),
                 Component.translatable("gtocore.pattern.divide", 2),
                 Component.translatable("gtocore.pattern.tooltip.divide", 2));
 
-        gtolib$dividingThree = new TinyTextButton(Component.literal("÷3"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(-3),
+        gtolib$dividingThree = new TinyTextButton(screen.getStyle(), Component.literal("÷3"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(-3),
                 Component.translatable("gtocore.pattern.divide", 3),
                 Component.translatable("gtocore.pattern.tooltip.divide", 3));
 
-        gtolib$dividingFive = new TinyTextButton(Component.literal("÷5"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(-5),
+        gtolib$dividingFive = new TinyTextButton(screen.getStyle(), Component.literal("÷5"), b -> ((IPatterEncodingTermMenu) menu).gtolib$modifyPatter(-5),
                 Component.translatable("gtocore.pattern.divide", 5),
                 Component.translatable("gtocore.pattern.tooltip.divide", 5));
 
