@@ -1703,25 +1703,25 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("电路 4：物品 + 附魔 + 刻印 解构", "Circuit 4: Item + Enchantments + Affixes Deconstruction"));
         t.requirement(t.tr("需要输入 摘除符石", "Requires input Sigil of Withdrawal"));
         t.feature(t.tr("电路 5：附魔精粹合成附魔书", "Circuit 5: Essence crafting Enchanted Book"));
-        t.requirement(t.tr("需要输入一本书，消耗附魔精粹和魔力合成", "Need to input a book, consume enchantment essence and magic to craft"));
+        t.requirement(t.tr("附魔等级按登记上限封顶，最高 5 级", "Enchantment level is capped at the registered maximum, up to level 5"));
         t.feature(t.tr("电路 6：附魔书合并", "Circuit 6: Enchantment Enchanted Book Merge"));
-        t.feature(t.tr("消耗魔力合成，会输出额外的书", "Consume magic power to synthesize, and output additional books"));
-        t.feature(t.tr("电路 7：刻印精粹合成铭刻之布", "Circuit 7: Affix Enchanted Book Merge"));
-        t.requirement(t.tr("消耗魔力合成，需要一个铭刻之布", "Consume magic power to synthesize, and requires an Affix Canvas"));
+        t.feature(t.tr("每次最多处理 16 本；附魔等级不会超过 5 级", "Processes at most 16 books per operation; enchantments cannot exceed level 5"));
+        t.feature(t.tr("电路 7：刻印精粹合成铭刻之布", "Circuit 7: Affix Essence crafting Affix Canvas"));
+        t.requirement(t.tr("每张铭刻之布最多合成 3 种刻印", "Each Affix Canvas can contain at most 3 affixes"));
         t.feature(t.tr("电路 8：宝石合并", "Circuit 8: Gem Merge"));
-        t.feature(t.tr("使用同级的珍宝材料和宝石粉合并宝石", "Use the same level of rarity materials and gem dust to merge gems"));
+        t.feature(t.tr("使用同级的珍宝材料和宝石粉合并宝石；每次最多产出 16 颗", "Use matching rarity materials and gem dust to merge gems; at most 16 output gems per operation"));
         t.feature(t.tr("电路 9：宝石粉碎", "Circuit 9: Gem Crushing"));
-        t.feature(t.tr("将宝石粉碎得到宝石粉", "Crushing gems to obtain gem dust"));
+        t.feature(t.tr("将宝石粉碎得到宝石粉；每次最多处理 64 颗", "Crush gems into gem dust; at most 64 gems per operation"));
         t.feature(t.tr("电路 10：强行附魔", "Circuit 10: Forced enchantment"));
-        t.feature(t.tr("消耗魔力强行将附魔书上的附魔添加到物品上", "Consume magic power to forcibly adds the enchantment from the enchanted book to the item"));
+        t.feature(t.tr("每件物品最多 5 种附魔，且遵守物品适用性、附魔兼容性和最高 5 级", "At most 5 enchantments per item; item applicability, compatibility, and level-5 cap are enforced"));
         t.feature(t.tr("电路 11：强行刻印", "Circuit 11: Forced add affixes"));
-        t.feature(t.tr("消耗魔力强行将铭刻之布上的刻印添加到物品上", "Consume magic power to forcibly adds the affixes from the affix canvas to the item"));
+        t.feature(t.tr("每件物品最多 3 种刻印", "At most 3 affixes per item"));
         t.feature(t.tr("电路 12：强行修改物品稀有度", "Circuit 12: Forcefully modify item rarity"));
-        t.feature(t.tr("消耗魔力，珍宝材料和新生符文强行改变稀有度", "Consume magic power and enter rarity material and sigil of rebirth to forcibly change the rarity"));
-        t.feature(t.tr("电路 13：强行添加镶孔", "Circuit 13: Forced addition of sockets"));
-        t.feature(t.tr("消耗魔力，镶孔符文强行添加镶孔", "Consume magic power and enter sigil of socketing to forcibly addition of sockets"));
+        t.feature(t.tr("每次只能提升一个稀有度等级，不可降级或跳级", "Raises rarity by one tier per operation; downgrades and tier-skipping are disallowed"));
+        t.feature(t.tr("电路 13：每件物品最多添加一个镶孔", "Circuit 13: Add at most one socket to each item"));
+        t.feature(t.tr("消耗 512 魔力和一个镶孔符文；已有镶孔的物品不能再次打孔", "Consumes 512 mana and one Sigil of Socketing; items that already have a socket cannot be socketed again"));
         t.feature(t.tr("电路 14：强行镶嵌宝石", "Circuit 14: Forced gem inlay"));
-        t.feature(t.tr("消耗魔力，强行将宝石镶嵌到物品上", "Consume magic power to forcibly inserting gems into items"));
+        t.feature(t.tr("每次最多镶嵌 3 颗，且不能超过物品已有镶孔数", "Inserts at most 3 gems per operation and never exceeds the item's existing socket count"));
     });
 
     public static final TipSpec ResonanceFlowerTooltips = GTOTips.of("resonance_flower", t -> {

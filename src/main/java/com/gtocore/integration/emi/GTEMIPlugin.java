@@ -1,12 +1,16 @@
 package com.gtocore.integration.emi;
 
 import com.gtocore.api.data.material.GTOMaterialFlags;
+import com.gtocore.api.research.ExResearchManager;
+import com.gtocore.api.research.STCDataItemHelper;
+import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.common.CommonProxy;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTORecipeTypes;
 import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV2;
 import com.gtocore.config.GTOConfig;
 import com.gtocore.config.GTORules;
+import com.gtocore.data.techtree.BaseNodes;
 import com.gtocore.integration.Mods;
 import com.gtocore.integration.chisel.ChiselRecipe;
 import com.gtocore.integration.emi.apotheosis.ApotheosisEmi;
@@ -104,12 +108,15 @@ import dev.emi.emi.screen.EmiScreenManager;
 import io.github.lounode.extrabotany.api.ExtraBotanyAPI;
 import io.github.lounode.extrabotany.client.integration.emi.EmiExtrabotanyPlugin;
 import io.github.prismwork.emitrades.EMITradesPlugin;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaAPI;
 import vazkii.botania.client.integration.emi.BotaniaEmiPlugin;
 import vectorwing.farmersdelight.FarmersDelight;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.function.Consumer;
 
 public final class GTEMIPlugin implements EmiPlugin {
@@ -209,6 +216,35 @@ public final class GTEMIPlugin implements EmiPlugin {
         }
     }
 
+    private static void registerTechStcVariants(EmiRegistry registry) {
+        for (var carrier : BaseNodes.TierItems) {
+            registry.setDefaultComparison(carrier.asItem(), Comparison.COMPARE_STACK_KEY);
+        }
+        registry.setDefaultComparison(GTOItems.OPTICAL_DATA_STICK.asItem(), Comparison.COMPARE_STACK_KEY);
+        var lastByCarrier = new Reference2ObjectOpenHashMap<Item, EmiStack>();
+        for (var carrier : BaseNodes.TierItems) {
+            var item = carrier.asItem();
+            lastByCarrier.put(item, EmiStack.of(item));
+        }
+        for (var manager : TechTreeManager.managersById()) {
+            for (var node : manager.getLayout().orderedNodes()) {
+                if (node.getRecipes().isEmpty()) continue;
+                var recipes = new ArrayList<>(node.getRecipes());
+                recipes.sort(Comparator.comparing(r -> r.id));
+                for (var recipe : recipes) {
+                    if (!ExResearchManager.hasRenderableMainOutput(recipe)) continue;
+                    var stack = STCDataItemHelper.createStcStack(node, recipe);
+                    if (stack.isEmpty()) continue;
+                    var item = stack.getItem();
+                    var emiStack = EmiStack.of(stack);
+                    var prev = lastByCarrier.getOrDefault(item, EmiStack.of(item));
+                    registry.addEmiStackAfter(emiStack, prev);
+                    lastByCarrier.put(item, emiStack);
+                }
+            }
+        }
+    }
+
     @Override
     public void register(EmiRegistry registry) {
         if (!GTORules.FLUID_TIER.isExpert()) {
@@ -276,6 +312,7 @@ public final class GTEMIPlugin implements EmiPlugin {
         registry.setDefaultComparison(GTItems.PROGRAMMED_CIRCUIT.asItem(), Comparison.COMPARE_STACK_KEY);
         registry.setDefaultComparison(GTOItems.DIMENSION_DATA.asItem(), Comparison.COMPARE_STACK_KEY);
         registerDimensionDataVariants(registry);
+        registerTechStcVariants(registry);
 
         Comparison potionComparison = Comparison.compareData(stack -> PotionUtils.getPotion(stack.getNbt()));
         PotionFluid potionFluid = GTFluids.POTION.get();

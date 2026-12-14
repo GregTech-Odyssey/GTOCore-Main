@@ -40,15 +40,22 @@ public final class ProjectedItemMaskProvider implements ShaderItemMaskProvider {
         int viewportWidth = Math.max(1, viewport[2]);
         int viewportHeight = Math.max(1, viewport[3]);
         boolean irisMainBound = IrisState.mainBound();
-        ensureResources(viewportWidth, viewportHeight);
-        if (maskTarget == null || captureBufferSource == null) {
-            return null;
-        }
-
         int previousDrawFramebuffer = GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING);
         int previousReadFramebuffer = GL11.glGetInteger(GL30.GL_READ_FRAMEBUFFER_BINDING);
+        boolean scissorWas = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+        int[] savedScissor = scissorWas ? new int[4] : null;
+        if (scissorWas) {
+            GL11.glGetIntegerv(GL11.GL_SCISSOR_BOX, savedScissor);
+        }
 
         try {
+            ensureResources(viewportWidth, viewportHeight);
+            if (maskTarget == null || captureBufferSource == null) {
+                return null;
+            }
+            if (scissorWas) {
+                GlStateManager._disableScissorTest();
+            }
             maskTarget.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
             maskTarget.clear(Minecraft.ON_OSX);
             maskTarget.bindWrite(false);
@@ -67,6 +74,10 @@ public final class ProjectedItemMaskProvider implements ShaderItemMaskProvider {
             GlStateManager._glBindFramebuffer(GL30.GL_DRAW_FRAMEBUFFER, previousDrawFramebuffer);
             IrisState.restoreMainBound(irisMainBound);
             RenderSystem.viewport(viewport[0], viewport[1], viewportWidth, viewportHeight);
+            if (scissorWas) {
+                GlStateManager._enableScissorTest();
+                GlStateManager._scissorBox(savedScissor[0], savedScissor[1], savedScissor[2], savedScissor[3]);
+            }
         }
     }
 
