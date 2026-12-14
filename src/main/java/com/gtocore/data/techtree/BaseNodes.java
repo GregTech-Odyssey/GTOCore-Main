@@ -360,7 +360,7 @@ public final class BaseNodes {
                             .setCWUNeeded(256 * 20 * 2400L)
                             .addMaterialNeeded(MECHANICS, 32)
                             .addMaterialNeeded(OPTICS, 2)
-                            .setEureka(GTOItems.HIGH_FREQUENCY_LASER, eurekaRate1)
+                            .setEureka(GTOItems.LASER_DIODE, eurekaRate1)
                             .build())
             .tier(2)
             .build();
