@@ -630,7 +630,7 @@ mapOf("Client" to "clientRuntimeClasspath", "Server" to "serverRuntimeClasspath"
 // ---------- 签名与发布 ----------
 
 val signJar = tasks.register("signJar") {
-    dependsOn("stageSealRuntimeArtifact")
+    dependsOn("stageSealRuntimeArtifact", "reobfBotaniaMod")
     outputs.upToDateWhen { false }
     onlyIf { file("keystore.jks").exists() }
     doLast {
@@ -650,6 +650,8 @@ val signJar = tasks.register("signJar") {
             ),
         )
         sign(libsDir.resolve("$mod_id-forge-1.20.1-$version.jar"))
+        sign(libsDir.resolve("botania-mod.jar"))
+        logger.lifecycle("Botania: signed botania-mod.jar")
         // Seal Runtime 独立产物一并签名（与 gtocore 并列分发）
         val sealJar = libsDir.resolve("gto-seal-runtime-1.0.jar")
         if (!sealJar.isFile) {

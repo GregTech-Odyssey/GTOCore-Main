@@ -10,6 +10,11 @@ val mainSourceSet = sourceSets["main"]
 val botaniaVersion = property("botania_version").toString()
 val botaniaOut: File = layout.buildDirectory.dir("botania").get().asFile
 val modJar = botaniaOut.resolve("botania-mod.jar")
+val releaseModJar = layout.buildDirectory.file("libs/botania-mod.jar").get().asFile
+val botaniaForgeVersion = property("forge_version").toString()
+val botaniaNamedForgeJar = layout.buildDirectory.file("moddev/artifacts/forge-1.20.1-$botaniaForgeVersion.jar").get().asFile
+val botaniaNamedToIntermediate = layout.buildDirectory.file("moddev/artifacts/namedToIntermediate.tsrg").get().asFile
+val botaniaArtTool = configurations.getByName("artTool")
 
 if (!file("Botania/src/main/java/vazkii").isDirectory) {
     throw GradleException("缺少 Botania 源码（Botania/ submodule）:\n  git submodule update --init Botania")
@@ -82,6 +87,41 @@ val buildBotaniaMod = tasks.register<Jar>("buildBotaniaMod") {
                 "Botania 模组 jar 缺少 mods.toml"
             }
         }
+    }
+}
+
+// Dev/运行目录使用 named 类；用于分发的独立模组必须和 gtocore 一样重映射到 Forge SRG 命名空间。
+val reobfBotaniaMod = tasks.register("reobfBotaniaMod") {
+    group = "botania"
+    description = "把独立 Botania 模组从 named 重映射为 Forge SRG 并放入发行目录"
+    dependsOn(buildBotaniaMod, "createMinecraftArtifacts")
+    inputs.file(modJar)
+    inputs.file(botaniaNamedToIntermediate)
+    inputs.files(botaniaArtTool, botaniaSourceSet.compileClasspath, configurations.getByName("runtimeClasspath"))
+    outputs.file(releaseModJar)
+    doFirst {
+        require(modJar.isFile) { "Botania named 模组 jar 未生成：${modJar.path}" }
+        require(botaniaNamedToIntermediate.isFile) { "缺少 named→SRG 映射：${botaniaNamedToIntermediate.path}" }
+        releaseModJar.parentFile.mkdirs()
+        releaseModJar.delete()
+    }
+    doLast {
+        val libraries = (listOf(botaniaNamedForgeJar) + botaniaSourceSet.compileClasspath.files + configurations.getByName("runtimeClasspath").files)
+            .filter { it.isFile && it.extension.equals("jar", ignoreCase = true) }
+            .distinctBy { it.absolutePath }
+            .sortedBy { it.name }
+        val arguments = listOf(
+            "--input", modJar.absolutePath,
+            "--output", releaseModJar.absolutePath,
+            "--names", botaniaNamedToIntermediate.absolutePath,
+        ) + libraries.flatMap { listOf("--lib", it.absolutePath) }
+        val urls = botaniaArtTool.files.map { it.toURI().toURL() }.toTypedArray()
+        java.net.URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { loader ->
+            val entrypoint = Class.forName("net.neoforged.art.Main", true, loader)
+            entrypoint.getMethod("main", Array<String>::class.java).invoke(null, arguments.toTypedArray())
+        }
+        require(releaseModJar.isFile && releaseModJar.length() > 0) { "Botania SRG 模组 jar 未生成：${releaseModJar.path}" }
+        logger.lifecycle("Botania ART reobf OK → ${releaseModJar.name}")
     }
 }
 

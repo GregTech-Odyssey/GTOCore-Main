@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.feature.IInteractedMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineLife;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableStackInventory;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
+import com.gregtechceu.gtceu.api.transfer.key.StackInventory;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -46,7 +47,13 @@ public class RuneHolderMachine extends MetaMachine implements IInteractedMachine
 
     public RuneHolderMachine(MetaMachineBlockEntity holder) {
         super(holder);
-        inventory = new NotifiableStackInventory(this, 1, IO.NONE, IO.BOTH);
+        inventory = new NotifiableStackInventory(this, new StackInventory(1) {
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return 1;
+            }
+        }, IO.NONE, IO.BOTH);
         inventory.storage.setFilter(stack -> !stack.isEmpty());
         inventory.addChangedListener(() -> {
             syncedRune = inventory.storage.getStackInSlot(0).copy();
@@ -92,12 +99,20 @@ public class RuneHolderMachine extends MetaMachine implements IInteractedMachine
         ItemStack stored = getRune();
         if (!stored.isEmpty()) {
             if (!level.isClientSide) {
+                ItemStack remainder = stored.copy();
                 if (held.isEmpty()) {
-                    player.setItemInHand(hand, stored.copy());
-                } else if (ItemStack.isSameItemSameTags(held, stored) && held.getCount() < held.getMaxStackSize()) {
-                    held.grow(1);
-                } else {
-                    player.getInventory().add(stored.copy());
+                    player.setItemInHand(hand, remainder);
+                    remainder = ItemStack.EMPTY;
+                } else if (ItemStack.isSameItemSameTags(held, remainder) && held.getCount() < held.getMaxStackSize()) {
+                    int moved = Math.min(remainder.getCount(), held.getMaxStackSize() - held.getCount());
+                    held.grow(moved);
+                    remainder.shrink(moved);
+                }
+                if (!remainder.isEmpty()) {
+                    player.getInventory().add(remainder);
+                    if (!remainder.isEmpty()) {
+                        player.drop(remainder, false);
+                    }
                 }
                 setRune(ItemStack.EMPTY);
             }

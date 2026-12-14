@@ -437,8 +437,29 @@ jobs:
           repository: ${{ needs.gate.outputs.checkout_repo }}
           ref: ${{ needs.gate.outputs.checkout_ref }}
           persist-credentials: false
-          # 私有子模块由下一步用 deploy key 单独检出
+          # 子模块由后续步骤按主仓 gitlink 单独检出
           submodules: false
+          fetch-depth: 1
+
+      - name: Resolve Botania pointer
+        id: botania
+        run: |
+          set -euo pipefail
+          SHA=$(git ls-tree HEAD Botania | awk '$2 == "commit" { print $3 }')
+          if [ -z "$SHA" ]; then
+            echo "::error::无法从主仓 tree 读出 Botania gitlink"
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Botania gitlink = $SHA"
+
+      - name: Checkout Botania
+        uses: actions/checkout@v4
+        with:
+          repository: GregTech-Odyssey/Botania-gto
+          ref: ${{ steps.botania.outputs.sha }}
+          path: Botania
+          persist-credentials: false
           fetch-depth: 1
 
       - name: Resolve GTOLib pointer
@@ -586,11 +607,33 @@ jobs:
           print(f'OK: gtocore {len(gc)} class，改名 {len(gc_renamed)}，无 LVT')
           PY
 
+      - name: Verify Botania packaging
+        run: |
+          set -euo pipefail
+          BOTANIA=build/libs/botania-mod.jar
+          test -s "$BOTANIA"
+          python3 - "$BOTANIA" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as jar:
+              names = jar.namelist()
+              if not any(name.startswith('vazkii/botania/') and name.endswith('.class') for name in names):
+                  sys.exit('::error::Botania jar contains no mod classes')
+              if 'META-INF/mods.toml' not in names:
+                  sys.exit('::error::Botania jar is missing mods.toml')
+              signatures = [name for name in names if name.upper().startswith('META-INF/') and name.upper().endswith(('.SF', '.RSA', '.DSA', '.EC'))]
+              if not signatures:
+                  sys.exit('::error::Botania jar is unsigned')
+              print(f'OK: Botania jar has classes, mods.toml and {len(signatures)} signature files')
+          PY
+          jarsigner -verify -certs "$BOTANIA"
+          echo "OK: Botania signature verified"
+
       - name: List outputs
         run: |
           ls -la build/libs/ || true
-          echo "--- 产物：gtocore（内容 mod）+ gto-seal-runtime（独立 ITransformationService）---"
+          echo "--- 产物：gtocore、独立 Botania 模组与 gto-seal-runtime ---"
           ls -la build/libs/gtocore*.jar 2>/dev/null | grep -v sources | grep -v javadoc || true
+          ls -la build/libs/botania-mod.jar
           ls -la build/libs/gto-seal-runtime*.jar 2>/dev/null || true
           echo "Gate reason: ${{ needs.gate.outputs.reason }}"
           echo "Built: ${{ needs.gate.outputs.checkout_repo }}@${{ needs.gate.outputs.checkout_ref }}"
@@ -642,6 +685,14 @@ jobs:
             build/libs/gtocore*.jar
             !build/libs/*-sources.jar
             !build/libs/*-javadoc.jar
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Botania mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: botania-mod
+          path: build/libs/botania-mod.jar
           if-no-files-found: error
           retention-days: 7
 
@@ -721,7 +772,7 @@ jobs:
           case "$JOB_STATUS" in
             success)
               STATUS_LINE="**状态:** ✅ 构建完成"
-              EXTRA=$'\n\n可在构建页面 **Artifacts** 下载 `gtocore-build` 与 `gto-seal-runtime`。\n\n请放入整合包测试你的功能。'
+              EXTRA=$'\n\n可在构建页面 **Artifacts** 下载 `gtocore-build`、`botania-mod` 与 `gto-seal-runtime`。\n\n请放入整合包测试你的功能。'
               ;;
             cancelled)
               STATUS_LINE="**状态:** ⚠️ 构建已取消（可能被同 PR 的新构建取代）"

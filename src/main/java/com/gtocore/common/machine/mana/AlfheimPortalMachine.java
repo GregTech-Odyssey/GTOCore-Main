@@ -210,12 +210,7 @@ public class AlfheimPortalMachine extends SimpleManaStationMachine {
         }
         for (int dx = -2; dx <= 2; dx += 4) {
             for (int dz = -2; dz <= 2; dz += 4) {
-                for (int y = 1; y <= 3; y++) {
-                    if (!isLog(base.offset(dx, y, dz))) {
-                        return false;
-                    }
-                }
-                if (!isGlass(base.offset(dx, 2, dz))) {
+                if (!isLog(base.offset(dx, 1, dz)) || !isGlass(base.offset(dx, 2, dz)) || !isLog(base.offset(dx, 3, dz))) {
                     return false;
                 }
             }
