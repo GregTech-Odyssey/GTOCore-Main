@@ -314,6 +314,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
             if (mode == Actionable.SIMULATE) {
                 return Math.min(amount, Math.min(gtolib$totalAmount, maxItemsPerType));
             }
+            if (GTCEu.isClientThread()) return 0;
             UUID uuid = UUID.randomUUID();
             i.getOrCreateTag().putUUID(CELL_UUID, uuid);
             gtolib$cache = CellDataStorage.get(uuid);
