@@ -138,6 +138,7 @@ public final class Data {
         MagicRecipesC.init();
         FuelRecipe.init();
         BrineRecipes.init();
+        ColaRecipes.init();
         MembraneMaterialRecipes.init();
         NaquadahProcess.init();
         PlatGroupMetals.init();
