@@ -297,6 +297,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
      */
     @Overwrite(remap = false)
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
+        if (GTCEu.isClientThread()) return 0;
         if (amount == 0 || !keyType.contains(what)) return 0;
         if (!this.partitionList.matchesFilter(what, this.partitionListMode)) return 0;
         if (this.cellType.isBlackListed(this.i, what)) return 0;
@@ -314,7 +315,6 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
             if (mode == Actionable.SIMULATE) {
                 return Math.min(amount, Math.min(gtolib$totalAmount, maxItemsPerType));
             }
-            if (GTCEu.isClientThread()) return 0;
             UUID uuid = UUID.randomUUID();
             i.getOrCreateTag().putUUID(CELL_UUID, uuid);
             gtolib$cache = CellDataStorage.get(uuid);
