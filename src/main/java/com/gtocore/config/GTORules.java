@@ -296,6 +296,11 @@ public final class GTORules {
             .name("gtocore.rule.machines.time_twister_energy", "时间扭曲器耗能倍率", "Time Twister Energy Multiplier")
             .desc("gtocore.rule.machines.time_twister_energy.desc", "使用时间扭曲器加速机器时，能量消耗的倍率。", "Energy cost multiplier when accelerating machines with the Time Twister.")
             .register();
+    public static final IntRule TIME_TWISTER_ENERGY_DISCOUNT = Rules.intRule("machines.time_twister_energy_discount").group(MACHINES)
+            .defaults(4, 4, 3).range(0, 100)
+            .name("gtocore.rule.machines.time_twister_energy_discount", "时间扭曲者每级耗电减免（%）", "Time Twister EU Discount per Level (%)")
+            .desc("gtocore.rule.machines.time_twister_energy_discount.desc", "每级「机械之神附身」使时间扭曲者的 EU 消耗降低此百分比。", "Each level of Possession of the Machine God reduces the Time Twister's EU cost by this percentage.")
+            .register();
     public static final IntRule WIRELESS_CHARGER_AMOUNT = Rules.intRule("machines.wireless_charger_amount").group(MACHINES)
             .defaults(1, 16, 64).range(1, 64)
             .name("gtocore.rule.machines.wireless_charger_amount", "力场发生器需求数量", "Field Generator Required Amount")
