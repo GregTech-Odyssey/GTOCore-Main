@@ -22,7 +22,7 @@ final class MachineLang {
         addCNEN("gtocore.machine.highlight_obstruction", "高亮显示会被阻挡的区域", "Highlight areas that will be obstructed");
         addCNEN("gtocore.machine.storage_transfer", "存储转移", "Transfer Storage");
         addCNEN("gtocore.machine.virtual_ingredient_provider.configured", "已配置", "Configured");
-        addCNEN("gtocore.machine.storage_transfer.tooltip", "把网络里其它 ME 存储的内容全部搬进这里（装不下的留在原处）", "Moves everything held by the other ME storages in the network in here (what does not fit stays where it is)");
+        addCNEN("gtocore.machine.storage_transfer.tooltip", "搬入网络中其他 ME 存储的内容，跳过无限供给源。装不下的留在原处。", "Moves stored resources here and skips infinite sources. Anything that doesn't fit stays in its original storage.");
         addCNEN("gtocore.machine.structure_check", "更新结构检查", "Update structure check");
         addCNEN("gtocore.machine.structure_check.click", "点击重新检查结构", "Click to recheck the structure");
         addCNEN("gtocore.machine.structure_check.checking", "检查中", "Checking");
