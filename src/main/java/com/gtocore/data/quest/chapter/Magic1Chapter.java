@@ -283,15 +283,7 @@ public final class Magic1Chapter {
             .nodeScale(1.5)
             .title("{植物魔法}{的万用工具}", QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
             .desc(d -> d
-                    .line("{森林法杖}是{植物魔法}{的必备工具。}", QuestStyle.GREEN, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
-                    .line()
-                    .line("{法杖拥有}{绑定}与{功能}双模式：", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.BLUE)
-                    .line()
-                    .line("{绑定模式}用于连接植物魔法装置，潜行-右击{方块/花朵，再潜行-}右击{目标即可建立连接。}", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.WHITE)
-                    .line()
-                    .line("{工作模式}可调节功能花的工作状态，也可用于旋转方块。", QuestStyle.GREEN)
-                    .line()
-                    .line("{现在森林法杖集成了魔力读取功能，可以直接读取到准确的魔力数值。}", QuestStyle.YELLOW))
+                    .line("{森林法杖 }{曾经}是{植物魔法}{的必备工具。}", QuestStyle.GREEN, QuestStyle.WHITE.strike(), QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE))
             .task(Task.item(BotaniaItems.getItem("twig_wand")))
             .dependsOn(LIVINGWOOD));
 
@@ -299,10 +291,6 @@ public final class Magic1Chapter {
             .at(25.5, 4)
             .nodeScale(2)
             .title("灌注魔法材料")
-            .desc(d -> d
-                    .line("将特定物品投入{魔力池}可灌注{魔力}.", QuestStyle.GREEN, QuestStyle.BLUE)
-                    .line()
-                    .line("各物品所需魔力请通过JEI查看合成配方."))
             .task(
                     Task.item(BotaniaItems.getItem("manasteel_ingot")),
                     Task.item(BotaniaItems.getItem("mana_diamond")),
@@ -767,7 +755,6 @@ public final class Magic1Chapter {
     public static final Quest ALCHEMY_CATALYST = CHAPTER.quest("alchemy_catalyst", q -> q
             .at(36, 3)
             .nodeScale(1.5)
-            .desc(d -> d.line("将{炼金催化器}置于{魔力池}下方可开启{炼金术},实现物品转化(如腐肉变皮革).", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.BLUE))
             .task(Task.item(BotaniaBlocks.getBlock("alchemy_catalyst")))
             .dependsOn(MANA_PEARL));
 

@@ -13,6 +13,7 @@ import com.gtocore.client.overlay.TravelTargetsClientHandler;
 import com.gtocore.client.renderer.GTORenderTypes;
 import com.gtocore.client.renderer.HappyWaterGodStatueRenderer;
 import com.gtocore.client.renderer.SolarGlobeGlowShader;
+import com.gtocore.client.renderer.block.ApothecaryModel;
 import com.gtocore.client.renderer.blockentity.AlfheimPortalRenderer;
 import com.gtocore.client.renderer.entity.FrostCoatLayer;
 import com.gtocore.client.renderer.fx.DysonForceFieldRenderer;
@@ -101,6 +102,7 @@ import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -138,6 +140,7 @@ public final class ClientProxy extends CommonProxy {
         eventBus.addListener(ClientProxy::registerItemDeco);
         eventBus.addListener(ClientProxy::registerGuiOverlays);
         eventBus.addListener(ClientProxy::registerAdditionalModels);
+        eventBus.addListener(ApothecaryModel::onBake);
         eventBus.addListener(ClientProxy::registerGeometryLoaders);
         eventBus.addListener(ClientProxy::registerMenuScreen);
         eventBus.addListener(ClientProxy::registerItemColors);
@@ -146,8 +149,9 @@ public final class ClientProxy extends CommonProxy {
         eventBus.addListener(WildcardRecipeTooltip::register);
         eventBus.addListener((EntityRenderersEvent.AddLayers event) -> FrostCoatLayer.addLayers(event));
         eventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
-                (BlockEntityType<AlfheimPortalBlockEntity>) (BlockEntityType<?>) ManaMachine.BOTANIA_ALFHEIM_PORTAL.getBlockEntityType(),
+                (BlockEntityType<AlfheimPortalBlockEntity>) ManaMachine.BOTANIA_ALFHEIM_PORTAL.getBlockEntityType(),
                 AlfheimPortalRenderer::new));
+        MinecraftForge.EVENT_BUS.addListener(AlfheimPortalRenderer::clientTick);
         registerAEModels();
         AEKeyRendering.register(TagPrefixKeyType.TYPE, TagPrefixKey.class, new TagPrefixRenderer.AEKeyHandler());
         if (GTCEu.Mods.isShimmerLoaded()) eventBus.addListener(ClientProxy::registerLights);
@@ -371,6 +375,7 @@ public final class ClientProxy extends CommonProxy {
     }
 
     private static void registerAdditionalModels(ModelEvent.RegisterAdditional evt) {
+        evt.register(AlfheimPortalRenderer.ACTIVE_MODEL);
         for (TagPrefix tagPrefix : TagPrefix.values()) {
             if (tagPrefix.materialIconType() == null || (!tagPrefix.doGenerateItem() && !tagPrefix.doGenerateBlock())) continue;
             evt.register(GTOCore.id("item/" + tagPrefix.getLowerCaseName()));

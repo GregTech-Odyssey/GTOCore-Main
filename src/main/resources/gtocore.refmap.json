@@ -455,9 +455,6 @@
     "com/gtocore/mixin/mc/MappedRegistryAccessor": {
       "unregisteredIntrusiveHolders": "f_244282_:Ljava/util/Map;"
     },
-    "com/gtocore/mixin/mc/BlockEntityMixin": {
-      "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
-    },
     "com/gtolib/mixin/mc/entity/FoodDataAccessor": {
       "saturationLevel": "f_38697_:F"
     },
@@ -1108,9 +1105,6 @@
       },
       "com/gtocore/mixin/mc/MappedRegistryAccessor": {
         "unregisteredIntrusiveHolders": "f_244282_:Ljava/util/Map;"
-      },
-      "com/gtocore/mixin/mc/BlockEntityMixin": {
-        "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
       },
       "com/gtolib/mixin/mc/entity/FoodDataAccessor": {
         "saturationLevel": "f_38697_:F"

@@ -26,7 +26,6 @@ import vazkii.botania.common.alfheim.AlfheimAccess;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
@@ -69,7 +68,7 @@ public class AlfheimEntryRequirements implements EmiRecipe {
 
     @Nullable
     private List<FormattedCharSequence> text;
-    private Set<Item> obtained = Set.of();
+    private int obtained;
     @Nullable
     private Player obtainedPlayer;
     private int obtainedTick = Integer.MIN_VALUE;
@@ -146,7 +145,7 @@ public class AlfheimEntryRequirements implements EmiRecipe {
         if (player == null) {
             return NO_MET;
         }
-        return metStatus(AlfheimHelper.clientCanPlayerUsePortal(player), AlfheimHelper.clientPlayerHasKnowledge(player));
+        return metStatus(AlfheimHelper.clientCanPlayerUsePortal(player, obtained(player)), AlfheimHelper.clientPlayerHasKnowledge(player));
     }
 
     private int relicStatus(Item relic) {
@@ -154,7 +153,8 @@ public class AlfheimEntryRequirements implements EmiRecipe {
         if (player == null) {
             return NO_MET;
         }
-        return metStatus(AlfheimHelper.clientCanPlayerUsePortal(player), obtained(player).contains(relic));
+        int mask = obtained(player);
+        return metStatus(AlfheimHelper.clientCanPlayerUsePortal(player, mask), AlfheimAccess.hasRelic(mask, relic));
     }
 
     private static int metStatus(boolean fullMet, boolean halfMet) {
@@ -162,11 +162,11 @@ public class AlfheimEntryRequirements implements EmiRecipe {
     }
 
     /** 十二个槽位每帧都要判定，整理背包每个游戏刻至多一次。 */
-    private Set<Item> obtained(Player player) {
+    private int obtained(Player player) {
         if (player != obtainedPlayer || player.tickCount != obtainedTick) {
             obtainedPlayer = player;
             obtainedTick = player.tickCount;
-            obtained = AlfheimHelper.itemObtained(player);
+            obtained = AlfheimAccess.relicMask(player);
         }
         return obtained;
     }

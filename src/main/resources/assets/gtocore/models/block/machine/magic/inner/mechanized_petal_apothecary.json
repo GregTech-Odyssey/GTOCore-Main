@@ -7,7 +7,8 @@
     "0": "botania:block/apothecary_default_side",
     "1": "botania:block/apothecary_default_bottom",
     "2": "gtocore:block/machines/mechanized_magic_frame",
-    "3": "botania:block/apothecary_default_top"
+    "3": "botania:block/apothecary_default_top",
+    "water": "botania:block/mana_water"
   },
   "elements": [
     {
@@ -99,6 +100,14 @@
         "west": { "uv": [3, 0, 13, 4], "texture": "#0" },
         "up": { "uv": [13, 3, 14, 13], "texture": "#3" },
         "down": { "uv": [13, 3, 14, 13], "texture": "#1" }
+      }
+    },
+    {
+      "name": "inner_water",
+      "from": [4, 13.6, 4],
+      "to": [12, 13.6, 12],
+      "faces": {
+        "up": { "uv": [3, 3, 13, 13], "texture": "#water" }
       }
     }
   ]

@@ -227,7 +227,6 @@
     "map.BlockStateShortShapeCacheMixin",
     "mc.BlockAccessor",
     "mc.BlockBehaviourMixin",
-    "mc.BlockEntityMixin",
     "mc.ConnectionAccessor",
     "mc.EntityFluidStreamMixin",
     "mc.EntityTickListMixin",
