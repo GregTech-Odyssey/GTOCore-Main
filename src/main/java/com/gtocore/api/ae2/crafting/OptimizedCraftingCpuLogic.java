@@ -227,8 +227,9 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     preparedParallel = parallel;
                     batch.prepare(pattern, parallel);
                 }
+                if (batch.inputs() == null) continue;
+                if (!batch.fitPower(pattern)) break;
                 var inputs = batch.inputs();
-                if (inputs == null) continue;
                 var details = batch.details();
 
                 job.currentConsumed.clear();
@@ -238,7 +239,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                         job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
                     }
                 }
-                if (!batch.powered(CraftingCpuHelper.calculatePatternPower(inputs))) break;
 
                 long remainingBeforePush = progress.value;
                 if (iCraftingProvider instanceof IPatternProviderLogic logic) {
@@ -399,9 +399,19 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             inputs = null;
         }
 
-        private boolean powered(double power) {
-            this.power = power;
-            return power <= 0 || energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) >= power - 0.01;
+        private boolean fitPower(IPatternDetails pattern) {
+            while (inputs != null) {
+                power = CraftingCpuHelper.calculatePatternPower(inputs);
+                if (power <= 0) return true;
+                double available = energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG);
+                if (available >= power - 0.01) return true;
+                long reduced = Math.min(parallel - 1, (long) (available * parallel / power));
+                if (reduced <= 0) return false;
+                // 缩批后替代原料可能变化，按实际取料重新核算能耗。
+                returnInputs();
+                prepare(pattern, reduced);
+            }
+            return false;
         }
 
         private int finish() {
@@ -458,7 +468,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (done) tasks.remove();
             if (pushed > maxPatterns) return halt(STOP_ALL);
             if (done || oneShot) return halt(STOP_TASK);
-            if (!powered(power)) return halt(STOP_TASK);
+            if (power > 0 && energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) < power - 0.01) return halt(STOP_TASK);
 
             job.expectedOutputs.reset();
             inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
