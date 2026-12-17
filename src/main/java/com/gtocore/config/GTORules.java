@@ -310,6 +310,12 @@ public final class GTORules {
             .tooltipLine("gtocore.rule.machines.wireless_charger_amount.tooltip.3", "当等级达到EV时，机器为玩家的充电范围变为无限。", "When the level is EV or above, the charging range for players becomes infinite.")
             .tooltipLine("gtocore.rule.machines.wireless_charger_amount.tooltip.4", "机器内可查看为机器远程充电的距离和最大电流", "You can view the charging range and maximum current for remote charging in the machine.")
             .register();
+    // Keep the integer format so existing worlds can still read their saved values.
+    public static final IntRule WORLD_ACCELERATOR = Rules.intRule("recipes.world_accelerator").group(RECIPES)
+            .defaults(1, 1, 1).range(0, 64)
+            .name("gtocore.rule.recipes.world_accelerator", "世界加速器", "World Accelerators")
+            .desc("gtocore.rule.recipes.world_accelerator.desc", "0 禁用，正数启用。", "0 disables world accelerators. Positive values enable them.")
+            .register();
 
     public static final IntRule SIMPLE_PATTERN_BUFFER_SLOTS = Rules.intRule("me.simple_pattern_buffer_slots").group(ME)
             .defaults(9, 0, 0).range(0, 64)

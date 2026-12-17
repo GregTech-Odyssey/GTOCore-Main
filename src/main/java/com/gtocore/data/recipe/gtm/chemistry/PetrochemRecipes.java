@@ -12,6 +12,15 @@ import static com.gtocore.common.data.GTORecipeTypes.*;
 final class PetrochemRecipes {
 
     public static void init() {
+        registerCrackingRecipes();
+        registerCrudeOilDistillation();
+        registerNaturalGasDesulfurization();
+        registerLightHydrocarbonDistillation();
+        registerRefineryFractionDistillation();
+        registerDistilleryRecipes();
+    }
+
+    private static void registerCrackingRecipes() {
         moderatelyCrack(Ethane, HydroCrackedEthane, SteamCrackedEthane);
         moderatelyCrack(Ethylene, HydroCrackedEthylene, SteamCrackedEthylene);
         moderatelyCrack(Propene, HydroCrackedPropene, SteamCrackedPropene);
@@ -28,7 +37,9 @@ final class PetrochemRecipes {
         severelyCrack(Naphtha, SeverelyHydroCrackedNaphtha, SeverelySteamCrackedNaphtha);
         lightlyCrack(RefineryGas, LightlyHydroCrackedGas, LightlySteamCrackedGas);
         severelyCrack(RefineryGas, SeverelyHydroCrackedGas, SeverelySteamCrackedGas);
+    }
 
+    private static void registerCrudeOilDistillation() {
         DISTILLATION_RECIPES.recipeBuilder("distill_oil")
                 .inputFluids(Oil, 50)
                 .outputFluids(SulfuricHeavyFuel.getFluid(15))
@@ -60,13 +71,9 @@ final class PetrochemRecipes {
                 .outputFluids(SulfuricNaphtha.getFluid(150))
                 .outputFluids(SulfuricGas.getFluid(60))
                 .duration(20).EUt(96).save();
-
-        desulfurizationRecipes();
-        distillationRecipes();
-        distilleryRecipes();
     }
 
-    private static void desulfurizationRecipes() {
+    private static void registerNaturalGasDesulfurization() {
         CHEMICAL_RECIPES.recipeBuilder("desulfurize_natural_gas")
                 .inputFluids(NaturalGas, 16000)
                 .inputFluids(Hydrogen, 2000)
@@ -75,7 +82,7 @@ final class PetrochemRecipes {
                 .duration(160).EUt(VA[LV]).save();
     }
 
-    private static void distillationRecipes() {
+    private static void registerLightHydrocarbonDistillation() {
         DISTILLATION_RECIPES.recipeBuilder("distill_refinery_gas")
                 .inputFluids(RefineryGas, 1000)
                 .outputFluids(Butane.getFluid(60))
@@ -182,7 +189,9 @@ final class PetrochemRecipes {
                 .outputFluids(Ethylene.getFluid(250))
                 .outputFluids(Methane.getFluid(1125))
                 .duration(120).EUt(VA[MV]).save();
+    }
 
+    private static void registerRefineryFractionDistillation() {
         DISTILLATION_RECIPES.recipeBuilder("distill_lightly_hydro_cracked_heavy_fuel")
                 .inputFluids(LightlyHydroCrackedHeavyFuel, 1000)
                 .outputFluids(LightFuel.getFluid(600))
@@ -374,7 +383,7 @@ final class PetrochemRecipes {
                 .duration(120).EUt(VA[MV]).save();
     }
 
-    private static void distilleryRecipes() {
+    private static void registerDistilleryRecipes() {
         DISTILLERY_RECIPES.recipeBuilder("distill_toluene_to_light_fuel")
                 .circuitMeta(1)
                 .inputFluids(Toluene, 30)

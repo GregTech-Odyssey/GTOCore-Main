@@ -57,7 +57,7 @@ public final class ColaRecipes {
             var r = CANNER_RECIPES.builder("gto_overseer_coke_" + tier)
                     .inputItems("farmersrespite:strong_apple_cider")
                     .outputItems(MYSTERIOUS_BOOST_DRINK[tier])
-                    .inputFluids(GTOMaterials.GTOExclusiveColaLacticAcid, 1000L << tier)
+                    .inputFluids(GTOMaterials.GTOExclusiveColaLacticAcid, 1000L << (tier * 2))
                     .inputFluids(co2, 1000 * (tier * tier))
                     .EUt(VA[tier] * 4L * GTORules.RECIPE_TIER.level())
                     .duration(200 * (tier + 1));
