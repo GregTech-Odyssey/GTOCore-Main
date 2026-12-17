@@ -6,6 +6,8 @@ import com.gtolib.api.GTOValues;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 
+import java.util.Locale;
+
 import static com.gtocore.data.lang.LangHandler.addCNEN;
 
 final class MachineLang {
@@ -34,6 +36,20 @@ final class MachineLang {
         addCNEN("gtocore.machine.total_time.duration", "额外耗时减免: %s", "Additional Duration Reduction: %s");
         addCNEN("gtocore.machine.block_conversion_room.am", "每次转化数量: %s", "Amount converted each time: %s");
         addCNEN("gtocore.machine.vacuum_pump.tooltip.0", "仅向水平相邻方块提供真空", "Only provides vacuum to horizontally adjacent blocks");
+        addCNEN("gtocore.machine.world_accelerator.description", "加快附近方块的刻更新", "Speeds up ticks of nearby blocks");
+        addCNEN("gtocore.machine.world_accelerator.mode_control", "用螺丝刀切换模式", "Use a screwdriver to switch modes");
+        addCNEN("gtocore.machine.world_accelerator.random_range", "随机刻模式：边长 %s 格", "Random tick mode: %s blocks per side");
+        addCNEN("gtocore.machine.world_accelerator.block_entity_range", "方块实体模式：相邻方块", "Block entity mode: adjacent blocks");
+        addCNEN("gtocore.machine.world_accelerator.block_entity_speed", "方块实体加速倍率：%s×", "Block entity tick speed: %s×");
+        addCNEN("gtocore.machine.world_accelerator.mode_random", "随机刻模式", "Random tick mode");
+        addCNEN("gtocore.machine.world_accelerator.mode_block_entity", "方块实体模式", "Block entity mode");
+        addCNEN("gtocore.machine.world_accelerator.world_disabled", "当前世界规则已禁用世界加速器", "Disabled by world rules");
+        addCNEN("gtocore.machine.world_accelerator.starting", "等待启动", "Waiting to start");
+        for (int tier = GTValues.LV; tier <= GTValues.UV; tier++) {
+            String key = "block.gtceu." + GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_world_accelerator";
+            addCNEN(key, "%s世界加速器%s".formatted(GTOValues.VLVHCN[tier], GTValues.VLVT[tier]),
+                    "%s World Accelerator%s".formatted(GTValues.VLVH[tier], GTValues.VLVT[tier]));
+        }
         addCNEN("gtocore.machine.dimensionally_transcendent_plasma_forge.coil", "当前配方模式无法使用该线圈", "Current recipe mode cannot use this coil");
         addCNEN("gtocore.machine.duration_multiplier.tooltip", "耗时乘数: %s", "Duration Multiplication: %s");
         addCNEN("gtocore.machine.dyson_sphere.amount", "该星系发射次数: %s / 100000", "Launch Times: %s / 100000");

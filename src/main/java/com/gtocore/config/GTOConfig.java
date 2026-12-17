@@ -310,6 +310,10 @@ public final class GTOConfig {
         public String[] breakBlocksBlackList = { "ae2:cable_bus" };
 
         @Configurable
+        @Configurable.Comment({ "世界加速器不能加速的方块实体类全名", "Fully qualified block entity class names excluded from world acceleration" })
+        public String[] worldAcceleratorBlacklist = new String[0];
+
+        @Configurable
         @Configurable.Comment({ "禁用爆弹物品的使用",
                 "警告：爆弹会造成极大范围的破坏！如果你不想爆弹破坏重要的东西，请确保提前备份存档。",
                 "Disable the use of Charge Bomb items",
