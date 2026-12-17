@@ -66,6 +66,7 @@ import com.gregtechceu.gtceu.integration.emi.recipe.FrontLitEmiStack;
 import com.gregtechceu.gtceu.integration.emi.recipe.GTRecipeEMICategory;
 import com.gregtechceu.gtceu.uipro.window.MachineWindow;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -326,17 +327,17 @@ public final class GTEMIPlugin implements EmiPlugin {
                 if (stack.isEmpty()) {
                     return false;
                 }
-                if (stack.getEmiStacks().getFirst() instanceof EmiSearchTextStack searchTextStack) {
+                var firstStack = stack.getEmiStacks().getFirst();
+                if (firstStack instanceof EmiSearchTextStack searchTextStack) {
                     for (var widget : screen.renderables) {
                         if (widget instanceof EditBox editBox && editBox.isMouseOver(x, y)) {
-                            String text = searchTextStack.getText();
-                            editBox.setValue(text);
+                            editBox.setValue(ChatFormatting.stripFormatting(searchTextStack.getText()));
                             return true;
                         }
                     }
                 }
                 if (EmiScreenManager.search.isMouseOver(x, y)) {
-                    stack.getEmiStacks().stream().findFirst().ifPresent(s -> EmiScreenManager.search.setValue(s.getName().getString()));
+                    EmiScreenManager.search.setValue(ChatFormatting.stripFormatting(firstStack.getName().getString()));
                     return true;
                 }
                 return false;

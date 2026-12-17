@@ -7439,7 +7439,7 @@
   "gtocore.machine.storage_slot.machine": "Machine",
   "gtocore.machine.storage_slot.nanites": "Nanites",
   "gtocore.machine.storage_transfer": "Transfer Storage",
-  "gtocore.machine.storage_transfer.tooltip": "Moves everything held by the other ME storages in the network in here (what does not fit stays where it is)",
+  "gtocore.machine.storage_transfer.tooltip": "Moves stored resources here and skips infinite sources. Anything that doesn't fit stays in its original storage.",
   "gtocore.machine.structure_check": "Update structure check",
   "gtocore.machine.structure_check.checking": "Checking",
   "gtocore.machine.structure_check.click": "Click to recheck the structure",

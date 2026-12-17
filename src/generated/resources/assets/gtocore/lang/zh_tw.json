@@ -7592,7 +7592,7 @@
   "gtocore.machine.storage_slot.machine": "機器",
   "gtocore.machine.storage_slot.nanites": "奈米蜂群",
   "gtocore.machine.storage_transfer": "存儲轉移",
-  "gtocore.machine.storage_transfer.tooltip": "把網路裡其它 ME 存儲的內容全部搬進這裡（裝不下的留在原處）",
+  "gtocore.machine.storage_transfer.tooltip": "搬入網路中其他 ME 存儲的內容，跳過無限供給源。裝不下的留在原處。",
   "gtocore.machine.structure_check": "更新結構檢查",
   "gtocore.machine.structure_check.checking": "檢查中",
   "gtocore.machine.structure_check.click": "點擊重新檢查結構",
