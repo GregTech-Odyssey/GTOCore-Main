@@ -156,6 +156,7 @@ public final class ProcessingPlantMachine extends StorageMultiblockMachine imple
     @Override
     protected GTRecipe getRealRecipe(RecipeHandlerUnit unit, GTRecipe recipe) {
         if (!mismatched && !isEmpty()) {
+            recipe = GTORecipeModifiers.POWER_AMPLIFIER.applyModifier(this, unit, recipe);
             recipe = GTORecipeModifiers.parallel(this, unit, recipe);
             if (recipe == null) return null;
             return RecipeModifier.overclocking(this, unit, recipe, 0.9, 0.8, 0.5);

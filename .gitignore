@@ -50,3 +50,4 @@ libs/gtonativelib*.jar
 /config/
 /outputs/
 /.playwright-mcp/
+/patches/

@@ -266,7 +266,7 @@ public class AdvancedTesseractMachine extends MetaMachine implements IFancyUIMac
         } else {
             storage = new MachineKeyStorage(items, fluids, Component.translatable(getDefinition().getDescriptionId()));
         }
-        return storage == null ? null : PatternTarget.reuse(cached, storage, be, source);
+        return storage == null ? null : PatternTarget.reuse(cached, storage, be, face, source);
     }
 
     @Override

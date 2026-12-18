@@ -108,7 +108,6 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
     @SaveToDisk
     double capacity;
     @Setter
-    @Getter
     @SaveToDisk
     boolean isInfinite;
     @SyncToClient
@@ -210,6 +209,10 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
     public abstract int getTypes();
 
     public abstract double getBytes();
+
+    public boolean hasUnlimitedCapacity() {
+        return isInfinite;
+    }
 
     @Override
     public boolean supportsKeyType(AEKeyType<?> aeKeyType) {
