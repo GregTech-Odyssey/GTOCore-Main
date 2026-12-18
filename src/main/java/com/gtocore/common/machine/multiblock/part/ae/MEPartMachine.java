@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.api.machine.feature.IMachineLife;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDistinctPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.WorkableTieredIOPartMachine;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
+import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.transfer.key.IKeyHandler;
 import com.gregtechceu.gtceu.integration.ae2.machine.trait.GridNodeHolder;
 import com.gregtechceu.gtceu.uipro.window.MachineWindow;
@@ -198,8 +199,10 @@ public abstract class MEPartMachine extends WorkableTieredIOPartMachine implemen
         if (isRemote()) return;
         onWirelessLoad();
         var handlerUnit = getHandlerUnit();
-        handlerUnit.isDistinct = distinctField;
-        handlerUnit.color = getPaintingColor();
+        if (handlerUnit != RecipeHandlerUnit.NO_DATA) {
+            handlerUnit.isDistinct = distinctField;
+            handlerUnit.color = getPaintingColor();
+        }
     }
 
     @Override
@@ -231,7 +234,9 @@ public abstract class MEPartMachine extends WorkableTieredIOPartMachine implemen
 
     @Override
     public void onPaintingColorChanged(int color) {
-        getHandlerUnit().setColor(color, true);
+        var handlerUnit = getHandlerUnit();
+        if (handlerUnit != RecipeHandlerUnit.NO_DATA) handlerUnit.setColor(color);
+        RecipeHandlerUnit.notify(this);
     }
 
     @Override
@@ -242,7 +247,8 @@ public abstract class MEPartMachine extends WorkableTieredIOPartMachine implemen
     @Override
     public void setDistinct(boolean isDistinct) {
         this.distinctField = isDistinct;
-        getHandlerUnit().setDistinctAndNotify(isDistinct);
+        var handlerUnit = getHandlerUnit();
+        if (handlerUnit != RecipeHandlerUnit.NO_DATA) handlerUnit.setDistinctAndNotify(isDistinct);
     }
 
     public boolean getOnlineField() {
