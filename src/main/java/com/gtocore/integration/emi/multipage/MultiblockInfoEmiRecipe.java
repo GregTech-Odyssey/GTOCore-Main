@@ -3,9 +3,8 @@ package com.gtocore.integration.emi.multipage;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.item.OrderItem;
 
-import com.gtolib.GTOCore;
+import com.gtolib.cache.CacheFile;
 import com.gtolib.cache.CacheManager;
-import com.gtolib.utils.FileUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
@@ -30,7 +29,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.fml.loading.FMLLoader;
 
 import com.gto.datasynclib.datastream.codec.ByteBufCodecs;
 import com.gto.datasynclib.datastream.codec.StreamCodec;
@@ -146,22 +144,11 @@ public final class MultiblockInfoEmiRecipe extends ModularEmiRecipe<Widget> impl
 
     private void collectInputs() {
         var file = CacheManager.getCacheFile("multiblock/" + definition.getName() + "_inputs");
-        if (FMLLoader.isProduction() && file.exists()) {
-            try {
-                var cached = FileUtils.loadFromFile(file, CachedInputs.DECODER);
-                addInputs(cached.groups(), cached.parts());
-                return;
-            } catch (RuntimeException e) {
-                GTOCore.LOGGER.warn("Failed to load multiblock inputs cache {}", file, e);
-            }
-        }
-        var cached = computeInputs();
-        if (FMLLoader.isProduction()) {
-            try {
-                FileUtils.saveToFile(cached, file, CachedInputs.ENCODER);
-            } catch (RuntimeException e) {
-                GTOCore.LOGGER.warn("Failed to save multiblock inputs cache {}", file, e);
-            }
+        var key = CacheManager.modKey();
+        var cached = key == null ? null : CacheFile.read(file, key, CachedInputs.DECODER);
+        if (cached == null) {
+            cached = computeInputs();
+            if (key != null) CacheFile.write(file, key, cached, CachedInputs.ENCODER);
         }
         addInputs(cached.groups(), cached.parts());
     }
