@@ -5,11 +5,14 @@ import com.gtocore.common.machine.multiblock.electric.AdvancedFusionReactorMachi
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.client.renderer.machine.WorkableCasingMachineRenderer;
+import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -20,6 +23,7 @@ import com.suried.gtorenders.effect.ParticleRing;
 import com.suried.gtorenders.effect.RenderProFrame;
 import com.suried.gtorenders.effect.RingShape;
 import com.suried.gtorenders.effect.RingStyle;
+import org.jetbrains.annotations.Nullable;
 
 public final class AdvancedFusionReactorRenderer extends WorkableCasingMachineRenderer {
 
@@ -65,6 +69,14 @@ public final class AdvancedFusionReactorRenderer extends WorkableCasingMachineRe
         return helixRing;
     }
 
+    @OnlyIn(Dist.CLIENT)
+    public static int resolveFluidTint(boolean working, @Nullable Fluid fluid, int fallback) {
+        if (fluid != null && fluid != Fluids.EMPTY) {
+            return 0xFFFFFF & GTUtil.getFluidColor(fluid);
+        }
+        return working ? fallback : -1;
+    }
+
     @Override
     @OnlyIn(Dist.CLIENT)
     public void render(BlockEntity blockEntity, float partialTicks, PoseStack stack, MultiBufferSource buffer,
@@ -86,7 +98,7 @@ public final class AdvancedFusionReactorRenderer extends WorkableCasingMachineRe
         double x = pos.getX() + 0.5 + back.getStepX() * BACK + up.getStepX() * LIFT;
         double y = pos.getY() + 0.5 + back.getStepY() * BACK + up.getStepY() * LIFT;
         double z = pos.getZ() + 0.5 + back.getStepZ() * BACK + up.getStepZ() * LIFT;
-        int base = clock.color(machine.getColor(), FALLBACK_COLOR);
+        int base = clock.color(resolveFluidTint(machine.recipeLogic.isWorking(), machine.getPlasmaFluid(), FALLBACK_COLOR), FALLBACK_COLOR);
         var palette = EffectPalette.shades(base);
         double time = clock.time();
         float intensity = clock.intensity();

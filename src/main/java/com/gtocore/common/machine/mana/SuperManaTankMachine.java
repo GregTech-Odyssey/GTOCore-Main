@@ -33,11 +33,9 @@ import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import vazkii.botania.api.mana.ManaCollector;
 import vazkii.botania.api.mana.ManaEndpoint;
 import vazkii.botania.api.mana.ManaPool;
 import vazkii.botania.api.mana.ManaReceiver;
-import vazkii.botania.api.mana.spark.SparkAttachable;
 import vazkii.botania.xplat.XplatAbstractions;
 
 import java.util.Optional;
@@ -57,10 +55,7 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
 
     /** 内部缓存上限：long 最大值。 */
     public static final long MAX_MANA = Long.MAX_VALUE;
-    /** 每分钟输出一次（20 tick）。 */
     private static final int OUTPUT_INTERVAL = 20;
-    /** 未知魔力接收方按这个上限估算空位。 */
-    private static final int UNKNOWN_RECEIVER_CAPACITY = 10000000;
 
     @RegisterLanguage(cn = "魔力存量", en = "Stored Mana")
     private static final Component LINE_MANA = Component.translatable("gtocore.machine.super_mana_tank.mana");
@@ -100,10 +95,38 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
         return autoOutput;
     }
 
-    /** Botania 的上限是 int，这里按 int 上限报告（真实存量仍按 long 记）。 */
     @Override
     public int getMaxMana() {
         return MathUtil.saturatedCast(MAX_MANA);
+    }
+
+    @Override
+    public long getMaxManaLong() {
+        return MAX_MANA;
+    }
+
+    @Override
+    public long getCurrentManaLong() {
+        return manaContainer.getCurrentMana();
+    }
+
+    @Override
+    public void receiveManaLong(long mana) {
+        if (mana > 0) {
+            manaContainer.addManaUnrestricted(mana, false);
+        } else if (mana < 0) {
+            manaContainer.removeManaUnrestricted(mana == Long.MIN_VALUE ? Long.MAX_VALUE : -mana, false);
+        }
+    }
+
+    @Override
+    public long addMana(long amount, boolean simulate) {
+        return manaEndpoint.addMana(amount, simulate);
+    }
+
+    @Override
+    public long removeMana(long amount, boolean simulate) {
+        return manaEndpoint.removeMana(amount, simulate);
     }
 
     @Override
@@ -162,13 +185,6 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     private void outputSource(ISourceTile sourceTile) {
         if (sourceTile == this || !sourceTile.canAcceptSource()) return;
         ManaEndpoint.transfer(manaEndpoint, ManaUnification.of(sourceTile), manaContainer.getCurrentMana());
-    }
-
-    private static int getMaxMana(ManaReceiver receiver) {
-        if (receiver instanceof ManaCollector collector) return collector.getMaxMana();
-        if (receiver instanceof ManaPool pool) return pool.getMaxMana();
-        if (receiver instanceof SparkAttachable attachable) return attachable.getAvailableSpaceForMana();
-        return receiver.isFull() ? 0 : UNKNOWN_RECEIVER_CAPACITY;
     }
 
     //////////////////////////////////////
@@ -230,8 +246,15 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     }
 
     @Override
+    public long addSource(long amount, boolean simulate) {
+        long mana = ManaUnification.sourceToMana(amount);
+        if (mana <= 0) return 0;
+        return ManaUnification.manaToSource(manaContainer.addManaUnrestricted(mana, simulate));
+    }
+
+    @Override
     public long addSourceLong(long source) {
-        if (source > 0) manaContainer.addManaUnrestricted(ManaUnification.sourceToMana(source), false);
+        addSource(source, false);
         return getSourceLong();
     }
 
@@ -240,13 +263,18 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
         return ISourceTile.clampToInt(removeSourceLong(amount));
     }
 
+    @Override
+    public long removeSource(long amount, boolean simulate) {
+        if (amount <= 0) return 0;
+        long mana = amount / ManaUnification.SOURCE_PER_MANA + (amount % ManaUnification.SOURCE_PER_MANA == 0 ? 0 : 1);
+        long removed = manaContainer.removeManaUnrestricted(mana, simulate);
+        return Math.min(amount, ManaUnification.manaToSource(removed));
+    }
+
     /** 向上取整扣魔力：手出去的魔源绝不会比扣掉的魔力更值钱，不会被套利。 */
     @Override
     public long removeSourceLong(long amount) {
-        if (amount > 0) {
-            long mana = amount / ManaUnification.SOURCE_PER_MANA + (amount % ManaUnification.SOURCE_PER_MANA == 0 ? 0 : 1);
-            manaContainer.removeManaUnrestricted(mana, false);
-        }
+        removeSource(amount, false);
         return getSourceLong();
     }
 

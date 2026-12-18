@@ -109,17 +109,19 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
         if (autoPull) {
             refreshList();
         } else {
-            for (ExportOnlyAEFluidSlot slot : aeFluidHandler.getInventory()) {
+            int time = getOffsetTimer();
+            var list = (ExportOnlyAEStockingFluidList) this.aeFluidHandler;
+            for (ExportOnlyAEFluidSlot slot : list.getInventory()) {
                 var config = slot.getConfig();
                 if (config != null) {
                     var key = config.what();
                     long extracted = networkInv.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, getActionSourceField());
                     if (extracted > 0) {
-                        slot.setStock(new GenericStack(key, extracted));
+                        list.syncSlot(slot, key, extracted, time);
                         continue;
                     }
                 }
-                slot.setStock(null);
+                list.syncSlot(slot, null, 0, time);
             }
         }
     }

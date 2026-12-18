@@ -126,44 +126,125 @@ fun computeGtolibFingerprint(): String {
 
 val gtolibFingerprint = computeGtolibFingerprint()
 
-fun readStamp(): Map<String, String> =
-    if (!stampFile.isFile) emptyMap()
-    else stampFile.readLines().filter { it.indexOf('=') > 0 }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+val devOnlyTaskNames = setOf(
+    "runClient", "runServer", "runData", "runGameTestServer",
+    "prepareClientRun", "prepareServerRun", "prepareDataRun", "prepareGameTestServerRun",
+    "compileJava", "compileKotlin", "classes",
+    "test", "testCrafting", "testCraftingLimits",
+    "spotlessApply", "spotlessCheck", "spotlessJavaApply", "spotlessKotlinApply", "spotlessJsonApply",
+    "prepareGtolibModJar", "installGtolibIntoModOutput", "buildGtolibDev",
+)
+val requestedTasks = gradle.startParameter.taskNames
+val needReleaseTrack = requestedTasks.isEmpty() || requestedTasks.any { raw ->
+    val name = raw.substringAfterLast(':')
+    name !in devOnlyTaskNames && "devlaunch" !in name && "DevLaunch" !in name && "Main.main" !in name && !name.endsWith(".main()")
+}
+val sealPackagerSha = sha256(sealPackagerJar).take(16)
+val gtolibDevCacheKey = "${gtolibFingerprint}_${sealPackagerSha}"
+val gtolibDevCacheRoot: File = gradle.gradleUserHomeDir.resolve("caches/gto-gtolib-dev")
+val gtolibDevCacheDir: File = gtolibDevCacheRoot.resolve(gtolibDevCacheKey)
 
+fun readStampFile(file: File): Map<String, String> =
+    if (!file.isFile) emptyMap()
+    else file.readLines().filter { it.indexOf('=') > 0 }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+
+fun readStamp(): Map<String, String> = readStampFile(stampFile)
+
+fun tryRestoreDevCache(): Boolean {
+    if (isGtolibDebugMode || findProperty("gtolibRebuild") == "true") return false
+    if (requestedTasks.any { it == "clean" || it.endsWith(":clean") }) return false
+    val localStamp = readStamp()
+    if (localStamp["fingerprint"] == gtolibFingerprint && sha256(protectedJar) == localStamp["jarSha256"]) return false
+    val cachedJar = gtolibDevCacheDir.resolve("gtolib-protected.jar")
+    val cachedStamp = readStampFile(gtolibDevCacheDir.resolve("dev.stamp"))
+    val cachedSha = cachedStamp["jarSha256"].orEmpty()
+    if (cachedStamp["fingerprint"] != gtolibFingerprint || cachedStamp["packagerSha"] != sealPackagerSha || cachedSha.isEmpty() || !cachedJar.isFile || sha256(cachedJar) != cachedSha) return false
+    gtolibOut.mkdirs()
+    cachedJar.copyTo(protectedJar, overwrite = true)
+    listOf("gtolib.refmap.json", "gtolib.refmap.json.mappings.tsrg").forEach { name ->
+        val cached = gtolibDevCacheDir.resolve(name)
+        if (cached.isFile && cached.length() > 32) {
+            mixinOut.mkdirs()
+            cached.copyTo(mixinOut.resolve(name), overwrite = true)
+        }
+    }
+    val preservedReleaseSha = localStamp["releaseSha256"].orEmpty().takeIf { it.isNotEmpty() && localStamp["fingerprint"] == gtolibFingerprint && sha256(releaseJar) == it }.orEmpty()
+    stampFile.writeText("fingerprint=$gtolibFingerprint\njarSha256=$cachedSha\nreleaseSha256=$preservedReleaseSha\n")
+    logger.lifecycle("GTOLib: 命中本机指纹缓存 → 复用 gtolib-protected.jar（${gtolibFingerprint.take(12)}…）")
+    return true
+}
+
+fun saveDevCache(jarSha: String) {
+    if (isGtolibDebugMode || !protectedJar.isFile || jarSha.isEmpty()) return
+    runCatching {
+        gtolibDevCacheDir.mkdirs()
+        val tmpJar = gtolibDevCacheDir.resolve("gtolib-protected.jar.tmp.${ProcessHandle.current().pid()}")
+        protectedJar.copyTo(tmpJar, overwrite = true)
+        Files.move(tmpJar.toPath(), gtolibDevCacheDir.resolve("gtolib-protected.jar").toPath(), StandardCopyOption.REPLACE_EXISTING)
+        listOf("gtolib.refmap.json", "gtolib.refmap.json.mappings.tsrg").forEach { name ->
+            val src = mixinOut.resolve(name).takeIf { it.isFile && it.length() > 32 } ?: file("src/main/resources/$name").takeIf { it.isFile && it.length() > 32 }
+            if (src != null) src.copyTo(gtolibDevCacheDir.resolve(name), overwrite = true)
+        }
+        gtolibDevCacheDir.resolve("dev.stamp").writeText("fingerprint=$gtolibFingerprint\npackagerSha=$sealPackagerSha\njarSha256=$jarSha\n")
+        gtolibDevCacheRoot.listFiles { f -> f.isDirectory }
+            ?.sortedByDescending { it.lastModified() }
+            ?.drop(8)
+            ?.forEach { it.deleteRecursively() }
+    }
+}
+
+tryRestoreDevCache()
+
+val hasCleanTask = requestedTasks.any { it == "clean" || it.endsWith(":clean") }
+val isGtolibDevUpToDate: Boolean = run {
+    if (isGtolibDebugMode || findProperty("gtolibRebuild") == "true" || hasCleanTask) return@run false
+    val stamp = readStamp()
+    stamp["fingerprint"] == gtolibFingerprint && sha256(protectedJar) == stamp["jarSha256"]
+}
+val isGtolibReleaseUpToDate: Boolean = run {
+    if (!isGtolibDevUpToDate) return@run false
+    val stamp = readStamp()
+    sha256(releaseJar) == stamp["releaseSha256"] && proguardReleaseJar.isFile && forgeSrgLibraryJar.isFile && releaseMappingFile.isFile
+}
 val isGtolibJarUpToDate: Boolean = run {
     if (isGtolibDebugMode || findProperty("gtolibRebuild") == "true") return@run false
     val stamp = readStamp()
     val reason = when {
-        gradle.startParameter.taskNames.any { it == "clean" || it.endsWith(":clean") } -> "本次调用含 clean"
+        hasCleanTask -> "本次调用含 clean"
         stamp["fingerprint"] != gtolibFingerprint -> "stamp 源码指纹缺失或过期"
         sha256(protectedJar) != stamp["jarSha256"] -> "build/gtolib/gtolib-protected.jar 缺失或与 stamp 不一致"
-        sha256(releaseJar) != stamp["releaseSha256"] -> "build/gtolib/gtolib-release.jar 缺失或与 stamp 不一致"
-        !proguardReleaseJar.isFile || !forgeSrgLibraryJar.isFile -> "gtocore 代码保护所需的发行轨中间产物缺失"
+        needReleaseTrack && sha256(releaseJar) != stamp["releaseSha256"] -> "build/gtolib/gtolib-release.jar 缺失或与 stamp 不一致"
+        needReleaseTrack && (!proguardReleaseJar.isFile || !forgeSrgLibraryJar.isFile || !releaseMappingFile.isFile) -> "gtocore 代码保护所需的发行轨中间产物缺失"
         else -> null
     }
-    if (reason != null) logger.lifecycle("GTOLib: $reason -> 重建保护产物")
+    if (reason != null) logger.lifecycle("GTOLib: $reason -> 重建保护产物（track=${if (needReleaseTrack) "dev+release" else "dev"}）")
     reason == null
 }
-val rebuildGtolib = !isGtolibDebugMode && !isGtolibJarUpToDate
+val rebuildGtolibDev = !isGtolibDebugMode && !isGtolibDevUpToDate
+val rebuildGtolibRelease = !isGtolibDebugMode && needReleaseTrack && !isGtolibReleaseUpToDate
+val rebuildGtolib = rebuildGtolibDev || rebuildGtolibRelease
 // 只有明文调试或需要重建时，才把私有源码交给 main 编译
 val compileGtolibSources = isGtolibDebugMode || rebuildGtolib
 
 logger.lifecycle(
     "GTOLib pipeline: jarUpToDate=$isGtolibJarUpToDate, compileSources=$compileGtolibSources, " +
-        "debugMode=$isGtolibDebugMode, fingerprint=${gtolibFingerprint.take(12)}…, GTOSeal=$hasGtosealSources"
+        "debugMode=$isGtolibDebugMode, releaseTrack=$needReleaseTrack, fingerprint=${gtolibFingerprint.take(12)}…, GTOSeal=$hasGtosealSources"
 )
 
 if (compileGtolibSources) {
     mainSourceSet.java.srcDir("GTOLib/src/main/java")
     mainSourceSet.resources.srcDir("GTOLib/src/main/resources")
-    // 安装时会从 main 输出删掉 com/gtolib；Kotlin 增量缓存感知不到外部删除，缺类时强制重编
-    tasks.named("compileKotlin") { outputs.upToDateWhen { classesKotlin.resolve("com/gtolib").exists() } }
+    val hasGtolibKotlin = file("GTOLib/src/main").walkTopDown().any { it.isFile && it.extension == "kt" }
+    if (hasGtolibKotlin) {
+        tasks.named("compileKotlin") { outputs.upToDateWhen { classesKotlin.resolve("com/gtolib").exists() } }
+    }
     tasks.named("compileJava") { outputs.upToDateWhen { classesJava.resolve("com/gtolib").list()?.isNotEmpty() == true } }
-    logger.lifecycle(if (isGtolibDebugMode) "GTOLib: 显式明文调试 → 编译源码并保留 Java/Kotlin 输出，跳过 ProGuard/Seal" else "GTOLib: 源码有变更 → 将重新编译并走保护流水线")
+    logger.lifecycle(if (isGtolibDebugMode) "GTOLib: 显式明文调试 → 编译源码并保留 Java/Kotlin 输出，跳过 ProGuard/Seal" else "GTOLib: 源码有变更 → 将重新编译并走保护流水线（${if (needReleaseTrack) "双轨" else "dev 轨"}）")
 } else {
     logger.lifecycle("GTOLib: 指纹命中 → 编译复用 build/gtolib/gtolib-protected.jar")
 }
 extra["compileGtolibSources"] = compileGtolibSources
+extra["needReleaseTrack"] = needReleaseTrack
 // GTOLib 私有构建扩展
 protectDir.listFiles { f -> f.name.endsWith(".gradle.kts") }?.sortedBy { it.name }?.forEach { apply(from = it) }
 
@@ -676,7 +757,7 @@ fun verifyInheritedMinecraftMembersReobfed(jar: File) {
 val reobfGtolib = tasks.register("reobfGtolib") {
     group = "gtolib"
     description = "ART 把 named 明文 reobf 成 SRG（发行轨 ProGuard/Seal 的输入）"
-    onlyIf { rebuildGtolib }
+    onlyIf { rebuildGtolibRelease }
     dependsOn(packageGtolibJar, "classes", "createMinecraftArtifacts")
     inputs.files(artTool)
     outputs.file(srgJar)
@@ -708,6 +789,7 @@ val reobfGtolib = tasks.register("reobfGtolib") {
 val prepareForgeSrgLibrary = tasks.register<JavaExec>("prepareForgeSrgLibrary") {
     group = "gtolib"
     description = "用 ModDevGradle named 产物生成项目内 SRG Forge library（供 GTOLib 发行 ProGuard）"
+    onlyIf { rebuildGtolibRelease || needReleaseTrack }
     dependsOn("createMinecraftArtifacts")
     inputs.files(namedForgeJar, namedToIntermediate)
     outputs.file(forgeSrgLibraryJar)
@@ -744,7 +826,7 @@ val prepareGtocoreNamedLibrary = tasks.register<Jar>("prepareGtocoreNamedLibrary
 val prepareGtocoreSrgLibrary = tasks.register("prepareGtocoreSrgLibrary") {
     group = "gtolib"
     description = "主工程库转成 SRG，供发行 ProGuard 使用"
-    onlyIf { rebuildGtolib }
+    onlyIf { rebuildGtolibRelease }
     dependsOn(prepareGtocoreNamedLibrary, packageGtolibJar, "createMinecraftArtifacts")
     inputs.files(artTool)
     doLast {
@@ -908,11 +990,11 @@ fun verifyInterfaceMethodAccess(jar: File, label: String) {
     logger.lifecycle("$label: 接口方法访问标志合法（扫描 $scanned class）")
 }
 
-fun registerProguard(name: String, desc: String, input: File, output: File, srgInput: Boolean, mapping: File, rules: () -> List<File>, verify: () -> Unit) =
+fun registerProguard(name: String, desc: String, input: File, output: File, srgInput: Boolean, mapping: File, enabled: Boolean, rules: () -> List<File>, verify: () -> Unit) =
     tasks.register<JavaExec>(name) {
         group = "gtolib"
         description = desc
-        onlyIf { rebuildGtolib }
+        onlyIf { enabled }
         outputs.file(output)
         outputs.upToDateWhen { false }
         classpath = proguardCp
@@ -934,7 +1016,7 @@ fun registerProguard(name: String, desc: String, input: File, output: File, srgI
 
 val proguardGtolibDev = registerProguard(
     "proguardGtolibDev", "dev 轨 ProGuard：named 输入，同样按发行规则改名，只做方法体内优化",
-    unprotectedJar, proguardDevJar, srgInput = false, mapping = out("gtolib-dev-mapping.txt"),
+    unprotectedJar, proguardDevJar, srgInput = false, mapping = out("gtolib-dev-mapping.txt"), enabled = rebuildGtolibDev,
     rules = { listOf(protectDir.resolve("proguard-rules.pro"), writeKeepNameRules(unprotectedJar, out("keepname-dev.pro"))) },
 ) {
     verifyMixinNamespace(proguardDevJar, true, "GTOLib dev 轨 ProGuard")
@@ -945,7 +1027,7 @@ proguardGtolibDev { dependsOn(packageGtolibJar, "classes", prepareGtocoreNamedLi
 
 val proguardGtolibRelease = registerProguard(
     "proguardGtolibRelease", "发行轨 ProGuard：SRG 输入，内部类名/包名改名",
-    srgJar, proguardReleaseJar, srgInput = true, mapping = releaseMappingFile,
+    srgJar, proguardReleaseJar, srgInput = true, mapping = releaseMappingFile, enabled = rebuildGtolibRelease,
     rules = {
         listOf(
             protectDir.resolve("proguard-release-rules.pro"),
@@ -1472,10 +1554,10 @@ fun compactShell(bytes: ByteArray): ByteArray? {
 }
 
 /** Packager 约定 java -jar gto-seal-packager.jar <prod.jar> <dev.jar> <output.jar>；两条轨道都用同一份 ProGuard 产物作 prod 与 dev。 */
-fun registerSeal(name: String, desc: String, input: File, output: File, finish: () -> Unit) = tasks.register<Exec>(name) {
+fun registerSeal(name: String, desc: String, input: File, output: File, enabled: Boolean, finish: () -> Unit) = tasks.register<Exec>(name) {
     group = "gtolib"
     description = desc
-    onlyIf { rebuildGtolib }
+    onlyIf { enabled }
     outputs.file(output)
     outputs.upToDateWhen { false }
     val toolOutput = captureToolOutput()
@@ -1495,14 +1577,14 @@ fun registerSeal(name: String, desc: String, input: File, output: File, finish: 
     }
 }
 
-val sealGtolibDev = registerSeal("sealGtolibDev", "Seal 加密 dev 轨（named hollow、同样改名，只在本机使用）", proguardDevJar, protectedJar) {
+val sealGtolibDev = registerSeal("sealGtolibDev", "Seal 加密 dev 轨（named hollow、同样改名，只在本机使用）", proguardDevJar, protectedJar, enabled = rebuildGtolibDev) {
     verifySealShells(protectedJar, "GTO Seal(dev)")
     injectMixinResources(protectedJar, true)
     verifyMixinNamespace(protectedJar, true, "GTOLib dev 轨")
 }
 sealGtolibDev { dependsOn(proguardGtolibDev) }
 
-val sealGtolibRelease = registerSeal("sealGtolibRelease", "Seal 加密发行轨（类名改名），剥除 .dev.bin 并压缩空壳", proguardReleaseJar, releaseJar) {
+val sealGtolibRelease = registerSeal("sealGtolibRelease", "Seal 加密发行轨（类名改名），剥除 .dev.bin 并压缩空壳", proguardReleaseJar, releaseJar, enabled = rebuildGtolibRelease) {
     var stripped = 0
     var compacted = 0
     var before = 0L
@@ -1534,10 +1616,10 @@ sealGtolibRelease { dependsOn(proguardGtolibRelease) }
 
 tasks.register("buildGtolibProtected") {
     group = "gtolib"
-    description = "生成加密 gtolib（dev 轨 protected + 发行轨 release）到 build/gtolib；明文仅 -PgtolibUnprotected"
-    if (rebuildGtolib) dependsOn(sealGtolibDev, sealGtolibRelease)
+    description = "生成加密 gtolib（dev 轨 protected + 按需发行轨 release）到 build/gtolib；明文仅 -PgtolibUnprotected"
+    if (rebuildGtolibDev) dependsOn(sealGtolibDev)
+    if (rebuildGtolibRelease) dependsOn(sealGtolibRelease)
     dependsOn("syncSealRuntimeToLibs")
-    // 只声明自己写的 stamp：jar 由 Seal 任务生成，在这里声明会被 Gradle 当作来历不明的过期输出提前删掉
     outputs.file(stampFile)
     outputs.upToDateWhen { isGtolibJarUpToDate }
     doLast {
@@ -1548,17 +1630,35 @@ tasks.register("buildGtolibProtected") {
         if (isGtolibJarUpToDate) {
             logger.lifecycle("GTOLib: stamp 命中，跳过 ProGuard/Seal")
             verifyMixinNamespace(protectedJar, true, "GTOLib dev 轨（stamp 命中）")
-            verifyMixinNamespace(releaseJar, false, "GTOLib 发行单轨（stamp 命中）")
-            verifyGtocoreImportsCoveredByMapping(parseGtolibReleaseMapping(releaseMappingFile))
+            if (needReleaseTrack) {
+                verifyMixinNamespace(releaseJar, false, "GTOLib 发行单轨（stamp 命中）")
+                verifyGtocoreImportsCoveredByMapping(parseGtolibReleaseMapping(releaseMappingFile))
+            }
         }
         requireJar(protectedJar, "gtolib-protected.jar")
-        requireJar(releaseJar, "gtolib-release.jar")
         val jarSha = sha256(protectedJar)
-        stampFile.writeText("fingerprint=$gtolibFingerprint\njarSha256=$jarSha\nreleaseSha256=${sha256(releaseJar)}\n")
-        logger.lifecycle(
-            "GTOLib protected (ProGuard+Seal): ${protectedJar.name} ${protectedJar.length()} bytes, release ${releaseJar.name} ${releaseJar.length()} bytes; " +
-                "stamp fp=${gtolibFingerprint.take(16)}… jarSha=${jarSha.take(16)}…"
-        )
+        saveDevCache(jarSha)
+        val oldStamp = readStamp()
+        val releaseSha = if (needReleaseTrack) {
+            requireJar(releaseJar, "gtolib-release.jar")
+            sha256(releaseJar)
+        } else if (hasCleanTask || findProperty("gtolibRebuild") == "true") {
+            ""
+        } else {
+            oldStamp["releaseSha256"].orEmpty().takeIf { it.isNotEmpty() && oldStamp["fingerprint"] == gtolibFingerprint && sha256(releaseJar) == it }.orEmpty()
+        }
+        stampFile.writeText("fingerprint=$gtolibFingerprint\njarSha256=$jarSha\nreleaseSha256=$releaseSha\n")
+        if (needReleaseTrack) {
+            logger.lifecycle(
+                "GTOLib protected (ProGuard+Seal): ${protectedJar.name} ${protectedJar.length()} bytes, release ${releaseJar.name} ${releaseJar.length()} bytes; " +
+                    "stamp fp=${gtolibFingerprint.take(16)}… jarSha=${jarSha.take(16)}…"
+            )
+        } else {
+            logger.lifecycle(
+                "GTOLib protected (dev 轨 ProGuard+Seal): ${protectedJar.name} ${protectedJar.length()} bytes; " +
+                    "stamp fp=${gtolibFingerprint.take(16)}… jarSha=${jarSha.take(16)}…"
+            )
+        }
     }
 }
 
@@ -1701,22 +1801,44 @@ val installGtolibIntoModOutput = tasks.register("installGtolibIntoModOutput") {
     dependsOn("classes", "processResources")
     if (!isGtolibDebugMode) dependsOn(prepareGtolibModJar, "syncSealRuntimeToLibs")
     doLast {
-        runDirs.forEach { dir ->
-            dir.listFiles()?.filter { f -> f.name.endsWith(".jar") && listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) } }?.forEach { it.delete() }
+        val selectedNames = buildSet {
+            requestedTasks.forEach { raw ->
+                val n = raw.substringAfterLast(':')
+                if (n == "runClient" || n == "prepareClientRun" || "devlaunch" in n || "DevLaunch" in n || "Main.main" in n || n.endsWith(".main()")) add("client")
+                if (n == "runServer" || n == "prepareServerRun") add("server")
+                if (n == "runData" || n == "prepareDataRun") add("data")
+                if (n == "runGameTestServer" || n == "prepareGameTestServerRun") add("gametest")
+            }
         }
+        val targetDirs = if (selectedNames.isEmpty()) runDirs else runDirs.filter { it.parentFile.name in selectedNames }
         if (isGtolibDebugMode) {
+            targetDirs.forEach { dir ->
+                dir.listFiles()?.filter { f -> f.name.endsWith(".jar") && listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) } }?.forEach { it.delete() }
+            }
             logger.lifecycle("GTOLib: 【未加密】直接使用并保留 main Java/Kotlin 编译输出")
             return@doLast
         }
         listOf(classesJava, classesKotlin).forEach { delete(it.resolve("com/gtolib")) }
         requireJar(modJar, "gtolib-mod.jar")
         requireSealRuntime()
-        runDirs.forEach { dir ->
-            dir.mkdirs()
-            modJar.copyTo(dir.resolve("gtolib-protected.jar"), overwrite = true)
-            sealRuntimeLibsJar.copyTo(dir.resolve("gto-seal-runtime-2.0.0.jar"), overwrite = true)
+        val modSha = sha256(modJar)
+        val sealSha = sha256(sealRuntimeLibsJar)
+        fun syncJar(src: File, srcSha: String, dst: File) {
+            if (dst.isFile && dst.length() == src.length() && sha256(dst) == srcSha) return
+            src.copyTo(dst, overwrite = true)
         }
-        logger.lifecycle("GTOLib: 【加密】独立 gtolib 模组 + 独立 Seal Runtime → ${runDirs.joinToString { it.parentFile.name }}")
+        targetDirs.forEach { dir ->
+            dir.mkdirs()
+            dir.listFiles()?.filter { f ->
+                f.name.endsWith(".jar") &&
+                    f.name != "gtolib-protected.jar" &&
+                    f.name != "gto-seal-runtime-2.0.0.jar" &&
+                    listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) }
+            }?.forEach { it.delete() }
+            syncJar(modJar, modSha, dir.resolve("gtolib-protected.jar"))
+            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-2.0.0.jar"))
+        }
+        logger.lifecycle("GTOLib: 【加密】独立 gtolib 模组 + 独立 Seal Runtime → ${targetDirs.joinToString { it.parentFile.name }}")
     }
 }
 
