@@ -244,10 +244,6 @@ public class AlfheimPortalMachine extends SimpleManaStationMachine {
             if (!(player instanceof ServerPlayer serverPlayer) || !AlfheimPortalHandler.setInPortal(level, player)) {
                 continue;
             }
-            if (level.dimension() != Level.OVERWORLD) {
-                serverPlayer.sendSystemMessage(Component.translatable("message.mythicbotany.alfheim_overworld_only"));
-                continue;
-            }
             if (!AlfheimAccess.canEnter(serverPlayer)) {
                 serverPlayer.sendSystemMessage(Component.translatable("gtocore.entry_alfheim.unmet"));
                 continue;

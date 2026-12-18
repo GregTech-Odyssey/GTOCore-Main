@@ -1440,7 +1440,6 @@ public final class BotaniaRecipes {
                 .inputItems(input)
                 .outputItems(output)
                 .duration(20)
-                .MANAt(1)
                 .save();
         MANA_INFUSER_RECIPES.builder(id)
                 .notConsumable(ManaMachine.BOTANIA_PURE_DAISY.asItem())

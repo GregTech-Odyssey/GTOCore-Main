@@ -503,6 +503,7 @@ tasks.register<JavaExec>("questTextImport") {
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
     val replaceProperties = mapOf(
+        "botania_version" to botania_version,
         "version" to version,
         "mod_id" to mod_id,
         "mod_license" to mod_license,

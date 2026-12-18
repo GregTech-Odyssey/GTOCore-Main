@@ -46,8 +46,15 @@ val sharedTagFiles = listOf(
     "data/minecraft/tags/blocks/mineable/axe.json",
     "data/minecraft/tags/blocks/mineable/pickaxe.json",
     "data/minecraft/tags/blocks/mineable/shovel.json",
-    "data/minecraft/tags/damage_type/bypasses_armor.json",
     "data/minecraft/tags/items/freeze_immune_wearables.json",
+    // 旧数据引用了已移除的旗帜图案和伤害类型，会导致原版标签整体加载失败。
+    "data/minecraft/tags/banner_pattern/no_item_required.json",
+    "data/minecraft/tags/damage_type/bypasses_armor.json",
+    "data/minecraft/tags/damage_type/bypasses_effects.json",
+    "data/minecraft/tags/damage_type/bypasses_enchantments.json",
+    "data/minecraft/tags/damage_type/bypasses_resistance.json",
+    "data/minecraft/tags/damage_type/is_explosion.json",
+    "data/minecraft/tags/damage_type/no_impact.json",
 )
 
 val buildBotaniaMod = tasks.register<Jar>("buildBotaniaMod") {

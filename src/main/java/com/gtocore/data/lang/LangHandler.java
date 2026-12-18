@@ -659,8 +659,6 @@ public final class LangHandler {
                 "The mists enshroud the realm, and the hour of Alfheim’s gate-opening draws nigh. A new chapter unfolds—only those who quaff the mead of the Kvasir’s Mead and gather the Twelve Ancient Relics may tread this secret domain. All who seek to trespass by craft or ruse shall not be borne by heaven and earth. For the Law of the Cosmos descends: whosoever dares to breach these halls without the sacred covenant shall perish, body and soul alike.");
         addCNEN("gtocore.entry_alfheim.unmet", "§c你尚未满足进入亚尔夫海姆的条件：需饮下诗之蜜酒并携带十二遗物",
                 "§cYou do not yet meet the requirements to enter Alfheim: drink the Mead of Kvasir and bear the Twelve Relics");
-        addCNEN("message.mythicbotany.alfheim_overworld_only", "§c你只能在主世界进入亚尔夫海姆！", "§cYou can only enter Alfheim in the Overworld!");
-
         addCNEN("spatial_storage.ae2.name", "封闭空间", "Spatial Storage");
 
         addCNEN("tag.fluid.gtocore.purify_water", "净化水", "Purify Water");
