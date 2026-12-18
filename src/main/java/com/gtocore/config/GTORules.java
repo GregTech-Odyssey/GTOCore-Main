@@ -291,6 +291,22 @@ public final class GTORules {
             .name("gtocore.rule.machines.processing_plant_parallel", "加工厂每级并行数", "Processing Plant Parallels per Tier")
             .desc("gtocore.rule.machines.processing_plant_parallel.desc", "加工厂每高一级获得的并行数，安装扩展模块后翻倍。", "Parallels gained per tier by the processing plant, doubled with the extension module.")
             .register();
+    // Minecraft reads enchantment levels up to 255.
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_LIMIT = Rules.intRule("machines.primordial_reconstructor_enchantment_limit").group(MACHINES)
+            .defaults(-1, 16, 8).range(-1, 255)
+            .name("gtocore.rule.machines.primordial_reconstructor_enchantment_limit", "源初重构仪附魔等级上限", "Primordial Reconstructor Enchantment Level Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_enchantment_limit.desc", "-1 取消机器的等级限制。0 按 1 级处理。", "-1 removes the machine's level cap. 0 is treated as level 1.")
+            .register();
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_TYPE_LIMIT = Rules.intRule("machines.primordial_reconstructor_enchantment_type_limit").group(MACHINES)
+            .defaults(-1, 10, 5).range(-1, Integer.MAX_VALUE).customizable()
+            .name("gtocore.rule.machines.primordial_reconstructor_enchantment_type_limit", "源初重构仪附魔种类上限", "Primordial Reconstructor Enchantment Type Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_enchantment_type_limit.desc", "已有附魔计入上限。-1 不限，0 只允许升级已有附魔。", "Existing enchantments count toward the cap. -1 removes the cap. 0 only allows upgrades to existing enchantments.")
+            .register();
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_SOCKET_LIMIT = Rules.intRule("machines.primordial_reconstructor_socket_limit").group(MACHINES)
+            .defaults(-1, 8, 5).range(-1, 16)
+            .name("gtocore.rule.machines.primordial_reconstructor_socket_limit", "源初重构仪镶孔上限", "Primordial Reconstructor Socket Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_socket_limit.desc", "已有镶孔计入上限。-1 不限，0 禁止新增镶孔。", "Existing sockets count toward the cap. -1 removes the cap. 0 disables socket addition.")
+            .register();
     public static final IntRule TIME_TWISTER_ENERGY = Rules.intRule("machines.time_twister_energy").group(MACHINES)
             .defaults(4, 8, 16).range(1, 1024)
             .name("gtocore.rule.machines.time_twister_energy", "时间扭曲器耗能倍率", "Time Twister Energy Multiplier")
