@@ -1,5 +1,6 @@
 package com.gtocore.data.recipe.gtm.misc;
 
+import com.gtocore.common.data.GTOMachines;
 import com.gtocore.config.GTORules;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -38,6 +39,7 @@ import java.util.Locale;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.data.recipe.GTCraftingComponents.*;
 import static com.gtocore.common.data.GTORecipeTypes.ASSEMBLER_RECIPES;
+import static com.gtocore.data.CraftingComponents.BETTER_FIELD_GENERATOR;
 
 public final class MetaTileEntityLoader {
 
@@ -837,6 +839,8 @@ public final class MetaTileEntityLoader {
                 MOTOR, 'P', PISTON);
         registerMachineRecipe(GTMachines.ITEM_COLLECTOR, "MRM", "RHR", "CWC", 'M', MOTOR, 'R', ROTOR, 'H',
                 HULL, 'C', CIRCUIT, 'W', CABLE);
+        registerMachineRecipe(GTOMachines.WORLD_ACCELERATOR, "FSF", "EHE", "FSF", 'F', BETTER_FIELD_GENERATOR,
+                'S', SENSOR, 'E', EMITTER, 'H', HULL);
         registerMachineRecipe(GTMachines.BLOCK_BREAKER, "MGM", "CHC", "WSW", 'M', MOTOR, 'H', HULL, 'C',
                 CIRCUIT, 'W', CABLE, 'S', Tags.Items.CHESTS_WOODEN, 'G', GRINDER);
         registerMachineRecipe(GTMachines.MINER, "MMM", "WHW", "CSC", 'M', MOTOR, 'W', CABLE, 'H', HULL, 'C',

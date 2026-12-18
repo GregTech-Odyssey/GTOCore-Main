@@ -9,6 +9,11 @@ import static com.gtocore.common.data.GTORecipeTypes.PETROCHEMICAL_PLANT_RECIPES
 final class PetrochemicalPlant {
 
     public static void init() {
+        registerSteamCrackingRecipes();
+        registerHydrocrackingRecipes();
+    }
+
+    private static void registerSteamCrackingRecipes() {
         PETROCHEMICAL_PLANT_RECIPES.recipeBuilder("petrochemical_plant_3")
                 .inputFluids(GTMaterials.OilHeavy, 1000)
                 .inputFluids(GTMaterials.Steam, 1000)
@@ -84,6 +89,9 @@ final class PetrochemicalPlant {
                 .EUt(1920)
                 .duration(200)
                 .save();
+    }
+
+    private static void registerHydrocrackingRecipes() {
         PETROCHEMICAL_PLANT_RECIPES.builder("hydro1")
                 .inputFluids(GTMaterials.Oil, 1000)
                 .inputFluids(GTMaterials.Hydrogen, 1000)
@@ -99,6 +107,7 @@ final class PetrochemicalPlant {
                 .EUt(1920)
                 .duration(600)
                 .save();
+
         PETROCHEMICAL_PLANT_RECIPES.builder("hydro2")
                 .inputFluids(GTMaterials.RawOil, 1000)
                 .inputFluids(GTMaterials.Hydrogen, 1000)
@@ -114,6 +123,7 @@ final class PetrochemicalPlant {
                 .EUt(1920)
                 .duration(600)
                 .save();
+
         PETROCHEMICAL_PLANT_RECIPES.builder("hydro3")
                 .inputFluids(GTMaterials.OilHeavy, 1000)
                 .inputFluids(GTMaterials.Hydrogen, 1000)
@@ -129,6 +139,7 @@ final class PetrochemicalPlant {
                 .EUt(1920)
                 .duration(600)
                 .save();
+
         PETROCHEMICAL_PLANT_RECIPES.builder("hydro4")
                 .inputFluids(GTMaterials.OilLight, 1000)
                 .inputFluids(GTMaterials.Hydrogen, 1000)

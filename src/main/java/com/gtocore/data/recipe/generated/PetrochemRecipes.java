@@ -16,10 +16,10 @@ public final class PetrochemRecipes {
         crack(RefineryGas, SeverelySteamCrackedGas, LightlySteamCrackedGas);
     }
 
-    private static void crack(Material... cracked) {
-        STEAM_CRACKING_RECIPES.recipeBuilder("steam_crack_" + cracked[0].getName())
-                .inputFluids(cracked[0], 1000)
-                .outputFluids(cracked[1].getFluid(200), cracked[2].getFluid(200))
+    private static void crack(Material feedstock, Material severelyCracked, Material lightlyCracked) {
+        STEAM_CRACKING_RECIPES.recipeBuilder("steam_crack_" + feedstock.getName())
+                .inputFluids(feedstock, 1000)
+                .outputFluids(severelyCracked.getFluid(200), lightlyCracked.getFluid(200))
                 .duration(200)
                 .EUt(VA[LV])
                 .HU(2)

@@ -21,6 +21,7 @@ public final class CraftingComponents {
     public static CraftingComponent BUFFER;
     public static CraftingComponent FLUID_REGULATOR;
     public static CraftingComponent INTEGRATED_CONTROL_CORE;
+    public static CraftingComponent BETTER_FIELD_GENERATOR;
 
     public static void init() {
         GTCraftingComponents.init();
@@ -355,5 +356,20 @@ public final class CraftingComponents {
                 .add(12, GTOItems.INTEGRATED_CONTROL_CORE_UXV.asItem())
                 .add(13, GTOItems.INTEGRATED_CONTROL_CORE_OpV.asItem())
                 .add(14, GTOItems.INTEGRATED_CONTROL_CORE_MAX.asItem());
+
+        BETTER_FIELD_GENERATOR = CraftingComponent.of(GTItems.FIELD_GENERATOR_MV.asItem())
+                .add(LV, GTItems.FIELD_GENERATOR_MV.asItem())
+                .add(MV, GTItems.FIELD_GENERATOR_HV.asItem())
+                .add(HV, GTItems.FIELD_GENERATOR_EV.asItem())
+                .add(EV, GTItems.FIELD_GENERATOR_IV.asItem())
+                .add(IV, GTItems.FIELD_GENERATOR_LuV.asItem())
+                .add(LuV, GTItems.FIELD_GENERATOR_ZPM.asItem())
+                .add(ZPM, GTItems.FIELD_GENERATOR_UV.asItem()).add(UV, GTItems.FIELD_GENERATOR_UHV.asItem())
+                .add(UHV, GTItems.FIELD_GENERATOR_UEV.asItem())
+                .add(UEV, GTItems.FIELD_GENERATOR_UIV.asItem())
+                .add(UIV, GTItems.FIELD_GENERATOR_UXV.asItem())
+                .add(UXV, GTItems.FIELD_GENERATOR_OpV.asItem())
+                .add(OpV, GTOItems.MAX_FIELD_GENERATOR.asItem())
+                .add(MAX, GTOItems.MAX_FIELD_GENERATOR.asItem());
     }
 }

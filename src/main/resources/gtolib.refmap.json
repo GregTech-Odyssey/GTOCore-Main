@@ -647,6 +647,10 @@
     },
     "com/gtolib/mixin/mc/entity/InventoryMixin": {
       "swapPaint": "Lnet/minecraft/world/entity/player/Inventory;m_35988_(D)V"
+    },
+    "com/gtolib/mixin/mc/world/BaseSpawnerAccessor": {
+      "spawnDelay": "f_45442_:I",
+      "isNearPlayer": "m_151343_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"
     }
   },
   "data": {
@@ -1298,6 +1302,10 @@
       },
       "com/gtolib/mixin/mc/entity/InventoryMixin": {
         "swapPaint": "Lnet/minecraft/world/entity/player/Inventory;m_35988_(D)V"
+      },
+      "com/gtolib/mixin/mc/world/BaseSpawnerAccessor": {
+        "spawnDelay": "f_45442_:I",
+        "isNearPlayer": "m_151343_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"
       }
     }
   }

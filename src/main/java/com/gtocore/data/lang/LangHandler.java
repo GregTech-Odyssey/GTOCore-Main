@@ -599,6 +599,7 @@ public final class LangHandler {
         addCNEN("gtocore.emi.search_text.how_to_use", "将它拖拽至文本框以快速填入搜索栏", "Drag it to the text box to quickly fill in the search bar");
         addCNEN("gtocore.emi.insert_item_into_ae", "§a将光标上的物品置入已有的ME网络中§r", "Insert the item on the cursor into the existing ME network");
 
+        addCNEN("gtocore.gem.royalty.ore_byproduct", "挖掘矿石时有 %s%% 的概率掉落副产物。", "Mining ore has a %s%% chance to drop one of its processing byproducts instead.");
         addCNEN("gtocore.emi.primordial_reconstructor.disassembly.title", "源初重构仪拆解模式", "Reconstructor Disassembly");
         addCNEN("gtocore.emi.primordial_reconstructor.disassembly.note_1", "主物品可替换为任意同类物品", "Main inputs can be replaced by any matching item type");
         addCNEN("gtocore.emi.primordial_reconstructor.disassembly.note_2", "输出包含书/布/宝石时需输入对应的额外物品", "When outputs include books/canvases/gems, input the matching extra item");

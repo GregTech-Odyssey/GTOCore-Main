@@ -38,6 +38,7 @@ import com.gtocore.integration.ae.SolarStormHandler;
 import com.gtocore.integration.ae.hooks.IPushResultsHandler;
 import com.gtocore.integration.ae.wtlib.WFTMenu;
 import com.gtocore.integration.ae.wtlib.WRTMenu;
+import com.gtocore.integration.apotheosis.OreByproductGemBonus;
 import com.gtocore.integration.construction_wand.ConstructionWandRegistrar;
 import com.gtocore.integration.emi.GTEMIPlugin;
 import com.gtocore.integration.ftbquests.GTOQuestTypes;
@@ -193,6 +194,7 @@ public class CommonProxy {
         Algae.init();
         AEConfig.instance().setChannelModel(ChannelMode.INFINITE);
         PlayerAttributes.init();
+        OreByproductGemBonus.init();
         // 调节器（数值输入）的简写与算式：两端都要注册，解析在服务端做（解析器自带位数、指数、位移上限）
         NumberExpressions.setEvaluator(AdvMathExpParser::parse);
         event.enqueueWork(() -> {
@@ -220,7 +222,7 @@ public class CommonProxy {
             TipSpec tips = TipSpec.builder().lines(l -> l.plain(Component.translatable(GTOTagPrefix.PIPE_TOOLTIP))).build();
             GTMaterialBlocks.ITEM_PIPE_BLOCKS.values().forEach(e -> ((IItem) e.get().asItem()).gtolib$setTips(tips));
             GTMaterialBlocks.FLUID_PIPE_BLOCKS.values().forEach(e -> ((IItem) e.get().asItem()).gtolib$setTips(tips));
-        } else {}
+        }
         Message.init();
         QuestNetwork.init();
         TeamResearchSavedData.init();
