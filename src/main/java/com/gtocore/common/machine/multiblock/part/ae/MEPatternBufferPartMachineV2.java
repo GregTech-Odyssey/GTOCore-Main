@@ -120,11 +120,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPatternBufferPartMachineV2.InternalSlot> implements IDataStickInteractable, IWailaDisplayProvider {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
-
-    protected boolean isCapacityLimited() {
-        return GTORules.ME_CAPACITY_LIMIT.get();
-    }
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, GTORules.ME_CAPACITY_LIMIT::get);
 
     @RegisterLanguage(cn = "此样板物品输入槽", en = "The item input slots of this pattern")
     public static final String ITEM_SPECIAL = "gtceu.ae.pattern_part_machine.ITEM_SPECIAL";

@@ -53,11 +53,7 @@ import java.util.Objects;
 public class MEMufflerHatchPartMachineV2 extends StatusTrackedMEPartMachine implements IGTOMufflerMachine {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
-
-    protected boolean isCapacityLimited() {
-        return GTORules.ME_CAPACITY_LIMIT.get();
-    }
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, GTORules.ME_CAPACITY_LIMIT::get);
 
     @SaveToItem(saveOnClone = false)
     @SaveToDisk

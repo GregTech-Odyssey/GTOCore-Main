@@ -164,14 +164,6 @@ public final class PatternBufferType {
         }
 
         public MachineDefinition register() {
-            return register(false);
-        }
-
-        public MachineDefinition registerDeprecated() {
-            return register(true);
-        }
-
-        private MachineDefinition register(boolean deprecated) {
             Objects.requireNonNull(cn, id);
             Objects.requireNonNull(en, id);
             if (tier < 0) throw new IllegalStateException("Pattern buffer " + id + " has no tier");
@@ -192,13 +184,9 @@ public final class PatternBufferType {
                     .allRotation()
                     .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS, PartAbility.DUAL_INPUT)
                     .renderer(() -> new OverlayTieredMachineRenderer(machineTier, model));
-            if (deprecated) {
-                builder.tips(GTOMachineTooltips.deprecatedMachineTooltips);
-            } else {
-                for (var tip : tips) builder.tips(tip);
-                builder.tips(GTOMachineTooltips.MePatternHatchTooltips(type.getSlots()));
-                if (wireless) builder.tips(GTOMachineTooltips.AutoConnectMETooltips);
-            }
+            for (var tip : tips) builder.tips(tip);
+            builder.tips(GTOMachineTooltips.MePatternHatchTooltips(type.getSlots()));
+            if (wireless) builder.tips(GTOMachineTooltips.AutoConnectMETooltips);
             var definition = builder.register();
             type.definition = definition;
             BY_DEFINITION.put(definition, type);
