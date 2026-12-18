@@ -562,6 +562,26 @@ public class ExpertFluidProcessing {
         registerOneStepOilSandRecipe("light_oil_with_sand", LightOilWithSand, OilLight, 3200);
         registerOneStepOilSandRecipe("heavy_oil_with_sand", HeavyOilWithSand, OilHeavy, 200);
 
+        // 按十批蒸馏及所需热解的总耗电量折算 IV 耗时，不足一 tick 向上取整。
+        PETROCHEMICAL_PLANT_RECIPES.builder("shale_oil")
+                .inputFluids(ShaleOil, 80000)
+                .outputFluids(ResidualOilMixture, 5000)
+                .outputFluids(RegistriesUtils.getFluidStack("ad_astra:oil", 68000))
+                .outputFluids(ShaleGas, 7000)
+                .EUt(7680L)
+                .duration(1250)
+                .save();
+        PETROCHEMICAL_PLANT_RECIPES.builder("tight_oil_crude_oil")
+                .inputFluids(TightOilCrudeOil, 140000)
+                .outputFluids(ResidualOilMixture, 8000)
+                .outputFluids(RawOil, 107000)
+                .outputFluids(OilLight, 7500)
+                .outputFluids(Steam, 7500)
+                .outputFluids(NaturalGas, 10000)
+                .EUt(7680L)
+                .duration(2032)
+                .save();
+
         PETROCHEMICAL_PLANT_RECIPES.builder("aromatic_hydrocarbon_mixture")
                 .inputFluids(AromaticHydrocarbonMixture, 1000)
                 .outputFluids(Naphthalene, 140)
