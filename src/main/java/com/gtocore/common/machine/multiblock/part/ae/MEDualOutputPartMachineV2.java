@@ -39,11 +39,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MEDualOutputPartMachineV2 extends StatusTrackedMEPartMachine {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
-
-    protected boolean isCapacityLimited() {
-        return GTORules.ME_CAPACITY_LIMIT.get();
-    }
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, GTORules.ME_CAPACITY_LIMIT::get);
 
     @RegisterLanguage(cn = "等待送入网络的物品", en = "Items waiting for the network")
     private static final Component WAITING_ITEMS = Component.translatable("gtocore.machine.me_dual_output.waiting_items");

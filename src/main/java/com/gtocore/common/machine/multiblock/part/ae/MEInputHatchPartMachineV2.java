@@ -51,11 +51,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MEInputHatchPartMachineV2 extends StatusTrackedMEPartMachine {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
-
-    protected boolean isCapacityLimited() {
-        return GTORules.ME_CAPACITY_LIMIT.get();
-    }
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, GTORules.ME_CAPACITY_LIMIT::get);
 
     @Nullable
     private Task autoIOSubs;

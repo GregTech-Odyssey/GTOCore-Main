@@ -88,11 +88,7 @@ import java.util.function.BiPredicate;
 public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBufferPartMachineV2.InternalSlot> {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
-
-    protected boolean isCapacityLimited() {
-        return GTORules.ME_CAPACITY_LIMIT.get();
-    }
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, GTORules.ME_CAPACITY_LIMIT::get);
 
     private IStackWatcher craftingWatcher;
 
