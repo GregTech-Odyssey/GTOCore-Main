@@ -93,6 +93,11 @@ public class MEPatternBufferProxyPartMachineV2 extends WorkableTieredIOPartMachi
     }
 
     @Override
+    public void onPaintingColorChanged(int color) {
+        RecipeHandlerUnit.notify(this);
+    }
+
+    @Override
     public int tintColor(int index) {
         if (index == 9) return getRealColor();
         return -1;
