@@ -1519,6 +1519,18 @@ public final class GTOMaterials {
     public static Material Shadowium;
     public static Material Aerialite;
     public static Material PhantomicElectrolyteBuffer;
+    public static Material ReverseOsmosisWater;
+    public static Material ElectrodeionizationWater;
+    public static Material UltravioletWater;
+    public static Material MixedBedPolishingWater;
+    public static Material Polypropylene;
+    public static Material Divinylbenzene;
+    public static Material DivinylbenzeneFraction;
+    public static Material SodiumPolystyreneSulfonate;
+    public static Material TetramethylammoniumChloride;
+    public static Material CathodeResin;
+    public static Material AnodeResin;
+    public static Material PolymerBackbone;
     public static Material OriginCoreCrystal;
     public static Material StarBloodCrystal;
     public static Material SoulJadeCrystal;
