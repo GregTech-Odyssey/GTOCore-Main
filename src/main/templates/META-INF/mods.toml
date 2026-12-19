@@ -63,7 +63,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "botania"
 mandatory = true
-versionRange = "[${botania_version},)"
+versionRange = "[500.2611.6,)"
 ordering = "NONE"
 side = "BOTH"
 
