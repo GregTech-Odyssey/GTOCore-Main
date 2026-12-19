@@ -1,6 +1,14 @@
 # 植物魔法模块的归属
 
-植物魔法源码在 `Botania/` 子仓（Botania-gto）。主仓的 `gradle/scripts/botania-module.gradle.kts` 把 `Botania/src` 建成独立 source set：
+Gradle 在配置阶段检查 `Botania/src/main/java/vazkii/botania/Botania.java`。切换签出状态后重新加载 Gradle 项目即可，无需修改脚本或设置参数。
+
+- 未签出或只有空目录时，通过 `modImplementation` 从 GTO Maven 引用 `com.gto:botania-forge-<minecraft_version>:<botania_version>`，版本来自根目录 `gradle.properties`。启动游戏或数据生成前自动移除上次源码构建安装的 `run/*/mods/botania-mod.jar`，主仓不再打包或签名这份依赖。
+- 需要联调时运行 `git submodule update --init Botania`。签出源码后只使用本地模块，构建失败时不会自动切换回 Maven。Build and Sign 会签出该模块以生成签名产物。
+- 切回远端依赖前，先确认子仓改动已保存、需要保留的提交已推送，再运行 `git submodule deinit -- Botania`。该命令会移除子模块工作目录。
+
+## 源码构建
+
+主仓的 `gradle/scripts/botania-module.gradle.kts` 把 `Botania/src` 建成独立 source set。
 
 - 编译：`compileBotaniaJava` 只用主工程的依赖 jar（GregTech Modern、DataSyncLib、GTOUtils、GTORenders 等），不依赖主工程输出；主工程的 `compileJava` 反过来依赖它，两边没有循环编译。
 - 打包与运行：`buildBotaniaMod` 打出 `build/botania/botania-forge-<minecraft_version>-<botania_version>-dev.jar`，`installBotaniaMod` 将它复制到 `run/*/mods/botania-mod.jar`。`reobfBotaniaMod` 生成发行包 `build/libs/botania-forge-<minecraft_version>-<botania_version>.jar`。游戏里植物魔法始终是独立模组，`vazkii.botania.Botania` 的 `@Mod` 入口拿到自己的事件总线，自己完成注册、客户端接线与数据生成监听；主模组不再调用它的注册入口。

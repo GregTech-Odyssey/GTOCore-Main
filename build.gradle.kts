@@ -42,6 +42,8 @@ val ae2_version = prop("ae2_version")
 val extendedae_version = prop("extendedae_version")
 val emi_version = prop("emi_version")
 val botania_version = prop("botania_version")
+// 未初始化的子模块也可能有空目录，以模组入口源码为准。
+val hasBotaniaSources = file("Botania/src/main/java/vazkii/botania/Botania.java").isFile
 val ars_nouveau_version = prop("ars_nouveau_version")
 val gtceu_version = prop("gtceu_version")
 val datasynclib_version = prop("datasynclib_version")
@@ -329,10 +331,13 @@ dependencies {
     // EMI
     modImplementation("dev.emi:emi-forge-1.20.1:$emi_version")
 
-    // Botania：独立模组，由 botania-module 流水线编译并放进 run/mods
     modImplementation("top.theillusivec4.curios:curios-forge:$curiosVersion+$minecraft_version")
     modImplementation("vazkii.patchouli:Patchouli:$minecraft_version-84.1-FORGE")
-    // modImplementation("vazkii.botania:Botania-forge-1.20.1:$botania_version")
+    if (!hasBotaniaSources) {
+        val botania = "com.gto:botania-forge-$minecraft_version:$botania_version"
+        logger.lifecycle("Botania: Maven → $botania")
+        modImplementation(botania)
+    }
     // modImplementation("curse.maven:extrabotany-reburn-1271869:7182385")
     // modImplementation("curse.maven:event-wrapper-1256971:7182179")
     // modImplementation("curse.maven:mythicbotany-400058:6702112")
@@ -465,8 +470,17 @@ dependencies {
 
 // GTOLib：打包 → 加密 → 嵌入 gtocore；run*/jar 都依赖这条流水线
 apply(from = "gradle/scripts/gtolib-pipeline.gradle.kts")
-// Botania：子模块源码 → 独立 source set → 独立模组 jar
-apply(from = "gradle/scripts/botania-module.gradle.kts")
+if (hasBotaniaSources) {
+    apply(from = "gradle/scripts/botania-module.gradle.kts")
+} else {
+    // 切回 Maven 时仅清理 installBotaniaMod 生成的固定文件，避免 Forge 重复加载。
+    tasks.register<Delete>("removeLocalBotaniaMod") {
+        group = "botania"
+        for (run in listOf("client", "data", "server", "gametest")) {
+            delete("run/$run/mods/botania-mod.jar")
+        }
+    }
+}
 apply(from = "gradle/scripts/release-smoke.gradle.kts")
 if (extra["isGtolibDebugMode"] == true) {
     legacyForge.runs.configureEach { systemProperty("gtolib.debug", "true") }
@@ -475,8 +489,7 @@ if (extra["isGtolibDebugMode"] == true) {
 val questHotReloadClasspath = layout.buildDirectory.file("quest-hotreload/classpath.txt")
 val writeQuestHotReloadClasspath = tasks.register("writeQuestHotReloadClasspath") {
     val main = sourceSets.main.get()
-    val botania = sourceSets.getByName("botania")
-    val entries = main.output.classesDirs + botania.output.classesDirs + main.compileClasspath
+    val entries = main.output.classesDirs + tasks.named<JavaCompile>("compileJava").get().classpath
     val sourceRoot = file("src/main/java")
     outputs.upToDateWhen { false }
     doLast {
@@ -486,7 +499,9 @@ val writeQuestHotReloadClasspath = tasks.register("writeQuestHotReloadClasspath"
     }
 }
 legacyForge.runs.configureEach { systemProperty("gtocore.questHotReload", questHotReloadClasspath.get().asFile.absolutePath) }
-tasks.matching { it.name in setOf("runClient", "runServer", "runData", "runGameTestServer") }.configureEach { dependsOn(writeQuestHotReloadClasspath) }
+tasks.matching { it.name in setOf("runClient", "runServer", "runData", "runGameTestServer") }.configureEach {
+    dependsOn(writeQuestHotReloadClasspath, if (hasBotaniaSources) "installBotaniaMod" else "removeLocalBotaniaMod")
+}
 
 // ---------- 资源与 jar ----------
 
@@ -681,7 +696,8 @@ mapOf("Client" to "clientRuntimeClasspath", "Server" to "serverRuntimeClasspath"
 // ---------- 签名与发布 ----------
 
 val signJar = tasks.register("signJar") {
-    dependsOn("stageSealRuntimeArtifact", "reobfBotaniaMod")
+    dependsOn("stageSealRuntimeArtifact")
+    if (hasBotaniaSources) dependsOn("reobfBotaniaMod")
     outputs.upToDateWhen { false }
     onlyIf { file("keystore.jks").exists() }
     doLast {
@@ -701,9 +717,11 @@ val signJar = tasks.register("signJar") {
             ),
         )
         sign(libsDir.resolve("$mod_id-forge-1.20.1-$version.jar"))
-        val botaniaJar = tasks.named("reobfBotaniaMod").get().outputs.files.singleFile
-        sign(botaniaJar)
-        logger.lifecycle("Botania: signed ${botaniaJar.name}")
+        if (hasBotaniaSources) {
+            val botaniaJar = tasks.named("reobfBotaniaMod").get().outputs.files.singleFile
+            sign(botaniaJar)
+            logger.lifecycle("Botania: signed ${botaniaJar.name}")
+        }
         // Seal Runtime 独立产物一并签名（与 gtocore 并列分发）
         val sealJar = libsDir.resolve("gto-seal-runtime-2.0.0.jar")
         if (!sealJar.isFile) {
@@ -754,7 +772,7 @@ gtoPublish {
             "gregtech-modern-gto-edition" to "required",
             "applied-energistics-2-gto-edition" to "required",
             "ars-nouveau-gto-edition" to "required",
-            // "botania-gto-edition" to "required",
+            "botania-gto-edition" to "required",
             "gtoutils" to "required",
             "gtorender" to "required",
             "gto-seal-runtime" to "required",
@@ -772,7 +790,7 @@ idea {
         isDownloadJavadoc = true
         // 仅供 IDEA 索引/跳转
         sourceDirs.add(file("GTOLib/src/main/java"))
-        sourceDirs.add(file("Botania/src/main/java"))
+        if (hasBotaniaSources) sourceDirs.add(file("Botania/src/main/java"))
     }
 }
 

@@ -17,10 +17,6 @@ val botaniaNamedForgeJar = layout.buildDirectory.file("moddev/artifacts/forge-1.
 val botaniaNamedToIntermediate = layout.buildDirectory.file("moddev/artifacts/namedToIntermediate.tsrg").get().asFile
 val botaniaArtTool = configurations.getByName("artTool")
 
-if (!file("Botania/src/main/java/vazkii").isDirectory) {
-    throw GradleException("缺少 Botania 源码（Botania/ submodule）:\n  git submodule update --init Botania")
-}
-
 val botaniaSourceSet = sourceSets.create("botania") {
     java.srcDir("Botania/src/main/java")
     resources.srcDirs("Botania/src/main/resources", "Botania/src/generated/resources")
@@ -143,13 +139,8 @@ val installBotaniaMod = tasks.register("installBotaniaMod") {
         listOf("client", "data", "server", "gametest").forEach { name ->
             val dir = file("run/$name/mods")
             dir.mkdirs()
-            dir.listFiles()?.filter { it.isFile && it.name.startsWith("botania-mod") && it.extension == "jar" }?.forEach { it.delete() }
-        modJar.copyTo(File(dir, "botania-mod.jar"), overwrite = true)
+            modJar.copyTo(File(dir, "botania-mod.jar"), overwrite = true)
         }
         logger.lifecycle("Botania: 模组 jar → run/{client,data,server,gametest}/mods")
     }
-}
-
-listOf("runClient", "runServer", "runData", "runGameTestServer").forEach { name ->
-    tasks.matching { it.name == name }.configureEach { dependsOn(installBotaniaMod) }
 }
