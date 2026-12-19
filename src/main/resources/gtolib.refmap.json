@@ -663,6 +663,18 @@
     "com/gtolib/mixin/mc/world/BaseSpawnerAccessor": {
       "spawnDelay": "f_45442_:I",
       "isNearPlayer": "m_151343_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"
+    },
+    "com/gtocore/mixin/mc/ItemPredicateMixin": {
+      "matches": "Lnet/minecraft/advancements/critereon/ItemPredicate;m_45049_(Lnet/minecraft/world/item/ItemStack;)Z"
+    },
+    "com/gtocore/mixin/mc/ExperienceOrbAccessor": {
+      "count": "f_147072_:I"
+    },
+    "com/gtocore/mixin/mc/ShearsItemMixin": {
+      "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
+    },
+    "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
+      "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;"
     }
   },
   "data": {
@@ -1330,6 +1342,18 @@
       "com/gtolib/mixin/mc/world/BaseSpawnerAccessor": {
         "spawnDelay": "f_45442_:I",
         "isNearPlayer": "m_151343_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"
+      },
+      "com/gtocore/mixin/mc/ItemPredicateMixin": {
+        "matches": "Lnet/minecraft/advancements/critereon/ItemPredicate;m_45049_(Lnet/minecraft/world/item/ItemStack;)Z"
+      },
+      "com/gtocore/mixin/mc/ExperienceOrbAccessor": {
+        "count": "f_147072_:I"
+      },
+      "com/gtocore/mixin/mc/ShearsItemMixin": {
+        "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
+      },
+      "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
+        "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;"
       }
     }
   }

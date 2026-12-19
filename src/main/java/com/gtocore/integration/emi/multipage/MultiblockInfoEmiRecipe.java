@@ -3,6 +3,7 @@ package com.gtocore.integration.emi.multipage;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.item.OrderItem;
 
+import com.gtolib.api.rule.RuleManager;
 import com.gtolib.cache.CacheFile;
 import com.gtolib.cache.CacheManager;
 
@@ -144,7 +145,8 @@ public final class MultiblockInfoEmiRecipe extends ModularEmiRecipe<Widget> impl
 
     private void collectInputs() {
         var file = CacheManager.getCacheFile("multiblock/" + definition.getName() + "_inputs");
-        var key = CacheManager.modKey();
+        var modKey = CacheManager.modKey();
+        var key = modKey == null ? null : modKey + "|" + RuleManager.active().fingerprint();
         var cached = key == null ? null : CacheFile.read(file, key, CachedInputs.DECODER);
         if (cached == null) {
             cached = computeInputs();

@@ -17,7 +17,8 @@ import com.gtocore.config.GTORules;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.lang.GTOAttributes;
-import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
+import com.gtolib.api.machine.multiblock.ThermalReactorMachine;
+import com.gtolib.api.machine.multiblock.ThermalReactorSpec;
 import com.gtolib.api.recipe.GTORecipeModifiers;
 import com.gtolib.utils.MultiBlockFileReader;
 import com.gtolib.utils.RegistriesUtils;
@@ -32,7 +33,6 @@ import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
 import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
 import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
 import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
-import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
@@ -393,12 +393,81 @@ public final class GeneratorMultiblock {
             .workableCasingRenderer(GTCEu.id("block/casings/hpca/high_power_casing"), GTCEu.id("block/multiblock/fusion_reactor"))
             .register();
 
-    public static final MultiblockMachineDefinition LARGE_NAQUADAH_REACTOR = multiblock("large_naquadah_reactor", "大型硅岩反应堆", ElectricMultiblockMachine::new)
+    private static final ThermalReactorSpec LARGE_NAQUADAH_REACTOR_SPEC = new ThermalReactorSpec(
+            0.50,
+            1.35,
+            new ThermalReactorSpec.CoolantSpec[] {
+                    new ThermalReactorSpec.CoolantSpec(
+                            () -> GTMaterials.Helium.getFluid(FluidStorageKeys.LIQUID),
+                            () -> GTMaterials.Helium.getFluid(FluidStorageKeys.GAS),
+                            0.06, 100),
+                    new ThermalReactorSpec.CoolantSpec(
+                            GTMaterials.SodiumPotassium::getFluid,
+                            GTOMaterials.SupercriticalSodiumPotassium::getFluid,
+                            0.015, 20),
+                    new ThermalReactorSpec.CoolantSpec(
+                            () -> GTOMaterials.GlacioAir.getFluid(FluidStorageKeys.LIQUID),
+                            () -> GTOMaterials.GlacioAir.getFluid(FluidStorageKeys.GAS),
+                            0.004, 400)
+            },
+            new ThermalReactorSpec.BoosterSpec[0]);
+
+    private static final ThermalReactorSpec HYPER_REACTOR_SPEC = new ThermalReactorSpec(
+            0.50,
+            1.35,
+            new ThermalReactorSpec.CoolantSpec[] {
+                    new ThermalReactorSpec.CoolantSpec(
+                            () -> GTOMaterials.GlacioAir.getFluid(FluidStorageKeys.LIQUID),
+                            () -> GTOMaterials.GlacioAir.getFluid(FluidStorageKeys.GAS),
+                            0.06, 1000),
+                    new ThermalReactorSpec.CoolantSpec(
+                            GTOMaterials.TaraniumEnrichedLiquidHelium3::getFluid,
+                            GTMaterials.Helium3::getFluid,
+                            0.015, 40),
+                    new ThermalReactorSpec.CoolantSpec(
+                            GTOFluids.GELID_CRYOTHEUM::get,
+                            null,
+                            0.004, 40)
+            },
+            new ThermalReactorSpec.BoosterSpec[] {
+                    new ThermalReactorSpec.BoosterSpec(V[UEV], () -> GTOMaterials.Orichalcum.getFluid(FluidStorageKeys.PLASMA), 0.75, 1.60, 16),
+                    new ThermalReactorSpec.BoosterSpec(V[UXV], () -> GTOMaterials.Enderium.getFluid(FluidStorageKeys.PLASMA), 0.75, 1.60, 16),
+                    new ThermalReactorSpec.BoosterSpec(V[OpV], () -> GTOMaterials.Infuscolium.getFluid(FluidStorageKeys.PLASMA), 0.75, 1.60, 16),
+                    new ThermalReactorSpec.BoosterSpec(V[MAX], () -> GTOMaterials.MetastableHassium.getFluid(FluidStorageKeys.PLASMA), 0.75, 1.60, 16)
+            });
+
+    private static final ThermalReactorSpec ADVANCED_HYPER_REACTOR_SPEC = new ThermalReactorSpec(
+            0.50,
+            1.35,
+            new ThermalReactorSpec.CoolantSpec[] {
+                    new ThermalReactorSpec.CoolantSpec(
+                            GTOMaterials.TaraniumEnrichedLiquidHelium3::getFluid,
+                            GTMaterials.Helium3::getFluid,
+                            0.015, 100),
+                    new ThermalReactorSpec.CoolantSpec(
+                            GTOFluids.GELID_CRYOTHEUM::get,
+                            null,
+                            0.004, 120),
+                    new ThermalReactorSpec.CoolantSpec(
+                            GTOMaterials.DimensionAllyshiftedSuperFluid::getFluid,
+                            null,
+                            0.001, 200)
+            },
+            new ThermalReactorSpec.BoosterSpec[] {
+                    new ThermalReactorSpec.BoosterSpec(0L, () -> GTOMaterials.Starmetal.getFluid(FluidStorageKeys.PLASMA), 0.50, 1.45, 32),
+                    new ThermalReactorSpec.BoosterSpec(0L, () -> GTOMaterials.DenseNeutron.getFluid(FluidStorageKeys.PLASMA), 0.75, 1.75, 32)
+            });
+
+    public static final MultiblockMachineDefinition LARGE_NAQUADAH_REACTOR = multiblock("large_naquadah_reactor", "大型硅岩反应堆", ThermalReactorMachine.factory(LARGE_NAQUADAH_REACTOR_SPEC))
             .allRotation()
+            .tips(GTOMachineTooltips.thermalReactorTooltips(
+                    "large_naquadah_reactor",
+                    LARGE_NAQUADAH_REACTOR_SPEC,
+                    "以硅岩类燃料发电，通入冷却液可提高发电倍率",
+                    "Generates power from naquadah fuels; coolants raise the output multiplier"))
             .recipeTypes(GTORecipeTypes.LARGE_NAQUADAH_REACTOR_RECIPES)
             .generator()
             .block(GTOBlocks.HYPER_MECHANICAL_CASING)
-            .recipeModifier(GTORecipeModifiers.GENERATOR_OVERCLOCKING)
             .structure(definition -> Structure
                     .root(Piece.start(RIGHT, UP, BACK)
                             .aisle("                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "           a~a           ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ")
@@ -421,7 +490,8 @@ public final class GeneratorMultiblock {
                             .where('F', blocks(GTOBlocks.AMPROSIUM_PIPE_CASING.get()))
                             .where('G', GTOPredicates.frame(GTMaterials.Trinium))
                             .wherePart('a', blocks(GTOBlocks.HYPER_MECHANICAL_CASING.get())
-                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(2))
+                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(3))
+                                    .or(abilities(EXPORT_FLUIDS).setMaxGlobalLimited(1))
                                     .or(abilities(OUTPUT_ENERGY).setMaxGlobalLimited(1))
                                     .or(blocks(ExResearchMachines.ENERGY_DATA_HOLDER.get()).setMaxGlobalLimited(1))
                                     .or(abilities(OUTPUT_LASER).setMaxGlobalLimited(1))))
@@ -429,23 +499,15 @@ public final class GeneratorMultiblock {
             .workableCasingRenderer(GTOCore.id("block/casings/hyper_mechanical_casing"), GTCEu.id("block/multiblock/fusion_reactor"))
             .register();
 
-    public static final MultiblockMachineDefinition ADVANCED_HYPER_REACTOR = multiblock("advanced_hyper_reactor", "进阶超能反应堆", ElectricMultiblockMachine::new)
+    public static final MultiblockMachineDefinition ADVANCED_HYPER_REACTOR = multiblock("advanced_hyper_reactor", "进阶超能反应堆", ThermalReactorMachine.factory(ADVANCED_HYPER_REACTOR_SPEC))
             .nonYAxisRotation()
-            .tip(TipRole.FEATURE, "提供不同等离子体获得不同并行", "Provides different plasmas to achieve different parallelism")
-            .tip(TipRole.STAT, "星辉：8，致密中子：16", "Starmetal: 8, Dense Neutrons: 16")
+            .tips(GTOMachineTooltips.thermalReactorTooltips(
+                    "advanced_hyper_reactor",
+                    ADVANCED_HYPER_REACTOR_SPEC,
+                    "以进阶超能燃料发电，冷却液与等离子体可提高倍率",
+                    "Generates power from advanced hyper fuels; coolants and plasmas raise the multiplier"))
             .recipeTypes(GTORecipeTypes.ADVANCED_HYPER_REACTOR_RECIPES)
             .generator()
-            .recipeModifier((m, u, r) -> {
-                int p = 1;
-                if (u.inputFluid(GTOMaterials.DenseNeutron.getFluid(FluidStorageKeys.PLASMA), 1)) {
-                    p = 16;
-                } else if (u.inputFluid(GTOMaterials.Starmetal.getFluid(FluidStorageKeys.PLASMA), 1)) {
-                    p = 8;
-                }
-                r = ParallelLogic.accurateParallel(m, u, r, p);
-                if (r == null) return null;
-                return GTORecipeModifiers.GENERATOR_OVERCLOCKING.applyModifier(m, u, r);
-            })
             .block(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING)
             .structure(definition -> Structure
                     .root(MultiBlockFileReader.piece("advanced_hyper_reactor").build())
@@ -460,7 +522,8 @@ public final class GeneratorMultiblock {
                             .where('G', blocks(GTOBlocks.CONTAINMENT_FIELD_GENERATOR.get()))
                             .where('H', blocks(GTOBlocks.HYPER_CORE.get()))
                             .wherePart('a', blocks(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING.get())
-                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(1))
+                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(3))
+                                    .or(abilities(EXPORT_FLUIDS).setMaxGlobalLimited(1))
                                     .or(blocks(ExResearchMachines.ENERGY_DATA_HOLDER.get()).setMaxGlobalLimited(1))
                                     .or(abilities(MAINTENANCE).setExactLimit(1))
                                     .or(abilities(OUTPUT_ENERGY).setMaxGlobalLimited(1))
@@ -470,37 +533,15 @@ public final class GeneratorMultiblock {
             .hasTESR(true)
             .register();
 
-    public static final MultiblockMachineDefinition HYPER_REACTOR = multiblock("hyper_reactor", "超能反应堆", ElectricMultiblockMachine::new)
+    public static final MultiblockMachineDefinition HYPER_REACTOR = multiblock("hyper_reactor", "超能反应堆", ThermalReactorMachine.factory(HYPER_REACTOR_SPEC))
             .allRotation()
             .recipeTypes(GTORecipeTypes.HYPER_REACTOR_RECIPES)
-            .tip(TipRole.BONUS, "每次运行前提供额外的1mb等离子体将获得16的并行", "Providing additional 1mb plasma before each run will obtain 16 parallelism")
-            .tip(TipRole.FEATURE, "不同燃料所需的等离子体不同", "Different fuels required different plasmas")
-            .tip(TipRole.FEATURE, "从1-4顺序为: 山铜, 末影素, 魔金, 亚稳态\ud872\udf76", "The order from 1-4 is: Orichalcum, Enderium, Infuscolium, Metastable Hassium")
+            .tips(GTOMachineTooltips.thermalReactorTooltips(
+                    "hyper_reactor",
+                    HYPER_REACTOR_SPEC,
+                    "以超能燃料发电，冷却液与对应等离子体可提高倍率",
+                    "Generates power from hyper fuels; coolants and matched plasmas raise the multiplier"))
             .generator()
-            .recipeModifier((m, u, r) -> {
-                int p = 1;
-                long outputEUt = r.getOutputEUt();
-                if (outputEUt == V[UEV]) {
-                    if (u.inputFluid(GTOMaterials.Orichalcum.getFluid(FluidStorageKeys.PLASMA), 1)) {
-                        p = 16;
-                    }
-                } else if (outputEUt == V[UXV]) {
-                    if (u.inputFluid(GTOMaterials.Enderium.getFluid(FluidStorageKeys.PLASMA), 1)) {
-                        p = 16;
-                    }
-                } else if (outputEUt == V[OpV]) {
-                    if (u.inputFluid(GTOMaterials.Infuscolium.getFluid(FluidStorageKeys.PLASMA), 1)) {
-                        p = 16;
-                    }
-                } else if (outputEUt == V[MAX]) {
-                    if (u.inputFluid(GTOMaterials.MetastableHassium.getFluid(FluidStorageKeys.PLASMA), 1)) {
-                        p = 16;
-                    }
-                }
-                r = ParallelLogic.accurateParallel(m, u, r, p);
-                if (r == null) return null;
-                return GTORecipeModifiers.GENERATOR_OVERCLOCKING.applyModifier(m, u, r);
-            })
             .block(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING)
             .structure(definition -> Structure
                     .root(Piece.start(RIGHT, UP, BACK)
@@ -538,7 +579,8 @@ public final class GeneratorMultiblock {
                             .where('H', blocks(GTOBlocks.HYPER_CORE.get()))
                             .where('I', blocks(GTOBlocks.AMPROSIUM_PIPE_CASING.get()))
                             .wherePart('a', blocks(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING.get())
-                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(2))
+                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(3))
+                                    .or(abilities(EXPORT_FLUIDS).setMaxGlobalLimited(1))
                                     .or(blocks(ExResearchMachines.ENERGY_DATA_HOLDER.get()).setMaxGlobalLimited(1))
                                     .or(abilities(MAINTENANCE).setExactLimit(1))
                                     .or(abilities(OUTPUT_ENERGY).setMaxGlobalLimited(1))

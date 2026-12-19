@@ -3,6 +3,7 @@ package com.gtocore.common.blockentity;
 import com.gtocore.common.pipe.mana.*;
 import com.gtocore.utils.ManaUnification;
 
+import com.gtolib.api.machine.mana.feature.IManaMachine;
 import com.gtolib.utils.MathUtil;
 
 import com.gregtechceu.gtceu.api.blockentity.PipeBlockEntity;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaForgeCapabilities;
 import vazkii.botania.api.internal.ManaBurst;
 import vazkii.botania.api.mana.ManaCollector;
+import vazkii.botania.api.mana.ManaEndpoint;
 import vazkii.botania.api.mana.ManaPool;
 import vazkii.botania.api.mana.ManaReceiver;
 import vazkii.botania.api.mana.spark.SparkAttachable;
@@ -105,25 +107,15 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
             var opposite = facing.getOpposite();
             if (ManaRoutePath.receiverOf(be, opposite) instanceof ManaPool pool) {
                 hasHandler = true;
-                var manaInPool = pool.getCurrentMana();
-                if (manaInPool > 0 && !isFull()) {
-                    int manaMissing = getMaxMana() - getCurrentMana();
-                    int manaToRemove = (int) Math.min(Math.min(manaInPool, manaMissing), availableMana());
-                    long taken = manaToRemove > 0 ? pool.removeMana(manaToRemove, false) : 0;
-                    if (taken > 0) {
-                        receiveMana((int) taken);
-                    }
+                long available = availableMana();
+                if (available > 0 && pool.getCurrentManaLong() > 0 && !isFull()) {
+                    ManaEndpoint.transfer(pool, this, available);
                 }
             } else if (be instanceof ISourceTile sourceTile) {
                 hasHandler = true;
-                var sourceInTile = sourceTile.getSourceLong();
-                var sourceMissing = getMaxSourceLong() - getSourceLong();
-                if (sourceInTile > 0 && sourceMissing > 0) {
-                    long sourceToRemove = Math.min(Math.min(sourceInTile, sourceMissing), ManaUnification.manaToSource(availableMana()));
-                    long taken = sourceToRemove > 0 ? sourceTile.removeSource(sourceToRemove, false) : 0;
-                    if (taken > 0) {
-                        addSourceLong(taken);
-                    }
+                long available = ManaUnification.manaToSource(availableMana());
+                if (available > 0 && sourceTile.getSourceLong() > 0) {
+                    ISourceTile.transfer(sourceTile, this, available);
                 }
             }
         }
@@ -169,6 +161,34 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
         return getCurrentMana(null);
     }
 
+    @Override
+    public long getCurrentManaLong() {
+        var net = getManaPipeNet();
+        return net == null ? 0 : currentManaLong(net, null);
+    }
+
+    private long getCurrentManaLong(@Nullable Direction entry) {
+        var net = getManaPipeNet();
+        return net == null ? 0 : currentManaLong(net, entry);
+    }
+
+    private long currentManaLong(ManaPipeNet net, @Nullable Direction entry) {
+        long mana = 0;
+        for (var path : net.getNetData(longPos, worldPosition)) {
+            if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
+            var handler = path.getHandler(level);
+            if (handler == null) continue;
+            mana = saturatedAdd(mana, getCurrentManaLong(handler));
+        }
+        for (var path : net.getSourceNetData(longPos, worldPosition)) {
+            if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
+            var handler = path.getHandler(level);
+            if (handler == null) continue;
+            mana = saturatedAdd(mana, ManaUnification.sourceToMana(handler.getSourceLong()));
+        }
+        return mana;
+    }
+
     private int getCurrentMana(@Nullable Direction entry) {
         var net = getManaPipeNet();
         if (net == null) return 0;
@@ -176,20 +196,7 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
     }
 
     private int currentMana(ManaPipeNet net, int acceptable, @Nullable Direction entry) {
-        long mana = 0;
-        for (var path : net.getNetData(longPos, worldPosition)) {
-            if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
-            var handler = path.getHandler(level);
-            if (handler == null) continue;
-            mana += handler.getCurrentMana();
-        }
-        for (var path : net.getSourceNetData(longPos, worldPosition)) {
-            if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
-            var handler = path.getHandler(level);
-            if (handler == null) continue;
-            mana += ManaUnification.sourceToMana(handler.getSourceLong());
-        }
-        return (int) Math.min(mana, Integer.MAX_VALUE - acceptable);
+        return (int) Math.min(currentManaLong(net, entry), Integer.MAX_VALUE - acceptable);
     }
 
     @Override
@@ -204,26 +211,36 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
 
     @Override
     public void receiveMana(int mana) {
-        receiveMana(mana, null);
+        addMana(mana, null, false);
     }
 
-    private void receiveMana(int mana, @Nullable Direction entry) {
-        if (mana <= 0 || !isWorkingEnabled()) return;
+    @Override
+    public long addMana(long amount, boolean simulate) {
+        return addMana(amount, null, simulate);
+    }
+
+    @Override
+    public long removeMana(long amount, boolean simulate) {
+        return 0;
+    }
+
+    private long addMana(long amount, @Nullable Direction entry, boolean simulate) {
+        if (amount <= 0 || !isWorkingEnabled()) return 0;
         var net = getManaPipeNet();
-        if (net == null) return;
+        if (net == null) return 0;
         long left = availableMana();
-        if (left <= 0) return;
-        if (mana > left) mana = (int) left;
-        var delivered = mana - routeMana(net.getNetData(longPos, worldPosition), mana, entry);
-        var undelivered = mana - delivered;
+        if (left <= 0) return 0;
+        long toDeliver = Math.min(amount, left);
+        if (simulate) {
+            return Math.min(toDeliver, acceptableMana(net, entry));
+        }
+        long undelivered = routeMana(net.getNetData(longPos, worldPosition), toDeliver, entry);
+        long delivered = toDeliver - undelivered;
         if (undelivered > 0) {
-            var source = ManaUnification.manaToSource(undelivered);
-            if (source > 0) {
-                var deliveredSource = source - routeSource(net.getSourceNetData(longPos, worldPosition), source, entry);
-                delivered += MathUtil.saturatedCast(ManaUnification.sourceToMana(deliveredSource));
-            }
+            delivered += routeManaAsSource(net.getSourceNetData(longPos, worldPosition), undelivered, entry);
         }
         addTransferredMana(delivered);
+        return delivered;
     }
 
     @Override
@@ -259,11 +276,34 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
         return currentMana(net, acceptable, entry) + acceptable;
     }
 
-    private static int getMaxMana(@Nullable ManaReceiver receiver) {
-        if (receiver instanceof ManaCollector collector) return collector.getMaxMana();
-        if (receiver instanceof ManaPool pool) return pool.getMaxMana();
-        if (receiver instanceof SparkAttachable attachable) return attachable.getAvailableSpaceForMana();
-        return receiver == null || receiver.isFull() ? 0 : 10000000;
+    private static long getCurrentManaLong(ManaReceiver receiver) {
+        if (receiver instanceof IManaMachine manaMachine) return manaMachine.getManaContainer().getCurrentMana();
+        return receiver.getCurrentManaLong();
+    }
+
+    private static long getAvailableSpace(@Nullable ManaReceiver receiver) {
+        if (receiver == null || receiver.isFull() || !receiver.canReceiveManaFromBursts()) return 0L;
+        if (receiver instanceof IManaMachine manaMachine) {
+            var container = manaMachine.getManaContainer();
+            return Math.max(0L, container.getMaxMana() - Math.max(0L, container.getCurrentMana()));
+        }
+        if (receiver instanceof ManaPool pool) {
+            return Math.max(0L, pool.getMaxManaLong() - Math.max(0L, pool.getCurrentManaLong()));
+        }
+        if (receiver instanceof ManaCollector collector) {
+            return Math.max(0L, (long) collector.getMaxMana() - Math.max(0L, collector.getCurrentManaLong()));
+        }
+        if (receiver instanceof SparkAttachable attachable) {
+            return Math.max(0L, attachable.getAvailableSpaceForMana());
+        }
+        return 10_000_000L;
+    }
+
+    private static long addManaToReceiver(ManaReceiver receiver, long amount) {
+        if (receiver instanceof IManaMachine manaMachine && !(receiver instanceof ManaPool)) {
+            return manaMachine.getManaContainer().addManaUnrestricted(amount, false);
+        }
+        return receiver.addMana(amount, false);
     }
 
     @Override
@@ -296,7 +336,7 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
             if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), null)) continue;
             var handler = path.getHandler(level);
             if (handler == null) continue;
-            source += handler.getSourceLong();
+            source = saturatedAdd(source, handler.getSourceLong());
         }
         return source;
     }
@@ -334,23 +374,32 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
     }
 
     @Override
-    public long addSourceLong(long source) {
-        if (source <= 0 || !isWorkingEnabled()) return getSourceLong();
+    public long addSource(long amount, boolean simulate) {
+        if (amount <= 0 || !isWorkingEnabled()) return 0;
         var net = getManaPipeNet();
-        if (net == null) return getSourceLong();
+        if (net == null) return 0;
         long affordable = ManaUnification.manaToSource(availableMana());
-        if (affordable <= 0) return getSourceLong();
-        if (source > affordable) source = affordable;
-        var delivered = source - routeSource(net.getSourceNetData(longPos, worldPosition), source, null);
-        var undelivered = source - delivered;
+        if (affordable <= 0) return 0;
+        long toDeliver = Math.min(amount, affordable);
+        if (simulate) {
+            return Math.min(toDeliver, acceptableSource(net));
+        }
+        long undelivered = routeSource(net.getSourceNetData(longPos, worldPosition), toDeliver, null);
+        long delivered = toDeliver - undelivered;
         if (undelivered > 0) {
-            var mana = MathUtil.saturatedCast(ManaUnification.sourceToMana(undelivered));
+            long mana = ManaUnification.sourceToMana(undelivered);
             if (mana > 0) {
-                var deliveredMana = mana - routeMana(net.getNetData(longPos, worldPosition), mana, null);
+                long deliveredMana = mana - routeMana(net.getNetData(longPos, worldPosition), mana, null);
                 delivered += ManaUnification.manaToSource(deliveredMana);
             }
         }
         addTransferredMana(ManaUnification.sourceToMana(delivered));
+        return delivered;
+    }
+
+    @Override
+    public long addSourceLong(long source) {
+        addSource(source, false);
         return getSourceLong();
     }
 
@@ -360,23 +409,43 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
     }
 
     @Override
-    public long removeSourceLong(long amount) {
-        if (amount <= 0) return getSourceLong();
+    public long removeSource(long amount, boolean simulate) {
+        if (amount <= 0) return 0;
         var net = getManaPipeNet();
         if (net == null) return 0;
-        var left = amount;
-        for (var path : net.getSourceNetData(longPos, worldPosition)) {
+        var routes = net.getSourceNetData(longPos, worldPosition);
+        if (simulate) {
+            var seen = routes.size > 1 ? new ReferenceOpenHashSet<ISourceTile>(routes.size) : null;
+            long total = 0;
+            for (var path : routes) {
+                if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), null)) continue;
+                var handler = path.getHandler(level);
+                if (handler == null) continue;
+                if (seen != null && !seen.add(handler)) continue;
+                total += handler.removeSource(amount - total, true);
+                if (total >= amount) return amount;
+            }
+            return total;
+        }
+        long left = amount;
+        for (var path : routes) {
             if (left <= 0) break;
             if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), null)) continue;
             var handler = path.getHandler(level);
             if (handler == null) continue;
             left -= handler.removeSource(left, false);
         }
+        return amount - left;
+    }
+
+    @Override
+    public long removeSourceLong(long amount) {
+        removeSource(amount, false);
         return getSourceLong();
     }
 
     private long acceptableMana(ManaPipeNet net, @Nullable Direction entry) {
-        long space = saturatedAdd(manaRouteSpace(net, entry), ManaUnification.sourceToMana(sourceRouteSpace(net, entry)));
+        long space = saturatedAdd(manaRouteSpace(net, entry), sourceRouteSpaceAsMana(net, entry));
         return Math.max(0, Math.min(availableMana(), space));
     }
 
@@ -392,9 +461,25 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
         for (var path : routes) {
             if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
             var handler = path.getHandler(level);
-            if (handler == null || handler.isFull() || !handler.canReceiveManaFromBursts()) continue;
+            if (handler == null) continue;
+            long available = getAvailableSpace(handler);
+            if (available <= 0) continue;
             if (seen != null && !seen.add(handler)) continue;
-            space = saturatedAdd(space, Math.max(0, getMaxMana(handler) - handler.getCurrentMana()));
+            space = saturatedAdd(space, available);
+        }
+        return space;
+    }
+
+    private long sourceRouteSpaceAsMana(ManaPipeNet net, @Nullable Direction entry) {
+        var routes = net.getSourceNetData(longPos, worldPosition);
+        var seen = routes.size > 1 ? new ReferenceOpenHashSet<ISourceTile>(routes.size) : null;
+        long space = 0;
+        for (var path : routes) {
+            if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
+            var handler = path.getHandler(level);
+            if (handler == null || !canAcceptSource(handler)) continue;
+            if (seen != null && !seen.add(handler)) continue;
+            space = saturatedAdd(space, ManaUnification.sourceToMana(Math.max(0L, handler.getMaxSourceLong() - handler.getSourceLong())));
         }
         return space;
     }
@@ -408,7 +493,7 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
             var handler = path.getHandler(level);
             if (handler == null || !canAcceptSource(handler)) continue;
             if (seen != null && !seen.add(handler)) continue;
-            space = saturatedAdd(space, handler.getMaxSourceLong() - handler.getSourceLong());
+            space = saturatedAdd(space, Math.max(0L, handler.getMaxSourceLong() - handler.getSourceLong()));
         }
         return space;
     }
@@ -418,18 +503,40 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
         return r < 0 ? Long.MAX_VALUE : r;
     }
 
-    private int routeMana(LoopIterator<ManaRoutePath> routes, int mana, @Nullable Direction entry) {
+    private long routeMana(LoopIterator<ManaRoutePath> routes, long mana, @Nullable Direction entry) {
         for (var path : routes) {
             if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
             var handler = path.getHandler(level);
-            if (handler == null || handler.isFull() || !handler.canReceiveManaFromBursts()) continue;
-            var canReceive = Math.min(mana, getMaxMana(handler) - handler.getCurrentMana());
+            long available = getAvailableSpace(handler);
+            if (available <= 0) continue;
+            long canReceive = Math.min(mana, available);
             if (canReceive > 0) {
-                mana -= (int) handler.addMana(canReceive, false);
+                mana -= addManaToReceiver(handler, canReceive);
                 if (mana <= 0) return 0;
             }
         }
         return Math.max(0, mana);
+    }
+
+    private long routeManaAsSource(LoopIterator<SourceRoutePath> routes, long mana, @Nullable Direction entry) {
+        long deliveredMana = 0;
+        for (var path : routes) {
+            if (skipRoute(path.getTargetPipe(), path.getTargetFacing(), entry)) continue;
+            var handler = path.getHandler(level);
+            if (handler == null || !canAcceptSource(handler)) continue;
+            long spaceMana = ManaUnification.sourceToMana(Math.max(0L, handler.getMaxSourceLong() - handler.getSourceLong()));
+            long toSendMana = Math.min(mana - deliveredMana, spaceMana);
+            if (toSendMana > 0) {
+                long addedSource = handler.addSource(ManaUnification.manaToSource(toSendMana), false);
+                long extraSource = addedSource % ManaUnification.SOURCE_PER_MANA;
+                if (extraSource != 0) {
+                    handler.removeSource(extraSource, false);
+                }
+                deliveredMana += ManaUnification.sourceToMana(addedSource);
+                if (deliveredMana >= mana) return mana;
+            }
+        }
+        return deliveredMana;
     }
 
     private long routeSource(LoopIterator<SourceRoutePath> routes, long source, @Nullable Direction entry) {
@@ -485,13 +592,28 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
         }
 
         @Override
+        public long getCurrentManaLong() {
+            return ManaPipeBlockEntity.this.getCurrentManaLong(side);
+        }
+
+        @Override
         public boolean isFull() {
             return ManaPipeBlockEntity.this.isFull(side);
         }
 
         @Override
         public void receiveMana(int mana) {
-            ManaPipeBlockEntity.this.receiveMana(mana, side);
+            ManaPipeBlockEntity.this.addMana(mana, side, false);
+        }
+
+        @Override
+        public long addMana(long amount, boolean simulate) {
+            return ManaPipeBlockEntity.this.addMana(amount, side, simulate);
+        }
+
+        @Override
+        public long removeMana(long amount, boolean simulate) {
+            return 0;
         }
 
         @Override
@@ -528,10 +650,11 @@ public final class ManaPipeBlockEntity extends PipeBlockEntity<ManaPipeType, Man
 
     private long availableMana() {
         updateTransferredState();
-        return getNodeData().manaPerSecond() - transferredMana;
+        return Math.max(0L, getNodeData().manaPerSecond() - transferredMana);
     }
 
     private void addTransferredMana(long amount) {
+        if (amount <= 0) return;
         updateTransferredState();
         transferredMana += amount;
     }

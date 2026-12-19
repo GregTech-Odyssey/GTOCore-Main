@@ -185,7 +185,6 @@ final class MachineLang {
         addCNEN("gtocore.machine.me_dual_hatch_stock.data_stick.name", "§oME库存输入总成配置数据", "§oME Stock Input Dual Hatch Config Data");
         addCNEN("gtocore.machine.scanning", "扫描中...", "Scanning...");
         addCNEN("gtocore.machine.analysis", "分析中...", "Analysing...");
-        addCNEN("gtocore.machine.assembling", "装配中...", "Assembling...");
         addCNEN("gtocore.machine.wireless_mode", "无线模式", "Wireless Mode");
         addCNEN("gtocore.machine.alchemical.chance_can_be_boosted", "该配方的概率会随运行次数提升", "The chance of this recipe increases with the amount of attempts");
         addCNEN("gtocore.machine.alchemical_device.1", "嬗变中", "Transmutation");
