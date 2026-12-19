@@ -111,6 +111,7 @@ public final class HugeBusPartMachine extends WorkableTieredIOPartMachine implem
         super.onLoad();
         if (getLevel() instanceof ServerLevel serverLevel) {
             Schedulers.of(serverLevel).schedule(this::updateInventorySubscription);
+            getHandlerUnit().setColor(getPaintingColor());
         }
         inventorySubs = inventory.addChangedListener(this::updateInventorySubscription);
     }

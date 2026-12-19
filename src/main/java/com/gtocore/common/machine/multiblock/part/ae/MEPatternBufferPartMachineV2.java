@@ -40,6 +40,7 @@ import com.gregtechceu.gtceu.api.recipe.content.Circuits;
 import com.gregtechceu.gtceu.api.recipe.handler.IFilteredHandler;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.transfer.forge.MenuItemAdapter;
 import com.gregtechceu.gtceu.api.transfer.key.KeyInventory;
 import com.gregtechceu.gtceu.api.transfer.key.Keys;
@@ -194,6 +195,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
     private static final String ITEM_SHARE_INVENTORY = "si";
     private static final String ITEM_SHARE_TANKS = "st";
     private static final String ITEM_CIRCUIT = "ci";
+    private static final String ITEM_RECIPE_TYPE = "rt";
     private static final AEKeyFilter NOT_ENCODED_PATTERN = key -> !(key instanceof AEItemKey itemKey && itemKey.getItem() instanceof EncodedPatternItem);
 
     @Override
@@ -382,7 +384,9 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         if (recipeType == GTORecipeTypes.DUMMY_RECIPES || recipeType == GTORecipeTypes.HATCH_COMBINED) {
             recipeType = null;
         }
-        MultiMachineModeFancyConfigurator.verify(recipeTypes, recipeType, () -> recipeType = null);
+        if (!recipeTypes.isEmpty()) {
+            MultiMachineModeFancyConfigurator.verify(recipeTypes, recipeType, () -> recipeType = null);
+        }
         circuitInventorySimulated.setPriority(priority);
     }
 
@@ -665,10 +669,26 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         tag.put(ITEM_SHARE_INVENTORY, shareInventory.storage.serializeNBT());
         tag.put(ITEM_SHARE_TANKS, shareTank.storage.serializeNBT());
         tag.put(ITEM_CIRCUIT, circuitInventorySimulated.storage.serializeNBT());
+        if (recipeType != null && recipeType != GTORecipeTypes.DUMMY_RECIPES && recipeType != GTORecipeTypes.HATCH_COMBINED) {
+            tag.putString(ITEM_RECIPE_TYPE, recipeType.registryName.toString());
+        }
     }
 
     @Override
     public void loadFromItem(CompoundTag tag) {
+        recipeType = null;
+        if (tag.contains(ITEM_RECIPE_TYPE, Tag.TAG_STRING)) {
+            String typeId = tag.getString(ITEM_RECIPE_TYPE);
+            if (!typeId.isEmpty()) {
+                var rl = ResourceLocation.tryParse(typeId);
+                if (rl != null) {
+                    var loaded = GTRegistries.RECIPE_TYPES.get(rl);
+                    if (loaded != null && loaded != GTORecipeTypes.DUMMY_RECIPES && loaded != GTORecipeTypes.HATCH_COMBINED) {
+                        recipeType = loaded;
+                    }
+                }
+            }
+        }
         super.loadFromItem(tag);
         shareInventory.storage.deserializeNBT(tag.get(ITEM_SHARE_INVENTORY));
         var tanks = tag.get(ITEM_SHARE_TANKS);
@@ -678,6 +698,10 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             shareTank.storage.deserializeNBT(tanks);
         }
         circuitInventorySimulated.storage.deserializeNBT(tag.get(ITEM_CIRCUIT));
+        onChanged();
+        if (recipeType != null) {
+            requestSync();
+        }
     }
 
     @Deprecated(since = "0.6.0", forRemoval = true)

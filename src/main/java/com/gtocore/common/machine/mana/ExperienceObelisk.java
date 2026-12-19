@@ -2,6 +2,7 @@ package com.gtocore.common.machine.mana;
 
 import com.gtocore.api.gui.GTOGuiTextures;
 import com.gtocore.common.data.GTOTickTimeMonitors;
+import com.gtocore.mixin.mc.ExperienceOrbAccessor;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
@@ -92,25 +93,48 @@ public class ExperienceObelisk extends MetaMachine implements IFancyUIMachine, I
     private void absorbXpOrb() {
         this.tickSubs.updateSubscription();
         Level world = holder.getLevel();
-        if (world == null) return;
+        if (world == null || world.isClientSide) return;
+        long freeXp = experienceTank.insert(xpKey, Long.MAX_VALUE, true) / FLUID_PER_XP;
+        if (freeXp <= 0) return;
         var aabb = new AABB(holder.getBlockPos()).inflate(14.0);
         var xpOrbs = world.getEntitiesOfClass(ExperienceOrb.class, aabb);
         for (var xpOrb : xpOrbs) {
-            int juiceAmount = xpOrb.getValue();
-            int xpAbsorbed = (int) experienceTank.insert(xpKey, xpToFluid(juiceAmount), false);
-            if (xpAbsorbed > 0) {
+            if (xpOrb.isRemoved()) continue;
+            int value = xpOrb.getValue();
+            var accessor = (ExperienceOrbAccessor) xpOrb;
+            int count = accessor.gtocore$getCount();
+            if (value <= 0 || count <= 0) {
                 xpOrb.discard();
-                int remainingXp = xpOrb.getValue() - xpAbsorbed;
-                if (remainingXp > 0) {
+                continue;
+            }
+            long orbTotalXp = (long) value * count;
+            long xpToAbsorb = Math.min(orbTotalXp, freeXp);
+            long insertedFluid = experienceTank.insert(xpKey, xpToAbsorb * FLUID_PER_XP, false);
+            long absorbedXp = insertedFluid / FLUID_PER_XP;
+            if (absorbedXp <= 0) break;
+            freeXp -= absorbedXp;
+            long remainingXp = orbTotalXp - absorbedXp;
+            if (remainingXp <= 0) {
+                xpOrb.discard();
+            } else {
+                int remainingCount = (int) (remainingXp / value);
+                int remainder = (int) (remainingXp % value);
+                if (remainingCount > 0) {
+                    accessor.gtocore$setCount(remainingCount);
+                } else {
+                    xpOrb.discard();
+                }
+                if (remainder > 0) {
                     ExperienceOrb orb = new ExperienceOrb(
                             world,
                             xpOrb.getX(),
                             xpOrb.getY(),
                             xpOrb.getZ(),
-                            remainingXp);
+                            remainder);
                     world.addFreshEntity(orb);
                 }
             }
+            if (freeXp <= 0) break;
         }
     }
 

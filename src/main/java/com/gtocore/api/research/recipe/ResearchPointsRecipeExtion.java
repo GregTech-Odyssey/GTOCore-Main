@@ -47,15 +47,13 @@ public class ResearchPointsRecipeExtion extends RecipeExtension<ResearchPoints> 
 
     @Override
     public boolean handleOutput(@NotNull IRecipeHandlerHolder holder, @NotNull GTRecipe recipe, boolean simulate) {
-        if (!simulate) {
+        if (!simulate && holder instanceof IResearchPointsOperation machine) {
             var points = recipe.data.getData(INSTANCE);
             if (points != null) {
                 for (var entry : points) {
                     var researchTag = entry.getKey();
-                    var amount = entry.getLongValue();
-                    if (holder instanceof IResearchPointsOperation machine) {
-                        machine.addResearchData(researchTag, amount);
-                    }
+                    var amount = (double) entry.getLongValue() * recipe.parallels;
+                    machine.addResearchData(researchTag, amount);
                 }
             }
         }
@@ -67,7 +65,7 @@ public class ResearchPointsRecipeExtion extends RecipeExtension<ResearchPoints> 
 
     @Override
     public long getParallel(IRecipeHandlerHolder holder, RecipeHandlerUnit unit, GTRecipe recipe, long parallel) {
-        return 0;
+        return !recipe.itemInputs.isEmpty() || !recipe.fluidInputs.isEmpty() ? parallel : Math.min(parallel, 1);
     }
 
     @Override

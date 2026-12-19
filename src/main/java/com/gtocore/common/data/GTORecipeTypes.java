@@ -71,7 +71,7 @@ public final class GTORecipeTypes {
     public static final RecipeType FURNACE_RECIPES = (RecipeType) GTRecipeTypes.FURNACE_RECIPES;
     public static final RecipeType ALLOY_SMELTER_RECIPES = (RecipeType) GTRecipeTypes.ALLOY_SMELTER_RECIPES;
     public static final RecipeType ARC_FURNACE_RECIPES = (RecipeType) GTRecipeTypes.ARC_FURNACE_RECIPES;
-    public static final RecipeType ASSEMBLER_RECIPES = (RecipeType) GTRecipeTypes.ASSEMBLER_RECIPES.setHasResearchSlot(true);
+    public static final RecipeType ASSEMBLER_RECIPES = (RecipeType) GTRecipeTypes.ASSEMBLER_RECIPES;
     public static final RecipeType AUTOCLAVE_RECIPES = (RecipeType) GTRecipeTypes.AUTOCLAVE_RECIPES;
     public static final RecipeType BENDER_RECIPES = (RecipeType) GTRecipeTypes.BENDER_RECIPES;
     public static final RecipeType BREWING_RECIPES = (RecipeType) GTRecipeTypes.BREWING_RECIPES;

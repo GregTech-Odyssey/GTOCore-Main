@@ -642,7 +642,7 @@ public final class FuelRecipe {
 
         ROCKET_ENGINE_FUELS.recipeBuilder("rocket_engine_fuel_5")
                 .inputFluids(GTOMaterials.RocketFuelH8n4c2o4, 10)
-                .duration(120)
+                .duration(160)
                 .EUt(-512)
                 .save();
 
@@ -705,17 +705,17 @@ public final class FuelRecipe {
                 .save();
 
         LARGE_NAQUADAH_REACTOR_RECIPES.recipeBuilder("naquadah_fuel1")
-                .inputFluids(GTOMaterials.NaquadahFuel, 160)
-                .inputFluids(Oxygen.getFluid(FluidStorageKeys.PLASMA, 40))
-                .duration(16 * 875 * 2)
-                .EUt(-524288)
+                .inputFluids(GTOMaterials.NaquadahFuel, 16)
+                .inputFluids(Oxygen.getFluid(FluidStorageKeys.PLASMA, 4))
+                .duration(700)
+                .EUt(-524288 * 4)
                 .save();
 
         LARGE_NAQUADAH_REACTOR_RECIPES.recipeBuilder("enriched_naquadah_fuel1")
-                .inputFluids(GTOMaterials.EnrichedNaquadahFuel, 160)
-                .inputFluids(Nitrogen.getFluid(FluidStorageKeys.PLASMA, 40))
-                .duration(16 * 1250 * 2)
-                .EUt(-524288)
+                .inputFluids(GTOMaterials.EnrichedNaquadahFuel, 16)
+                .inputFluids(Nitrogen.getFluid(FluidStorageKeys.PLASMA, 4))
+                .duration(1000)
+                .EUt(-524288 * 4)
                 .save();
 
         HYPER_REACTOR_RECIPES.recipeBuilder("hyper_fuel_1")

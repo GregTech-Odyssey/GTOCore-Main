@@ -109,17 +109,19 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
         if (autoPull) {
             refreshList();
         } else {
-            for (ExportOnlyAEFluidSlot slot : aeFluidHandler.getInventory()) {
+            int time = getOffsetTimer();
+            var list = (ExportOnlyAEStockingFluidList) this.aeFluidHandler;
+            for (ExportOnlyAEFluidSlot slot : list.getInventory()) {
                 var config = slot.getConfig();
                 if (config != null) {
                     var key = config.what();
                     long extracted = networkInv.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, getActionSourceField());
                     if (extracted > 0) {
-                        slot.setStock(new GenericStack(key, extracted));
+                        list.syncSlot(slot, key, extracted, time);
                         continue;
                     }
                 }
-                slot.setStock(null);
+                list.syncSlot(slot, null, 0, time);
             }
         }
     }
@@ -179,7 +181,10 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
             return;
         }
         var counter = grid.getStorageService().getCachedInventory();
-        if (counter.isEmpty()) return;
+        if (counter.isEmpty()) {
+            aeFluidHandler.clearInventory(0);
+            return;
+        }
         MEStorage networkStorage = grid.getStorageService().getInventory();
 
         var queue = new PriorityQueue<>(CONFIG_SIZE, Comparator.comparingLong(GenericStack::amount));
@@ -206,23 +211,31 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
             GTOCore.LOGGER.error("exception in MEStockingHatchPartMachineV2.refreshList");
         }
 
-        int index;
         int size = queue.size();
-        for (index = 0; index < CONFIG_SIZE; index++) {
-            if (queue.isEmpty()) break;
-            var stack = queue.poll();
-
-            var what = stack.what();
-            long amount = stack.amount();
-
-            long request = networkStorage.extract(what, amount, Actionable.SIMULATE, getActionSourceField());
-
-            var slot = this.aeFluidHandler.getInventory()[size - index - 1];
-            slot.setConfig(new GenericStack(what, 1));
-            slot.setStock(new GenericStack(what, request));
+        if (size == 0) {
+            aeFluidHandler.clearInventory(0);
+            return;
         }
 
-        aeFluidHandler.clearInventory(index);
+        var valid = new GenericStack[size];
+        int count = 0;
+        while (!queue.isEmpty()) {
+            var stack = queue.poll();
+            var what = stack.what();
+            long request = networkStorage.extract(what, stack.amount(), Actionable.SIMULATE, getActionSourceField());
+            if (request > 0) {
+                valid[count++] = new GenericStack(what, request);
+            }
+        }
+
+        aeFluidHandler.clearInventory(count);
+        var inv = this.aeFluidHandler.getInventory();
+        for (int i = 0; i < count; i++) {
+            inv[i].setConfig(new GenericStack(valid[count - 1 - i].what(), 1));
+        }
+        for (int i = 0; i < count; i++) {
+            inv[i].setStock(valid[count - 1 - i]);
+        }
     }
 
     ///////////////////////////////

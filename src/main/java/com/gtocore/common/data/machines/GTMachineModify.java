@@ -59,7 +59,6 @@ public final class GTMachineModify {
     public static void init() {
         modifyModifiersAndTooltips();
         replaceStructures();
-        GTResearchMachines.RESEARCH_STATION.setRenderXEIPreview(false);
     }
 
     private static void modifyModifiersAndTooltips() {

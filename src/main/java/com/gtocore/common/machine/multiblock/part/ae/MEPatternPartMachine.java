@@ -278,6 +278,21 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         return (T[]) internalInventory;
     }
 
+    public void refreshPatterns() {
+        if (isRemote()) return;
+        var slots = getInternalInventory();
+        for (int i = 0; i < patternInventory.getSlots(); i++) {
+            var patternDetails = decodePattern(patternInventory.getStackInSlot(i), i);
+            if (patternDetails != null) {
+                detailsSlotMap.forcePut(patternDetails, slots[i]);
+            } else {
+                detailsSlotMap.inverse().remove(slots[i]);
+            }
+        }
+        updatePatterns();
+        onDetailsPostInit();
+    }
+
     public void onPatternChange(int index) {
         if (isRemote()) return;
         if (internalInventory[index] instanceof AbstractRecipeInternalSlot slot && !slot.writingEditorPattern) {
@@ -612,13 +627,8 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
         if (!detailsInit && getLevel() instanceof ServerLevel level) {
             Schedulers.of(level).schedule(10, () -> {
-                var slots = getInternalInventory();
-                for (int i = 0; i < patternInventory.getSlots(); i++) {
-                    var patternDetails = decodePattern(patternInventory.getStackInSlot(i), i);
-                    if (patternDetails != null) detailsSlotMap.forcePut(patternDetails, slots[i]);
-                }
-                updatePatterns();
-                onDetailsPostInit();
+                if (isRemoved() || !isOnline()) return;
+                refreshPatterns();
                 detailsInit = true;
             });
         }

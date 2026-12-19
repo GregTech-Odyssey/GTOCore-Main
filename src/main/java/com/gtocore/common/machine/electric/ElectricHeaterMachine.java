@@ -4,8 +4,10 @@ import com.gtocore.common.data.GTORecipeTypes;
 import com.gtocore.data.IdleReason;
 
 import com.gtolib.api.capability.IHeatContainer;
+import com.gtolib.api.capability.IWirelessChargerInteraction;
 import com.gtolib.api.machine.heat.HeatHandler;
 import com.gtolib.api.machine.heat.feature.IHeatContainerMachine;
+import com.gtolib.api.machine.impl.WirelessChargerMachine;
 import com.gtolib.api.machine.trait.NotifiableSafeEnergyContainer;
 import com.gtolib.api.recipe.RecipeBuilder;
 
@@ -31,11 +33,14 @@ import appeng.api.stacks.AEItemKey;
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 
+import com.suried.gtoutils.schedule.Task;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public final class ElectricHeaterMachine extends WorkableTieredMachine implements IHeatContainerMachine, ICustomRecipeLogicHolder {
+import java.util.UUID;
+
+public final class ElectricHeaterMachine extends WorkableTieredMachine implements IHeatContainerMachine, ICustomRecipeLogicHolder, IWirelessChargerInteraction {
 
     public static final int MaxTemperature = 1200;
 
@@ -43,6 +48,8 @@ public final class ElectricHeaterMachine extends WorkableTieredMachine implement
     @SaveToDisk
     @SyncToClient
     private final HeatHandler heatContainer;
+    private NetCache<WirelessChargerMachine> netCache;
+    private Task tickSubs;
 
     public ElectricHeaterMachine(MetaMachineBlockEntity holder) {
         super(holder, 1, t -> 8000);
@@ -56,12 +63,33 @@ public final class ElectricHeaterMachine extends WorkableTieredMachine implement
     public void onLoad() {
         super.onLoad();
         heatContainer.onLoad();
+        if (!isRemote()) {
+            tickSubs = subscribeServerTick(tickSubs, () -> charge(tickSubs), 20);
+        }
     }
 
     @Override
     public void onUnload() {
         super.onUnload();
         heatContainer.onUnLoad();
+        if (tickSubs != null) {
+            tickSubs.cancel();
+            tickSubs = null;
+        }
+        removeNetMachineCache();
+    }
+
+    @Override
+    @Nullable
+    public UUID getUUID() {
+        return getOwnerUUID();
+    }
+
+    @Override
+    public NetCache<WirelessChargerMachine> getNetCache() {
+        var cache = netCache;
+        if (cache == null) netCache = cache = new NetCache<>();
+        return cache;
     }
 
     @Override
