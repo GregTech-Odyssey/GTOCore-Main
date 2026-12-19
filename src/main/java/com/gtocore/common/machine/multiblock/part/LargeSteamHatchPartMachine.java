@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.machine.trait.NotifiableInventory;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.SteamHatchPartMachine;
 
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidType;
 
 import appeng.api.stacks.AEFluidKey;
 
@@ -27,7 +28,7 @@ public final class LargeSteamHatchPartMachine extends SteamHatchPartMachine {
     public final FluidStack f;
 
     public LargeSteamHatchPartMachine(MetaMachineBlockEntity holder, int o, int m, double c, FluidStack f, Object... args) {
-        super(holder, INITIAL_TANK_CAPACITY << m);
+        super(holder, (64 * FluidType.BUCKET_VOLUME) << m);
         this.o = o;
         this.m = m;
         this.c = c;

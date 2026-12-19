@@ -60,16 +60,22 @@ public class RocketFuels {
         List<Dimension> list = new ArrayList<>();
         GTODimensions.forEachPlanet(list::add);
         PLANETS = list.toArray(new Dimension[0]);
-        SATELLITE_TARGETS = list.stream().filter(d -> getRocket(d.getTier()) != null).toArray(Dimension[]::new);
+        SATELLITE_TARGETS = list.stream().filter(RocketFuels::isSatelliteTarget).toArray(Dimension[]::new);
+    }
+
+    public static boolean isSatelliteTarget(Dimension dimension) {
+        return dimension != Dimension.BARNARDA_C && getRocket(dimension.getTier()) != null;
     }
 
     @Nullable
     public static Item getRocket(int tier) {
+        if (tier == 8) return ROCKET[ROCKET.length - 1];
         return tier > 0 && tier <= ROCKET.length ? ROCKET[tier - 1] : null;
     }
 
     @Nullable
     public static Fluid getFuel(int tier) {
+        if (tier == 8) return FUEL[FUEL.length - 1];
         return tier > 0 && tier <= FUEL.length ? FUEL[tier - 1] : null;
     }
 }
