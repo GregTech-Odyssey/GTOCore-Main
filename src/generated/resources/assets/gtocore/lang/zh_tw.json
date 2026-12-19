@@ -14421,6 +14421,7 @@
   "gtocore.recipe.ray_requirement.wavelength": "光束波長：%s nm~%s nm",
   "gtocore.recipe.ray_wavelength": "光束波長：%s nm",
   "gtocore.recipe.recycler.random_output": "隨機物品",
+  "gtocore.recipe.require_research_data": "需在數據訪問倉中放入[%s]對應的配方數據載體",
   "gtocore.recipe.require_technode": "可通過科技節點[%s]解鎖",
   "gtocore.recipe.restricted_machine": "只能運行在：%s",
   "gtocore.recipe.runlimit.count": "運行次數限制：%s",

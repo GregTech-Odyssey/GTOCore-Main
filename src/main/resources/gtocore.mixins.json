@@ -157,6 +157,8 @@
     "biomeswevegone.ManOWarMixin",
     "botania.AlfheimEventListenerMixin",
     "buildinggadgets2.PacketUpdateTemplateManagerMixin",
+    "buildinggadgets2.RenderBlockBEMixin",
+    "buildinggadgets2.ServerTickHandlerMixin",
     "buildinggadgets2.TemplateManagerHandlerMixin",
     "corgilib.CorgiLibForgeClientEventsMixin",
     "corpse.MessageOpenHistoryMixin",

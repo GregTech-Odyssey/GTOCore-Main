@@ -9055,6 +9055,7 @@
   "gtocore.recipe.ray_requirement.wavelength": "Ray Wavelength: %s nm~%s nm",
   "gtocore.recipe.ray_wavelength": "Ray Wavelength: %s nm",
   "gtocore.recipe.recycler.random_output": "Random Item",
+  "gtocore.recipe.require_research_data": "Requires the recipe data carrier from [%s] in a Data Access Hatch",
   "gtocore.recipe.require_technode": "Unlockable through [%s]",
   "gtocore.recipe.restricted_machine": "Only runnable on: %s",
   "gtocore.recipe.runlimit.count": "Run Limit: %s times",
