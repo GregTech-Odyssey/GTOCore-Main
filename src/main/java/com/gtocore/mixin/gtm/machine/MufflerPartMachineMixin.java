@@ -249,10 +249,15 @@ public abstract class MufflerPartMachineMixin extends WorkableTieredPartMachine 
 
     @Unique
     public boolean gtolib$checkAshFull() {
-        int last = inventory.size() - 1;
-        var key = inventory.keyAt(last);
-        if (key == null) return false;
-        return inventory.amountAt(last) == 64 || key.getItem() != ItemMap.ASH.getItem();
+        var ashKey = AEItemKey.of(ItemMap.ASH);
+        if (ashKey == null) return false;
+        int size = inventory.size();
+        for (int i = 0; i < size; i++) {
+            if (inventory.spaceFor(i, ashKey) > 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
@@ -269,14 +274,7 @@ public abstract class MufflerPartMachineMixin extends WorkableTieredPartMachine 
             return;
         }
         if (key != null) {
-            var item = key.getItem();
-            long amount = recoveryItems.getCount();
-            for (int slot = 0; slot < inventory.size() && amount > 0; slot++) {
-                long count = inventory.amountAt(slot);
-                if (count < 64 && (count == 0 || ((AEItemKey) inventory.rawKeyAt(slot)).getItem() == item)) {
-                    amount -= inventory.insert(slot, key, amount, false);
-                }
-            }
+            inventory.insert(key, recoveryItems.getCount(), false);
         }
         if (inventory.amountAt(inventory.size() - this.tier - 1) > 0) gtolib$push_drone();
     }

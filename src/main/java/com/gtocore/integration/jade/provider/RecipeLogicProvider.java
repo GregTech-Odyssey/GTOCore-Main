@@ -212,8 +212,16 @@ public final class RecipeLogicProvider implements IBlockComponentProvider, IServ
                 }
                 if (machineBlock.metaMachine instanceof IOverclockMachine overclockMachine && machineBlock.metaMachine instanceof IWorkableMultiController) {
                     compoundTag.putInt(OVERCLOCK_COUNT_LIMIT_KEY, overclockMachine.getOverclockCountLimit());
-                    if (capability.isWorking() && capability.getLastRecipe() != null) {
-                        compoundTag.putInt(OVERCLOCK_COUNT_USED_KEY, capability.getLastRecipe().ocLevel);
+                    int ocLevel = -1;
+                    if (capability.isWorking()) {
+                        if (capability.getLastRecipe() != null) {
+                            ocLevel = capability.getLastRecipe().ocLevel;
+                        } else if (capability instanceof ICrossRecipeMachine.Logic crossLogic && crossLogic.hasActiveThreads()) {
+                            ocLevel = crossLogic.getMaxThreadOcLevel();
+                        }
+                    }
+                    if (ocLevel >= 0) {
+                        compoundTag.putInt(OVERCLOCK_COUNT_USED_KEY, ocLevel);
                     }
                 }
             }
@@ -229,9 +237,9 @@ public final class RecipeLogicProvider implements IBlockComponentProvider, IServ
             }
             return recipeInfo;
         }
+        var machine = capability.getMachine();
         var recipe = capability.getLastRecipe();
         if (recipe != null) {
-            var machine = capability.getMachine();
             long EUt = recipe.eut;
             var Manat = MANATRecipeExtension.getMANAt(recipe);
             boolean isSteam = false;
@@ -276,6 +284,34 @@ public final class RecipeLogicProvider implements IBlockComponentProvider, IServ
                 recipeInfo.put("Origin", origin);
             }
 
+        } else if (capability instanceof ICrossRecipeMachine.Logic crossLogic && crossLogic.hasActiveThreads()) {
+            long voltage = getVoltage(capability);
+            if (machine instanceof ICustomElectricMachine electricMachine && electricMachine.isActivated()) {
+                double totalEu = electricMachine.getTotalEu();
+                if (totalEu > 0) {
+                    recipeInfo.putDouble("totalEu", totalEu);
+                    if (electricMachine.isGenerator()) {
+                        recipeInfo.putBoolean("isGenerator", true);
+                    }
+                    recipeInfo.putLong("voltage", voltage);
+                    return recipeInfo;
+                }
+            }
+            double totalEu = crossLogic.getTotalThreadEUt();
+            long totalMana = crossLogic.getTotalThreadMana();
+            if (machine instanceof IDummyEnergyMachine energyMachine && !energyMachine.jade()) {
+                totalEu = 0;
+            } else if (totalEu > 0 && machine instanceof IManaEnergyMachine) {
+                totalMana += (long) totalEu;
+                totalEu = 0;
+            }
+            if (totalEu > 0) {
+                recipeInfo.putDouble("totalEu", totalEu);
+            } else if (totalEu < 0) {
+                recipeInfo.putLong("EUt", totalEu < Long.MIN_VALUE ? Long.MIN_VALUE : (long) totalEu);
+            }
+            if (totalMana != 0) recipeInfo.putLong("Manat", totalMana);
+            if (totalEu != 0 || totalMana != 0) recipeInfo.putLong("voltage", voltage);
         }
         return recipeInfo;
     }

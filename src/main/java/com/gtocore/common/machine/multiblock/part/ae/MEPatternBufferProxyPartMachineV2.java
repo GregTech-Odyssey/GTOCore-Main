@@ -123,6 +123,11 @@ public class MEPatternBufferProxyPartMachineV2 extends WorkableTieredIOPartMachi
     }
 
     @Override
+    public RecipeHandlerUnit getHandlerUnit() {
+        return RecipeHandlerUnit.NO_DATA;
+    }
+
+    @Override
     public List<RecipeHandlerUnit> getRecipeHandlers() {
         return proxySlotRecipeHandler.getProxySlotHandlers();
     }

@@ -215,8 +215,8 @@ public final class ForgeCommonEvent {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
             if (!level.isClientSide) {
-                player.setItemInHand(hand, itemStack.copyWithCount(itemStack.getCount() - 1));
-                level.addFreshEntity(new ItemEntity(level, pos.getX(), pos.getY() + 1, pos.getZ(), GTItems.VACUUM_TUBE.asStack()));
+                player.setItemInHand(hand, itemStack.getCount() <= 1 ? ItemStack.EMPTY : itemStack.copyWithCount(itemStack.getCount() - 1));
+                level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, GTItems.VACUUM_TUBE.asStack()));
             }
             return;
         }

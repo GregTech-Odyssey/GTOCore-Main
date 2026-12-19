@@ -108,17 +108,19 @@ public class MEStockingBusPartMachineV2 extends MEInputBusPartMachineV2 implemen
         if (autoPull) {
             refreshList();
         } else {
-            for (ExportOnlyAEItemSlot slot : this.aeItemHandler.getInventory()) {
+            int time = getOffsetTimer();
+            var list = (ExportOnlyAEStockingItemList) this.aeItemHandler;
+            for (ExportOnlyAEItemSlot slot : list.getInventory()) {
                 var config = slot.getConfig();
                 if (config != null) {
                     var key = config.what();
                     long extracted = networkInv.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, getActionSourceField());
                     if (extracted > 0) {
-                        slot.setStock(new GenericStack(key, extracted));
+                        list.syncSlot(slot, key, extracted, time);
                         continue;
                     }
                 }
-                slot.setStock(null);
+                list.syncSlot(slot, null, 0, time);
             }
         }
     }

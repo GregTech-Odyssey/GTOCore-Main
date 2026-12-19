@@ -201,8 +201,15 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     }
 
     @Override
+    public long addSource(long amount, boolean simulate) {
+        long mana = ManaUnification.sourceToMana(amount);
+        if (mana <= 0) return 0;
+        return ManaUnification.manaToSource(manaContainer.addMana(mana, simulate));
+    }
+
+    @Override
     public long addSourceLong(long source) {
-        if (source > 0) manaContainer.addMana(ManaUnification.sourceToMana(source), false);
+        addSource(source, false);
         return getSourceLong();
     }
 
@@ -211,13 +218,18 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
         return ISourceTile.clampToInt(removeSourceLong(amount));
     }
 
-    /** 向上取整扣魔力：手出去的魔源绝不会比扣掉的魔力更值钱，不会被套利。 */
+    /** 按整点魔力向上取整扣除，返回量不超过请求的魔源量。 */
+    @Override
+    public long removeSource(long amount, boolean simulate) {
+        if (amount <= 0) return 0;
+        long mana = amount / ManaUnification.SOURCE_PER_MANA + (amount % ManaUnification.SOURCE_PER_MANA == 0 ? 0 : 1);
+        long removed = manaContainer.removeMana(mana, simulate);
+        return Math.min(amount, ManaUnification.manaToSource(removed));
+    }
+
     @Override
     public long removeSourceLong(long amount) {
-        if (amount > 0) {
-            long mana = amount / ManaUnification.SOURCE_PER_MANA + (amount % ManaUnification.SOURCE_PER_MANA == 0 ? 0 : 1);
-            manaContainer.removeMana(mana, false);
-        }
+        removeSource(amount, false);
         return getSourceLong();
     }
 

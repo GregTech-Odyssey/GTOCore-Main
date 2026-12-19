@@ -5,6 +5,7 @@ import com.gtocore.common.machine.multiblock.part.ae.MEStockingHatchPartMachineV
 import com.gtolib.api.ae2.MEStockingRecovery;
 
 import appeng.api.config.Actionable;
+import appeng.api.networking.storage.IStorageService;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
@@ -12,6 +13,8 @@ import appeng.api.stacks.GenericStack;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Objects;
 
 public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
 
@@ -27,17 +30,18 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
         if (!machine.isWorkingEnabled() || !machine.isOnline()) return false;
         var grid = machine.getMainNode().getGrid();
         if (grid == null) return false;
+        var storageService = grid.getStorageService();
         AEKeyLongMap<AEKey> map = null;
         int time = machine.getOffsetTimer();
         boolean changed = false;
         for (var i : inventory) {
-            if (i.config == null) continue;
-            var stock = i.stock;
-            if (stock == null) continue;
-            if (map == null) {
-                map = grid.getStorageService().getCachedInventory().getMap();
+            var config = i.config;
+            if (config == null) continue;
+            var slot = (ExportOnlyAEStockingFluidSlot) i;
+            if (map == null && slot.needsRefresh(time)) {
+                map = storageService.getCachedInventory().getMap();
             }
-            if (((ExportOnlyAEStockingFluidSlot) i).refresh(map, stock.amount(), stock.what(), time)) {
+            if (slot.refresh(storageService, map, config.what(), time)) {
                 changed = true;
             }
         }
@@ -46,6 +50,14 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
             if (invalidateSearch) searchMapChanged = true;
         }
         return true;
+    }
+
+    public void syncSlot(ExportOnlyAEFluidSlot slot, @Nullable AEKey key, long amount, int time) {
+        if (!(slot instanceof ExportOnlyAEStockingFluidSlot stockingSlot)) {
+            slot.setStock(key != null && amount > 0 ? new GenericStack(key, amount) : null);
+            return;
+        }
+        stockingSlot.sync(key, amount, time);
     }
 
     // only consumable (chance > 0) contents are handled here (preventing phantom counts).
@@ -77,7 +89,7 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
     private static final class ExportOnlyAEStockingFluidSlot extends ExportOnlyAEFluidSlot {
 
         private final MEStockingHatchPartMachineV2 machine;
-        private long refreshTime;
+        private long refreshTime = -1;
 
         private ExportOnlyAEStockingFluidSlot(MEStockingHatchPartMachineV2 machine) {
             super();
@@ -90,7 +102,34 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
         }
 
         @Override
+        public void setConfig(@Nullable GenericStack config) {
+            if (Objects.equals(this.config, config)) return;
+            super.setConfig(config);
+            this.refreshTime = -1;
+            if (config == null) {
+                this.stock = null;
+                onContentsChanged();
+                return;
+            }
+            var key = config.what();
+            if (this.stock != null && !key.matches(this.stock)) {
+                this.stock = null;
+            }
+            if (!machine.isAutoPull() && !machine.isRemote() && machine.isWorkingEnabled() && machine.isOnline()) {
+                var grid = machine.getMainNode().getGrid();
+                if (grid != null) {
+                    long capacity = getCapacity();
+                    long live = grid.getStorageService().getInventory().extract(key, capacity, Actionable.SIMULATE, machine.getActionSource());
+                    this.refreshTime = machine.getOffsetTimer();
+                    this.stock = live > 0 ? new GenericStack(key, Math.min(live, capacity)) : null;
+                }
+            }
+            onContentsChanged();
+        }
+
+        @Override
         public void setStock(@Nullable GenericStack stack) {
+            this.refreshTime = machine.getOffsetTimer();
             if (stack != null) {
                 long capacity = getCapacity();
                 if (stack.amount() > capacity) stack = new GenericStack(stack.what(), capacity);
@@ -98,25 +137,68 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
             super.setStock(stack);
         }
 
-        private boolean refresh(AEKeyLongMap<AEKey> map, long amount, AEKey request, int time) {
-            // An empty network invalidates the slot even if it was refreshed this tick.
-            if (refreshTime != time || map.isEmpty()) {
+        private void sync(@Nullable AEKey key, long amount, int time) {
+            this.refreshTime = time;
+            if (key == null || amount <= 0) {
+                if (this.stock != null) {
+                    this.stock = null;
+                    onContentsChanged();
+                }
+                return;
+            }
+            long clamped = Math.min(amount, getCapacity());
+            if (clamped <= 0) {
+                if (this.stock != null) {
+                    this.stock = null;
+                    onContentsChanged();
+                }
+                return;
+            }
+            var current = this.stock;
+            if (current != null && current.amount() == clamped && key.matches(current)) return;
+            this.stock = new GenericStack(key, clamped);
+            onContentsChanged();
+        }
+
+        private boolean needsRefresh(int time) {
+            return refreshTime != time;
+        }
+
+        private boolean refresh(IStorageService storageService, @Nullable AEKeyLongMap<AEKey> map, AEKey request, int time) {
+            var current = this.stock;
+            boolean sameKey = current != null && request.matches(current);
+            long currentAmount = sameKey ? current.amount() : 0;
+            long capacity = getCapacity();
+            if (refreshTime != time && map != null) {
                 refreshTime = time;
-                var storage = Math.min(map.getAmount(request), getCapacity());
+                long available = map.getAmount(request);
+                if (sameKey && available < Math.max(1L, currentAmount)) {
+                    available = storageService.getInventory().extract(request, capacity, Actionable.SIMULATE, machine.getActionSource());
+                }
+                long storage = Math.min(available, capacity);
                 if (storage > 0) {
-                    if (amount != storage) {
+                    if (!sameKey || currentAmount != storage) {
                         this.stock = new GenericStack(request, storage);
                         return true;
                     }
                     return false;
                 }
-                this.stock = null;
-                return true;
+                if (current != null) {
+                    this.stock = null;
+                    return true;
+                }
+                return false;
             }
-            long capped = Math.min(amount, getCapacity());
-            if (capped != amount) {
-                this.stock = new GenericStack(request, capped);
-                return true;
+            if (current != null) {
+                if (!sameKey) {
+                    this.stock = null;
+                    return true;
+                }
+                long capped = Math.min(currentAmount, capacity);
+                if (capped != currentAmount) {
+                    this.stock = capped > 0 ? new GenericStack(request, capped) : null;
+                    return true;
+                }
             }
             return false;
         }

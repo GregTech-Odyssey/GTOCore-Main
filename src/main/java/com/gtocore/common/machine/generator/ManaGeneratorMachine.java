@@ -5,6 +5,8 @@ import com.gtocore.utils.ManaUnification;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.capability.IManaContainer;
+import com.gtolib.api.capability.IWirelessChargerInteraction;
+import com.gtolib.api.machine.impl.WirelessChargerMachine;
 import com.gtolib.api.machine.mana.feature.IManaMachine;
 import com.gtolib.api.machine.mana.trait.NotifiableManaContainer;
 
@@ -30,14 +32,17 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import com.suried.gtoutils.schedule.Task;
+import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.mana.ManaContainer;
+
+import java.util.UUID;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 @DataGeneratorScanned
-public final class ManaGeneratorMachine extends TieredEnergyMachine implements IManaMachine, IControllable, IFancyUIMachine {
+public final class ManaGeneratorMachine extends TieredEnergyMachine implements IManaMachine, IControllable, IFancyUIMachine, IWirelessChargerInteraction {
 
     public static final long MANA_CAPACITY = 100000;
     /** 电力换魔力的比例：1 EU 换 4 魔力。 */
@@ -63,6 +68,8 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
     @SaveToDisk(defaultValue = "true")
     private boolean enabled = true;
     private Task tickSubs;
+    private NetCache<WirelessChargerMachine> netCache;
+    private Task chargeSubs;
 
     public ManaGeneratorMachine(MetaMachineBlockEntity holder, int tier) {
         super(holder, tier);
@@ -91,6 +98,7 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
         super.onLoad();
         if (!isRemote()) {
             tickSubs = subscribeServerTick(tickSubs, this::tickUpdate, 20);
+            chargeSubs = subscribeServerTick(chargeSubs, () -> charge(chargeSubs), 20);
         }
     }
 
@@ -101,6 +109,24 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
             tickSubs.cancel();
             tickSubs = null;
         }
+        if (chargeSubs != null) {
+            chargeSubs.cancel();
+            chargeSubs = null;
+        }
+        removeNetMachineCache();
+    }
+
+    @Override
+    @Nullable
+    public UUID getUUID() {
+        return getOwnerUUID();
+    }
+
+    @Override
+    public NetCache<WirelessChargerMachine> getNetCache() {
+        var cache = netCache;
+        if (cache == null) netCache = cache = new NetCache<>();
+        return cache;
     }
 
     private void tickUpdate() {
