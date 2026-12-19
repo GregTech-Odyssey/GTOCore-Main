@@ -576,13 +576,12 @@ public class RecipeExportTab implements IFancyUIProvider {
 
         /** 服务端：导出已选配方（导出按钮、再次点击已选格子）。条件不满足时什么也不做。 */
         void exportSelected() {
-            boolean batch = selection.length > 1;
             for (int index : selection) {
                 var entry = entries.get(index);
                 if (entry.recipe == null || !isUnlockedNow(entry)) continue;
                 var tierItem = entry.node.getTierItem();
                 if (hasConvertibleDataItem(holder.getDataItemStorage(), tierItem)) {
-                    holder.exportSelectedRecipe(tierItem, entry.recipe, player, batch);
+                    holder.exportSelectedRecipe(tierItem, entry.recipe, player);
                 }
             }
         }
@@ -807,7 +806,7 @@ public class RecipeExportTab implements IFancyUIProvider {
 
         KeyInventory<AEItemKey> getDataOutputStorage();
 
-        void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player, boolean batch);
+        void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player);
 
         default boolean supportsBatchExport() {
             return false;

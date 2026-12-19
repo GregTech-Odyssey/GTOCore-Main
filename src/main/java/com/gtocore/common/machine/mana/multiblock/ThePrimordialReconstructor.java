@@ -3,10 +3,12 @@ package com.gtocore.common.machine.mana.multiblock;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.item.AffixCanvas;
 import com.gtocore.common.item.ApothItem;
+import com.gtocore.config.GTORules;
 import com.gtocore.data.IdleReason;
 import com.gtocore.data.record.EnchantmentRecord;
 
 import com.gtolib.api.recipe.RecipeBuilder;
+import com.gtolib.api.rule.RuleManager;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
@@ -22,12 +24,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraftforge.common.crafting.IntersectionIngredient;
+import net.minecraftforge.common.crafting.StrictNBTIngredient;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKeyTypes;
 
+import com.gto.datasynclib.util.holder.BooleanHolder;
 import com.gto.datasynclib.util.holder.IntHolder;
 import com.gto.datasynclib.util.holder.LongHolder;
 import com.gto.datasynclib.util.holder.ObjHolder;
@@ -64,8 +70,7 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
 
     private static final String DEFAULT_RARITY = "apotheosis:common";
     private static final int MAX_ENCHANTED_BOOKS_PER_MERGE = 16;
-    private static final int MAX_ENCHANTMENT_LEVEL = 5;
-    private static final int MAX_ENCHANTMENTS_PER_ITEM = 5;
+    private static final int MAX_ESSENCE_ENCHANTMENT_LEVEL = 30;
     private static final int MAX_AFFIXES_PER_ITEM = 3;
     private static final int MAX_GEMS_PER_SYNTHESIS = 16;
     private static final int MAX_GEMS_PER_CRUSHING = 64;
@@ -356,24 +361,50 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
      * Converts enchantment levels to essence counts with the original power-of-two cost curve.
      */
     private static boolean outputEnchantmentEssence(Map<Enchantment, Integer> enchantments, List<ItemStack> outputsItems) {
+        int maxLevel = getEssenceLevelCap();
         boolean found = false;
         for (Map.Entry<Enchantment, Integer> entry : enchantments.entrySet()) {
             ResourceLocation enchantmentId = EnchantmentHelper.getEnchantmentId(entry.getKey());
             if (enchantmentId == null) continue;
-            int count = getEnchantmentEssenceCount(entry.getValue());
-            if (count <= 0) continue;
+            int level = Math.min(entry.getValue(), maxLevel);
+            if (level <= 0) continue;
             ItemEntry<ApothItem> essence = ENCHANTMENT_ESSENCE.get(enchantmentId.toString());
             if (essence == null) essence = ENCHANTMENT_ESSENCE.get("original");
             if (essence == null) continue;
-            outputsItems.add(new ItemStack(essence, count));
+            outputsItems.add(new ItemStack(essence, getEnchantmentEssenceCount(level)));
             found = true;
         }
         return found;
     }
 
+    public static int getEnchantmentLevelLimit() {
+        var rule = GTORules.PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_LIMIT;
+        int limit = RuleManager.current().get(rule);
+        return limit == -1 ? -1 : Math.max(1, limit);
+    }
+
+    private static int getEnchantmentLevelCap() {
+        int limit = getEnchantmentLevelLimit();
+        return limit == -1 ? GTORules.PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_LIMIT.max : limit;
+    }
+
+    public static int getEssenceLevelCap() {
+        return Math.min(getEnchantmentLevelCap(), MAX_ESSENCE_ENCHANTMENT_LEVEL);
+    }
+
+    public static int getEnchantmentTypeLimit() {
+        var rule = GTORules.PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_TYPE_LIMIT;
+        return RuleManager.current().get(rule);
+    }
+
+    public static int getSocketLimit() {
+        var rule = GTORules.PRIMORDIAL_RECONSTRUCTOR_SOCKET_LIMIT;
+        int limit = RuleManager.current().get(rule);
+        return limit == -1 ? rule.max : limit;
+    }
+
     private static int getEnchantmentEssenceCount(int level) {
-        if (level <= 0) return 0;
-        return 1 << (Math.min(level, MAX_ENCHANTMENT_LEVEL) - 1);
+        return 1 << (level - 1);
     }
 
     /**
@@ -397,18 +428,18 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
         });
 
         var enchantment = essence.value == null ? null : ENCHANTMENT_ITEM_MAP.get(essence.value);
-        int maxLevel = enchantment == null ? 0 : Math.max(1, Math.min(enchantment.maxLevels(), MAX_ENCHANTMENT_LEVEL));
-        int lvl = Math.min(64 - Long.numberOfLeadingZeros(count.value), maxLevel);
-        if (enchantment != null && lvl > 0) {
-            enchantmentsLoadRecipeBuilder.inputItems(Items.BOOK);
-            enchantmentsLoadRecipeBuilder.inputItems(essence.value, 1 << (lvl - 1));
-            enchantmentsLoadRecipeBuilder.outputItems(EnchantmentRecord.getEnchantedBookByEnchantmentId(enchantment.enchantmentId(), (short) lvl));
-            enchantmentsLoadRecipeBuilder.duration(20);
-            enchantmentsLoadRecipeBuilder.MANAt(256);
-            return enchantmentsLoadRecipeBuilder.build();
-        }
+        if (enchantment == null) return null;
 
-        return null;
+        int maxLevel = enchantment.maxLevels() == 0 ? 1 : getEssenceLevelCap();
+        int lvl = Math.min(64 - Long.numberOfLeadingZeros(count.value), maxLevel);
+        if (lvl <= 0) return null;
+
+        enchantmentsLoadRecipeBuilder.inputItems(Items.BOOK);
+        enchantmentsLoadRecipeBuilder.inputItems(essence.value, getEnchantmentEssenceCount(lvl));
+        enchantmentsLoadRecipeBuilder.outputItems(EnchantmentRecord.getEnchantedBookByEnchantmentId(enchantment.enchantmentId(), lvl));
+        enchantmentsLoadRecipeBuilder.duration(20);
+        enchantmentsLoadRecipeBuilder.MANAt(256);
+        return enchantmentsLoadRecipeBuilder.build();
     }
 
     /**
@@ -459,6 +490,7 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
      * Repeatedly upgrades pairs of equal enchantments at the same level.
      */
     private static void mergeMatchingEnchantments(List<EnchantmentLevel> enchantments) {
+        int maxLevel = getEnchantmentLevelCap();
         boolean changed;
         do {
             changed = false;
@@ -474,7 +506,6 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
                 Enchantment enchantment = enchantEntry.getKey();
                 for (var it = Int2IntMaps.fastIterator(enchantEntry.getValue()); it.hasNext();) {
                     var levelEntry = it.next();
-                    int maxLevel = Math.max(1, Math.min(enchantment.getMaxLevel(), MAX_ENCHANTMENT_LEVEL));
                     int level = Math.max(1, Math.min(levelEntry.getIntKey(), maxLevel));
                     int count = levelEntry.getIntValue();
                     if (level >= maxLevel) {
@@ -639,57 +670,52 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
      * 强行为物品添加附魔
      */
     private GTRecipeDefinition getForcedEnchantmentRecipe(RecipeHandlerUnit unit) {
-        RecipeBuilder forcedEnchantmentRecipeBuilder = getRecipeBuilder();
-
         ObjHolder<ItemStack> enchantedBook = new ObjHolder<>();
-        ObjHolder<ItemStack> nonEnchantedItem = new ObjHolder<>();
+        ObjHolder<ItemStack> target = new ObjHolder<>();
         unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
-            var stack = Keys.toStack((AEItemKey) key, amount);
-            Item stackItem = stack.getItem();
-            if (stackItem == GTItems.PROGRAMMED_CIRCUIT.asItem()) return false;
-            if (enchantedBook.value == null && stack.is(Items.ENCHANTED_BOOK)) {
-                if (!EnchantmentHelper.getEnchantments(stack).isEmpty()) enchantedBook.value = stack;
-                return false;
+            var itemKey = (AEItemKey) key;
+            Item item = itemKey.getItem();
+            if (amount <= 0 || item == GTItems.PROGRAMMED_CIRCUIT.asItem()) return false;
+            if (item == Items.ENCHANTED_BOOK) {
+                if (enchantedBook.value == null) {
+                    ItemStack book = itemKey.toStack(1);
+                    if (!EnchantmentHelper.getEnchantments(book).isEmpty()) enchantedBook.value = book;
+                }
+            } else if (target.value == null) {
+                target.value = itemKey.toStack(1);
             }
-            if (nonEnchantedItem.value == null && stackItem != Items.ENCHANTED_BOOK) {
-                nonEnchantedItem.value = stack;
-                return false;
-            }
-            return enchantedBook.value != null && nonEnchantedItem.value != null;
+            return enchantedBook.value != null && target.value != null;
         });
-        if (enchantedBook.value == null || nonEnchantedItem.value == null) return null;
+        if (enchantedBook.value == null || target.value == null) return null;
 
-        ItemStack inputBook = enchantedBook.value.copy();
-        ItemStack inputItem = nonEnchantedItem.value.copy();
+        ItemStack output = target.value.copy();
+        if (!mergeEnchantments(output, EnchantmentHelper.getEnchantments(enchantedBook.value))) return null;
 
-        forcedEnchantmentRecipeBuilder.inputItems(inputBook, 1);
-        forcedEnchantmentRecipeBuilder.inputItems(inputItem, 1);
-
-        if (!mergeEnchantments(inputItem, EnchantmentHelper.getEnchantments(inputBook))) return null;
-
-        forcedEnchantmentRecipeBuilder.outputItems(inputItem, 1);
-        forcedEnchantmentRecipeBuilder.outputItems(Items.BOOK);
-        forcedEnchantmentRecipeBuilder.duration(5);
-        forcedEnchantmentRecipeBuilder.MANAt(512);
-
-        return forcedEnchantmentRecipeBuilder.build();
+        RecipeBuilder builder = getRecipeBuilder();
+        builder.inputItems(enchantedBook.value);
+        addTargetInput(builder, target.value);
+        builder.outputItems(output);
+        builder.outputItems(Items.BOOK);
+        builder.duration(5);
+        builder.MANAt(512);
+        return builder.build();
     }
 
     /**
-     * Applies book enchantments to a target stack, keeping the highest level for duplicates.
+     * Applies book enchantments regardless of item applicability or conflicts.
      */
     private static boolean mergeEnchantments(ItemStack targetStack, Map<Enchantment, Integer> enchantmentsToAdd) {
         if (enchantmentsToAdd.isEmpty()) return false;
 
+        int maxLevel = getEnchantmentLevelCap();
+        int maxTypes = getEnchantmentTypeLimit();
         Map<Enchantment, Integer> mergedEnchantments = new LinkedHashMap<>(EnchantmentHelper.getEnchantments(targetStack));
         boolean changed = false;
         for (Map.Entry<Enchantment, Integer> entry : enchantmentsToAdd.entrySet()) {
             Enchantment enchantment = entry.getKey();
             int currentLevel = mergedEnchantments.getOrDefault(enchantment, 0);
-            if (currentLevel == 0) {
-                if (mergedEnchantments.size() >= MAX_ENCHANTMENTS_PER_ITEM || !enchantment.canEnchant(targetStack) || !EnchantmentHelper.isEnchantmentCompatible(mergedEnchantments.keySet(), enchantment)) continue;
-            }
-            int newLevel = Math.min(entry.getValue(), Math.min(MAX_ENCHANTMENT_LEVEL, Math.max(1, enchantment.getMaxLevel())));
+            if (maxTypes >= 0 && currentLevel == 0 && mergedEnchantments.size() >= maxTypes) continue;
+            int newLevel = Math.min(entry.getValue(), maxLevel);
             if (newLevel > currentLevel) {
                 mergedEnchantments.put(enchantment, newLevel);
                 changed = true;
@@ -699,6 +725,15 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
 
         EnchantmentHelper.setEnchantments(mergedEnchantments, targetStack);
         return true;
+    }
+
+    private static void addTargetInput(RecipeBuilder builder, ItemStack input) {
+        if (input.hasTag()) {
+            builder.inputItems(input);
+        } else {
+            // GTM normally matches an untagged ingredient by item type alone.
+            builder.inputItems(IntersectionIngredient.of(Ingredient.of(input.getItem()), StrictNBTIngredient.of(input)));
+        }
     }
 
     /**
@@ -806,35 +841,43 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
     }
 
     /**
-     * 强行为物品添加一个镶孔。重构仪每件物品最多打一个孔，防止镶孔数和 NBT 无限膨胀。
+     * 为未达到世界规则上限的物品添加一个镶孔。
      */
     private GTRecipeDefinition getForcedAddSocketRecipe(RecipeHandlerUnit unit) {
-        RecipeBuilder builder = getRecipeBuilder();
+        int maxSockets = getSocketLimit();
+        if (maxSockets == 0) return null;
+
+        Item sigil = Adventure.Items.SIGIL_OF_SOCKETING.get();
         ObjHolder<ItemStack> target = new ObjHolder<>();
-        IntHolder sigilCount = new IntHolder();
+        IntHolder nextSocketCount = new IntHolder();
+        BooleanHolder hasSigil = new BooleanHolder();
         unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
-            ItemStack stack = Keys.toStack((AEItemKey) key, amount);
-            Item item = stack.getItem();
+            var itemKey = (AEItemKey) key;
+            Item item = itemKey.getItem();
             if (item == GTItems.PROGRAMMED_CIRCUIT.asItem()) return false;
-            if (item == Adventure.Items.SIGIL_OF_SOCKETING.get()) {
-                sigilCount.value += (int) amount;
-                return target.value != null && sigilCount.value > 0;
+            if (item == sigil) {
+                if (amount > 0) hasSigil.set(true);
+                return target.value != null && hasSigil.get();
             }
-            if (target.value == null && item != Adventure.Items.COMMON_MATERIAL.get() && item != Adventure.Items.UNCOMMON_MATERIAL.get() && item != Adventure.Items.RARE_MATERIAL.get() && item != Adventure.Items.EPIC_MATERIAL.get() && item != Adventure.Items.MYTHIC_MATERIAL.get() && item != Adventure.Items.ANCIENT_MATERIAL.get()) {
+            if (amount > 0 && target.value == null && item != Adventure.Items.COMMON_MATERIAL.get() && item != Adventure.Items.UNCOMMON_MATERIAL.get() && item != Adventure.Items.RARE_MATERIAL.get() && item != Adventure.Items.EPIC_MATERIAL.get() && item != Adventure.Items.MYTHIC_MATERIAL.get() && item != Adventure.Items.ANCIENT_MATERIAL.get()) {
+                ItemStack stack = itemKey.toStack(1);
+                int currentSockets = Math.max(0, SocketHelper.getSockets(stack));
+                if (currentSockets >= maxSockets) return false;
                 target.value = stack;
+                nextSocketCount.value = currentSockets + 1;
             }
-            return target.value != null && sigilCount.value > 0;
+            return target.value != null && hasSigil.get();
         });
-        if (target.value == null || sigilCount.value == 0) return null;
+        if (target.value == null || !hasSigil.get()) return null;
 
-        ItemStack output = target.value.copyWithCount(1);
+        ItemStack output = target.value.copy();
         ensureApotheosisRarity(output);
-        if (SocketHelper.getSockets(output) >= 1) return null;
+        SocketHelper.setSockets(output, nextSocketCount.value);
 
-        SocketHelper.setSockets(output, 1);
-        builder.inputItems(target.value, 1);
-        builder.inputItems(Adventure.Items.SIGIL_OF_SOCKETING.get(), 1);
-        builder.outputItems(output, 1);
+        RecipeBuilder builder = getRecipeBuilder();
+        addTargetInput(builder, target.value);
+        builder.inputItems(sigil);
+        builder.outputItems(output);
         builder.duration(5);
         builder.MANAt(512);
         return builder.build();

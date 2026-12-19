@@ -27,6 +27,7 @@ public class GTOTickTimeMonitors {
     public final TickTimeMonitor.Entry SPACE_STATION = create("space_station", "空间站");
 
     public final TickTimeMonitor.Entry PLATFORM_PLACEMENT = create("platform_placement", "平台部署");
+    public final TickTimeMonitor.Entry WORLD_ACCELERATOR = create("world_accelerator", "世界加速器");
     public final TickTimeMonitor.Entry ME_INPUT = create("me_input", "ME 输入");
     public final TickTimeMonitor.Entry ME_ENERGY = create("me_energy", "ME 能量");
     public final TickTimeMonitor.Entry ME_STORAGE = create("me_storage", "ME 存储访问");

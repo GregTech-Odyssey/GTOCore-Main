@@ -7,6 +7,8 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
+import com.gregtechceu.gtceu.api.transfer.forge.ForgeFluidAdapter;
+import com.gregtechceu.gtceu.api.transfer.forge.MenuItemAdapter;
 import com.gregtechceu.gtceu.api.transfer.key.KeyInventory;
 import com.gregtechceu.gtceu.api.transfer.key.Keys;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
@@ -21,7 +23,6 @@ import com.gregtechceu.gtceu.uipro.elements.ScrollerView;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.Lazy;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -45,6 +46,7 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import com.lowdragmc.lowdraglib.side.item.forge.ItemTransferHelperImpl;
 
 import java.util.function.IntFunction;
 
@@ -105,8 +107,8 @@ public final class MEVoidBoxMachine extends MetaMachine implements IGridConnecte
     public MEVoidBoxMachine(MetaMachineBlockEntity holder) {
         super(holder);
         this.nodeHolder = new GridNodeHolder(this);
-        this.itemMarks = KeyInventory.items(MARK_SLOTS, 1, true);
-        this.fluidMarks = KeyInventory.fluids(MARK_SLOTS, MARK_FLUID_AMOUNT);
+        this.itemMarks = KeyInventory.items(MARK_SLOTS, 1, true).setOnChanged(this::onMarksChanged);
+        this.fluidMarks = KeyInventory.fluids(MARK_SLOTS, MARK_FLUID_AMOUNT).setOnChanged(this::onMarksChanged);
         getMainNode().addService(IStorageProvider.class, this);
     }
 
@@ -123,16 +125,16 @@ public final class MEVoidBoxMachine extends MetaMachine implements IGridConnecte
         rebuildMarks();
     }
 
-    private void setItemMark(int slot, ItemStack stack) {
+    private void onMarksChanged() {
         if (isRemote()) return;
-        itemMarks.set(slot, stack.isEmpty() ? null : AEItemKey.of(stack), stack.isEmpty() ? 0 : 1);
         rebuildMarks();
     }
 
     private void setFluidMark(int slot, FluidStack stack) {
         if (isRemote()) return;
-        fluidMarks.set(slot, stack.isEmpty() ? null : Keys.fluid(stack), stack.isEmpty() ? 0 : 1);
-        rebuildMarks();
+        var key = Keys.fluid(stack);
+        if (fluidMarks.keyAt(slot) == key) return;
+        fluidMarks.set(slot, key, key == null ? 0 : MARK_FLUID_AMOUNT);
     }
 
     private void rebuildMarks() {
@@ -246,13 +248,14 @@ public final class MEVoidBoxMachine extends MetaMachine implements IGridConnecte
         page.addChild(Form.label(() -> Component.translatable(STORED, condensation.getAmount(false), condensation.getAmount(true))));
         page.addChild(Form.numberRow(PRIORITY, NumberField.ofInt(LayoutStyle.AUTO, this::getPriority, this::setPriority, PRIORITY_MIN, PRIORITY_MAX),
                 PRIORITY_EXTRACTION_HINT, PRIORITY_INSERTION_HINT));
+        var itemTransfer = ItemTransferHelperImpl.toItemTransfer(new MenuItemAdapter(itemMarks));
+        var fluidAdapter = new ForgeFluidAdapter(fluidMarks);
         var section = Form.section(MARKS);
         section.addChild(Form.label(ITEM_MARK));
-        addSlots(section, MARK_SLOTS, i -> PhantomItemSlot.of(() -> Keys.displayStack(itemMarks.keyAt(i)),
-                stack -> setItemMark(i, stack), stack -> true).xeiPhantom());
+        addSlots(section, MARK_SLOTS, i -> PhantomItemSlot.of(itemTransfer, i).xeiPhantom());
         section.addChild(Form.label(FLUID_MARK));
-        addSlots(section, MARK_SLOTS, i -> PhantomFluidSlot.of(null, 0, () -> Keys.displayFluid(fluidMarks.keyAt(i)),
-                stack -> setFluidMark(i, stack)).xeiPhantom());
+        addSlots(section, MARK_SLOTS, i -> PhantomFluidSlot.of(fluidAdapter, i,
+                () -> fluidAdapter.getFluidInTank(i), stack -> setFluidMark(i, stack)).xeiPhantom());
         section.addChild(Form.label(VOID_ALL));
         page.addChild(section);
         var scroller = ScrollerView.page(PAGE_SCROLLER, UISizes.CONTENT_WIDTH).adaptiveWidth();

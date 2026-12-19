@@ -328,6 +328,54 @@ public final class ProgrammableHatchPartMachine extends DualHatchPartMachine imp
         }
 
         @Override
+        public boolean updateEmpty() {
+            return true;
+        }
+
+        @Override
+        public IKeyHandler<AEItemKey> unrestricted() {
+            return this;
+        }
+
+        @Override
+        public int size() {
+            return 0;
+        }
+
+        @Override
+        public @Nullable AEItemKey keyAt(int slot) {
+            return null;
+        }
+
+        @Override
+        public long amountAt(int slot) {
+            return 0;
+        }
+
+        @Override
+        public long slotLimit(int slot) {
+            return 0;
+        }
+
+        @Override
+        public void getAvailableStacks(KeyCounter out) {}
+
+        @Override
+        public KeyCounter getAvailableStacks() {
+            return new KeyCounter();
+        }
+
+        @Override
+        public boolean forEachKey(KeyVisitor visitor) {
+            return false;
+        }
+
+        @Override
+        public boolean containsAny(Set<AEKey> primaryKeys) {
+            return false;
+        }
+
+        @Override
         public long insert(int slot, AEItemKey key, long amount, boolean simulate) {
             return 0;
         }
@@ -353,7 +401,20 @@ public final class ProgrammableHatchPartMachine extends DualHatchPartMachine imp
         }
     }
 
-    private static class ProgrammableRHL extends RecipeHandlerUnit implements RecipeTypeOverrideUnit {
+    public static boolean preferWrapper(RecipeHandlerUnit candidate, RecipeHandlerUnit current) {
+        boolean candidateProg = candidate instanceof ProgrammableRHL;
+        boolean currentProg = current instanceof ProgrammableRHL;
+        if (candidateProg && !currentProg) return true;
+        if (!candidateProg && currentProg) return false;
+        if (candidateProg) {
+            boolean candidateSet = candidate.part instanceof ProgrammableHatchPartMachine p && p.getRecipeType() != null;
+            boolean currentSet = current.part instanceof ProgrammableHatchPartMachine p && p.getRecipeType() != null;
+            return candidateSet && !currentSet;
+        }
+        return candidate instanceof RecipeTypeOverrideUnit && !(current instanceof RecipeTypeOverrideUnit);
+    }
+
+    public static class ProgrammableRHL extends RecipeHandlerUnit implements RecipeTypeOverrideUnit {
 
         private final ProgrammableHatchPartMachine part;
 

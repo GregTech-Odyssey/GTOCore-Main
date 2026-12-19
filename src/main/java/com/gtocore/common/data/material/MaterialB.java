@@ -5957,5 +5957,23 @@ public final class MaterialB {
                 .iconSet(FLUID)
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
+
+        GTOExclusiveColaLacticAcid = material("gto_exclusive_cola_lactic_acid", "GTO独家秘方可乐乳酸")
+                .liquid()
+                .color(0xeceae4)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C3H6O3");
+
+        LacticAcid = material("lactic_acid", "乳酸")
+                .liquid()
+                .color(0xfcfae4)
+                .iconSet(DULL)
+                .buildAndRegister().setFormula("C3H6O3");
+
+        GoldenAppleFlavoring = material("golden_apple_flavoring", "金苹果香精")
+                .liquid()
+                .color(0xfce4b0)
+                .iconSet(DULL)
+                .buildAndRegister();
     }
 }

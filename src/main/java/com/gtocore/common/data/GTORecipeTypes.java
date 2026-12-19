@@ -71,7 +71,7 @@ public final class GTORecipeTypes {
     public static final RecipeType FURNACE_RECIPES = (RecipeType) GTRecipeTypes.FURNACE_RECIPES;
     public static final RecipeType ALLOY_SMELTER_RECIPES = (RecipeType) GTRecipeTypes.ALLOY_SMELTER_RECIPES;
     public static final RecipeType ARC_FURNACE_RECIPES = (RecipeType) GTRecipeTypes.ARC_FURNACE_RECIPES;
-    public static final RecipeType ASSEMBLER_RECIPES = (RecipeType) GTRecipeTypes.ASSEMBLER_RECIPES.setHasResearchSlot(true);
+    public static final RecipeType ASSEMBLER_RECIPES = (RecipeType) GTRecipeTypes.ASSEMBLER_RECIPES;
     public static final RecipeType AUTOCLAVE_RECIPES = (RecipeType) GTRecipeTypes.AUTOCLAVE_RECIPES;
     public static final RecipeType BENDER_RECIPES = (RecipeType) GTRecipeTypes.BENDER_RECIPES;
     public static final RecipeType BREWING_RECIPES = (RecipeType) GTRecipeTypes.BREWING_RECIPES;
@@ -334,7 +334,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARC_FURNACE, LEFT_TO_RIGHT)
             .setSound(GTOSoundEntries.DTPF)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder((recipe, info) -> RecipeDisplaySlots.coilInfo(recipe, info, GTOBlocks.URUIUM_COIL_BLOCK::get, 32000));
 
     public static final RecipeType PLASMA_CONDENSER_RECIPES = register("plasma_condenser", "等离子冷凝", MULTIBLOCK)
@@ -623,7 +622,6 @@ public final class GTORecipeTypes {
             .setEUIO(IO.IN)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI)
             .setSound(GTSoundEntries.ARC);
 
@@ -639,7 +637,6 @@ public final class GTORecipeTypes {
             .setEUIO(IO.IN)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI)
             .setSound(GTSoundEntries.ARC);
 
@@ -648,7 +645,6 @@ public final class GTORecipeTypes {
             .setEUIO(IO.IN)
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI)
             .setSound(GTSoundEntries.ARC);
 
@@ -671,7 +667,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.COOLING)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     public static final RecipeType ULTRA_FINE_GRINDING_RECIPES = register("ultra_fine_grinding", "极细粒度粉碎", MULTIBLOCK)
@@ -692,7 +687,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_EXTRACT, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.COOLING)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     public static final RecipeType WOOD_DISTILLATION_RECIPES = register("wood_distillation", "集成木质生物质热解", MULTIBLOCK)
@@ -713,7 +707,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_EXTRACT, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.ARC)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     public static final RecipeType REACTION_FURNACE_RECIPES = register("reaction_furnace", "高温反应", MULTIBLOCK)
@@ -722,7 +715,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.ARC)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     public static final RecipeType STEAM_CRACKING_RECIPES = register("steam_cracker", "蒸汽裂化", MULTIBLOCK)
@@ -760,7 +752,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW_MULTIPLE, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.FURNACE)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     public static final RecipeType ISOSTATIC_PRESSING_RECIPES = register("isostatic_pressing", "等静压成型", MULTIBLOCK)
@@ -799,7 +790,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.COMPRESSOR)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     // 烧砖
@@ -815,7 +805,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.FURNACE)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     // 太空浮游物质收集
@@ -890,7 +879,6 @@ public final class GTORecipeTypes {
             .setProgressBar(GuiTextures.PROGRESS_BAR_CRYSTALLIZATION, LEFT_TO_RIGHT)
             .setSound(GTSoundEntries.FURNACE)
             .addDataInfo(TEMPERATURE)
-            .addDataInfo(COIL)
             .setUiBuilder(COIL_UI);
 
     public static final RecipeType FAST_NEUTRON_BREEDER_REACTOR_RECIPES = register("fast_neutron_breeder_reactor", "快中子增殖反应堆", MULTIBLOCK)

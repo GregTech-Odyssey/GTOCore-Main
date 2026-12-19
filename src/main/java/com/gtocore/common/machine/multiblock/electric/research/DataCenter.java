@@ -433,7 +433,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     @Override
-    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player, boolean batch) {
+    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player) {
         var input = getDataItemStorage();
         var researchId = recipe.id.toString();
         for (int slot = 0; slot < input.size(); slot++) {
@@ -446,7 +446,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
             if (exportedKey == null || !storeExportedData(exportedKey, exported, player)) continue;
 
             input.extract(slot, key, 1, false);
-            if (batch) return;
+            return;
         }
     }
 

@@ -2,6 +2,7 @@ package com.gtocore.common.data.translation;
 
 import com.gtocore.api.lang.GTOTips;
 import com.gtocore.api.lang.Tx;
+import com.gtocore.common.machine.mana.multiblock.ThePrimordialReconstructor;
 import com.gtocore.common.machine.multiblock.generator.TurbineMachine;
 import com.gtocore.common.machine.multiblock.storage.MEStorageMachine;
 import com.gtocore.common.machine.noenergy.game.game2048.Game2048Machine;
@@ -27,6 +28,7 @@ import com.gtocore.config.GTORules;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
+import com.gtolib.api.machine.multiblock.ThermalReactorSpec;
 import com.gtolib.api.machine.trait.MEStorageCapacity;
 import com.gtolib.api.rule.RuleManager;
 import com.gtolib.api.rule.RulePreset;
@@ -38,14 +40,21 @@ import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
+import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.material.Fluid;
 
 import com.google.common.collect.ImmutableMap;
 import com.lowdragmc.lowdraglib.side.fluid.FluidHelper;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 @DataGeneratorScanned
 public final class GTOMachineTooltips {
@@ -1701,7 +1710,17 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("15：底 + 顶", "15: Bottom + Top"));
     });
 
+    private static Component reconstructorLimit(IntSupplier limit) {
+        return Tips.dynamic(() -> {
+            int value = limit.getAsInt();
+            return value == -1 ? RECONSTRUCTOR_UNLIMITED : Component.literal(Integer.toString(value));
+        });
+    }
+
+    private static final Component RECONSTRUCTOR_UNLIMITED = GTOTips.global("不限", "Unlimited");
+
     public static final TipSpec ThePrimordialReconstructorTooltips = GTOTips.of("the_primordial_reconstructor", t -> {
+        Component levelLimit = reconstructorLimit(ThePrimordialReconstructor::getEnchantmentLevelLimit);
         t.heading(t.tr("通过电路选择工作模式", "Select the operating mode through the circuit"));
         t.feature(t.tr("电路 1：物品解构", "Circuit 1: Item Deconstruction"));
         t.requirement(t.tr("需要输入 书 铭刻之布 摘除符石", "Requires input Book  Affix Canvas  Sigil of Withdrawal"));
@@ -1712,9 +1731,10 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("电路 4：物品 + 附魔 + 刻印 解构", "Circuit 4: Item + Enchantments + Affixes Deconstruction"));
         t.requirement(t.tr("需要输入 摘除符石", "Requires input Sigil of Withdrawal"));
         t.feature(t.tr("电路 5：附魔精粹合成附魔书", "Circuit 5: Essence crafting Enchanted Book"));
-        t.requirement(t.tr("附魔等级按登记上限封顶，最高 5 级", "Enchantment level is capped at the registered maximum, up to level 5"));
+        t.requirement(t.tr("精粹最多合成 %s 级附魔书", "Essence crafts enchanted books up to level %s",
+                reconstructorLimit(ThePrimordialReconstructor::getEssenceLevelCap)));
         t.feature(t.tr("电路 6：附魔书合并", "Circuit 6: Enchantment Enchanted Book Merge"));
-        t.feature(t.tr("每次最多处理 16 本；附魔等级不会超过 5 级", "Processes at most 16 books per operation; enchantments cannot exceed level 5"));
+        t.feature(t.tr("每次最多合并 16 本。附魔等级上限 %s", "Combines up to 16 books. Enchantment level cap %s", levelLimit));
         t.feature(t.tr("电路 7：刻印精粹合成铭刻之布", "Circuit 7: Affix Essence crafting Affix Canvas"));
         t.requirement(t.tr("每张铭刻之布最多合成 3 种刻印", "Each Affix Canvas can contain at most 3 affixes"));
         t.feature(t.tr("电路 8：宝石合并", "Circuit 8: Gem Merge"));
@@ -1722,13 +1742,15 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("电路 9：宝石粉碎", "Circuit 9: Gem Crushing"));
         t.feature(t.tr("将宝石粉碎得到宝石粉；每次最多处理 64 颗", "Crush gems into gem dust; at most 64 gems per operation"));
         t.feature(t.tr("电路 10：强行附魔", "Circuit 10: Forced enchantment"));
-        t.feature(t.tr("每件物品最多 5 种附魔，且遵守物品适用性、附魔兼容性和最高 5 级", "At most 5 enchantments per item; item applicability, compatibility, and level-5 cap are enforced"));
+        t.feature(t.tr("无视物品适用性和附魔冲突。每件种类上限 %s，等级上限 %s", "Ignores item restrictions and enchantment conflicts. Type cap %s. Level cap %s",
+                reconstructorLimit(ThePrimordialReconstructor::getEnchantmentTypeLimit), levelLimit));
         t.feature(t.tr("电路 11：强行刻印", "Circuit 11: Forced add affixes"));
         t.feature(t.tr("每件物品最多 3 种刻印", "At most 3 affixes per item"));
         t.feature(t.tr("电路 12：强行修改物品稀有度", "Circuit 12: Forcefully modify item rarity"));
         t.feature(t.tr("每次只能提升一个稀有度等级，不可降级或跳级", "Raises rarity by one tier per operation; downgrades and tier-skipping are disallowed"));
-        t.feature(t.tr("电路 13：每件物品最多添加一个镶孔", "Circuit 13: Add at most one socket to each item"));
-        t.feature(t.tr("消耗 512 魔力和一个镶孔符文；已有镶孔的物品不能再次打孔", "Consumes 512 mana and one Sigil of Socketing; items that already have a socket cannot be socketed again"));
+        t.feature(t.tr("电路 13：添加镶孔", "Circuit 13: Add a socket"));
+        t.feature(t.tr("每次消耗 512 魔力和一个镶孔符文。每件最多 %s 个镶孔", "Each operation costs 512 mana and one Sigil of Socketing. Up to %s sockets per item",
+                reconstructorLimit(ThePrimordialReconstructor::getSocketLimit)));
         t.feature(t.tr("电路 14：强行镶嵌宝石", "Circuit 14: Forced gem inlay"));
         t.feature(t.tr("每次最多镶嵌 3 颗，且不能超过物品已有镶孔数", "Inserts at most 3 gems per operation and never exceeds the item's existing socket count"));
     });
@@ -1977,4 +1999,177 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("将流体从ME网络中提取出来，放入机器中进行加工", "Extract fluids from the ME network and insert them into machines for processing"));
         t.feature(t.tr("提取不出来则会自己下单请求", "If items cannot be extracted, it will place its own order request"));
     });
+
+    @RegisterLanguage(cn = "运行机制", en = "Operating Mechanics")
+    private static final String TR_MECH_HEADING = "gtocore.machine.thermal_reactor.tip.mech_heading";
+    @RegisterLanguage(cn = "额定发电倍率 = 1 / 漏失率", en = "Rated Output Multiplier = 1 / Loss Rate")
+    private static final String TR_FORMULA = "gtocore.machine.thermal_reactor.tip.formula";
+    @RegisterLanguage(cn = "堆芯温度在 %s%%-%s%% 区间获得效率加成，峰值效率 %s%%", en = "Core temperature within %s%%-%s%% grants an efficiency bonus up to %s%%")
+    private static final String TR_HEAT_PEAK = "gtocore.machine.thermal_reactor.tip.heat_peak";
+    @RegisterLanguage(cn = "堆芯温度在 %s%%-%s%% 区间获得效率加成，基础峰值效率 %s%%", en = "Core temperature within %s%%-%s%% grants an efficiency bonus, with a %s%% base peak")
+    private static final String TR_HEAT_BASE_PEAK = "gtocore.machine.thermal_reactor.tip.heat_base_peak";
+    @RegisterLanguage(cn = "冷却不足时实时降低输出功率，不会爆炸", en = "Insufficient cooling throttles output power in real time; the reactor will not explode")
+    private static final String TR_LOW_COOLANT = "gtocore.machine.thermal_reactor.tip.low_coolant";
+
+    @RegisterLanguage(cn = "冷却方案", en = "Cooling Options")
+    private static final String TR_COOLING_HEADING = "gtocore.machine.thermal_reactor.tip.cooling_heading";
+    @RegisterLanguage(cn = "自然散热", en = "Passive Cooling")
+    private static final String TR_PASSIVE_NAME = "gtocore.machine.thermal_reactor.tip.passive_name";
+    @RegisterLanguage(cn = "%s：%sx 倍率（漏失 %s）", en = "%s: %sx multiplier (%s loss)")
+    private static final String TR_PASSIVE_LINE = "gtocore.machine.thermal_reactor.tip.passive_line";
+    @RegisterLanguage(cn = "%s：%sx 倍率（漏失 %s，至多 %s mB/s，产出 %s）", en = "%s: %sx multiplier (%s loss, up to %s mB/s, outputs %s)")
+    private static final String TR_COOLANT_RETURN = "gtocore.machine.thermal_reactor.tip.coolant_return";
+    @RegisterLanguage(cn = "%s：%sx 倍率（漏失 %s，至多 %s mB/s）", en = "%s: %sx multiplier (%s loss, up to %s mB/s)")
+    private static final String TR_COOLANT_PLAIN = "gtocore.machine.thermal_reactor.tip.coolant_plain";
+
+    @RegisterLanguage(cn = "磁约束增幅", en = "Magnetic Confinement")
+    private static final String TR_CONFINEMENT_HEADING = "gtocore.machine.thermal_reactor.tip.confinement_heading";
+    @RegisterLanguage(cn = "通入对应燃料等级的等离子体：剩余漏失降低 %s%%（倍率 %sx），峰值效率升至 %s%%", en = "Supplying tier-matched plasma reduces remaining loss by %s%% (%sx multiplier) and raises peak efficiency to %s%%")
+    private static final String TR_MATCHED_BONUS = "gtocore.machine.thermal_reactor.tip.matched_bonus";
+    @RegisterLanguage(cn = "每周期每 %sx 实际倍率消耗 1 mB 对应等离子体（向上取整）", en = "Consumes 1 mB of matching plasma per %sx active multiplier per cycle (rounded up)")
+    private static final String TR_MATCHED_COST = "gtocore.machine.thermal_reactor.tip.matched_cost";
+    @RegisterLanguage(cn = "燃料对应：%s", en = "Fuel mapping: %s")
+    private static final String TR_MATCHED_MAP = "gtocore.machine.thermal_reactor.tip.matched_map";
+    @RegisterLanguage(cn = "%s：剩余漏失降低 %s%%（倍率 %sx），峰值效率升至 %s%%", en = "%s: -%s%% remaining loss (%sx multiplier), peak efficiency %s%%")
+    private static final String TR_UNIVERSAL_BONUS = "gtocore.machine.thermal_reactor.tip.universal_bonus";
+    @RegisterLanguage(cn = "%s：剩余漏失降低 %s%%（倍率 %sx），峰值效率升至 %s%%（每 %sx 耗 1 mB）", en = "%s: -%s%% remaining loss (%sx multiplier), peak efficiency %s%% (1 mB per %sx)")
+    private static final String TR_UNIVERSAL_BONUS_COST = "gtocore.machine.thermal_reactor.tip.universal_bonus_cost";
+    @RegisterLanguage(cn = "每周期每 %sx 实际倍率消耗 1 mB 等离子体（向上取整，优先选用高阶）", en = "Consumes 1 mB of plasma per %sx active multiplier per cycle (rounded up; highest available is preferred)")
+    private static final String TR_UNIVERSAL_COST = "gtocore.machine.thermal_reactor.tip.universal_cost";
+
+    @RegisterLanguage(cn = "温区效率曲线", en = "Thermal Efficiency Curve")
+    private static final String TR_SHIFT_HEAT_HEADING = "gtocore.machine.thermal_reactor.tip.shift.heat_heading";
+    @RegisterLanguage(cn = "0%%-%s%%（预热）：效率由 60%% 线性升至 100%%", en = "0%%-%s%% (Preheating): efficiency ramps linearly from 60%% to 100%%")
+    private static final String TR_SHIFT_PREHEAT = "gtocore.machine.thermal_reactor.tip.shift.preheat";
+    @RegisterLanguage(cn = "%s%%-%s%%（稳定）：维持 100%% 标准效率", en = "%s%%-%s%% (Stable): maintains 100%% base efficiency")
+    private static final String TR_SHIFT_STABLE = "gtocore.machine.thermal_reactor.tip.shift.stable";
+    @RegisterLanguage(cn = "%s%%-%s%%（最佳效率）：线性升至峰值效率，%s%%-%s%% 维持峰值", en = "%s%%-%s%% (Optimal): ramps linearly to peak efficiency, holding peak across %s%%-%s%%")
+    private static final String TR_SHIFT_OPTIMAL = "gtocore.machine.thermal_reactor.tip.shift.optimal";
+    @RegisterLanguage(cn = "%s%%-100%%（过热保护）：效率平滑回落至 100%%", en = "%s%%-100%% (Overheat Limit): efficiency smoothly tapers back to 100%%")
+    private static final String TR_SHIFT_PROTECT = "gtocore.machine.thermal_reactor.tip.shift.protect";
+
+    @RegisterLanguage(cn = "冷却与负载控制", en = "Cooling & Load Control")
+    private static final String TR_SHIFT_CTRL_HEADING = "gtocore.machine.thermal_reactor.tip.shift.ctrl_heading";
+    @RegisterLanguage(cn = "自动选用输入仓中效果最佳且存量不低于最大每秒用量的冷却液，运行时按实际热负荷消耗", en = "Automatically engages the strongest available coolant with at least its max per-second amount stocked; consumption scales with active heat load")
+    private static final String TR_SHIFT_COOLANT_PICK = "gtocore.machine.thermal_reactor.tip.shift.coolant_pick";
+    @RegisterLanguage(cn = "控制面板倍率上限设为 0 时按当前方案自动运行，稳态堆芯温度约 %s%%", en = "Setting Multiplier Cap to 0 runs automatically for the active tier, holding ~%s%% core temperature")
+    private static final String TR_SHIFT_CAP_AUTO = "gtocore.machine.thermal_reactor.tip.shift.cap_auto";
+    @RegisterLanguage(cn = "手动设为正数可限制倍率，未达整机上限时至多超载至额定倍率的 %s%%（过载会触发过热保护并令效率回落）", en = "A positive cap limits multiplier and, below the reactor ceiling, allows overdrive up to %s%% of rated multiplier (overdrive triggers Overheat Limit and lowers efficiency)")
+    private static final String TR_SHIFT_CAP_MANUAL = "gtocore.machine.thermal_reactor.tip.shift.cap_manual";
+    @RegisterLanguage(cn = "实际输出功率受能源输出仓或激光源仓的额定输出功率限制", en = "Actual output power is capped by the rated output power of the Energy Output Hatch or Laser Source Hatch")
+    private static final String TR_SHIFT_POWER_CAP = "gtocore.machine.thermal_reactor.tip.shift.power_cap";
+    @RegisterLanguage(cn = "磁约束等离子体在每周期开始时一次性预扣，存量不足则该周期不启用磁约束", en = "Confinement plasma is deducted upfront at cycle start; insufficient stock skips confinement for that cycle")
+    private static final String TR_SHIFT_PLASMA_PREPAY = "gtocore.machine.thermal_reactor.tip.shift.plasma_prepay";
+
+    public static TipSpec thermalReactorTooltips(String prefix, ThermalReactorSpec spec, String summaryCn, String summaryEn) {
+        return GTOTips.of(prefix, t -> {
+            t.include(TipSpec.builder().summary(t.tr(summaryCn, summaryEn)).build());
+            t.skip();
+
+            long basePeakPct = Math.round(spec.baseSweetSpotEfficiency() * 100.0);
+            int preheatPct = ThermalReactorSpec.PREHEAT_END * 100 / ThermalReactorSpec.MAX_HEAT;
+            int sweetStartPct = ThermalReactorSpec.SWEET_START * 100 / ThermalReactorSpec.MAX_HEAT;
+            int sweetPeakPct = ThermalReactorSpec.SWEET_PEAK_START * 100 / ThermalReactorSpec.MAX_HEAT;
+            int sweetEndPct = ThermalReactorSpec.SWEET_END * 100 / ThermalReactorSpec.MAX_HEAT;
+            int targetHeatPct = ThermalReactorSpec.TARGET_EQUILIBRIUM_HEAT * 100 / ThermalReactorSpec.MAX_HEAT;
+            long overdrivePct = Math.round(ThermalReactorSpec.OVERDRIVE_RATIO * 100.0);
+
+            t.heading(Component.translatable(TR_MECH_HEADING));
+            t.formula(Component.translatable(TR_FORMULA));
+            t.feature(Component.translatable(spec.hasBoosters() ? TR_HEAT_BASE_PEAK : TR_HEAT_PEAK,
+                    sweetStartPct, sweetEndPct, basePeakPct));
+            t.attention(Component.translatable(TR_LOW_COOLANT));
+
+            t.heading(Component.translatable(TR_COOLING_HEADING));
+            t.feature(Component.translatable(TR_PASSIVE_LINE,
+                    Tx.white(Component.translatable(TR_PASSIVE_NAME)),
+                    FormattingUtil.formatNumbers(spec.passiveRatedLoad()),
+                    ThermalReactorSpec.formatLossPercent(spec.passiveResidualLoss())));
+
+            ThermalReactorSpec.CoolantSpec[] coolants = spec.coolants();
+            for (int i = coolants.length - 1; i >= 0; i--) {
+                ThermalReactorSpec.CoolantSpec coolant = coolants[i];
+                Component coolantName = Tx.aqua(fluidName(coolant.fluid()));
+                String mult = FormattingUtil.formatNumbers(coolant.ratedLoad());
+                String loss = ThermalReactorSpec.formatLossPercent(coolant.clampedLoss());
+                String maxRate = FormattingUtil.formatNumbers(coolant.maxFluidPerSecond());
+                if (coolant.returnFluid() != null) {
+                    t.feature(Component.translatable(TR_COOLANT_RETURN,
+                            coolantName, mult, loss, maxRate, fluidName(coolant.returnFluid())));
+                } else {
+                    t.feature(Component.translatable(TR_COOLANT_PLAIN,
+                            coolantName, mult, loss, maxRate));
+                }
+            }
+
+            if (spec.hasBoosters()) {
+                t.heading(Component.translatable(TR_CONFINEMENT_HEADING));
+                ThermalReactorSpec.BoosterSpec[] boosters = spec.boosters();
+                boolean fuelMatched = boosters[0].matchOutputEUt() > 0L;
+                boolean uniformMatch = fuelMatched && Arrays.stream(boosters).mapToInt(ThermalReactorSpec.BoosterSpec::reductionPercent).distinct().count() == 1 && Arrays.stream(boosters).mapToLong(b -> Math.round(b.sweetSpotEfficiency() * 100.0)).distinct().count() == 1 && Arrays.stream(boosters).mapToInt(ThermalReactorSpec.BoosterSpec::loadPerFluidMb).distinct().count() == 1;
+
+                if (uniformMatch) {
+                    ThermalReactorSpec.BoosterSpec sample = boosters[0];
+                    long gain = Math.max(1L, Math.round(1.0 / sample.retentionFactor()));
+                    long peakPct = Math.round(sample.sweetSpotEfficiency() * 100.0);
+                    t.bonus(Component.translatable(TR_MATCHED_BONUS, sample.reductionPercent(), gain, peakPct));
+                    t.requirement(Component.translatable(TR_MATCHED_COST, sample.loadPerFluidMb()));
+
+                    List<ThermalReactorSpec.BoosterSpec> ordered = Arrays.stream(boosters)
+                            .sorted(Comparator.comparingLong(ThermalReactorSpec.BoosterSpec::matchOutputEUt))
+                            .toList();
+                    Component sep = GTOTips.global("、", ", ");
+                    Component mapping = Tips.dynamic(() -> {
+                        MutableComponent joined = Component.empty();
+                        for (int i = 0; i < ordered.size(); i++) {
+                            if (i > 0) joined.append(sep);
+                            ThermalReactorSpec.BoosterSpec b = ordered.get(i);
+                            joined.append(ElectricText.tier(ElectricText.tierOf(b.matchOutputEUt())))
+                                    .append(Component.literal(" "))
+                                    .append(Tx.aqua(b.getPlasma().getFluidType().getDescription()));
+                        }
+                        return joined;
+                    });
+                    t.detail(Component.translatable(TR_MATCHED_MAP, mapping));
+                } else {
+                    boolean sameCost = Arrays.stream(boosters).mapToInt(ThermalReactorSpec.BoosterSpec::loadPerFluidMb).distinct().count() == 1;
+                    for (int i = boosters.length - 1; i >= 0; i--) {
+                        ThermalReactorSpec.BoosterSpec booster = boosters[i];
+                        long gain = Math.max(1L, Math.round(1.0 / booster.retentionFactor()));
+                        long peakPct = Math.round(booster.sweetSpotEfficiency() * 100.0);
+                        Component plasmaName = Tx.aqua(fluidName(booster.plasma()));
+                        if (sameCost) {
+                            t.bonus(Component.translatable(TR_UNIVERSAL_BONUS,
+                                    plasmaName, booster.reductionPercent(), gain, peakPct));
+                        } else {
+                            t.bonus(Component.translatable(TR_UNIVERSAL_BONUS_COST,
+                                    plasmaName, booster.reductionPercent(), gain, peakPct, booster.loadPerFluidMb()));
+                        }
+                    }
+                    if (sameCost) {
+                        t.requirement(Component.translatable(TR_UNIVERSAL_COST, boosters[0].loadPerFluidMb()));
+                    }
+                }
+            }
+
+            t.details(Component.translatable(TR_SHIFT_HEAT_HEADING));
+            t.detail(Component.translatable(TR_SHIFT_PREHEAT, preheatPct));
+            t.detail(Component.translatable(TR_SHIFT_STABLE, preheatPct, sweetStartPct));
+            t.detail(Component.translatable(TR_SHIFT_OPTIMAL, sweetStartPct, sweetEndPct, sweetPeakPct, sweetEndPct));
+            t.detail(Component.translatable(TR_SHIFT_PROTECT, sweetEndPct));
+
+            t.details(Component.translatable(TR_SHIFT_CTRL_HEADING));
+            t.detail(Component.translatable(TR_SHIFT_COOLANT_PICK));
+            t.detail(Component.translatable(TR_SHIFT_CAP_AUTO, targetHeatPct));
+            t.detail(Component.translatable(TR_SHIFT_CAP_MANUAL, overdrivePct));
+            t.detail(Component.translatable(TR_SHIFT_POWER_CAP));
+            if (spec.hasBoosters()) {
+                t.detail(Component.translatable(TR_SHIFT_PLASMA_PREPAY));
+            }
+        });
+    }
+
+    private static Component fluidName(Supplier<Fluid> fluid) {
+        return Tips.dynamic(() -> fluid.get().getFluidType().getDescription());
+    }
 }

@@ -1,5 +1,7 @@
 package com.gtocore.api.data.material;
 
+import com.gtocore.common.data.GTOMaterials;
+
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterEnumLang;
 import com.gtolib.api.data.chemical.material.GTOMaterial;
@@ -7,7 +9,9 @@ import com.gtolib.api.data.chemical.material.GTOMaterial;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
+import com.gregtechceu.gtceu.common.data.GTMaterials;
 
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import lombok.Getter;
 
 /**
@@ -53,16 +57,15 @@ public enum MaterialType {
     public static MaterialType classify(Material material) {
         if (material == null || material.hasFlag(MaterialFlags.DISABLE_MATERIAL_RECIPES)) return OTHER;
 
+        if (material.hasFlag(GTOMaterialFlags.GENERATE_CERAMIC)) return CERAMIC;
+        if (material.hasFlag(GTOMaterialFlags.COMPOSITE_MATERIAL)) return COMPOSITE;
+        if (material.hasProperty(PropertyKey.WOOD)) return WOOD;
+        if (isPolymer(material)) return POLYMER;
+
         // 与 ForEachMaterial 一致：没有粉体属性的材料只进入分解分支。
         if (!material.hasProperty(PropertyKey.DUST)) {
             return material.hasProperty(PropertyKey.FLUID) ? FLUID : OTHER;
         }
-
-        // 专门的材料族优先于它们共用的 INGOT / GEM 属性。
-        if (material.hasFlag(GTOMaterialFlags.GENERATE_CERAMIC)) return CERAMIC;
-        if (material.hasFlag(GTOMaterialFlags.COMPOSITE_MATERIAL)) return COMPOSITE;
-        if (material.hasProperty(PropertyKey.WOOD)) return WOOD;
-        if (material.hasProperty(PropertyKey.POLYMER)) return POLYMER;
 
         // 对应 processDust 的 GEM -> INGOT -> 一般粉体分支。
         if (material.hasProperty(PropertyKey.GEM) && !material.hasFlag(GTOMaterialFlags.DISABLE_GEM_RECIPES)) return GEM;
@@ -72,5 +75,40 @@ public enum MaterialType {
             return material.hasFlag(MaterialFlags.IS_MAGNETIC) ? INGOT : SMELTING_INGOT;
         }
         return DUST;
+    }
+
+    private static boolean isPolymer(Material material) {
+        return material.hasProperty(PropertyKey.POLYMER) || ExtraPolymers.SET.contains(material);
+    }
+
+    private static final class ExtraPolymers {
+
+        private static final ReferenceOpenHashSet<Material> SET = create();
+
+        private static ReferenceOpenHashSet<Material> create() {
+            var set = new ReferenceOpenHashSet<Material>(17);
+            add(set, GTMaterials.PolyvinylButyral);
+            add(set, GTMaterials.PolyvinylAcetate);
+            add(set, GTMaterials.RawStyreneButadieneRubber);
+            add(set, GTMaterials.Polydimethylsiloxane);
+            add(set, GTOMaterials.PreZylon);
+            add(set, GTOMaterials.SulfonatedPolyAryleneEtherSulfoneRandomCopolymer);
+            add(set, GTOMaterials.Paa);
+            add(set, GTOMaterials.Polyurethane);
+            add(set, GTOMaterials.PolyurethaneResin);
+            add(set, GTOMaterials.ViscoelasticPolyurethane);
+            add(set, GTOMaterials.ViscoelasticPolyurethaneFoam);
+            add(set, GTOMaterials.PhenolicResin);
+            add(set, GTOMaterials.Polyvinylpyrrolidone);
+            add(set, GTOMaterials.LiquidCrystalKevlar);
+            add(set, GTOMaterials.Photopolymer);
+            add(set, GTOMaterials.DyeCarrierResin);
+            add(set, GTOMaterials.EmulsifiedDyeCarrierResin);
+            return set;
+        }
+
+        private static void add(ReferenceOpenHashSet<Material> set, Material material) {
+            if (material != null) set.add(material);
+        }
     }
 }

@@ -6,6 +6,8 @@ import com.gtolib.api.GTOValues;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 
+import java.util.Locale;
+
 import static com.gtocore.data.lang.LangHandler.addCNEN;
 
 final class MachineLang {
@@ -22,7 +24,7 @@ final class MachineLang {
         addCNEN("gtocore.machine.highlight_obstruction", "高亮显示会被阻挡的区域", "Highlight areas that will be obstructed");
         addCNEN("gtocore.machine.storage_transfer", "存储转移", "Transfer Storage");
         addCNEN("gtocore.machine.virtual_ingredient_provider.configured", "已配置", "Configured");
-        addCNEN("gtocore.machine.storage_transfer.tooltip", "把网络里其它 ME 存储的内容全部搬进这里（装不下的留在原处）", "Moves everything held by the other ME storages in the network in here (what does not fit stays where it is)");
+        addCNEN("gtocore.machine.storage_transfer.tooltip", "搬入网络中其他 ME 存储的内容，跳过无限供给源。装不下的留在原处。", "Moves stored resources here and skips infinite sources. Anything that doesn't fit stays in its original storage.");
         addCNEN("gtocore.machine.structure_check", "更新结构检查", "Update structure check");
         addCNEN("gtocore.machine.structure_check.click", "点击重新检查结构", "Click to recheck the structure");
         addCNEN("gtocore.machine.structure_check.checking", "检查中", "Checking");
@@ -34,6 +36,20 @@ final class MachineLang {
         addCNEN("gtocore.machine.total_time.duration", "额外耗时减免: %s", "Additional Duration Reduction: %s");
         addCNEN("gtocore.machine.block_conversion_room.am", "每次转化数量: %s", "Amount converted each time: %s");
         addCNEN("gtocore.machine.vacuum_pump.tooltip.0", "仅向水平相邻方块提供真空", "Only provides vacuum to horizontally adjacent blocks");
+        addCNEN("gtocore.machine.world_accelerator.description", "加快附近方块的刻更新", "Speeds up ticks of nearby blocks");
+        addCNEN("gtocore.machine.world_accelerator.mode_control", "用螺丝刀切换模式", "Use a screwdriver to switch modes");
+        addCNEN("gtocore.machine.world_accelerator.random_range", "随机刻模式：边长 %s 格", "Random tick mode: %s blocks per side");
+        addCNEN("gtocore.machine.world_accelerator.block_entity_range", "方块实体模式：相邻方块", "Block entity mode: adjacent blocks");
+        addCNEN("gtocore.machine.world_accelerator.block_entity_speed", "方块实体加速倍率：%s×", "Block entity tick speed: %s×");
+        addCNEN("gtocore.machine.world_accelerator.mode_random", "随机刻模式", "Random tick mode");
+        addCNEN("gtocore.machine.world_accelerator.mode_block_entity", "方块实体模式", "Block entity mode");
+        addCNEN("gtocore.machine.world_accelerator.world_disabled", "当前世界规则已禁用世界加速器", "Disabled by world rules");
+        addCNEN("gtocore.machine.world_accelerator.starting", "等待启动", "Waiting to start");
+        for (int tier = GTValues.LV; tier <= GTValues.UV; tier++) {
+            String key = "block.gtceu." + GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_world_accelerator";
+            addCNEN(key, "%s世界加速器%s".formatted(GTOValues.VLVHCN[tier], GTValues.VLVT[tier]),
+                    "%s World Accelerator%s".formatted(GTValues.VLVH[tier], GTValues.VLVT[tier]));
+        }
         addCNEN("gtocore.machine.dimensionally_transcendent_plasma_forge.coil", "当前配方模式无法使用该线圈", "Current recipe mode cannot use this coil");
         addCNEN("gtocore.machine.duration_multiplier.tooltip", "耗时乘数: %s", "Duration Multiplication: %s");
         addCNEN("gtocore.machine.dyson_sphere.amount", "该星系发射次数: %s / 100000", "Launch Times: %s / 100000");
@@ -169,7 +185,6 @@ final class MachineLang {
         addCNEN("gtocore.machine.me_dual_hatch_stock.data_stick.name", "§oME库存输入总成配置数据", "§oME Stock Input Dual Hatch Config Data");
         addCNEN("gtocore.machine.scanning", "扫描中...", "Scanning...");
         addCNEN("gtocore.machine.analysis", "分析中...", "Analysing...");
-        addCNEN("gtocore.machine.assembling", "装配中...", "Assembling...");
         addCNEN("gtocore.machine.wireless_mode", "无线模式", "Wireless Mode");
         addCNEN("gtocore.machine.alchemical.chance_can_be_boosted", "该配方的概率会随运行次数提升", "The chance of this recipe increases with the amount of attempts");
         addCNEN("gtocore.machine.alchemical_device.1", "嬗变中", "Transmutation");
@@ -215,7 +230,7 @@ final class MachineLang {
         addCNEN("gtocore.machine.the_primordial_reconstructor.mode.10", "工作模式: 强行附魔", "Working Mode: Forced enchantment");
         addCNEN("gtocore.machine.the_primordial_reconstructor.mode.11", "工作模式: 强行刻印", "Working Mode: Forced add affixes");
         addCNEN("gtocore.machine.the_primordial_reconstructor.mode.12", "工作模式: 强行修改物品稀有度", "Working Mode: Forcefully modify item rarity");
-        addCNEN("gtocore.machine.the_primordial_reconstructor.mode.13", "工作模式: 每件物品最多添加一个镶孔", "Working Mode: Add at most one socket to each item");
+        addCNEN("gtocore.machine.the_primordial_reconstructor.mode.13", "工作模式: 添加镶孔", "Working Mode: Add a socket");
         addCNEN("gtocore.machine.the_primordial_reconstructor.mode.14", "工作模式: 强行镶嵌宝石", "Working Mode: Forced gem inlay");
         addCNEN("gtceu.machine.me.import_part.data_stick.name", "§o %s配置数据", "§o %s Configuration Data");
         addCNEN("gtocore.compound_extreme_cooling_unit.tooltips.combined", "选择等离子冷凝模式以启用", "Select plasma condensation mode to enable");

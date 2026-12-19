@@ -291,10 +291,31 @@ public final class GTORules {
             .name("gtocore.rule.machines.processing_plant_parallel", "加工厂每级并行数", "Processing Plant Parallels per Tier")
             .desc("gtocore.rule.machines.processing_plant_parallel.desc", "加工厂每高一级获得的并行数，安装扩展模块后翻倍。", "Parallels gained per tier by the processing plant, doubled with the extension module.")
             .register();
+    // Minecraft reads enchantment levels up to 255.
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_LIMIT = Rules.intRule("machines.primordial_reconstructor_enchantment_limit").group(MACHINES)
+            .defaults(-1, 16, 8).range(-1, 255)
+            .name("gtocore.rule.machines.primordial_reconstructor_enchantment_limit", "源初重构仪附魔等级上限", "Primordial Reconstructor Enchantment Level Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_enchantment_limit.desc", "-1 取消机器的等级限制。0 按 1 级处理。", "-1 removes the machine's level cap. 0 is treated as level 1.")
+            .register();
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_TYPE_LIMIT = Rules.intRule("machines.primordial_reconstructor_enchantment_type_limit").group(MACHINES)
+            .defaults(-1, 10, 5).range(-1, Integer.MAX_VALUE).customizable()
+            .name("gtocore.rule.machines.primordial_reconstructor_enchantment_type_limit", "源初重构仪附魔种类上限", "Primordial Reconstructor Enchantment Type Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_enchantment_type_limit.desc", "已有附魔计入上限。-1 不限，0 只允许升级已有附魔。", "Existing enchantments count toward the cap. -1 removes the cap. 0 only allows upgrades to existing enchantments.")
+            .register();
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_SOCKET_LIMIT = Rules.intRule("machines.primordial_reconstructor_socket_limit").group(MACHINES)
+            .defaults(-1, 8, 5).range(-1, 16)
+            .name("gtocore.rule.machines.primordial_reconstructor_socket_limit", "源初重构仪镶孔上限", "Primordial Reconstructor Socket Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_socket_limit.desc", "已有镶孔计入上限。-1 不限，0 禁止新增镶孔。", "Existing sockets count toward the cap. -1 removes the cap. 0 disables socket addition.")
+            .register();
     public static final IntRule TIME_TWISTER_ENERGY = Rules.intRule("machines.time_twister_energy").group(MACHINES)
             .defaults(4, 8, 16).range(1, 1024)
             .name("gtocore.rule.machines.time_twister_energy", "时间扭曲器耗能倍率", "Time Twister Energy Multiplier")
             .desc("gtocore.rule.machines.time_twister_energy.desc", "使用时间扭曲器加速机器时，能量消耗的倍率。", "Energy cost multiplier when accelerating machines with the Time Twister.")
+            .register();
+    public static final IntRule TIME_TWISTER_ENERGY_DISCOUNT = Rules.intRule("machines.time_twister_energy_discount").group(MACHINES)
+            .defaults(4, 4, 3).range(0, 100)
+            .name("gtocore.rule.machines.time_twister_energy_discount", "时间扭曲者每级耗电减免（%）", "Time Twister EU Discount per Level (%)")
+            .desc("gtocore.rule.machines.time_twister_energy_discount.desc", "每级「机械之神附身」使时间扭曲者的 EU 消耗降低此百分比。", "Each level of Possession of the Machine God reduces the Time Twister's EU cost by this percentage.")
             .register();
     public static final IntRule WIRELESS_CHARGER_AMOUNT = Rules.intRule("machines.wireless_charger_amount").group(MACHINES)
             .defaults(1, 16, 64).range(1, 64)
@@ -304,6 +325,12 @@ public final class GTORules {
             .tooltipLine("gtocore.rule.machines.wireless_charger_amount.tooltip.2", "当等级达到HV时，其他机器会自动添加到无线网络中。", "When the level is HV or above, other machines will be automatically added to the wireless network.")
             .tooltipLine("gtocore.rule.machines.wireless_charger_amount.tooltip.3", "当等级达到EV时，机器为玩家的充电范围变为无限。", "When the level is EV or above, the charging range for players becomes infinite.")
             .tooltipLine("gtocore.rule.machines.wireless_charger_amount.tooltip.4", "机器内可查看为机器远程充电的距离和最大电流", "You can view the charging range and maximum current for remote charging in the machine.")
+            .register();
+    // Keep the integer format so existing worlds can still read their saved values.
+    public static final IntRule WORLD_ACCELERATOR = Rules.intRule("recipes.world_accelerator").group(RECIPES)
+            .defaults(1, 1, 1).range(0, 64)
+            .name("gtocore.rule.recipes.world_accelerator", "世界加速器", "World Accelerators")
+            .desc("gtocore.rule.recipes.world_accelerator.desc", "0 禁用，正数启用。", "0 disables world accelerators. Positive values enable them.")
             .register();
 
     public static final IntRule SIMPLE_PATTERN_BUFFER_SLOTS = Rules.intRule("me.simple_pattern_buffer_slots").group(ME)

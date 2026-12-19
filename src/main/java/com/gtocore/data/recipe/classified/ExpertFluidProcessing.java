@@ -27,8 +27,15 @@ import static com.gtocore.common.data.GTORecipeTypes.*;
 public class ExpertFluidProcessing {
 
     public static void init() {
-        fuel();
-        oneStepProcess();
+        registerFluidFuels();
+        registerOneStepPetrochemicalRecipes();
+        registerOneStepGasAndAcidRecipes();
+        registerOilProcessing();
+        registerFluidAndMineralPurification();
+        registerCombinedResidualOilProcessing();
+    }
+
+    private static void registerOilProcessing() {
         CENTRIFUGE_RECIPES.builder("sand1")
                 .chancedOutput(Items.SAND, Chance.of(3090).risePerOverclock(100))
                 .inputFluids(LightOilWithSand, 1000)
@@ -180,7 +187,9 @@ public class ExpertFluidProcessing {
                 .EUt(240)
                 .duration(600)
                 .save();
+    }
 
+    private static void registerFluidAndMineralPurification() {
         impureToPure(EasyToEscapeMixedGas, PureHelium, SedimentarySludge, FineDustSoil);
         impureToPure(EasyToEscapeMixedIsotopeGas, PureHelium3, SedimentarySludge, FineDustSoil);
         impureToPure(MixedNeon, PureNeon, FineDustSoil, MixedMetalDustSoil, IgneousSludge);
@@ -428,6 +437,9 @@ public class ExpertFluidProcessing {
                 .EUt(120)
                 .duration(3000)
                 .save();
+    }
+
+    private static void registerCombinedResidualOilProcessing() {
         PETROCHEMICAL_PLANT_RECIPES.builder("salt21_water")
                 .inputFluids(GTOMaterials.ResidualOilMixture, 1000)
                 .inputFluids(RegistriesUtils.getFluidStack("ad_astra:hydrogen", 37500 / 8))
@@ -457,7 +469,7 @@ public class ExpertFluidProcessing {
         c.save();
     }
 
-    private static void fuel() {
+    private static void registerFluidFuels() {
         SEMI_FLUID_GENERATOR_FUELS.recipeBuilder("oil_heavy_sand")
                 .inputFluids(HeavyOilWithSand, 3)
                 .inputFluids(Air, 12)
@@ -546,88 +558,28 @@ public class ExpertFluidProcessing {
         return (int) ((first * second * third + scale / 2) / scale);
     }
 
-    private static void oneStepProcess() {
-        // Carry the probability of each processing path; omit asphalt oil slag and uncommon residues.
-        PETROCHEMICAL_PLANT_RECIPES.builder("light_oil_with_sand")
-                .inputFluids(LightOilWithSand, 80000)
-                .chancedOutput(Items.SAND, 80, Chance.of(3090).risePerOverclock(100))
-                .chancedOutput(TagPrefix.dust, Barite, 60, Chance.of(400).risePerOverclock(50))
-                .chancedOutput(TagPrefix.dust, Clay, 60, Chance.of(5000).risePerOverclock(100))
-                .chancedOutput(TagPrefix.dust, Calcite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, RockSalt, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Apatite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Pyrolusite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Goethite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Lepidolite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, GreenSapphire, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Hematite, 60, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Bauxite, 60, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Pyrolusite, 60, Chance.of(833))
-                .chancedOutput(TagPrefix.dust, Barite, 60, Chance.of(417))
-                .chancedOutput(TagPrefix.dust, Chromite, 60, Chance.of(309))
-                .chancedOutput(TagPrefix.dust, Ilmenite, 60, Chance.of(206))
-                .chancedOutput(TagPrefix.dust, Graphite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Calcium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Zinc, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Copper, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Gallium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Beryllium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Tin, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Sodium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Potassium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Magnesium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Titanium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Vanadium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Manganese, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Iron, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Nickel, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Cobalt, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Cassiterite, 60, Chance.of(3750))
-                .outputFluids(OilLight, 60000)
-                .EUt(7680L)
-                .duration(3200)
-                .chanceFunction(ExpertFluidProcessing::oneStepChance)
-                .save();
+    private static void registerOneStepPetrochemicalRecipes() {
+        registerOneStepOilSandRecipe("light_oil_with_sand", LightOilWithSand, OilLight, 3200);
+        registerOneStepOilSandRecipe("heavy_oil_with_sand", HeavyOilWithSand, OilHeavy, 200);
 
-        PETROCHEMICAL_PLANT_RECIPES.builder("heavy_oil_with_sand")
-                .inputFluids(HeavyOilWithSand, 80000)
-                .chancedOutput(Items.SAND, 80, Chance.of(3090).risePerOverclock(100))
-                .chancedOutput(TagPrefix.dust, Barite, 60, Chance.of(400).risePerOverclock(50))
-                .chancedOutput(TagPrefix.dust, Clay, 60, Chance.of(5000).risePerOverclock(100))
-                .chancedOutput(TagPrefix.dust, Calcite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, RockSalt, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Apatite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Pyrolusite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Goethite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Lepidolite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, GreenSapphire, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Hematite, 60, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Bauxite, 60, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Pyrolusite, 60, Chance.of(833))
-                .chancedOutput(TagPrefix.dust, Barite, 60, Chance.of(417))
-                .chancedOutput(TagPrefix.dust, Chromite, 60, Chance.of(309))
-                .chancedOutput(TagPrefix.dust, Ilmenite, 60, Chance.of(206))
-                .chancedOutput(TagPrefix.dust, Graphite, 60, Chance.of(3750))
-                .chancedOutput(TagPrefix.dust, Calcium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Zinc, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Copper, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Gallium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Beryllium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Tin, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Sodium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Potassium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Magnesium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Titanium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Vanadium, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Manganese, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Iron, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Nickel, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Cobalt, 3, Chance.of(938))
-                .chancedOutput(TagPrefix.dust, Cassiterite, 60, Chance.of(3750))
-                .outputFluids(OilHeavy, 60000)
+        // 按十批蒸馏及所需热解的总耗电量折算 IV 耗时，不足一 tick 向上取整。
+        PETROCHEMICAL_PLANT_RECIPES.builder("shale_oil")
+                .inputFluids(ShaleOil, 80000)
+                .outputFluids(ResidualOilMixture, 5000)
+                .outputFluids(RegistriesUtils.getFluidStack("ad_astra:oil", 68000))
+                .outputFluids(ShaleGas, 7000)
                 .EUt(7680L)
-                .duration(200)
-                .chanceFunction(ExpertFluidProcessing::oneStepChance)
+                .duration(1250)
+                .save();
+        PETROCHEMICAL_PLANT_RECIPES.builder("tight_oil_crude_oil")
+                .inputFluids(TightOilCrudeOil, 140000)
+                .outputFluids(ResidualOilMixture, 8000)
+                .outputFluids(RawOil, 107000)
+                .outputFluids(OilLight, 7500)
+                .outputFluids(Steam, 7500)
+                .outputFluids(NaturalGas, 10000)
+                .EUt(7680L)
+                .duration(2032)
                 .save();
 
         PETROCHEMICAL_PLANT_RECIPES.builder("aromatic_hydrocarbon_mixture")
@@ -642,7 +594,53 @@ public class ExpertFluidProcessing {
                 .EUt(7680L)
                 .duration(200)
                 .save();
+    }
 
+    private static void registerOneStepOilSandRecipe(String id, Material sandyOil, Material separatedOil, int duration) {
+        // Carry the probability of each processing path; omit asphalt oil slag and uncommon residues.
+        PETROCHEMICAL_PLANT_RECIPES.builder(id)
+                .inputFluids(sandyOil, 80000)
+                .chancedOutput(Items.SAND, 80, Chance.of(3090).risePerOverclock(100))
+                .chancedOutput(TagPrefix.dust, Barite, 60, Chance.of(400).risePerOverclock(50))
+                .chancedOutput(TagPrefix.dust, Clay, 60, Chance.of(5000).risePerOverclock(100))
+                .chancedOutput(TagPrefix.dust, Calcite, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, RockSalt, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, Apatite, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, Pyrolusite, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, Goethite, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, Lepidolite, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, GreenSapphire, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, Hematite, 60, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Bauxite, 60, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Pyrolusite, 60, Chance.of(833))
+                .chancedOutput(TagPrefix.dust, Barite, 60, Chance.of(417))
+                .chancedOutput(TagPrefix.dust, Chromite, 60, Chance.of(309))
+                .chancedOutput(TagPrefix.dust, Ilmenite, 60, Chance.of(206))
+                .chancedOutput(TagPrefix.dust, Graphite, 60, Chance.of(3750))
+                .chancedOutput(TagPrefix.dust, Calcium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Zinc, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Copper, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Gallium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Beryllium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Tin, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Sodium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Potassium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Magnesium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Titanium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Vanadium, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Manganese, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Iron, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Nickel, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Cobalt, 3, Chance.of(938))
+                .chancedOutput(TagPrefix.dust, Cassiterite, 60, Chance.of(3750))
+                .outputFluids(separatedOil, 60000)
+                .EUt(7680L)
+                .duration(duration)
+                .chanceFunction(ExpertFluidProcessing::oneStepChance)
+                .save();
+    }
+
+    private static void registerOneStepGasAndAcidRecipes() {
         // Use the integer batch count nearest 1 kB at 10x throughput.
         // Silica gel and nanites remain per-operation costs.
         NANITES_INTEGRATED_PROCESSING_CENTER_RECIPES.builder("easy_to_escape_mixed_gas")

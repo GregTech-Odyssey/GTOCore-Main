@@ -17,6 +17,7 @@ import com.gregtechceu.gtceu.uipro.elements.Form;
 import com.gregtechceu.gtceu.uipro.elements.NumberField;
 import com.gregtechceu.gtceu.uipro.elements.Stepper;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
+import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -72,7 +73,7 @@ public class CreativeEnergyHatchPartMachine extends WorkableTieredIOPartMachine 
     protected NotifiableEnergyContainer createEnergyContainer() {
         NotifiableEnergyContainer container;
         this.voltage = GTValues.VEX[setTier];
-        this.maxEnergy = this.voltage * this.amps;
+        this.maxEnergy = computeMaxEnergy();
         container = new InfinityEnergyContainer(this, this.maxEnergy, this.voltage, this.amps, 0L, 0L);
         return container;
     }
@@ -124,19 +125,24 @@ public class CreativeEnergyHatchPartMachine extends WorkableTieredIOPartMachine 
                         NumberField.ofInt(UISizes.CONTENT_WIDTH, () -> amps, this::setAmps, 1, 67108864)));
     }
 
+    private long computeMaxEnergy() {
+        return GTMath.saturatedMul(voltage, amps);
+    }
+
     private void setVoltage(long voltage) {
         this.voltage = voltage;
-        this.maxEnergy = this.voltage * this.amps;
+        this.maxEnergy = computeMaxEnergy();
         updateMachine();
     }
 
     private void setAmps(int amps) {
         this.amps = amps;
-        this.maxEnergy = this.voltage * this.amps;
+        this.maxEnergy = computeMaxEnergy();
         updateMachine();
     }
 
     private void updateEnergyContainer() {
+        this.maxEnergy = computeMaxEnergy();
         this.energyContainer.resetBasicInfo(this.maxEnergy, this.voltage, this.amps, 0, 0);
         this.energyContainer.setEnergyStored(this.maxEnergy);
     }

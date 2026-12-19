@@ -10,6 +10,8 @@ import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Nameable;
 
@@ -24,6 +26,7 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 import appeng.core.localization.GuiText;
+import appeng.helpers.patternprovider.MEStorageTarget;
 import appeng.helpers.patternprovider.PatternProviderLogic;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.helpers.patternprovider.PatternProviderTarget;
@@ -36,6 +39,7 @@ import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -82,6 +86,71 @@ public abstract class PatternProviderLogicMixin implements IPatternProviderLogic
     private PatternTarget.Overflow gtolib$overflow;
     @Unique
     private GlobalPos gto$pos;
+    @Unique
+    private GlobalPos gtolib$pendingTarget;
+    @Unique
+    private CompoundTag gtolib$pendingPattern;
+    @Unique
+    private PatternTarget gtolib$retrying;
+
+    @Shadow
+    protected abstract PatternProviderTarget findAdapter(Direction side);
+
+    @Inject(method = "writeToNBT", at = @At("TAIL"))
+    private void gtolib$savePendingTarget(CompoundTag tag, CallbackInfo ci) {
+        if (sendList.isEmpty()) return;
+        if (gtolib$pendingPattern != null) tag.put("gtolibPendingPattern", gtolib$pendingPattern);
+        if (gtolib$pendingTarget != null) {
+            tag.put("gtolibPendingTarget", GlobalPos.CODEC.encodeStart(NbtOps.INSTANCE, gtolib$pendingTarget).result().orElseThrow());
+        }
+    }
+
+    @Inject(method = "readFromNBT", at = @At("TAIL"))
+    private void gtolib$loadPendingTarget(CompoundTag tag, CallbackInfo ci) {
+        gtolib$pendingPattern = tag.contains("gtolibPendingPattern") ? tag.getCompound("gtolibPendingPattern") : null;
+        gtolib$pendingTarget = tag.contains("gtolibPendingTarget") ? GlobalPos.CODEC.parse(NbtOps.INSTANCE, tag.get("gtolibPendingTarget")).result().orElseThrow() : null;
+    }
+
+    @Redirect(method = "sendStacksOut", at = @At(value = "INVOKE", target = "Lappeng/helpers/patternprovider/PatternProviderLogic;findAdapter(Lnet/minecraft/core/Direction;)Lappeng/helpers/patternprovider/PatternProviderTarget;"))
+    private PatternProviderTarget gtolib$retryTarget(PatternProviderLogic logic, Direction side) {
+        if (sendList.isEmpty() || (gtolib$pendingTarget == null && gtolib$pendingPattern == null)) return findAdapter(side);
+        if (gtolib$pendingTarget == null) return gtolib$prepareRetry(gtolib$findTarget(side));
+        var adjacent = getTargetCache(side).targetBlockEntity();
+        if (adjacent instanceof MetaMachineBlockEntity machine && machine.metaMachine instanceof PatternTargetSource source) {
+            var targets = source.patternTargets(side.getOpposite(), actionSource);
+            if (targets != null) {
+                for (var target : targets) {
+                    if (target == null) continue;
+                    var be = target.blockEntity();
+                    if (be.getLevel().dimension() == gtolib$pendingTarget.dimension() && be.getBlockPos().equals(gtolib$pendingTarget.pos())) return gtolib$prepareRetry(target);
+                }
+            }
+        }
+        // 坐标卡被移除或目标卸载时保留余料，不能回退到聚合库存。
+        return null;
+    }
+
+    @Unique
+    private PatternProviderTarget gtolib$prepareRetry(@Nullable PatternTarget target) {
+        if (target == null) return null;
+        // 补发只检查其他样板的残料，不能让 ALL 等模式挡住自己的半份配方。
+        if (gtolib$pendingPattern != null && gtolib$getBlocking() != BlockingType.NONE && target.blocksRetry(gtolib$pendingPattern)) return null;
+        gtolib$retrying = target;
+        return target.storage();
+    }
+
+    @Inject(method = "sendStacksOut", at = @At("RETURN"))
+    private void gtolib$finishRetry(CallbackInfoReturnable<Boolean> cir) {
+        if (cir.getReturnValueZ()) {
+            if (gtolib$retrying != null && gtolib$pendingPattern != null) gtolib$retrying.recordRetry(gtolib$pendingPattern);
+            if (sendList.isEmpty()) {
+                gtolib$pendingTarget = null;
+                gtolib$pendingPattern = null;
+            }
+            host.saveChanges();
+        }
+        gtolib$retrying = null;
+    }
 
     @Shadow
     public abstract LockCraftingMode getCraftingLockedReason();
@@ -262,6 +331,12 @@ public abstract class PatternProviderLogicMixin implements IPatternProviderLogic
                 target.push(details, inputs, overflow);
                 onPushPatternSuccess(details);
                 this.sendDirection = direction;
+                if (!sendList.isEmpty()) {
+                    var be = target.blockEntity();
+                    gtolib$pendingTarget = targets == gtolib$single ? null : GlobalPos.of(be.getLevel().dimension(), be.getBlockPos());
+                    gtolib$pendingPattern = target.pending(details);
+                    host.saveChanges();
+                }
                 if (n > 1) gtolib$cursor = i + 1;
                 pushed = true;
                 if (++count >= mode.limit) {
@@ -287,17 +362,15 @@ public abstract class PatternProviderLogicMixin implements IPatternProviderLogic
     @Unique
     @Nullable
     private PatternTarget gtolib$findTarget(Direction side) {
-        var cache = getTargetCache(side);
-        var storage = cache.find();
-        if (storage == null) return null;
-        var blockEntity = cache.targetBlockEntity();
+        if (!(findAdapter(side) instanceof MEStorageTarget storage)) return null;
+        var blockEntity = getTargetCache(side).targetBlockEntity();
         if (blockEntity == null) return null;
         var targets = gtolib$targets;
         if (targets == null) gtolib$targets = targets = new PatternTarget[6];
         int index = side.get3DDataValue();
         var cached = targets[index];
         if (cached != null && cached.is(storage, blockEntity)) return cached;
-        return targets[index] = new PatternTarget(storage, blockEntity);
+        return targets[index] = new PatternTarget(storage, blockEntity, side.getOpposite());
     }
 
     @Override

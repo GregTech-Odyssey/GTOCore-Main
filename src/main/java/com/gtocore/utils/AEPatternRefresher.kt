@@ -4,22 +4,23 @@ import com.gtocore.common.machine.multiblock.part.ae.MEPatternPartMachine
 
 import appeng.api.networking.IGrid
 import appeng.blockentity.crafting.PatternProviderBlockEntity
+import appeng.parts.crafting.PatternProviderPart
+import com.glodblock.github.extendedae.common.parts.PartExPatternProvider
 import com.glodblock.github.extendedae.common.tileentities.TileExPatternProvider
 import com.gtolib.api.ae2.IExpandedGrid
-import kotlinx.coroutines.*
 
 import java.lang.Runnable
-import kotlin.time.Duration.Companion.milliseconds
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 object AEPatternRefresher {
 
     private const val TASK_CHUNK_SIZE = 15
     private const val DELAY_BETWEEN_CHUNKS_MS = 50L
+    private val scheduler = Executors.newSingleThreadScheduledExecutor { r ->
+        Thread(r, "GTO-AEPatternRefresher").apply { isDaemon = true }
+    }
 
-    /**
-     * 触发异步刷新。此方法会自动处理协程的启动和线程调度。
-     * 无需返回值，调用即运行。
-     */
     @JvmStatic
     fun refresh(grid: IGrid) {
         // 1. 安全检查：确保我们在服务端且 Grid 有效
@@ -31,20 +32,40 @@ object AEPatternRefresher {
         val refreshTasks = mutableListOf<Runnable>()
 
         // 收集标准样板提供者
-        grid.getActiveMachines(PatternProviderBlockEntity::class.java).forEach { machine ->
+        grid.getMachines(PatternProviderBlockEntity::class.java).forEach { machine ->
             refreshTasks.add(
                 Runnable {
-                    if (!machine.isRemoved) { // 执行前检查机器是否还存在
+                    if (!machine.isRemoved) {
                         machine.logic.updatePatterns()
                     }
                 },
             )
         }
 
-        grid.getActiveMachines(TileExPatternProvider::class.java).forEach { machine ->
+        grid.getMachines(PatternProviderPart::class.java).forEach { machine ->
             refreshTasks.add(
                 Runnable {
-                    if (!machine.isRemoved) { // 执行前检查机器是否还存在
+                    if (machine.mainNode.grid == grid) {
+                        machine.logic.updatePatterns()
+                    }
+                },
+            )
+        }
+
+        grid.getMachines(TileExPatternProvider::class.java).forEach { machine ->
+            refreshTasks.add(
+                Runnable {
+                    if (!machine.isRemoved) {
+                        machine.logic.updatePatterns()
+                    }
+                },
+            )
+        }
+
+        grid.getMachines(PartExPatternProvider::class.java).forEach { machine ->
+            refreshTasks.add(
+                Runnable {
+                    if (machine.mainNode.grid == grid) {
                         machine.logic.updatePatterns()
                     }
                 },
@@ -54,15 +75,13 @@ object AEPatternRefresher {
         // 收集 GTOCore/GTCEu 扩展机器
         if (grid is IExpandedGrid) {
             grid.machines.values()
-                .filter { it.isActive }
                 .mapNotNull { it.owner as? MEPatternPartMachine<*> }
+                .distinct()
                 .forEach { machine ->
                     refreshTasks.add(
                         Runnable {
-                            (0 until machine.maxPatternCount).forEach { slotIndex ->
-                                if (!machine.internalPatternInventory.getStackInSlot(slotIndex).isEmpty) {
-                                    machine.onPatternChange(slotIndex)
-                                }
+                            if (!machine.isRemoved && machine.grid == grid) {
+                                machine.refreshPatterns()
                             }
                         },
                     )
@@ -71,29 +90,24 @@ object AEPatternRefresher {
 
         if (refreshTasks.isEmpty()) return
 
-        // 3. [协程] 启动异步处理流程
-        // 使用 GlobalScope 启动一个即使当前方法返回也会继续执行的任务
-        // Dispatchers.Default 用于处理 delay 等待，不占用主线程
-        @OptIn(DelicateCoroutinesApi::class)
-        GlobalScope.launch(Dispatchers.Default) {
-            for (chunk in refreshTasks.chunked(TASK_CHUNK_SIZE)) {
-                if (!server.isRunning) return@launch
-
-                // 4. [主线程] 调度执行实际的更新逻辑
-                server.execute {
-                    if (!server.isRunning) return@execute
-                    chunk.forEach { task ->
-                        try {
-                            task.run()
-                        } catch (e: Exception) {
-                            e.printStackTrace() // 防止单个报错中断整个流程
+        refreshTasks.chunked(TASK_CHUNK_SIZE).forEachIndexed { idx, chunk ->
+            scheduler.schedule(
+                {
+                    if (!server.isRunning) return@schedule
+                    server.execute {
+                        if (!server.isRunning) return@execute
+                        chunk.forEach { task ->
+                            try {
+                                task.run()
+                            } catch (e: Exception) {
+                                e.printStackTrace()
+                            }
                         }
                     }
-                }
-
-                // 5. [后台线程] 等待，避免卡顿
-                delay(DELAY_BETWEEN_CHUNKS_MS.milliseconds)
-            }
+                },
+                idx * DELAY_BETWEEN_CHUNKS_MS,
+                TimeUnit.MILLISECONDS,
+            )
         }
     }
 }
