@@ -3,7 +3,7 @@
 植物魔法源码在 `Botania/` 子仓（Botania-gto）。主仓的 `gradle/scripts/botania-module.gradle.kts` 把 `Botania/src` 建成独立 source set：
 
 - 编译：`compileBotaniaJava` 只用主工程的依赖 jar（GregTech Modern、DataSyncLib、GTOUtils、GTORenders 等），不依赖主工程输出；主工程的 `compileJava` 反过来依赖它，两边没有循环编译。
-- 打包与运行：`buildBotaniaMod` 打出 `build/botania/botania-mod.jar`，`installBotaniaMod` 把它放进 `run/*/mods`。游戏里植物魔法始终是独立模组，`vazkii.botania.Botania` 的 `@Mod` 入口拿到自己的事件总线，自己完成注册、客户端接线与数据生成监听；主模组不再调用它的注册入口。
+- 打包与运行：`buildBotaniaMod` 打出 `build/botania/botania-forge-<minecraft_version>-<botania_version>-dev.jar`，`installBotaniaMod` 将它复制到 `run/*/mods/botania-mod.jar`。`reobfBotaniaMod` 生成发行包 `build/libs/botania-forge-<minecraft_version>-<botania_version>.jar`。游戏里植物魔法始终是独立模组，`vazkii.botania.Botania` 的 `@Mod` 入口拿到自己的事件总线，自己完成注册、客户端接线与数据生成监听；主模组不再调用它的注册入口。
 
 ## 注册归属
 

@@ -1,5 +1,5 @@
 /**
- * Botania 流水线：`Botania/` 子仓作为独立 source set 编译，打成 `build/botania/botania-mod.jar`，
+ * Botania 流水线：`Botania/` 子仓作为独立 source set 编译，打成带版本号的开发包，
  * 运行任务把它放进各运行目录的 `mods`，由 Forge 作为独立模组加载。
  *
  * 这样植物魔法始终拥有自己的事件总线，主模组只在编译期引用它的类，不代管注册。
@@ -9,8 +9,9 @@ val sourceSets = the<SourceSetContainer>()
 val mainSourceSet = sourceSets["main"]
 val botaniaVersion = property("botania_version").toString()
 val botaniaOut: File = layout.buildDirectory.dir("botania").get().asFile
-val modJar = botaniaOut.resolve("botania-mod.jar")
-val releaseModJar = layout.buildDirectory.file("libs/botania-mod.jar").get().asFile
+val botaniaBaseName = "botania-forge-${property("minecraft_version")}-$botaniaVersion"
+val modJar = botaniaOut.resolve("$botaniaBaseName-dev.jar")
+val releaseModJar = layout.buildDirectory.file("libs/$botaniaBaseName.jar").get().asFile
 val botaniaForgeVersion = property("forge_version").toString()
 val botaniaNamedForgeJar = layout.buildDirectory.file("moddev/artifacts/forge-1.20.1-$botaniaForgeVersion.jar").get().asFile
 val botaniaNamedToIntermediate = layout.buildDirectory.file("moddev/artifacts/namedToIntermediate.tsrg").get().asFile
@@ -59,7 +60,7 @@ val sharedTagFiles = listOf(
 
 val buildBotaniaMod = tasks.register<Jar>("buildBotaniaMod") {
     group = "botania"
-    description = "打包 Botania 子模块为独立模组 jar（build/botania/botania-mod.jar）"
+    description = "打包 Botania 子模块为独立模组 jar（build/botania/${modJar.name}）"
     archiveFileName.set(modJar.name)
     destinationDirectory.set(botaniaOut)
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
@@ -143,7 +144,7 @@ val installBotaniaMod = tasks.register("installBotaniaMod") {
             val dir = file("run/$name/mods")
             dir.mkdirs()
             dir.listFiles()?.filter { it.isFile && it.name.startsWith("botania-mod") && it.extension == "jar" }?.forEach { it.delete() }
-            modJar.copyTo(File(dir, modJar.name), overwrite = true)
+        modJar.copyTo(File(dir, "botania-mod.jar"), overwrite = true)
         }
         logger.lifecycle("Botania: 模组 jar → run/{client,data,server,gametest}/mods")
     }

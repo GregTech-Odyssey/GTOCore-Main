@@ -650,8 +650,9 @@ val signJar = tasks.register("signJar") {
             ),
         )
         sign(libsDir.resolve("$mod_id-forge-1.20.1-$version.jar"))
-        sign(libsDir.resolve("botania-mod.jar"))
-        logger.lifecycle("Botania: signed botania-mod.jar")
+        val botaniaJar = tasks.named("reobfBotaniaMod").get().outputs.files.singleFile
+        sign(botaniaJar)
+        logger.lifecycle("Botania: signed ${botaniaJar.name}")
         // Seal Runtime 独立产物一并签名（与 gtocore 并列分发）
         val sealJar = libsDir.resolve("gto-seal-runtime-2.0.0.jar")
         if (!sealJar.isFile) {
