@@ -53,7 +53,7 @@ import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaReceiver;
+import vazkii.botania.api.mana.ManaContainer;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
@@ -156,7 +156,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     private final AEManaKeyHandler manaHandler;
 
     @NotNull
-    private LazyOptional<ManaReceiver> capabilityMana;
+    private LazyOptional<ManaContainer> capabilityMana;
 
     public MultiblockMEStorageMachine(MetaMachineBlockEntity holder, @Nullable AEKeyType type) {
         this(holder, type, type == null);
@@ -320,8 +320,6 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         super.onLoad();
         if (manaHandler != null) {
             capabilityMana = LazyOptional.of(() -> manaHandler);
-            manaHandler.setPos(getPos());
-            manaHandler.setLevel(getLevel());
         }
         recalculateStorage();
         // 区块重新加载时成型状态可能已经从盘上恢复，这里补一次注册（结构失效时会再移除）
@@ -332,7 +330,6 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     public void onUnload() {
         MEStorageProviderIndex.remove(getLevel(), this);
         super.onUnload();
-        if (manaHandler != null) manaHandler.setLevel(null);
         capabilityMana.invalidate();
     }
 
@@ -363,7 +360,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     @Override
     public @Nullable <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (!isFormed) return null;
-        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
+        if (cap == BotaniaForgeCapabilities.MANA_CONTAINER) {
             if (side == null || side == getFrontFacing()) {
                 return capabilityMana.cast();
             }

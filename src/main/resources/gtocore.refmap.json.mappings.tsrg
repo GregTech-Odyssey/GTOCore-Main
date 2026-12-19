@@ -4,3 +4,16 @@ com/gtolib/mixin/mc/ResourceLocationMixn toString ()Ljava/lang/String; toString
 com/gtolib/mixin/mc/ResourceLocationMixn assertValidNamespace (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; m_245413_
 com/gtolib/mixin/mc/ResourceLocationMixn assertValidPath (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; m_245185_
 com/gtolib/mixin/mc/ResourceLocationMixn withPath (Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation; m_247449_
+com/gtocore/mixin/mc/EntityTickListMixin passive f_156904_
+com/gtocore/mixin/mc/LanguageMixin instance f_128104_
+com/gtocore/mixin/mc/PlayerListFakeAdvancementMixin server f_11195_
+com/gtocore/mixin/ae2/eae/BlockExIOPortMixin neighborChanged (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos;Z)V m_6861_
+com/gtocore/mixin/ae2/eae/BlockExPatternProviderMixin neighborChanged (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos;Z)V m_6861_
+com/gtocore/mixin/mc/client/ClientPacketListenerMixin getLevel ()Lnet/minecraft/client/multiplayer/ClientLevel; m_105147_
+com/gtocore/mixin/mc/GameRendererMixin getNightVisionScale (Lnet/minecraft/world/entity/LivingEntity;F)F m_109108_
+com/gtocore/mixin/mc/GuiGraphicsMixin renderItem (Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;IIII)V m_280405_
+com/gtocore/mixin/mc/GuiGraphicsMixin renderItemDecorations (Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V m_280302_
+com/gtocore/mixin/mc/ItemEntityMixin getItem ()Lnet/minecraft/world/item/ItemStack; m_32055_
+com/gtocore/mixin/mc/mob/LivingEntityMixin dropCustomDeathLoot (Lnet/minecraft/world/damagesource/DamageSource;IZ)V m_7472_
+com/gtocore/mixin/mc/mob/LivingEntityMixin dropEquipment ()V m_5907_
+com/gtocore/mixin/mc/mob/LivingEntityMixin getRandom ()Lnet/minecraft/util/RandomSource; m_217043_

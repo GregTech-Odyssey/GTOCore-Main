@@ -273,9 +273,6 @@ public final class TieredInterfaces {
     @Deprecated(since = "0.6.0", forRemoval = true)
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     public static final String LEGACY_PART = "oversize_interface_part";
-    @Deprecated(since = "0.6.0", forRemoval = true)
-    @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
-    private static final String LEGACY_ENTITY_ID = LEGACY_NAMESPACE + ":" + LEGACY_BLOCK;
 
     @Deprecated(since = "0.6.0", forRemoval = true)
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
@@ -289,12 +286,6 @@ public final class TieredInterfaces {
             if (mapping.getKey().equals(block)) mapping.remap(BLOCKS[1].get().asItem());
             else if (mapping.getKey().equals(part)) mapping.remap(PARTS[1].get());
         }
-    }
-
-    @Deprecated(since = "0.6.0", forRemoval = true)
-    @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
-    public static void migrateBlockEntityTag(CompoundTag tag) {
-        if (LEGACY_ENTITY_ID.equals(tag.getString("id"))) tag.putString("id", TYPES[1].getId().toString());
     }
 
     @Deprecated(since = "0.6.0", forRemoval = true)
