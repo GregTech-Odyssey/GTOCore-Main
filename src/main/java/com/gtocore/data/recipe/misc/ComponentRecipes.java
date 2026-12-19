@@ -574,30 +574,14 @@ public final class ComponentRecipes {
             builder_motor.inputItems(wireFine, material[1], 64)
                     .inputItems(wireFine, material[1], 64)
                     .inputItems(wireFine, material[1], 64)
-                    .inputItems(wireFine, material[1], 64)
-                    .researchStation(b -> b
-                            .researchStack((Item) MOTOR.get(tier - 1))
-                            .CWUt(1 << (tier - 3))
-                            .EUt(VA[tier - 1]));
+                    .inputItems(wireFine, material[1], 64);
         } else if (tier >= UV) {
             builder_motor.inputItems(wireFine, material[1], 64)
-                    .inputItems(wireFine, material[1], 64)
-                    .researchStation(b -> b
-                            .researchStack((Item) MOTOR.get(tier - 1))
-                            .CWUt(1 << (tier - 3))
-                            .EUt(VA[tier - 1]));
+                    .inputItems(wireFine, material[1], 64);
         } else if (tier == ZPM) {
-            builder_motor.inputItems(wireFine, material[1], 64)
-                    .scanner(b -> b
-                            .researchStack(ELECTRIC_MOTOR_LuV.asItem())
-                            .duration(1200)
-                            .EUt(VA[IV]));
+            builder_motor.inputItems(wireFine, material[1], 64);
         } else {
-            builder_motor.inputItems(wireFine, material[1], 32)
-                    .scanner(b -> b
-                            .researchStack(ELECTRIC_MOTOR_IV.asItem())
-                            .duration(900)
-                            .EUt(VA[EV]));
+            builder_motor.inputItems(wireFine, material[1], 32);
         }
         if (ComponentInAssemblyLines[tier] != null) builder_motor.researchNode(ComponentInAssemblyLines[tier]);
         builder_motor.inputItems(cableGtSingle, material[2], 2).save();
@@ -630,22 +614,6 @@ public final class ComponentRecipes {
                 .outputItems(conveyor)
                 .duration(600).EUt(VA[tier]);
 
-        if (tier > ZPM) {
-            builder_conveyor.researchStation(b -> b
-                    .researchStack((Item) CONVEYOR.get(tier - 1))
-                    .CWUt(1 << (tier - 3))
-                    .EUt(VA[tier - 1]));
-        } else if (tier == ZPM) {
-            builder_conveyor.scanner(b -> b
-                    .researchStack(CONVEYOR_MODULE_LuV.asItem())
-                    .duration(1200)
-                    .EUt(VA[IV]));
-        } else {
-            builder_conveyor.scanner(b -> b
-                    .researchStack(CONVEYOR_MODULE_IV.asItem())
-                    .duration(900)
-                    .EUt(VA[EV]));
-        }
         if (ComponentInAssemblyLines[tier] != null) builder_conveyor.researchNode(ComponentInAssemblyLines[tier]);
         builder_conveyor.save();
 
@@ -676,22 +644,6 @@ public final class ComponentRecipes {
                 .outputItems(pump)
                 .duration(600).EUt(VA[tier]);
 
-        if (tier > ZPM) {
-            builder_pump.researchStation(b -> b
-                    .researchStack((Item) PUMP.get(tier - 1))
-                    .CWUt(1 << (tier - 3))
-                    .EUt(VA[tier - 1]));
-        } else if (tier == ZPM) {
-            builder_pump.scanner(b -> b
-                    .researchStack(ELECTRIC_PUMP_LuV.asItem())
-                    .duration(1200)
-                    .EUt(VA[IV]));
-        } else {
-            builder_pump.scanner(b -> b
-                    .researchStack(ELECTRIC_PUMP_IV.asItem())
-                    .duration(900)
-                    .EUt(VA[EV]));
-        }
         if (ComponentInAssemblyLines[tier] != null) builder_pump.researchNode(ComponentInAssemblyLines[tier]);
         builder_pump.save();
 
@@ -735,22 +687,6 @@ public final class ComponentRecipes {
                 .outputItems(piston)
                 .duration(600).EUt(VA[tier]);
 
-        if (tier > ZPM) {
-            builder_piston.researchStation(b -> b
-                    .researchStack((Item) PISTON.get(tier - 1))
-                    .CWUt(1 << (tier - 3))
-                    .EUt(VA[tier - 1]));
-        } else if (tier == ZPM) {
-            builder_piston.scanner(b -> b
-                    .researchStack(ELECTRIC_PISTON_LuV.asItem())
-                    .duration(1200)
-                    .EUt(VA[IV]));
-        } else {
-            builder_piston.scanner(b -> b
-                    .researchStack(ELECTRIC_PISTON_IV.asItem())
-                    .duration(900)
-                    .EUt(VA[EV]));
-        }
         if (ComponentInAssemblyLines[tier] != null) builder_piston.researchNode(ComponentInAssemblyLines[tier]);
         builder_piston.save();
 
@@ -782,22 +718,6 @@ public final class ComponentRecipes {
                 .outputItems(robot_arm)
                 .duration(600).EUt(VA[tier]);
 
-        if (tier > ZPM) {
-            builder_arm.researchStation(b -> b
-                    .researchStack((Item) ROBOT_ARM.get(tier - 1))
-                    .CWUt(1 << (tier - 3))
-                    .EUt(VA[tier - 1]));
-        } else if (tier == ZPM) {
-            builder_arm.scanner(b -> b
-                    .researchStack(ROBOT_ARM_LuV.asItem())
-                    .duration(1200)
-                    .EUt(VA[IV]));
-        } else {
-            builder_arm.scanner(b -> b
-                    .researchStack(ROBOT_ARM_IV.asItem())
-                    .duration(900)
-                    .EUt(VA[EV]));
-        }
         if (ComponentInAssemblyLines[tier] != null) builder_arm.researchNode(ComponentInAssemblyLines[tier]);
         builder_arm.save();
 
@@ -832,22 +752,6 @@ public final class ComponentRecipes {
                 .outputItems(emitter)
                 .duration(600).EUt(VA[tier]);
 
-        if (tier > ZPM) {
-            builder_emitter.researchStation(b -> b
-                    .researchStack((Item) EMITTER.get(tier - 1))
-                    .CWUt((int) ((1 << (tier - 3)) * 1.5))
-                    .EUt(VA[tier - 1]));
-        } else if (tier == ZPM) {
-            builder_emitter.researchStation(b -> b
-                    .researchStack((Item) EMITTER.get(ZPM - 1))
-                    .CWUt(1 << (tier - 4))
-                    .EUt(VA[tier - 1]));
-        } else {
-            builder_emitter.scanner(b -> b
-                    .researchStack(EMITTER_IV.asItem())
-                    .duration(600)
-                    .EUt(VA[IV]));
-        }
         if (ComponentInAssemblyLines[tier] != null) builder_emitter.researchNode(ComponentInAssemblyLines[tier]);
         builder_emitter.save();
 
@@ -882,22 +786,6 @@ public final class ComponentRecipes {
                 .outputItems(sensor)
                 .duration(600).EUt(VA[tier]);
 
-        if (tier > ZPM) {
-            builder_sensor.researchStation(b -> b
-                    .researchStack((Item) SENSOR.get(tier - 1))
-                    .CWUt((int) ((1 << (tier - 3)) * 1.5))
-                    .EUt(VA[tier - 1]));
-        } else if (tier == ZPM) {
-            builder_sensor.researchStation(b -> b
-                    .researchStack((Item) SENSOR.get(ZPM - 1))
-                    .CWUt(1 << (tier - 4))
-                    .EUt(VA[tier - 1]));
-        } else {
-            builder_sensor.scanner(b -> b
-                    .researchStack(SENSOR_IV.asItem())
-                    .duration(600)
-                    .EUt(VA[IV]));
-        }
         if (ComponentInAssemblyLines[tier] != null) builder_sensor.researchNode(ComponentInAssemblyLines[tier]);
         builder_sensor.save();
 
@@ -931,22 +819,6 @@ public final class ComponentRecipes {
                 .outputItems(field_generator)
                 .duration(600).EUt(VA[tier]);
 
-        if (tier > ZPM) {
-            builder_field_generator.researchStation(b -> b
-                    .researchStack((Item) FIELD_GENERATOR.get(tier - 1))
-                    .CWUt((int) ((1 << (tier - 3)) * 1.5))
-                    .EUt(VA[tier - 1]));
-        } else if (tier == ZPM) {
-            builder_field_generator.researchStation(b -> b
-                    .researchStack((Item) FIELD_GENERATOR.get(ZPM - 1))
-                    .CWUt(1 << (tier - 4))
-                    .EUt(VA[tier - 1]));
-        } else {
-            builder_field_generator.scanner(b -> b
-                    .researchStack(FIELD_GENERATOR_IV.asItem())
-                    .duration(600)
-                    .EUt(VA[IV]));
-        }
         if (ComponentInAssemblyLines[tier] != null) builder_field_generator.researchNode(ComponentInAssemblyLines[tier]);
         builder_field_generator.save();
 
@@ -1019,10 +891,6 @@ public final class ComponentRecipes {
                 .inputFluids(material[4], L * 4 * fluidMultiplier)
                 .inputFluids(material[5], L * fluidMultiplier)
                 .outputItems(CraftingComponents.INTEGRATED_CONTROL_CORE.get(tier))
-                .researchStation(b -> b
-                        .researchStack(tier == UV ? GTOItems.WETWARE_SOC.asItem() : (Item) CraftingComponents.INTEGRATED_CONTROL_CORE.get(tier - 1))
-                        .CWUt((int) ((1 << (tier - 3)) * 1.5))
-                        .EUt(VA[tier - 1]))
                 .duration(1200).EUt(VA[tier]);
 
         if (ComponentInAssemblyLines[tier] != null) rb.researchNode(ComponentInAssemblyLines[tier]);

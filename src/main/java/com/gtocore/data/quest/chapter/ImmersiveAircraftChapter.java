@@ -7,6 +7,7 @@ import com.gtocore.data.quest.QuestTextures;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestImage;
+import com.gtolib.api.quest.QuestShape;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
 
@@ -98,6 +99,8 @@ public final class ImmersiveAircraftChapter {
 
     public static final Quest Q_1CE2E908 = CHAPTER.quest("q_1ce2e908", q -> q
             .at(0, 0)
+            .shape(QuestShape.GEAR)
+            .nodeScale(1.5)
             .icon(QuestExternalRefs.ImmersiveAircraftItems.BIPLANE)
             .desc(d -> d.line("本章节只是为了展示该模组的独特物品"))
             .task(Task.checkmark().title("沉浸式飞机"))

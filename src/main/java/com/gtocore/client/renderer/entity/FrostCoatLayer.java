@@ -53,6 +53,11 @@ public final class FrostCoatLayer<T extends LivingEntity, M extends EntityModel<
         }
     }
 
+    public static void clearCache() {
+        cachedLevel = null;
+        cachedCold = false;
+    }
+
     private static boolean isColdLevel(Level level) {
         if (level != cachedLevel) {
             cachedLevel = level;

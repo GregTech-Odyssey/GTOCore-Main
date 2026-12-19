@@ -40,7 +40,12 @@ public enum Mods {
     XAERO_MINIMAP("xaerominimap"),
     OPEN_PARTIES_AND_CLAIMS("openpartiesandclaims"),
     TOOLBELT("toolbelt"),
-    CORPSE("corpse");
+    CORPSE("corpse"),
+    CURIOS("curios"),
+    ARCHITECTURY("architectury"),
+    GECKOLIB("geckolib"),
+    EASY_VILLAGERS("easy_villagers"),
+    FINDME("findme");
 
     @Getter
     private final boolean loaded;

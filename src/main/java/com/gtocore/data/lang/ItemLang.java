@@ -111,6 +111,7 @@ final class ItemLang {
         addCNEN("gtocore.any.turbine_rotor_coated", "任何镀膜涡轮转子", "Any Coated Turbine Rotor");
         addCNEN("gtocore.any.artificial_gem", "任何人造宝石", "Any Artificial Gem");
         addCNEN("item.gtocore.astrium_dust", "晶质宇尘", "Astrium Dust");
+        addCNEN("item.gtocore.oleflex_catalyst_catalyst", "装载的催化脱氢专用催化剂", "Loaded Oleflex Dehydrogenation Catalyst");
         addCNEN("fluid.gtocore.liquid_glacio_air", "液态霜原星空气", "Liquid Glacio Air");
         addCNEN("fluid.gtocore.liquid_jupiter_air", "液态木星空气", "Liquid Jupiter Air");
         addCNEN("fluid.gtocore.liquid_aether", "液态以太", "Liquid Aether");

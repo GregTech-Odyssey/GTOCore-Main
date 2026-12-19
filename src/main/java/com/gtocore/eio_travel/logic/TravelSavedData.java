@@ -57,6 +57,12 @@ public class TravelSavedData extends SavedData {
         syncedClientLevel = new WeakReference<>(level);
     }
 
+    public static void clearClientInstance() {
+        CLIENT_INSTANCE.travelTargets.clear();
+        CLIENT_INSTANCE.targetIndex.clear();
+        syncedClientLevel = new WeakReference<>(null);
+    }
+
     @Nullable
     public static TravelSavedData getSyncedClientData(Level level) {
         return syncedClientLevel.get() == level ? CLIENT_INSTANCE : null;

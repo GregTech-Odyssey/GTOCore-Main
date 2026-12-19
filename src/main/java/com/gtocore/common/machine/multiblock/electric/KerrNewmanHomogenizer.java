@@ -25,7 +25,7 @@ public final class KerrNewmanHomogenizer extends CrossRecipeMultiblockMachine {
     @Override
     public void onLoad() {
         super.onLoad();
-        clientTicker = subscribeClientTick(this::tickClient, 6);
+        clientTicker = subscribeClientTick(clientTicker, this::tickClient, 6);
     }
 
     @Override

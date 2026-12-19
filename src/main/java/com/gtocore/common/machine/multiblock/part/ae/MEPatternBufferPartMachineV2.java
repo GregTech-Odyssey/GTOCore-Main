@@ -40,6 +40,7 @@ import com.gregtechceu.gtceu.api.recipe.content.Circuits;
 import com.gregtechceu.gtceu.api.recipe.handler.IFilteredHandler;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.api.transfer.forge.MenuItemAdapter;
 import com.gregtechceu.gtceu.api.transfer.key.KeyInventory;
 import com.gregtechceu.gtceu.api.transfer.key.Keys;
@@ -120,7 +121,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPatternBufferPartMachineV2.InternalSlot> implements IDataStickInteractable, IWailaDisplayProvider {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = new MEStorageCapacity(this, this::isCapacityLimited);
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
 
     protected boolean isCapacityLimited() {
         return GTORules.ME_CAPACITY_LIMIT.get();
@@ -198,6 +199,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
     private static final String ITEM_SHARE_INVENTORY = "si";
     private static final String ITEM_SHARE_TANKS = "st";
     private static final String ITEM_CIRCUIT = "ci";
+    private static final String ITEM_RECIPE_TYPE = "rt";
     private static final AEKeyFilter NOT_ENCODED_PATTERN = key -> !(key instanceof AEItemKey itemKey && itemKey.getItem() instanceof EncodedPatternItem);
 
     @Override
@@ -248,6 +250,16 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         this.shareTank = createShareTank();
         this.circuitInventorySimulated = CircuitHandler.create(this);
         this.internalRecipeHandler = new InternalSlotRecipeHandler(this, getInternalInventory());
+        this.shareInventory.addChangedListener(this::onSharedStorageChanged);
+        this.shareTank.addChangedListener(this::onSharedStorageChanged);
+    }
+
+    protected void onSharedStorageChanged() {
+        markVirtualInputsStale();
+    }
+
+    protected void onSlotSharedStorageChanged(int index) {
+        markVirtualInputStale(index);
     }
 
     private void setPriority(int priority) {
@@ -318,11 +330,13 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
     void addProxy(MEPatternBufferProxyPartMachineV2 proxy) {
         proxies.add(proxy.getPos());
         proxyMachines.add(proxy);
+        onChanged();
     }
 
     void removeProxy(MEPatternBufferProxyPartMachineV2 proxy) {
         proxies.remove(proxy.getPos());
         proxyMachines.remove(proxy);
+        onChanged();
     }
 
     /// 镜像所在区块卸载：保留绑定位置，只是暂时拿不到它那台机器
@@ -374,7 +388,9 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         if (recipeType == GTORecipeTypes.DUMMY_RECIPES || recipeType == GTORecipeTypes.HATCH_COMBINED) {
             recipeType = null;
         }
-        MultiMachineModeFancyConfigurator.verify(recipeTypes, recipeType, () -> recipeType = null);
+        if (!recipeTypes.isEmpty()) {
+            MultiMachineModeFancyConfigurator.verify(recipeTypes, recipeType, () -> recipeType = null);
+        }
         circuitInventorySimulated.setPriority(priority);
     }
 
@@ -480,12 +496,28 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
     @Override
     public IPatternDetails convertPattern(IPatternDetails pattern, int index) {
         var slot = getInternalInventory()[index];
+        boolean slotWasLocked = slot.isLock();
+        if (slotWasLocked) slot.setLock(false);
         return MEPatternVirtualInputHelper.convertPattern(pattern, this::getGrid, this::getActionSource,
-                slot.circuitInventory, slot.shareInventory.storage, slot.shareTank.storage, null,
-                slot.virtualInputAvailability, () -> {
+                slot.circuitInventory, slot.shareInventory.storage, slot.shareTank.storage,
+                shareInventory.storage, shareTank.storage, null,
+                slot.virtualInputAvailability, true, slotWasLocked, () -> {
                     slot.setLock(true);
                     return true;
                 });
+    }
+
+    protected IPatternDetails convertWildcardPattern(IPatternDetails pattern, int index, boolean slotWasLocked, java.util.function.BooleanSupplier lockOnce) {
+        var slot = getInternalInventory()[index];
+        return MEPatternVirtualInputHelper.convertPattern(pattern, this::getGrid, this::getActionSource,
+                slot.circuitInventory, slot.shareInventory.storage, slot.shareTank.storage,
+                shareInventory.storage, shareTank.storage, null,
+                slot.virtualInputAvailability, false, slotWasLocked, lockOnce);
+    }
+
+    @Override
+    MEVirtualInputAvailability virtualInputAvailability(int index) {
+        return getInternalInventory()[index].virtualInputAvailability;
     }
 
     @Override
@@ -519,12 +551,13 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         if (recipe == null) stack.getOrCreateTag().remove("recipe");
         else stack.getOrCreateTag().putString("recipe", recipe.id.toString());
         getInternalInventory()[slot].setRecipe(recipe);
-        // 改样板物品的 NBT 不会触发物品栏回调，要自己标记存盘
+        // 改样板物品的 NBT 不会触发物品栏回调，要标记同步和存盘
+        getPatternInventory().onContentsChanged(slot);
         onChanged();
     }
 
     @Override
-    protected boolean supportsSlotConfig() {
+    public boolean supportsSlotConfig() {
         return true;
     }
 
@@ -554,7 +587,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
 
         var circuitStorage = slot.circuitInventory.storage;
         MEPatternPartUI.section(column, CIRCUIT_SPECIAL).addChild(MEPatternPartUI.circuitRow(
-                MEPatternPartUI.missingVirtualInputOverlay(MEPatternPartUI.readOnlyCircuitSlot(circuitStorage), slot::isMissingVirtualCircuit),
+                MEPatternPartUI.readOnlyCircuitSlot(circuitStorage),
                 () -> MEPatternPartUI.circuitOf(circuitStorage),
                 circuit -> MEPatternPartUI.setCircuit(circuitStorage, circuit)));
 
@@ -640,10 +673,26 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         tag.put(ITEM_SHARE_INVENTORY, shareInventory.storage.serializeNBT());
         tag.put(ITEM_SHARE_TANKS, shareTank.storage.serializeNBT());
         tag.put(ITEM_CIRCUIT, circuitInventorySimulated.storage.serializeNBT());
+        if (recipeType != null && recipeType != GTORecipeTypes.DUMMY_RECIPES && recipeType != GTORecipeTypes.HATCH_COMBINED) {
+            tag.putString(ITEM_RECIPE_TYPE, recipeType.registryName.toString());
+        }
     }
 
     @Override
     public void loadFromItem(CompoundTag tag) {
+        recipeType = null;
+        if (tag.contains(ITEM_RECIPE_TYPE, Tag.TAG_STRING)) {
+            String typeId = tag.getString(ITEM_RECIPE_TYPE);
+            if (!typeId.isEmpty()) {
+                var rl = ResourceLocation.tryParse(typeId);
+                if (rl != null) {
+                    var loaded = GTRegistries.RECIPE_TYPES.get(rl);
+                    if (loaded != null && loaded != GTORecipeTypes.DUMMY_RECIPES && loaded != GTORecipeTypes.HATCH_COMBINED) {
+                        recipeType = loaded;
+                    }
+                }
+            }
+        }
         super.loadFromItem(tag);
         shareInventory.storage.deserializeNBT(tag.get(ITEM_SHARE_INVENTORY));
         var tanks = tag.get(ITEM_SHARE_TANKS);
@@ -653,6 +702,10 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             shareTank.storage.deserializeNBT(tanks);
         }
         circuitInventorySimulated.storage.deserializeNBT(tag.get(ITEM_CIRCUIT));
+        onChanged();
+        if (recipeType != null) {
+            requestSync();
+        }
     }
 
     @Deprecated(since = "0.6.0", forRemoval = true)
@@ -785,6 +838,11 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             this.circuitInventory = CircuitHandler.create(machine);
             this.inputSink = new InputSink(this);
             this.lockableInventory = new MEVirtualInputState.LockableItems(new MenuItemAdapter(shareInventory.storage));
+            Runnable onSlotShareChanged = () -> {
+                if (!lock) machine.onSlotSharedStorageChanged(index);
+            };
+            this.shareInventory.addChangedListener(onSlotShareChanged);
+            this.shareTank.addChangedListener(onSlotShareChanged);
             itemInventory.setOnChanged(this::onInventoryChanged);
             fluidInventory.setOnChanged(this::onInventoryChanged);
         }
@@ -821,6 +879,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             if (!lock) virtualInputAvailability.clear();
             this.lock = lock;
             lockableInventory.setLock(lock);
+            markAsChanged();
         }
 
         public boolean isMissingVirtualItemSlot(int slot) {
@@ -831,10 +890,6 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             return virtualInputAvailability.isFluidMissing(slot);
         }
 
-        public boolean isMissingVirtualCircuit() {
-            return virtualInputAvailability.isCircuitMissing();
-        }
-
         public void setRecipe(@Nullable GTRecipeDefinition recipe) {
             if (!shouldLockRecipe) return;
             if (recipe != null && recipe.registered && (machine.recipeType == null || GTRecipeType.available(recipe.recipeType, machine.recipeType))) {
@@ -842,6 +897,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             } else {
                 this.recipe = null;
             }
+            markAsChanged();
         }
 
         public boolean isEmpty() {
@@ -1009,6 +1065,7 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         public void pushInput(AEKey key, long amount) {
             if (amount < 1) return;
             if (key instanceof AEItemKey itemKey) {
+                if (MEPatternVirtualInputHelper.isVirtualProvider(itemKey)) return;
                 slot.itemInventory.insert(itemKey, amount, false);
             } else if (key instanceof AEFluidKey fluidKey) {
                 slot.fluidInventory.insert(fluidKey, amount, false);

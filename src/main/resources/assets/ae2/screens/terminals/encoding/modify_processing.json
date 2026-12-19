@@ -2,19 +2,19 @@
   "$schema": "../../schema.json",
   "widgets": {
     "processingCycleOutput": {
-      "left": 127,
+      "left": 100,
       "bottom": 163
     },
     "modify1": {
-      "left": 127,
+      "left": 91,
       "bottom": 152
     },
     "modify2": {
-      "left": 127,
+      "left": 91,
       "bottom": 141
     },
     "modify3": {
-      "left": 127,
+      "left": 91,
       "bottom": 130
     },
     "modify4": {
@@ -30,7 +30,7 @@
       "bottom": 130
     },
     "clearSecOutput": {
-      "left": 127,
+      "left": 91,
       "bottom": 119
     },
     "recipeInfo": {

@@ -18,17 +18,26 @@ import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Block;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 
+import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.function.Supplier;
 import java.util.function.ToLongFunction;
 
 public class RecipeExtension extends Extension implements ICrossRecipeElectricMachine {
 
-    private boolean hasLaserInput = false;
+    private static final PartAbility[] RESEARCH_LOCKED_HATCH_ABILITIES = {
+            PartAbility.INPUT_LASER, GTOPartAbility.OVERCLOCK_HATCH, GTOPartAbility.THREAD_HATCH
+    };
+
+    private final ReferenceLinkedOpenHashSet<Block> researchLockedHatches = new ReferenceLinkedOpenHashSet<>(4);
+    @Nullable
+    private Supplier<Component> researchLockedReason;
     @SaveToDisk
     private final CrossRecipeTrait crossRecipeTrait;
 
@@ -43,18 +52,31 @@ public class RecipeExtension extends Extension implements ICrossRecipeElectricMa
     @Override
     public void onPartScan(@NotNull IMultiPart iMultiPart) {
         super.onPartScan(iMultiPart);
-        if (hasLaserInput) return;
-        for (var partAbility : new PartAbility[] {
-                PartAbility.INPUT_LASER, GTOPartAbility.OVERCLOCK_HATCH, GTOPartAbility.THREAD_HATCH }) {
-            if (partAbility.isApplicable(iMultiPart.self().getBlockState().getBlock()))
-                hasLaserInput = true;
+        var block = iMultiPart.self().getBlockState().getBlock();
+        for (var ability : RESEARCH_LOCKED_HATCH_ABILITIES) {
+            if (ability.isApplicable(block)) {
+                researchLockedHatches.add(block);
+                return;
+            }
         }
     }
 
     @Override
     public void onStructureFormed() {
-        hasLaserInput = false;
+        researchLockedHatches.clear();
+        researchLockedReason = null;
         super.onStructureFormed();
+        if (!researchLockedHatches.isEmpty()) {
+            var hatches = Component.empty();
+            var blocks = researchLockedHatches.iterator();
+            hatches.append(blocks.next().getName());
+            while (blocks.hasNext()) {
+                hatches.append(", ").append(blocks.next().getName());
+            }
+            var reason = Component.translatable("gtocore.machine.spacestation.research_locked_hatches",
+                    hatches, MachinesNode.LaserSpaceEngineering.getDisplayName());
+            researchLockedReason = () -> reason;
+        }
     }
 
     @Override
@@ -88,8 +110,8 @@ public class RecipeExtension extends Extension implements ICrossRecipeElectricMa
             setIdleReason(this::getWorkspaceNotReadyReason);
             return null;
         }
-        if (hasLaserInput && !core.hasLaserBoost()) {
-            setIdleReason(Component.translatable("gtocore.recipe.require_technode", MachinesNode.LaserSpaceEngineering.getDisplayName()));
+        if (researchLockedReason != null && !core.hasLaserBoost()) {
+            setIdleReason(researchLockedReason);
             return null;
         }
 

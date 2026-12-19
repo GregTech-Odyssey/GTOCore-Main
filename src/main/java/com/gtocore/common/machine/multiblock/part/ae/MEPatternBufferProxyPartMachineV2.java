@@ -93,6 +93,11 @@ public class MEPatternBufferProxyPartMachineV2 extends WorkableTieredIOPartMachi
     }
 
     @Override
+    public void onPaintingColorChanged(int color) {
+        RecipeHandlerUnit.notify(this);
+    }
+
+    @Override
     public int tintColor(int index) {
         if (index == 9) return getRealColor();
         return -1;
@@ -115,6 +120,11 @@ public class MEPatternBufferProxyPartMachineV2 extends WorkableTieredIOPartMachi
         buf.unloadProxy(this);
         proxySlotRecipeHandler.release();
         proxySlotRecipeHandler = ProxySlotRecipeHandler.DEFAULT;
+    }
+
+    @Override
+    public RecipeHandlerUnit getHandlerUnit() {
+        return RecipeHandlerUnit.NO_DATA;
     }
 
     @Override

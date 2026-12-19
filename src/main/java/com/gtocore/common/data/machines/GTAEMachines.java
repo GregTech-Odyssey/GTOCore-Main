@@ -153,7 +153,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_TAG_FILTER_STOCK_BUS = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_stock_bus", name -> machine(name, "ME标签过滤库存输入总线", METagFilterStockBusPartMachine::new)
+    public static final MachineDefinition LEGACY_ME_TAG_FILTER_STOCK_BUS = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_stock_bus", name -> machine(name, "ME标签过滤库存输入总线(已弃用)", METagFilterStockBusPartMachine::new)
+            .langValue("ME Tag Filter Stock Bus (Deprecated)")
             .tier(LuV)
             .abilities(PartAbility.IMPORT_ITEMS)
             .allRotation()
@@ -175,7 +176,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_TAG_FILTER_STOCK_HATCH = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_stock_hatch", name -> machine(name, "ME标签过滤库存输入仓", METagFilterStockHatchPartMachine::new)
+    public static final MachineDefinition LEGACY_ME_TAG_FILTER_STOCK_HATCH = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_stock_hatch", name -> machine(name, "ME标签过滤库存输入仓(已弃用)", METagFilterStockHatchPartMachine::new)
+            .langValue("ME Tag Filter Stock Hatch (Deprecated)")
             .tier(LuV)
             .abilities(PartAbility.IMPORT_FLUIDS)
             .allRotation()
@@ -197,8 +199,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_TAG_FILTER_INPUT_BUS = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_input_bus", name -> machine(name, "ME标签过滤输入总线", METagFilterInputBusPartMachine::new)
-            .langValue("ME Tag Filter Input Bus")
+    public static final MachineDefinition LEGACY_ME_TAG_FILTER_INPUT_BUS = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_input_bus", name -> machine(name, "ME标签过滤输入总线(已弃用)", METagFilterInputBusPartMachine::new)
+            .langValue("ME Tag Filter Input Bus (Deprecated)")
             .tier(EV)
             .abilities(PartAbility.IMPORT_ITEMS)
             .allRotation()
@@ -223,8 +225,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_TAG_FILTER_INPUT_HATCH = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_input_hatch", name -> machine(name, "ME标签过滤输入仓", METagFilterInputHatchPartMachine::new)
-            .langValue("ME Tag Filter Input Hatch")
+    public static final MachineDefinition LEGACY_ME_TAG_FILTER_INPUT_HATCH = MEHatchMigration.registerLegacy(GTO, "me_tag_filter_input_hatch", name -> machine(name, "ME标签过滤输入仓(已弃用)", METagFilterInputHatchPartMachine::new)
+            .langValue("ME Tag Filter Input Hatch (Deprecated)")
             .tier(EV)
             .abilities(PartAbility.IMPORT_FLUIDS)
             .allRotation()
@@ -249,8 +251,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_REQUESTABLE_INPUT_BUS_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_requestable_input_bus_machine", name -> machine(name, "ME可请求输入总线", MERequestableInputBusMachine::new)
-            .langValue("ME Requestable Input Bus")
+    public static final MachineDefinition LEGACY_ME_REQUESTABLE_INPUT_BUS_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_requestable_input_bus_machine", name -> machine(name, "ME可请求输入总线(已弃用)", MERequestableInputBusMachine::new)
+            .langValue("ME Requestable Input Bus (Deprecated)")
             .tier(LuV)
             .allRotation()
             .abilities(PartAbility.IMPORT_ITEMS)
@@ -271,8 +273,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_REQUESTABLE_INPUT_HATCH_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_requestable_input_hatch_machine", name -> machine(name, "ME可请求输入仓", MERequestableInputHatchMachine::new)
-            .langValue("ME Requestable Input Hatch")
+    public static final MachineDefinition LEGACY_ME_REQUESTABLE_INPUT_HATCH_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_requestable_input_hatch_machine", name -> machine(name, "ME可请求输入仓(已弃用)", MERequestableInputHatchMachine::new)
+            .langValue("ME Requestable Input Hatch (Deprecated)")
             .tier(LuV)
             .allRotation()
             .abilities(PartAbility.IMPORT_FLUIDS)
@@ -293,8 +295,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_INPUT_BUFFER_PART_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_input_buffer_part_machine", name -> machine(name, "ME样板配置输入总成", MEInputBufferPartMachine::new)
-            .langValue("ME Pattern-Configurable Input Buffer")
+    public static final MachineDefinition LEGACY_ME_INPUT_BUFFER_PART_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_input_buffer_part_machine", name -> machine(name, "ME样板配置输入总成(已弃用)", MEInputBufferPartMachine::new)
+            .langValue("ME Pattern-Configurable Input Buffer (Deprecated)")
             .tier(LuV)
             .allRotation()
             .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS, PartAbility.DUAL_INPUT)
@@ -315,8 +317,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_ME_CRAFT_PATTERN_PART_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_craft_pattern_part_machine", name -> machine(name, "合成样板仓", MECraftPatternPartMachine::new)
-            .langValue("ME Craft Pattern Hatch")
+    public static final MachineDefinition LEGACY_ME_CRAFT_PATTERN_PART_MACHINE = MEHatchMigration.registerLegacy(GTO, "me_craft_pattern_part_machine", name -> machine(name, "合成样板仓(已弃用)", MECraftPatternPartMachine::new)
+            .langValue("ME Craft Pattern Hatch (Deprecated)")
             .tier(ZPM)
             .allRotation()
             .renderer(() -> new OverlayTieredMachineRenderer(ZPM, GTCEu.id("block/machine/part/me_pattern_buffer_proxy")))
@@ -335,8 +337,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_MOLECULAR_ASSEMBLY_FACTORY_PATTERN_HATCH = MEHatchMigration.registerLegacy(GTO, "molecular_assembly_factory_pattern_hatch", name -> machine(name, "分子装配工厂样板仓", h -> new MECraftPatternPartMachine(h, 18))
-            .langValue("Molecular Assembly Factory Pattern Hatch")
+    public static final MachineDefinition LEGACY_MOLECULAR_ASSEMBLY_FACTORY_PATTERN_HATCH = MEHatchMigration.registerLegacy(GTO, "molecular_assembly_factory_pattern_hatch", name -> machine(name, "分子装配工厂样板仓(已弃用)", h -> new MECraftPatternPartMachine(h, 18))
+            .langValue("Molecular Assembly Factory Pattern Hatch (Deprecated)")
             .tier(MV)
             .allRotation()
             .renderer(() -> new OverlayTieredMachineRenderer(MV, GTCEu.id("block/machine/part/me_pattern_buffer_proxy")))
@@ -355,8 +357,8 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_MOLECULAR_ASSEMBLY_FACTORY_PULL_PATTERN_HATCH = MEHatchMigration.registerLegacy(GTO, "molecular_assembly_factory_pull_pattern_hatch", name -> machine(name, "分子装配工厂拉取样板仓", h -> new MEPullCraftPatternPartMachine(h, 18))
-            .langValue("Molecular Assembly Factory Pull Pattern Hatch")
+    public static final MachineDefinition LEGACY_MOLECULAR_ASSEMBLY_FACTORY_PULL_PATTERN_HATCH = MEHatchMigration.registerLegacy(GTO, "molecular_assembly_factory_pull_pattern_hatch", name -> machine(name, "分子装配工厂拉取样板仓(已弃用)", h -> new MEPullCraftPatternPartMachine(h, 18))
+            .langValue("Molecular Assembly Factory Pull Pattern Hatch (Deprecated)")
             .tier(MV)
             .allRotation()
             .renderer(() -> new OverlayTieredMachineRenderer(MV, GTCEu.id("block/machine/part/me_pattern_buffer_proxy")))
@@ -376,7 +378,7 @@ public final class GTAEMachines {
 
     @Deprecated
     public static final MachineDefinition LEGACY_ME_CATALYST_ME_PATTERN_BUFFER = MEHatchMigration.registerLegacy(GTO, "me_catalyst_pattern_buffer", name -> PatternBufferType.builder(GTO, name)
-            .name("ME催化剂样板总成", "ME Catalyst Pattern Buffer")
+            .name("ME催化剂样板总成(已弃用)", "ME Catalyst Pattern Buffer (Deprecated)")
             .slots(36)
             .tier(ZPM)
             .machine(MECatalystPatternBufferPartMachine::new)
@@ -393,7 +395,7 @@ public final class GTAEMachines {
 
     @Deprecated
     public static final MachineDefinition LEGACY_ME_WILDCARD_PATTERN_BUFFER = MEHatchMigration.registerLegacy(GTO, "me_wildcard_pattern_buffer", name -> PatternBufferType.builder(GTO, name)
-            .name("ME通配符样板总成", "ME Wildcard Pattern Buffer")
+            .name("ME通配符样板总成(已弃用)", "ME Wildcard Pattern Buffer (Deprecated)")
             .slots(1)
             .tier(UHV)
             .texture(GTOCore.id("block/machine/part/me_pattern_buffer_red"))
@@ -414,7 +416,7 @@ public final class GTAEMachines {
 
     @Deprecated
     public static final MachineDefinition LEGACY_ME_EXTEND_PATTERN_BUFFER = MEHatchMigration.registerLegacy(GTO, "me_extend_pattern_buffer", name -> PatternBufferType.builder(GTO, name)
-            .name("ME扩展样板总成", "ME Extend Pattern Buffer")
+            .name("ME扩展样板总成(已弃用)", "ME Extend Pattern Buffer (Deprecated)")
             .slots(108)
             .tier(UV)
             .machine(MEPatternBufferPartMachine::new)
@@ -430,7 +432,7 @@ public final class GTAEMachines {
 
     @Deprecated
     public static final MachineDefinition LEGACY_ME_EXTEND_PATTERN_BUFFER_ULTRA = MEHatchMigration.registerLegacy(GTO, "me_extend_pattern_buffer_ultra", name -> PatternBufferType.builder(GTO, name)
-            .name("ME扩展样板总成 Ultra", "ME Extend Pattern Buffer Ultra")
+            .name("ME扩展样板总成 Ultra(已弃用)", "ME Extend Pattern Buffer Ultra (Deprecated)")
             .slots(324)
             .tier(UHV)
             .machine(MEPatternBufferPartMachine::new)
@@ -445,7 +447,7 @@ public final class GTAEMachines {
             .register();
 
     @Deprecated
-    public static final MachineDefinition LEGACY_MUFFLER_HATCH_ME = MEHatchMigration.registerLegacy(GTO, "me_muffler_hatch", name -> machine(name, "ME消声仓", MEMufflerHatchPartMachine::new)
+    public static final MachineDefinition LEGACY_MUFFLER_HATCH_ME = MEHatchMigration.registerLegacy(GTO, "me_muffler_hatch", name -> machine(name, "ME消声仓(已弃用)", MEMufflerHatchPartMachine::new)
             .langValue("ME Muffler Hatch")
             .tier(LuV)
             .allRotation()
@@ -468,8 +470,8 @@ public final class GTAEMachines {
     @Deprecated
     public static final MachineDefinition LEGACY_ITEM_IMPORT_BUS_ME = MEHatchMigration.registerLegacy(GTM, "me_input_bus", name -> GTM
             .machine(name, MEInputBusPartMachine::new)
-            .langValue("ME Input Bus")
-            .genLang("ME输入总线")
+            .langValue("ME Input Bus (Deprecated)")
+            .genLang("ME输入总线 (已弃用)")
             .tier(EV)
             .allRotation()
             .abilities(PartAbility.IMPORT_ITEMS)
@@ -496,8 +498,8 @@ public final class GTAEMachines {
     @Deprecated
     public static final MachineDefinition LEGACY_STOCKING_IMPORT_BUS_ME = MEHatchMigration.registerLegacy(GTM, "me_stocking_input_bus", name -> GTM
             .machine(name, MEStockingBusPartMachine::new)
-            .langValue("ME Stocking Input Bus")
-            .genLang("ME库存输入总线")
+            .langValue("ME Stocking Input Bus (Deprecated)")
+            .genLang("ME库存输入总线 (已弃用)")
             .tier(LuV)
             .allRotation()
             .abilities(PartAbility.IMPORT_ITEMS)
@@ -526,8 +528,8 @@ public final class GTAEMachines {
     @Deprecated
     public static final MachineDefinition LEGACY_ITEM_EXPORT_BUS_ME = MEHatchMigration.registerLegacy(GTM, "me_output_bus", name -> GTM
             .machine(name, MEOutputBusPartMachine::new)
-            .langValue("ME Output Bus")
-            .genLang("ME输出总线")
+            .langValue("ME Output Bus (Deprecated)")
+            .genLang("ME输出总线 (已弃用)")
             .tier(EV)
             .allRotation()
             .abilities(PartAbility.EXPORT_ITEMS)
@@ -554,8 +556,8 @@ public final class GTAEMachines {
     @Deprecated
     public static final MachineDefinition LEGACY_FLUID_IMPORT_HATCH_ME = MEHatchMigration.registerLegacy(GTM, "me_input_hatch", name -> GTM
             .machine(name, MEInputHatchPartMachine::new)
-            .langValue("ME Input Hatch")
-            .genLang("ME输入仓")
+            .langValue("ME Input Hatch (Deprecated)")
+            .genLang("ME输入仓 (已弃用)")
             .tier(EV)
             .allRotation()
             .abilities(PartAbility.IMPORT_FLUIDS)
@@ -582,8 +584,8 @@ public final class GTAEMachines {
     @Deprecated
     public static final MachineDefinition LEGACY_STOCKING_IMPORT_HATCH_ME = MEHatchMigration.registerLegacy(GTM, "me_stocking_input_hatch", name -> GTM
             .machine(name, MEStockingHatchPartMachine::new)
-            .langValue("ME Stocking Input Hatch")
-            .genLang("ME库存输入仓")
+            .langValue("ME Stocking Input Hatch (Deprecated)")
+            .genLang("ME库存输入仓 (已弃用)")
             .tier(LuV)
             .allRotation()
             .abilities(PartAbility.IMPORT_FLUIDS)
@@ -612,8 +614,8 @@ public final class GTAEMachines {
     @Deprecated
     public static final MachineDefinition LEGACY_FLUID_EXPORT_HATCH_ME = MEHatchMigration.registerLegacy(GTM, "me_output_hatch", name -> GTM
             .machine(name, MEOutputHatchPartMachine::new)
-            .langValue("ME Output Hatch")
-            .genLang("ME输出仓")
+            .langValue("ME Output Hatch (Deprecated)")
+            .genLang("ME输出仓(已弃用)")
             .tier(EV)
             .allRotation()
             .abilities(PartAbility.EXPORT_FLUIDS)
@@ -639,7 +641,7 @@ public final class GTAEMachines {
 
     @Deprecated
     public static final MachineDefinition LEGACY_ME_PATTERN_BUFFER = MEHatchMigration.registerLegacy(GTM, "me_pattern_buffer", name -> PatternBufferType.builder(GTM, name)
-            .name("ME样板总成", "ME Pattern Buffer")
+            .name("ME样板总成(已弃用)", "ME Pattern Buffer (Deprecated)")
             .slots(36)
             .tier(LuV)
             .machine(MEPatternBufferPartMachine::new)
@@ -661,8 +663,8 @@ public final class GTAEMachines {
             .abilities(PartAbility.IMPORT_ITEMS, PartAbility.IMPORT_FLUIDS, PartAbility.DUAL_INPUT)
             .allRotation()
             .overlayTieredHullRenderer("me_pattern_buffer_proxy")
-            .langValue("ME Pattern Buffer Proxy")
-            .genLang("ME样板总成镜像")
+            .langValue("ME Pattern Buffer Proxy (Deprecated)")
+            .genLang("ME样板总成镜像(已弃用)")
             .tips(GTOMachineTooltips.deprecatedMachineTooltips)
             .register());
 

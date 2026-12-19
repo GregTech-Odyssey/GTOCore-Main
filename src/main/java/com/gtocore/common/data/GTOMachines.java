@@ -51,6 +51,7 @@ import com.gtolib.api.lang.GTOAttributes;
 import com.gtolib.api.machine.SimpleNoEnergyMachine;
 import com.gtolib.api.machine.feature.multiblock.IParallelMachine;
 import com.gtolib.api.machine.impl.CraftingStationMachine;
+import com.gtolib.api.machine.impl.WorldAcceleratorMachine;
 import com.gtolib.api.machine.impl.part.*;
 import com.gtolib.api.machine.part.ItemPartMachine;
 import com.gtolib.api.machine.storage.TravelAnchorRenderer;
@@ -190,6 +191,23 @@ public final class GTOMachines {
                     .tips(GTMachineUtils.workableTiered(tier, V[tier], V[tier] << 6, GTORecipeTypes.VACUUM_PUMP_RECIPES, GTMachineUtils.defaultTankSizeFunction.apply(tier), true))
                     .register(),
             LV, MV, HV);
+    public static final MachineDefinition[] WORLD_ACCELERATOR = GTMachineUtils.registerTieredMachines("world_accelerator",
+            WorldAcceleratorMachine::new,
+            (tier, builder) -> builder
+                    .noneRotation()
+                    .langValue("%s World Accelerator%s".formatted(VLVH[tier], VLVT[tier]))
+                    .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+                    .renderer(() -> new WorldAcceleratorRenderer(tier))
+                    .tips(Tips.feature(Component.translatable("gtocore.machine.world_accelerator.description")),
+                            Tips.control(Component.translatable("gtocore.machine.world_accelerator.mode_control")),
+                            Tips.stat(Component.translatable("gtocore.machine.world_accelerator.random_range", (tier << 1) + 1)),
+                            Tips.stat(Component.translatable("gtocore.machine.world_accelerator.block_entity_range")),
+                            Tips.stat(Component.translatable("gtocore.machine.world_accelerator.block_entity_speed", WorldAcceleratorMachine.speedForTier(tier))),
+                            Tips.stat(Component.translatable("gtceu.universal.tooltip.voltage_in", ElectricText.voltage(V[tier], tier))),
+                            Tips.energy(StatKind.ENERGY_CAPACITY, V[tier] * 256L, tier))
+                    .register(),
+            LV, MV, HV, EV, IV, LuV, ZPM, UV);
+
     public static final MachineDefinition[] BEAM_GENERATOR = registerTieredMachines("raybeam_generator", tier -> "%s射线发生器%s".formatted(GTOValues.VLVHCN[tier], VLVT[tier]), BeamGeneratorMachine::new,
             (tier, builder) -> builder
                     .langValue("%s Beam Generator%s".formatted(VLVH[tier], VLVT[tier]))
@@ -387,7 +405,8 @@ public final class GTOMachines {
             .tips(Tips.stat(Component.translatable(HeatInterfaceCover.GENERATION_RATE, 1.6)))
             .renderer(() -> new HeaterRenderer(LV))
             .register();
-    public static final MachineDefinition DATA_EXPORT_MACHINE = machine("data_export_machine", "数据导出机", DataExportMachine::new)
+    public static final MachineDefinition DATA_EXPORT_MACHINE = machine("data_export_machine", "配方刻录机", DataExportMachine::new)
+            .langValue("Recipe Exporter")
             .tier(IV)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
             .nonYAxisRotation()

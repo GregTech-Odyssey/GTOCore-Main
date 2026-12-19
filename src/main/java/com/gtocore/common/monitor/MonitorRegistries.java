@@ -5,6 +5,7 @@ import com.gtocore.common.data.GTOOrganItems;
 import com.gtocore.config.GTOConfig;
 import com.gtocore.integration.ae.wireless.WirelessPermissions;
 
+import com.gtolib.api.item.terminal.UnifiedTerminal;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.monitor.*;
 import com.gtolib.monitor.sources.MonitorDataSources;
@@ -105,7 +106,8 @@ public final class MonitorRegistries {
         MonitorDataSources.init();
         MonitorPersonalSources.init();
         MonitorInfoSources.init();
-        HudPanels.register(new HudPanels.Spec("xaero.minimap", "gui.xaero_minimap", "gui.xaero_minimap", 6, 8, 3, 3, 2, -10, 10, GTOOrganItems.MIND_IMPLANT));
+        HudPanels.register(new HudPanels.Spec("xaero.minimap", "gui.xaero_minimap", "gui.xaero_minimap", 7, 7, 3, 3, 2, 0, 0, GTOOrganItems.MIND_IMPLANT, true));
+        UnifiedTerminal.registerMaterialsHud(GTOOrganItems.MIND_IMPLANT);
         MonitorPanels.init();
         MonitorContent.install(new MonitorContent() {
 

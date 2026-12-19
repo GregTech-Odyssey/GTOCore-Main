@@ -120,10 +120,10 @@ public final class GTOConfig {
         ConfigHolder.INSTANCE.machines.steelSteamMultiblocks = false;
         ConfigHolder.INSTANCE.machines.enableCleanroom = GTORules.GTM_CLEANROOM.get();
         ConfigHolder.INSTANCE.machines.cleanMultiblocks = GTORules.GTM_CLEAN_MULTIBLOCKS.get();
+        // 科技树导出的配方仍通过数据访问仓或光学数据仓使用。
         ConfigHolder.INSTANCE.machines.enableResearch = true;
         ConfigHolder.INSTANCE.machines.enableMaintenance = GTORules.GTM_MAINTENANCE.get();
         ConfigHolder.INSTANCE.machines.dualChamberPressurizationMode = GTORules.GTM_DUAL_CHAMBER.get();
-        ConfigHolder.INSTANCE.machines.enableWorldAccelerators = true;
         ConfigHolder.INSTANCE.machines.gt6StylePipesCables = true;
         ConfigHolder.INSTANCE.machines.doBedrockOres = true;
         ConfigHolder.INSTANCE.machines.bedrockOreDropTagPrefix = "raw";
@@ -308,6 +308,10 @@ public final class GTOConfig {
         @Configurable.Comment({ "连锁挖掘功能的方块黑名单", "Block blacklist for chain mining feature" })
         @RegisterLanguage(namePrefix = "config.gtocore.option", en = "Chain Mining Blacklist", cn = "连锁挖掘黑名单")
         public String[] breakBlocksBlackList = { "ae2:cable_bus" };
+
+        @Configurable
+        @Configurable.Comment({ "世界加速器不能加速的方块实体类全名", "Fully qualified block entity class names excluded from world acceleration" })
+        public String[] worldAcceleratorBlacklist = new String[0];
 
         @Configurable
         @Configurable.Comment({ "禁用爆弹物品的使用",

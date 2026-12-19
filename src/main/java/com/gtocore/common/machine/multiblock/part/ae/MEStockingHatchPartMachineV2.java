@@ -5,6 +5,7 @@ import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEFluidSlot
 import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEStockingFluidList;
 
 import com.gtolib.GTOCore;
+import com.gtolib.api.ae2.MEStockingRecovery;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;
@@ -26,10 +27,13 @@ import appeng.api.networking.IGrid;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
+import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.MEStorage;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
+import com.gto.datasynclib.blockentity.SaveToItem;
 
+import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
@@ -45,6 +49,11 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
     @SaveToDataStick(setter = "setAutoPull", order = -1)
     @SaveToDisk(defaultValue = "false")
     private boolean autoPull;
+
+    @Getter
+    @SaveToDisk(key = "pendingStockReturns")
+    @SaveToItem(saveOnClone = false)
+    private KeyCounter pendingStockReturns = new KeyCounter();
 
     public MEStockingHatchPartMachineV2(MetaMachineBlockEntity holder) {
         super(holder);
@@ -67,31 +76,52 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
         return new ExportOnlyAEStockingFluidList(this, CONFIG_SIZE);
     }
 
+    @Override
+    public void setWorkingEnabled(boolean workingEnabled) {
+        boolean wasReady = !isRemote() && isWorkingEnabled() && isOnline();
+        super.setWorkingEnabled(workingEnabled);
+        if (!isRemote() && wasReady != (isWorkingEnabled() && isOnline())) {
+            aeFluidHandler.onContentsChanged();
+        }
+    }
+
+    @Override
+    public void setOnline(boolean isOnline) {
+        boolean wasReady = !isRemote() && isWorkingEnabled() && isOnline();
+        super.setOnline(isOnline);
+        if (!isRemote() && wasReady != (isWorkingEnabled() && isOnline())) {
+            aeFluidHandler.onContentsChanged();
+        }
+    }
+
     /////////////////////////////////
     // ********** Sync ME *********//
     /////////////////////////////////
 
     @Override
     void syncME() {
+        IGrid grid = getMainNode().getGrid();
+        if (grid == null) return;
+        MEStorage networkInv = grid.getStorageService().getInventory();
+        if (MEStockingRecovery.flush(pendingStockReturns, networkInv, getActionSourceField(), throughputCounter)) {
+            onChanged();
+        }
         if (autoPull) {
             refreshList();
         } else {
-            IGrid grid = this.getMainNode().getGrid();
-            if (grid == null) {
-                return;
-            }
-            MEStorage networkInv = grid.getStorageService().getInventory();
-            for (ExportOnlyAEFluidSlot slot : aeFluidHandler.getInventory()) {
+            int time = getOffsetTimer();
+            var list = (ExportOnlyAEStockingFluidList) this.aeFluidHandler;
+            for (ExportOnlyAEFluidSlot slot : list.getInventory()) {
                 var config = slot.getConfig();
                 if (config != null) {
                     var key = config.what();
                     long extracted = networkInv.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, getActionSourceField());
                     if (extracted > 0) {
-                        slot.setStock(new GenericStack(key, extracted));
+                        list.syncSlot(slot, key, extracted, time);
                         continue;
                     }
                 }
-                slot.setStock(null);
+                list.syncSlot(slot, null, 0, time);
             }
         }
     }
@@ -151,7 +181,10 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
             return;
         }
         var counter = grid.getStorageService().getCachedInventory();
-        if (counter.isEmpty()) return;
+        if (counter.isEmpty()) {
+            aeFluidHandler.clearInventory(0);
+            return;
+        }
         MEStorage networkStorage = grid.getStorageService().getInventory();
 
         var queue = new PriorityQueue<>(CONFIG_SIZE, Comparator.comparingLong(GenericStack::amount));
@@ -178,23 +211,31 @@ public class MEStockingHatchPartMachineV2 extends MEInputHatchPartMachineV2 impl
             GTOCore.LOGGER.error("exception in MEStockingHatchPartMachineV2.refreshList");
         }
 
-        int index;
         int size = queue.size();
-        for (index = 0; index < CONFIG_SIZE; index++) {
-            if (queue.isEmpty()) break;
-            var stack = queue.poll();
-
-            var what = stack.what();
-            long amount = stack.amount();
-
-            long request = networkStorage.extract(what, amount, Actionable.SIMULATE, getActionSourceField());
-
-            var slot = this.aeFluidHandler.getInventory()[size - index - 1];
-            slot.setConfig(new GenericStack(what, 1));
-            slot.setStock(new GenericStack(what, request));
+        if (size == 0) {
+            aeFluidHandler.clearInventory(0);
+            return;
         }
 
-        aeFluidHandler.clearInventory(index);
+        var valid = new GenericStack[size];
+        int count = 0;
+        while (!queue.isEmpty()) {
+            var stack = queue.poll();
+            var what = stack.what();
+            long request = networkStorage.extract(what, stack.amount(), Actionable.SIMULATE, getActionSourceField());
+            if (request > 0) {
+                valid[count++] = new GenericStack(what, request);
+            }
+        }
+
+        aeFluidHandler.clearInventory(count);
+        var inv = this.aeFluidHandler.getInventory();
+        for (int i = 0; i < count; i++) {
+            inv[i].setConfig(new GenericStack(valid[count - 1 - i].what(), 1));
+        }
+        for (int i = 0; i < count; i++) {
+            inv[i].setStock(valid[count - 1 - i]);
+        }
     }
 
     ///////////////////////////////

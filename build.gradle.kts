@@ -19,7 +19,6 @@ plugins {
     alias(libs.plugins.kotlin.plugin)
     alias(libs.plugins.kotlin.lombok)
     alias(libs.plugins.gtopublishgradleplugin)
-    id("org.jetbrains.kotlin.kapt") version "2.3.20"
 }
 
 fun prop(name: String): String = providers.gradleProperty(name).get()
@@ -153,6 +152,7 @@ legacyForge {
             sourceSet = sourceSets["data"]
             ideName = "Data"
             gameDirectory.set(file("run/data"))
+            jvmArgument("-XX:TieredStopAtLevel=1")
             programArguments.addAll("--mod", mod_id, "--all")
             programArguments.addAll("--output", file("src/generated/resources/").absolutePath)
             programArguments.addAll("--existing", file("src/main/resources/").absolutePath)
@@ -292,8 +292,8 @@ dependencies {
     compileOnly("dev.vfyjxf:taffy:$taffy_version")
 
     // GTO Seal Runtime 只进开发 classpath，禁止打进 gtocore（ITransformationService SPI 会让 Forge 整包排除 gtocore）；
-    // 运行与发行时作为独立 gto-seal-runtime-1.0.jar 与 gtocore 并列放在 mods/。
-    implementation("dev:gto-seal-runtime:1.0")
+    // 运行与发行时作为独立 gto-seal-runtime-2.0.0.jar 与 gtocore 并列放在 mods/。
+    implementation("dev:gto-seal-runtime:2.0.0")
 
     // jarJar 内嵌依赖
     "org.apache.commons:commons-math3:3.6.1".let { implementation(it); jarJar(it) }
@@ -313,9 +313,7 @@ dependencies {
     modImplementation("curse.maven:duplicationless-1380105:8646420")
 
     // Applied Energistics 2
-    modImplementation("curse.maven:applied-energistics-2-wireless-terminals-459929:7251206")
     modImplementation("com.glodblock.github.extendedae:extendedae-forge-1.20.1:$extendedae_version")
-    modImplementation("curse.maven:merequester-688367:5689932")
     modImplementation("curse.maven:ae2-toggleable-view-cell-1141472:8054118")
 
     // Ad Astra
@@ -367,7 +365,6 @@ dependencies {
     modImplementation("curse.maven:pipez-443900:6945379")
     modImplementation("curse.maven:jumbo-furnace-390880:4685578")
     modImplementation("curse.maven:easy-villagers-400514:6831415")
-    modImplementation("curse.maven:ae2-import-export-card-982512:5551629")
     modImplementation("curse.maven:ae2-toogleable-view-cell-1141472:8054118")
     modImplementation("curse.maven:ae2-network-analyser-961856:5107131")
     modImplementation("curse.maven:explorers-compass-491794:7892927")
@@ -380,14 +377,19 @@ dependencies {
     modRuntimeOnly("curse.maven:geckolib-388172:8285794")
     modImplementation("curse.maven:ars-meteorites-1278083:7125271")
 
-    runtimeMod("curse.maven:open-parties-and-claims-636608:9221982")
-    runtimeMod("curse.maven:modular-routers-250294:5056687")
+    sidedMod("curse.maven:open-parties-and-claims-636608:9221982")
+    sidedMod("curse.maven:modular-routers-250294:5056687")
 
     // 只在运行时需要（无源码引用）
-    modRuntimeOnly("curse.maven:cloth-config-348521:5729105")
-    modRuntimeOnly("curse.maven:more-red-387638:4691333")
+    listOf(
+        "curse.maven:cloth-config-348521:5729105",
+        "curse.maven:more-red-387638:4691333",
+        "curse.maven:xtones-reworked-694231:5907303",
+    ).forEach {
+        "modClientRuntimeOnly"(it)
+        "modServerRuntimeOnly"(it)
+    }
     runtimeMod("curse.maven:torchmaster-254268:5849456")
-    modRuntimeOnly("curse.maven:xtones-reworked-694231:5907303")
 
     // 客户端与服务端
     sidedMod("curse.maven:ftb-quests-forge-289412:8078538")
@@ -483,22 +485,6 @@ val writeQuestHotReloadClasspath = tasks.register("writeQuestHotReloadClasspath"
 legacyForge.runs.configureEach { systemProperty("gtocore.questHotReload", questHotReloadClasspath.get().asFile.absolutePath) }
 tasks.matching { it.name in setOf("runClient", "runServer", "runData", "runGameTestServer") }.configureEach { dependsOn(writeQuestHotReloadClasspath) }
 
-tasks.register<JavaExec>("questTextImport") {
-    group = "quest"
-    description = "把官网下载的任务文本数据集导入源码：-Pdataset=<文件>，加 -PquestTextCheck=true 只检查不写入"
-    dependsOn(tasks.named("classes"))
-    val main = sourceSets.main.get()
-    classpath = main.output.classesDirs + main.compileClasspath
-    mainClass.set("com.gtocore.common.quest.hot.QuestTextImport")
-    val dataset = providers.gradleProperty("dataset")
-    val check = providers.gradleProperty("questTextCheck")
-    val root = projectDir
-    doFirst {
-        val path = dataset.orNull ?: throw GradleException("需要 -Pdataset=<官网下载的数据集 json>")
-        args = listOfNotNull(root.resolve(path).absolutePath, root.absolutePath, if (check.orNull == "true") "--check" else null)
-    }
-}
-
 // ---------- 资源与 jar ----------
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
@@ -565,15 +551,77 @@ tasks.withType<KotlinCompile>().configureEach {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_21)
 }
 
+val incrementalDevCompile = extra["needReleaseTrack"] == false && extra["compileGtolibSources"] == false
+val mixinClassesDir = layout.buildDirectory.dir("classes/java/mixins")
+val mixinStubsDir = layout.buildDirectory.dir("classes/java/mixin-stubs")
+
 tasks.compileJava {
-    // Mixin AP 不支持增量、每次都整编；开着增量分析只会多一次无用的类依赖扫描。
-    options.isIncremental = false
+    options.isIncremental = incrementalDevCompile
     dependsOn(tasks.compileKotlin)
     classpath += files(tasks.compileKotlin.map { it.destinationDirectory })
 }
 
-kapt {
-    keepJavacAnnotationProcessors = true
+if (incrementalDevCompile) {
+    val compileMixinAccessors = tasks.register<JavaCompile>("compileMixinAccessors") {
+        source(fileTree("src/main/java") {
+            include("com/gtocore/mixin/**/*Accessor*.java")
+            include("com/gtocore/mixin/**/*Invoker*.java")
+        })
+        destinationDirectory.set(mixinStubsDir)
+        classpath = sourceSets.main.get().compileClasspath
+        options.encoding = "UTF-8"
+        options.release = 21
+        options.isFork = false
+        options.isIncremental = true
+        options.compilerArgs.add("-proc:none")
+    }
+
+    val originalApPath = configurations.annotationProcessor.get()
+    val lombokOnlyApPath = originalApPath.filter { it.name.startsWith("lombok") }
+
+    val compileMixinJava = tasks.register<JavaCompile>("compileMixinJava") {
+        source(fileTree("src/main/java") { include("com/gtocore/mixin/**") })
+        destinationDirectory.set(mixinClassesDir)
+        dependsOn(tasks.compileJava, tasks.compileKotlin, "createMinecraftArtifacts")
+        classpath = sourceSets.main.get().compileClasspath +
+            files(tasks.compileJava.map { it.destinationDirectory }, tasks.compileKotlin.map { it.destinationDirectory })
+        options.annotationProcessorPath = originalApPath
+        options.isIncremental = false
+    }
+
+    afterEvaluate {
+        val cj = tasks.compileJava.get()
+        val mixinProviders = cj.options.compilerArgumentProviders.filter { it.javaClass.name.contains("Mixin") }
+        cj.options.compilerArgumentProviders.removeAll(mixinProviders.toSet())
+        cj.options.annotationProcessorPath = lombokOnlyApPath
+        cj.options.isIncremental = true
+        cj.exclude("com/gtocore/mixin/**")
+        cj.dependsOn(compileMixinAccessors)
+        cj.classpath += files(compileMixinAccessors.map { it.destinationDirectory })
+        cj.doFirst {
+            delete(cj.destinationDirectory.get().asFile.resolve("com/gtocore/mixin"))
+        }
+
+        val gtocoreProvider = mixinProviders.firstOrNull { prov ->
+            prov.asArguments().any { it.contains("gtocore.refmap.json") }
+        }
+        compileMixinJava.configure {
+            if (gtocoreProvider != null) {
+                options.compilerArgumentProviders.add(gtocoreProvider)
+            } else {
+                options.compilerArgumentProviders.addAll(mixinProviders)
+            }
+        }
+    }
+
+    sourceSets.main.get().output.dir(mapOf("builtBy" to compileMixinJava), mixinClassesDir)
+    tasks.named("classes") { dependsOn(compileMixinJava) }
+} else {
+    tasks.compileJava {
+        doFirst {
+            delete(mixinClassesDir)
+        }
+    }
 }
 
 val gtolibPlaintext = findProperty("gtolibUnprotected") == "true" || findProperty("gtolibDebug") == "true"
@@ -650,15 +698,15 @@ val signJar = tasks.register("signJar") {
         )
         sign(libsDir.resolve("$mod_id-forge-1.20.1-$version.jar"))
         // Seal Runtime 独立产物一并签名（与 gtocore 并列分发）
-        val sealJar = libsDir.resolve("gto-seal-runtime-1.0.jar")
+        val sealJar = libsDir.resolve("gto-seal-runtime-2.0.0.jar")
         if (!sealJar.isFile) {
-            file("libs/gto-seal-runtime-1.0.jar").takeIf { it.isFile }?.copyTo(sealJar)
+            file("libs/gto-seal-runtime-2.0.0.jar").takeIf { it.isFile }?.copyTo(sealJar)
         }
         if (sealJar.isFile && sealJar.length() > 0) {
             sign(sealJar)
             logger.lifecycle("GTO Seal: signed ${sealJar.name}")
         } else {
-            logger.warn("GTO Seal: build/libs/gto-seal-runtime-1.0.jar 不存在，跳过签名")
+            logger.warn("GTO Seal: build/libs/gto-seal-runtime-2.0.0.jar 不存在，跳过签名")
         }
     }
 }

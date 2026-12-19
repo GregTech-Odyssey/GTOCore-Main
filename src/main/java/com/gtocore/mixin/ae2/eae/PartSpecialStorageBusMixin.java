@@ -91,13 +91,6 @@ public abstract class PartSpecialStorageBusMixin extends UpgradeablePart {
      * @reason
      */
     @Overwrite(remap = false)
-    protected void checkStorageBusOnInterface() {}
-
-    /**
-     * @author
-     * @reason
-     */
-    @Overwrite(remap = false)
     public void onNeighborChanged(BlockGetter level, BlockPos pos, BlockPos neighbor) {
         if (pos.relative(getSide()).equals(neighbor)) {
             var te = adjacentStorageAccessor.getBlockEntity();

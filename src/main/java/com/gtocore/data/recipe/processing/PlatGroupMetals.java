@@ -119,9 +119,9 @@ public final class PlatGroupMetals {
 
         CHEMICAL_RECIPES.recipeBuilder("ruthenium_tetroxide")
                 .inputItems(dust, SodiumRutheniate, 7)
-                .inputFluids(Chlorine, 3000)
+                .inputFluids(Chlorine, 2000)
                 .outputFluids(RutheniumTetroxide.getFluid(3000))
-                .outputItems(dust, Salt, 12)
+                .outputItems(dust, Salt, 2)
                 .duration(110).EUt(VA[LV]).save();
 
         CRACKING_RECIPES.recipeBuilder("hot_ruthenium_tetroxide")
@@ -246,7 +246,7 @@ public final class PlatGroupMetals {
                 .inputItems(TagPrefix.dust, GTOMaterials.OsmiumOxideMetal, 7)
                 .outputItems(TagPrefix.dust, GTMaterials.OsmiumTetroxide, 4)
                 .inputFluids(GTMaterials.SulfuricAcid, 1000)
-                .outputFluids(GTMaterials.DilutedSulfuricAcid, 2000)
+                .outputFluids(GTMaterials.DilutedSulfuricAcid, 1500)
                 .EUt(30)
                 .duration(140)
                 .save();

@@ -1,6 +1,7 @@
 package com.gtocore.common.machine.multiblock.electric.research;
 
 import com.gtocore.api.research.ExResearchManager;
+import com.gtocore.api.research.TeamDataCenterSavedData;
 import com.gtocore.api.research.TeamResearchSavedData;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
@@ -75,6 +76,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -158,7 +160,15 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
         return totalSlots;
     }
 
-    long getCWUInputLimit() {
+    public @Nullable TechNode getSelectedNode() {
+        return selectedNode;
+    }
+
+    public @Nullable UUID getResearchRequester() {
+        return researchRequester;
+    }
+
+    public long getCWUInputLimit() {
         var startTier = getCasingTier(GTORecipeDataKeys.GLASS_TIER) - LuV;
         if (startTier < 0) {
             return 0;
@@ -191,7 +201,26 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     @Override
+    public void onMachinePlaced(@Nullable LivingEntity player, ItemStack stack) {
+        super.onMachinePlaced(player, stack);
+        if (!isRemote() && player != null && getLevel() != null) {
+            TeamDataCenterSavedData.register(player.getUUID(), getLevel().dimension(), getPos());
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!isRemote() && getOwnerUUID() != null && getLevel() != null) {
+            TeamDataCenterSavedData.registerIfAbsent(getOwnerUUID(), getLevel().dimension(), getPos());
+        }
+    }
+
+    @Override
     public void onMachineRemoved() {
+        if (!isRemote() && getLevel() != null) {
+            TeamDataCenterSavedData.unregister(getLevel().dimension(), getPos());
+        }
         clearInventory(output.storage);
         clearInventory(inpur.storage);
     }
@@ -203,20 +232,29 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     /**
-     * 科技树节点详情里的"启动研究"按钮（两端都会调用）：点一下让本机研究该节点，正在研究时变红，再点取消。
-     * 是否正在研究由服务端判定、经按钮所在区块的同步值下发；点击只在服务端执行，研究发起人是点按钮的玩家。
+     * 科技树节点详情的研究按钮。研究中可取消，算力已达标时可直接重新判定。
      */
     private void attachResearchButton(UIElement section, TechNode node) {
         var researching = section.addSyncValue(SyncValue.ofBool(() -> selectedNode == node));
-        var button = Button.of(LayoutStyle.AUTO).bindClientText(() -> Component.translatable(researching.getValue() ? LANG_DATA_ACCESS_RESEARCHING : LANG_DATA_ACCESS_LAUNCH_RESEARCH).getString())
+        var recheck = section.addSyncValue(SyncValue.ofBool(() -> {
+            var gui = section.getGui();
+            return gui != null && gui.entityPlayer != null && canRecheckResearch(gui.entityPlayer, node);
+        }));
+        var button = Button.of(LayoutStyle.AUTO).bindClientText(() -> {
+            if (researching.getValue()) return Component.translatable(LANG_DATA_ACCESS_RESEARCHING).getString();
+            return Component.translatable(recheck.getValue() ? LANG_DATA_ACCESS_RECHECK_RESEARCH : LANG_DATA_ACCESS_LAUNCH_RESEARCH).getString();
+        })
                 .bindClientVariant(() -> researching.getValue() ? UITheme.ButtonVariant.DANGER : UITheme.ButtonVariant.CONFIRM)
                 .setOnServerClick(() -> {
                     var gui = section.getGui();
                     if (gui == null || gui.entityPlayer == null) return;
                     if (node == selectedNode) cancelResearch(gui.entityPlayer);
-                    else startResearch(gui.entityPlayer, node);
+                    else if (!tryRecheckResearch(gui.entityPlayer, node)) startResearch(gui.entityPlayer, node);
                 })
-                .bindTooltip(() -> Component.translatable(selectedNode == node ? LANG_DATA_ACCESS_CANCEL_RESEARCH : LANG_DATA_ACCESS_LAUNCH_RESEARCH));
+                .bindTooltip(() -> {
+                    if (researching.getValue()) return Component.translatable(LANG_DATA_ACCESS_CANCEL_RESEARCH);
+                    return Component.translatable(recheck.getValue() ? LANG_DATA_ACCESS_RECHECK_RESEARCH : LANG_DATA_ACCESS_LAUNCH_RESEARCH);
+                });
         button.disabled(() -> {
             var gui = section.getGui();
             return gui != null && gui.entityPlayer != null && TechTreeSavedData.isUnlocked(TechTreeSavedData.getTeamUUID(gui.entityPlayer), node);
@@ -229,7 +267,18 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
         section.addChild(button);
     }
 
-    void startResearch(Player player, TechNode node) {
+    public static boolean canRecheckResearch(Player player, TechNode node) {
+        return TechTreeSavedData.hasNodeMetCWURequirements(player.getUUID(), node);
+    }
+
+    /** 已有足够算力时只尝试解锁，即使其他条件尚未满足也不启动研究。 */
+    public static boolean tryRecheckResearch(Player player, TechNode node) {
+        if (!canRecheckResearch(player, node)) return false;
+        TechTreeSavedData.unlock(player, node);
+        return true;
+    }
+
+    public void startResearch(Player player, TechNode node) {
         var team = TechTreeSavedData.getTeamUUID(player);
         if (TechTreeSavedData.isUnlocked(team, node) || !TechTreeSavedData.isPrerequisitesUnlocked(team, node)) return;
         selectedNode = node;
@@ -384,7 +433,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     @Override
-    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player, boolean batch) {
+    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player) {
         var input = getDataItemStorage();
         var researchId = recipe.id.toString();
         for (int slot = 0; slot < input.size(); slot++) {
@@ -397,7 +446,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
             if (exportedKey == null || !storeExportedData(exportedKey, exported, player)) continue;
 
             input.extract(slot, key, 1, false);
-            if (batch) return;
+            return;
         }
     }
 
@@ -452,14 +501,14 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
 
     // ========= 研究（数据访问页用） =========
 
-    boolean isResearchBlocked() {
+    public boolean isResearchBlocked() {
         var node = selectedNode;
         var requester = researchRequester;
         return node != null && requester != null && !TechTreeSavedData.isPrerequisitesUnlocked(requester, node);
     }
 
     /** 取消本机正在进行的研究，与科技树里再次点击"正在研究中"相同（服务端）。 */
-    void cancelResearch(Player player) {
+    public void cancelResearch(Player player) {
         if (selectedNode == null) return;
         selectedNode = null;
         researchRequester = player.getUUID();
@@ -468,7 +517,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     /** 当前研究节点的 CWU 进度（服务端）：研究发起人所在队伍已累计的量，扫描过尤里卡物品时带加成。 */
-    ProgressBar.Progress researchProgress() {
+    public ProgressBar.Progress researchProgress() {
         var node = selectedNode;
         var requester = researchRequester;
         if (node == null || requester == null) return ProgressBar.Progress.EMPTY;
@@ -887,11 +936,15 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
 
     @Override
     public @Nullable ModularUI createSubWindow(String key, Player player) {
+        var level = getLevel();
+        var currentPos = level == null ? null : new TeamDataCenterSavedData.DataCenterPos(level.dimension(), getPos().immutable());
+        if (!isRemote() && currentPos != null && getOwnerUUID() != null) {
+            TeamDataCenterSavedData.registerIfAbsent(getOwnerUUID(), currentPos.dimension(), currentPos.pos());
+        }
         MachineWindow window = switch (key) {
             case WINDOW_TECH_TREE -> TechTreePage.window(new TechTreePage.Options()
-                    .extra(this::attachResearchButton)
-                    .initialFocus(() -> selectedNode)
-                    .researching(() -> selectedNode));
+                    .teamQueue(player, currentPos)
+                    .initialFocus(() -> selectedNode));
             default -> null;
         };
         if (window == null) return null;
@@ -1025,7 +1078,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     private static final String LANG_DATA_ACCESS_USAGE = "gtocore.machine.data_center.data_access.usage";
     @RegisterLanguage(cn = "数据访问", en = "Data Access")
     private static final String LANG_DATA_ACCESS_TITLE = "gtocore.machine.data_center.data_access.title";
-    @RegisterLanguage(cn = "数据中心成型后可访问连接的数据访问仓。", en = "Form the Data Center to access connected Data Access Hatches.")
+    @RegisterLanguage(cn = "科研数据中心成型后可访问连接的数据访问仓。", en = "Form the Research Data Center to access connected Data Access Hatches.")
     private static final String LANG_DATA_ACCESS_UNFORMED = "gtocore.machine.data_center.data_access.unformed";
     @RegisterLanguage(cn = "当前结构中未检测到数据访问仓。", en = "No Data Access Hatch was found in this structure.")
     private static final String LANG_DATA_ACCESS_EMPTY = "gtocore.machine.data_center.data_access.empty";
@@ -1038,13 +1091,15 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     @RegisterLanguage(cn = "点击打开独立窗口", en = "Click to open in its own window")
     private static final String LANG_OPEN_WINDOW = "gtocore.machine.data_center.window.open";
     @RegisterLanguage(cn = "启动研究", en = "Launch Research")
-    static final String LANG_DATA_ACCESS_LAUNCH_RESEARCH = "gtocore.machine.data_center.data_access.launch_research";
+    public static final String LANG_DATA_ACCESS_LAUNCH_RESEARCH = "gtocore.machine.data_center.data_access.launch_research";
+    @RegisterLanguage(cn = "重新判定", en = "Recheck")
+    public static final String LANG_DATA_ACCESS_RECHECK_RESEARCH = "gtocore.machine.data_center.data_access.recheck_research";
     @RegisterLanguage(cn = "正在研究中", en = "Research in Progress")
-    static final String LANG_DATA_ACCESS_RESEARCHING = "gtocore.machine.data_center.data_access.researching";
+    public static final String LANG_DATA_ACCESS_RESEARCHING = "gtocore.machine.data_center.data_access.researching";
     @RegisterLanguage(cn = "前置科技未研究", en = "Prerequisites not researched")
-    static final Component LANG_PREREQUISITES_NOT_RESEARCHED = Component.translatable("gtocore.machine.data_center.data_access.prerequisites_not_researched");
+    public static final Component LANG_PREREQUISITES_NOT_RESEARCHED = Component.translatable("gtocore.machine.data_center.data_access.prerequisites_not_researched");
     @RegisterLanguage(cn = "再次点击以取消研究", en = "Click again to cancel research")
-    static final String LANG_DATA_ACCESS_CANCEL_RESEARCH = "gtocore.machine.data_center.data_access.cancel_research";
+    public static final String LANG_DATA_ACCESS_CANCEL_RESEARCH = "gtocore.machine.data_center.data_access.cancel_research";
     @RegisterLanguage(cn = "最大可接受算力：%s CWU/t", en = "Maximum Acceptable CWU: %s CWU/t")
     private static final String LANG_DATA_ACCESS_MAX_CWU = "gtocore.machine.data_center.data_access.max_cwu";
     @RegisterLanguage(cn = "§6警告：未正常运行§r", en = "§6Warning: Not Running Properly§r")
@@ -1053,7 +1108,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     private static final String LANG_DATA_ACCESS_RESEARCH_PROGRESS = "gtocore.machine.data_center.data_access.research_progress";
     // 数据访问页：状态面板各行的名称与短状态（行内只剩约 12 个汉字宽，完整说明放悬停）
     @RegisterLanguage(cn = "状态", en = "Status")
-    static final Component LANG_LINE_STATE = Component.translatable("gtocore.machine.data_center.data_access.line.state");
+    public static final Component LANG_LINE_STATE = Component.translatable("gtocore.machine.data_center.data_access.line.state");
     @RegisterLanguage(cn = "正常", en = "Normal")
     private static final String LANG_STATE_OK = "gtocore.machine.data_center.data_access.state.ok";
     @RegisterLanguage(cn = "未成型", en = "Not formed")
@@ -1069,17 +1124,17 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     @RegisterLanguage(cn = "已存配方", en = "Stored recipes")
     static final Component LANG_LINE_RECIPES = Component.translatable("gtocore.machine.data_center.data_access.line.recipes");
     @RegisterLanguage(cn = "算力上限", en = "Max CWU")
-    static final Component LANG_LINE_MAX_CWU = Component.translatable("gtocore.machine.data_center.data_access.line.max_cwu");
+    public static final Component LANG_LINE_MAX_CWU = Component.translatable("gtocore.machine.data_center.data_access.line.max_cwu");
     @RegisterLanguage(cn = "当前研究", en = "Research")
-    static final Component LANG_LINE_RESEARCH = Component.translatable("gtocore.machine.data_center.data_access.line.research");
-    @RegisterLanguage(cn = "数据中心未在运行，研究暂停", en = "The Data Center is not running; research is paused")
-    static final String LANG_RESEARCH_IDLE = "gtocore.machine.data_center.data_access.research_idle";
+    public static final Component LANG_LINE_RESEARCH = Component.translatable("gtocore.machine.data_center.data_access.line.research");
+    @RegisterLanguage(cn = "科研数据中心未在运行，研究暂停", en = "The Research Data Center is not running; research is paused")
+    public static final String LANG_RESEARCH_IDLE = "gtocore.machine.data_center.data_access.research_idle";
     @RegisterLanguage(cn = "研究进度", en = "Progress")
-    static final String LANG_RESEARCH_PROGRESS = "gtocore.machine.data_center.data_access.progress";
+    public static final String LANG_RESEARCH_PROGRESS = "gtocore.machine.data_center.data_access.progress";
     @RegisterLanguage(cn = "打开科技树，选择要研究的节点", en = "Open the Tech Tree to choose a node to research")
     private static final Component LANG_OPEN_TECH_TREE = Component.translatable("gtocore.machine.data_center.data_access.open_tech_tree");
     @RegisterLanguage(cn = "取消研究", en = "Cancel")
-    static final Component LANG_CANCEL_BUTTON = Component.translatable("gtocore.machine.data_center.data_access.cancel");
+    public static final Component LANG_CANCEL_BUTTON = Component.translatable("gtocore.machine.data_center.data_access.cancel");
     @RegisterLanguage(cn = "当前没有进行中的研究", en = "No research in progress")
     private static final Component LANG_NO_RESEARCH = Component.translatable("gtocore.machine.data_center.data_access.no_research");
     @RegisterLanguage(cn = "数据物品", en = "Data Items")

@@ -652,16 +652,15 @@ public class ItemIconReport {
             // Cleanup FBO and restore main render target
             fbo.destroyBuffers();
             minecraft.getMainRenderTarget().bindWrite(true);
+            // Wait for all PNG writes to complete before shutting down writerPool
+            GTOCore.LOGGER.info("[Icons] Waiting for {} PNG write operations to finish...", writeFutures.size());
+            for (Future<?> f : writeFutures) {
+                try {
+                    f.get();
+                } catch (Exception ignored) {}
+            }
+            writerPool.shutdown();
         }
-
-        // Wait for all PNG writes to complete
-        GTOCore.LOGGER.info("[Icons] Waiting for {} PNG write operations to finish...", writeFutures.size());
-        for (Future<?> f : writeFutures) {
-            try {
-                f.get();
-            } catch (Exception ignored) {}
-        }
-        writerPool.shutdown();
 
         GTOCore.LOGGER.info("[Icons] Item icons: {} exported, {} failed", totalItemsExported.get(), totalItemsFailed.get());
         GTOCore.LOGGER.info("[Icons] Fluid icons: {} exported, {} failed", totalFluidsExported.get(), totalFluidsFailed.get());
@@ -857,9 +856,8 @@ public class ItemIconReport {
      * NativeImage.getPixelRGBA() returns ABGR despite its name, so channel swap is needed.
      */
     private static BufferedImage readFBOPixels(RenderTarget fbo) {
-        try {
+        try (NativeImage nativeImage = new NativeImage(fbo.width, fbo.height, false)) {
             RenderSystem.bindTexture(fbo.getColorTextureId());
-            NativeImage nativeImage = new NativeImage(fbo.width, fbo.height, false);
             nativeImage.downloadTexture(0, false);
             nativeImage.flipY();
 
@@ -877,7 +875,6 @@ public class ItemIconReport {
                 }
             }
 
-            nativeImage.close();
             return image;
         } catch (Exception e) {
             GTOCore.LOGGER.debug("Failed to read FBO pixels", e);

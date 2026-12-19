@@ -14,7 +14,6 @@ import com.gregtechceu.gtceu.uipro.elements.Dock;
 import com.gregtechceu.gtceu.uipro.elements.Label;
 import com.gregtechceu.gtceu.uipro.elements.TextLine;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
-import com.gregtechceu.gtceu.uipro.styletemplate.UIStyleManager;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 import com.gregtechceu.gtceu.uipro.window.CardHost;
 import com.gregtechceu.gtceu.uipro.window.Popup;
@@ -36,9 +35,9 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * 电网星图根元素：全屏画布、左上汇总、右上星球卡片、底部悬浮栏、左下图例与选目标提示条；拓扑与实时数据的同步、选目标与返回请求。
+ * 电网星图：画布、汇总、星球卡片、悬浮栏、图例与选目标提示条；同步拓扑与实时数据，处理选目标与返回请求。
  */
-public final class GridMapRoot extends ScreenHost implements GridMapView {
+public final class GridMapRoot extends UIElement implements GridMapView {
 
     static final int HUD_WIDTH = UISizes.POPUP_CONTENT_WIDTH;
     private static final int EMPTY_WIDTH = HUD_WIDTH, STEP_NUMBER_WIDTH = 12, LEGEND_GAP = 8;
@@ -62,20 +61,18 @@ public final class GridMapRoot extends ScreenHost implements GridMapView {
     private final Dock legend;
     private final Dock emptyCard;
     private final GridRankPanel rank;
-    private int legendTop = -1, emptyTop = -1, rankHeight;
+    private int legendTop = -1, emptyTop = -1, rankHeight, dockWidth;
 
     GridMapRoot(GridMapContext ctx) {
         this.ctx = ctx;
-        setStyleOverride(UIStyleManager.STARFIELD_ID, UIStyleManager.STARFIELD_ID);
-        layout(l -> l.column().alignCenter().paddingTop(UISizes.DOCK_MARGIN));
+        layout(l -> l.column().alignCenter());
         topology = addSyncValue(SyncValue.of(ctx::topology, GridView.TOPOLOGY, GridView.TopologyView.EMPTY));
         live = addSyncValue(SyncValue.of(ctx::live, GridView.LIVE, GridView.LiveView.EMPTY));
         pick = addRPC(ByteBufCodecs.VAR_INT, ctx::handlePick).validate(ref -> GridView.dimension(ref) != null).limit(1);
         back = addRPC(ctx::handleBack).limit(1);
         equipment = addRPC(GridView.DIMENSION, ctx::handleEquipment).limit(1);
         card = new CardHost("gridmap.card", this::createCard);
-        canvas = new CanvasView("gridmap", SERVER_WIDTH, SERVER_HEIGHT);
-        canvas.layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(0).top(0));
+        canvas = new CanvasView("gridmap", ScreenHost.SERVER_WIDTH, ScreenHost.SERVER_HEIGHT);
         canvas.setFrame(false, 0);
         canvas.setResizable(false);
         canvas.setRememberView(false);
@@ -91,7 +88,10 @@ public final class GridMapRoot extends ScreenHost implements GridMapView {
         legend.layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(UISizes.DOCK_MARGIN).top(UISizes.DOCK_MARGIN));
         legend.setDisplay(toggles.isLegend());
         emptyCard = emptyCard();
-        addChildren(canvas, hud, legend, emptyCard, pickBar());
+        var pickOverlay = UIElement.column(LayoutStyle.AUTO)
+                .layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(0).right(0).top(UISizes.DOCK_MARGIN).alignCenter())
+                .addChild(pickBar());
+        addChildren(canvas, hud, legend, emptyCard, pickOverlay);
         addSyncValue(SyncValue.ofBool(() -> !ctx.summary().isEmpty(), true).onChanged(hasGrid -> emptyCard.setDisplay(!hasGrid)));
     }
 
@@ -142,16 +142,14 @@ public final class GridMapRoot extends ScreenHost implements GridMapView {
     }
 
     @Override
-    @OnlyIn(Dist.CLIENT)
-    protected void clientInit() {
-        super.clientInit();
-        GridMapClient.install(this);
+    public void initWidget() {
+        super.initWidget();
+        if (isRemote()) initClient();
     }
 
-    @Override
-    protected void onScreenResized(int width, int height) {
-        canvas.setPreferredSize(width, height);
-        dock.layout(l -> l.maxWidth(Math.max(UISizes.DOCK_BUTTON_SIZE, width - 2 * UISizes.DOCK_MARGIN)));
+    @OnlyIn(Dist.CLIENT)
+    private void initClient() {
+        GridMapClient.install(this);
     }
 
     @Override
@@ -171,6 +169,11 @@ public final class GridMapRoot extends ScreenHost implements GridMapView {
     @OnlyIn(Dist.CLIENT)
     public void updateScreen() {
         super.updateScreen();
+        int maxDockWidth = Math.max(UISizes.DOCK_BUTTON_SIZE, canvas.getSizeWidth() - 2 * UISizes.DOCK_MARGIN);
+        if (dockWidth != maxDockWidth) {
+            dockWidth = maxDockWidth;
+            dock.layout(l -> l.maxWidth(dockWidth));
+        }
         boolean legendShown = toggles.isLegend();
         if (legend.isDisplayed() != legendShown) legend.setDisplay(legendShown);
         int hudBottom = hud.getPositionY() - getPositionY() + hud.getSizeHeight();
@@ -212,10 +215,8 @@ public final class GridMapRoot extends ScreenHost implements GridMapView {
         return true;
     }
 
-    @Override
-    protected void onUIClosed() {
-        super.onUIClosed();
-        if (!isRemote()) ctx.close();
+    public void close() {
+        ctx.close();
     }
 
     @Override

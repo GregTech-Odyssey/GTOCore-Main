@@ -52,6 +52,7 @@ public final class VirtualFluidProviderBehavior implements IAddInformation, IIte
         FluidStack fluid = getVirtualFluid(itemstack);
         if (fluid.isEmpty()) return;
         list.add(Tips.stat(Component.translatable("gui.ae2.Fluids").append(": ").append(fluid.getDisplayName())));
+        VirtualItemProviderBehavior.appendRequiredTip(itemstack, list);
     }
 
     @Override

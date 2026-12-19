@@ -2,6 +2,8 @@ package com.gtocore.mixin.mc;
 
 import com.gtocore.client.model.PerspectiveModel;
 
+import com.gtolib.client.item.UnifiedTerminalIcon;
+
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
@@ -24,6 +26,10 @@ public class ItemRendererMixin {
     private void gtocore$renderPerspectiveModel(ItemStack stack, ItemDisplayContext displayContext, boolean leftHand,
                                                 PoseStack poseStack, MultiBufferSource buffer, int packedLight,
                                                 int packedOverlay, BakedModel model, CallbackInfo ci) {
+        if (UnifiedTerminalIcon.render((ItemRenderer) (Object) this, stack, displayContext, leftHand, poseStack, buffer, packedLight, packedOverlay, model)) {
+            ci.cancel();
+            return;
+        }
         if (!stack.isEmpty() && model instanceof PerspectiveModel) {
             poseStack.pushPose();
             try {

@@ -13,13 +13,16 @@ import com.gtocore.common.block.BlockMap;
 import com.gtocore.common.data.*;
 import com.gtocore.common.data.translation.GTOItemTooltips;
 import com.gtocore.common.forge.ForgeCommonEvent;
+import com.gtocore.common.forge.MemoryLeakFixes;
 import com.gtocore.common.item.TesseractTargetMarker;
 import com.gtocore.common.item.misc.OrganFood;
+import com.gtocore.common.item.misc.OrganType;
 import com.gtocore.common.machine.noenergy.game.GameLeaderboardBrowser;
 import com.gtocore.common.machine.tesseract.TesseractDirectedTarget;
 import com.gtocore.common.website.BugReportServer;
 import com.gtocore.common.wireless.energy.map.GridMapUIFactory;
 import com.gtocore.config.GTOConfig;
+import com.gtocore.config.GTORules;
 import com.gtocore.config.SparkRange;
 import com.gtocore.data.Data;
 import com.gtocore.data.Datagen;
@@ -32,9 +35,11 @@ import com.gtocore.eio_travel.implementations.AnchorTravelTarget;
 import com.gtocore.eio_travel.implementations.PatternTravelTarget;
 import com.gtocore.integration.Mods;
 import com.gtocore.integration.ae.PatternContentAccessTerminalMenu;
+import com.gtocore.integration.ae.SolarStormHandler;
 import com.gtocore.integration.ae.hooks.IPushResultsHandler;
 import com.gtocore.integration.ae.wtlib.WFTMenu;
 import com.gtocore.integration.ae.wtlib.WRTMenu;
+import com.gtocore.integration.apotheosis.OreByproductGemBonus;
 import com.gtocore.integration.botania.BotaniaFlowerTicking;
 import com.gtocore.integration.construction_wand.ConstructionWandRegistrar;
 import com.gtocore.integration.emi.GTEMIPlugin;
@@ -48,9 +53,10 @@ import com.gtolib.api.ae2.me2in1.Me2in1Menu;
 import com.gtolib.api.ae2.me2in1.Wireless;
 import com.gtolib.api.ae2.me2in1.emi.CategoryMappingSubMenu;
 import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
-import com.gtolib.api.data.storage.MEHatchMigration;
+import com.gtolib.api.capability.IWirelessChargerInteraction;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.IItem;
+import com.gtolib.api.item.terminal.UnifiedTerminal;
 import com.gtolib.api.machine.trait.MEStorageCapacityPanel;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.attribute.PlayerAttributes;
@@ -64,6 +70,7 @@ import com.gtolib.quest.QuestNetwork;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
@@ -73,11 +80,14 @@ import com.gregtechceu.gtceu.uipro.window.MachineWindow;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -90,22 +100,18 @@ import appeng.api.features.GridLinkables;
 import appeng.api.networking.pathing.ChannelMode;
 import appeng.api.stacks.*;
 import appeng.core.AEConfig;
-import appeng.hotkeys.HotkeyActions;
 import appeng.items.tools.powered.WirelessTerminalItem;
 
 import com.gto.datasynclib.DataSyncCodec;
 
-import de.mari_023.ae2wtlib.AE2wtlib;
-import de.mari_023.ae2wtlib.TextConstants;
-import de.mari_023.ae2wtlib.hotkeys.Ae2WTLibLocatingService;
+import com.suried.gtoutils.schedule.Cadence;
 import de.mari_023.ae2wtlib.terminal.IUniversalWirelessTerminalItem;
 import de.mari_023.ae2wtlib.wut.WTDefinition;
+import de.mari_023.ae2wtlib.wut.WUTHandler;
 import earth.terrarium.adastra.api.events.AdAstraEvents;
 import org.embeddedt.modernfix.spark.SparkLaunchProfiler;
 
 import static com.gtolib.api.registries.GTORegistration.GTO;
-import static de.mari_023.ae2wtlib.wut.WUTHandler.terminalNames;
-import static de.mari_023.ae2wtlib.wut.WUTHandler.wirelessTerminals;
 
 public class CommonProxy {
 
@@ -122,14 +128,27 @@ public class CommonProxy {
         eventBus.addListener(EventPriority.HIGHEST, CommonProxy::commonSetup);
         eventBus.addListener(CommonProxy::initMenu);
         eventBus.addListener(SuperStorageMigration::aliases);
-        eventBus.addListener(MEHatchMigration::aliases);
         eventBus.addListener(Datagen::onGatherData);
+        eventBus.addListener(CommonProxy::registerJumboFurnacePack);
         eventBus.addListener(CommonProxy::modConstruct);
         ForgeCommonEvent.init();
+        MemoryLeakFixes.init(eventBus);
     }
 
     public static void earlyStartup() {
         GTEMIPlugin.init();
+    }
+
+    private static void registerJumboFurnacePack(AddPackFindersEvent event) {
+        if (event.getPackType() != PackType.SERVER_DATA || !GTORules.JUMBO_FURNACE_FIREBRICKS.get()) return;
+
+        var file = ModList.get().getModFileById(GTOCore.MOD_ID).getFile();
+        var root = file.findResource("datapacks", "jumbo_furnace_firebricks");
+        event.addRepositorySource(packs -> {
+            var pack = Pack.readMetaAndCreate("gtocore:jumbo_furnace_firebricks", GTORules.JUMBO_FURNACE_FIREBRICKS.displayName(), true,
+                    id -> new PathPackResources(id, root, true), PackType.SERVER_DATA, Pack.Position.TOP, PackSource.BUILT_IN);
+            if (pack != null) packs.accept(pack);
+        });
     }
 
     private static void init() {
@@ -139,6 +158,7 @@ public class CommonProxy {
         GTOCreativeModeTabs.init();
         GTOEntityTypes.init();
         IPushResultsHandler.init();
+        SolarStormHandler.init();
         TechTreeCommands.init();
         TechTreeBrowser.init();
         GameLeaderboardBrowser.init();
@@ -146,9 +166,11 @@ public class CommonProxy {
         MonitorEditorFactory.init();
         MonitorControlFactory.init();
         GTOScopes.init();
+        installImplantCharger();
         MonitorHudEditorFactory.init();
         RecipeEditorUIFactory.init();
         TesseractTargetMarker.init();
+        UnifiedTerminal.init();
         DroneServer.init();
         TravelEvents.init();
         BugReportServer.init();
@@ -158,21 +180,40 @@ public class CommonProxy {
         }
     }
 
+    private static void installImplantCharger() {
+        GTOScopes.PLAYER.install("implant_wireless_charger", (scope, player) -> {
+            var data = IEnhancedPlayer.of(player).getPlayerData();
+            scope.repeat(Cadence.every(20), () -> {
+                var machine = data.getNetMachine();
+                if (machine == null) return;
+                var organs = data.organs;
+                int first = OrganType.IMPLANT.firstSlot();
+                for (int i = 0; i < OrganType.IMPLANT.slotCount; i++) {
+                    int slot = first + i;
+                    var stack = organs.getStackInSlot(slot);
+                    if (stack.isEmpty()) continue;
+                    var electric = GTCapabilityHelper.getElectricItem(stack);
+                    if (electric == null || !electric.chargeable() || electric.getCharge() >= electric.getMaxCharge()) continue;
+                    long before = electric.getCharge();
+                    IWirelessChargerInteraction.charge(machine, stack);
+                    if (electric.getCharge() != before) organs.markStackUpdated(slot);
+                }
+            });
+        });
+    }
+
     private static void modConstruct(FMLConstructModEvent event) {
         Datagen.init();
-        event.enqueueWork(() -> HotkeyActions.register(new Ae2WTLibLocatingService(Wireless.ID), Wireless.ID + "_locating_service"));
-        event.enqueueWork(() -> HotkeyActions.register(new Ae2WTLibLocatingService(WFTMenu.ID), WFTMenu.ID + "_locating_service"));
-        event.enqueueWork(() -> HotkeyActions.register(new Ae2WTLibLocatingService(WRTMenu.ID), WRTMenu.ID + "_locating_service"));
     }
 
     private static void commonSetup(FMLCommonSetupEvent event) {
         Data.init();
-        GTOInfiniteResources.init();
         BlockMap.build();
         GTOPartAbility.init();
         Algae.init();
         AEConfig.instance().setChannelModel(ChannelMode.INFINITE);
         PlayerAttributes.init();
+        OreByproductGemBonus.init();
         // 调节器（数值输入）的简写与算式：两端都要注册，解析在服务端做（解析器自带位数、指数、位移上限）
         NumberExpressions.setEvaluator(AdvMathExpParser::parse);
         event.enqueueWork(() -> {
@@ -188,7 +229,6 @@ public class CommonProxy {
         AdAstraEvents.TemperatureTickEvent.register(IEnhancedPlayer::spaceTick);
         AdAstraEvents.EntityGravityEvent.register(IEnhancedPlayer::gravity);
 
-        initWTLib();
         if (Mods.CONSTRUCTION_WAND.isLoaded()) {
             ConstructionWandRegistrar.register();
         }
@@ -202,7 +242,7 @@ public class CommonProxy {
             TipSpec tips = TipSpec.builder().lines(l -> l.plain(Component.translatable(GTOTagPrefix.PIPE_TOOLTIP))).build();
             GTMaterialBlocks.ITEM_PIPE_BLOCKS.values().forEach(e -> ((IItem) e.get().asItem()).gtolib$setTips(tips));
             GTMaterialBlocks.FLUID_PIPE_BLOCKS.values().forEach(e -> ((IItem) e.get().asItem()).gtolib$setTips(tips));
-        } else {}
+        }
         Message.init();
         QuestNetwork.init();
         TeamResearchSavedData.init();
@@ -226,15 +266,9 @@ public class CommonProxy {
 
     private static void initWTFor(ItemLike item, String id, WTDefinition.WTMenuHostFactory hostFactory, MenuType<?> menuType, String translationKey) {
         GridLinkables.register(item, WirelessTerminalItem.LINKABLE_HANDLER);
-        ItemStack wut = new ItemStack(AE2wtlib.UNIVERSAL_TERMINAL);
-        CompoundTag tag = new CompoundTag();
-        tag.putBoolean(id, true);
-        wut.setTag(tag);
         IUniversalWirelessTerminalItem wirelessTerminalItem = (IUniversalWirelessTerminalItem) item.asItem();
-        wirelessTerminals.put(id, new WTDefinition(
-                wirelessTerminalItem::tryOpen, hostFactory, menuType, wirelessTerminalItem, wut,
-                TextConstants.formatTerminalName(translationKey)));
-        terminalNames.add(id);
+        WUTHandler.addTerminal(id, wirelessTerminalItem::tryOpen, hostFactory, menuType, wirelessTerminalItem,
+                id + "_locating_service", translationKey);
     }
 
     private static void initMenu(RegisterEvent event) {
@@ -247,6 +281,9 @@ public class CommonProxy {
 
             Registry.<MenuType<?>>register(BuiltInRegistries.MENU, GTOCore.id(WRTMenu.ID).toString(), WRTMenu.TYPE);
             Registry.<MenuType<?>>register(BuiltInRegistries.MENU, GTOCore.id(WFTMenu.ID).toString(), WFTMenu.TYPE);
+
+            // Forge has registered the terminal items, and AE2 has not yet finalized its key mappings.
+            initWTLib();
         }
         if (event.getRegistryKey() == Registries.BLOCK) {
             AEKeyTypes.register(TagPrefixKeyType.TYPE);

@@ -21,10 +21,11 @@ import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.common.data.GTRecipeDataKeys;
 import com.gregtechceu.gtceu.uiwidgets.multiblock.MultiblockPage;
-import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 import appeng.api.stacks.AEFluidKey;
 
@@ -84,7 +85,7 @@ public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMac
 
     @Getter
     @SyncToClient
-    private int color = -1;
+    private Fluid plasmaFluid = Fluids.EMPTY;
     @Getter
     @SyncToClient
     private int highEnergyModules;
@@ -127,6 +128,7 @@ public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMac
         heat = 0;
         energyContainer.resetBasicInfo(0);
         energyContainer.setEnergyStored(0);
+        clearPlasmaFluid();
     }
 
     @Override
@@ -138,15 +140,58 @@ public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMac
             return null;
         }
         long heatDiff = eu_to_start - heat;
-        if (heatDiff > 0) {
-            if (energyContainer.getEnergyStored() < heatDiff) {
-                setIdleReason(IdleReason.START_ENERGY_SHORT, ElectricText.energyExact(heatDiff), ElectricText.energyExact(energyContainer.getEnergyStored()));
-                return null;
-            }
-            energyContainer.removeEnergy(heatDiff);
-            heat += heatDiff;
+        if (heatDiff > 0 && energyContainer.getEnergyStored() < heatDiff) {
+            setIdleReason(IdleReason.START_ENERGY_SHORT, ElectricText.energyExact(heatDiff), ElectricText.energyExact(energyContainer.getEnergyStored()));
+            return null;
         }
         return super.getRealRecipe(unit, recipe);
+    }
+
+    @Override
+    public void beforeWorking(RecipeHandlerUnit unit, GTRecipe recipe) {
+        long heatDiff = recipe.data.getLong(GTRecipeDataKeys.EU_TO_START) - heat;
+        if (heatDiff > 0) {
+            long removed = energyContainer.removeEnergy(heatDiff);
+            heat += removed;
+            preHeatSubs.updateSubscription();
+        }
+        if (plasmaFluid == Fluids.EMPTY) {
+            setPlasmaFluid(extractPlasmaFluid(recipe));
+        }
+        super.beforeWorking(unit, recipe);
+    }
+
+    public boolean ensureStartupHeat(GTRecipe recipe) {
+        long heatDiff = recipe.data.getLong(GTRecipeDataKeys.EU_TO_START) - heat;
+        if (heatDiff <= 0) return true;
+        long stored = energyContainer.getEnergyStored();
+        if (stored < heatDiff) {
+            recipeLogic.setWaiting(IdleReason.START_ENERGY_SHORT.reason(ElectricText.energyExact(heatDiff), ElectricText.energyExact(stored)));
+            return false;
+        }
+        energyContainer.removeEnergy(heatDiff);
+        heat += heatDiff;
+        preHeatSubs.updateSubscription();
+        return true;
+    }
+
+    public static Fluid extractPlasmaFluid(@Nullable GTRecipe recipe) {
+        if (recipe != null && !recipe.fluidOutputs.isEmpty() && recipe.fluidOutputs.outputKey(0) instanceof AEFluidKey fluidKey) {
+            return fluidKey.getFluid();
+        }
+        return Fluids.EMPTY;
+    }
+
+    private void setPlasmaFluid(Fluid fluid) {
+        if (plasmaFluid != fluid) {
+            plasmaFluid = fluid;
+            requestSync();
+        }
+    }
+
+    public void clearPlasmaFluid() {
+        colorRecipe = null;
+        setPlasmaFluid(Fluids.EMPTY);
     }
 
     private void updateHeat() {
@@ -159,6 +204,18 @@ public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMac
                 energyContainer.addEnergy(getEnergyContainer().removeEnergy(leftStorage));
             }
         }
+        var threads = getThreads();
+        if (!threads.isEmpty()) {
+            Fluid next = Fluids.EMPTY;
+            for (int i = 0, n = threads.size(); i < n; i++) {
+                Fluid fluid = extractPlasmaFluid(threads.get(i).getRecipe());
+                if (fluid != Fluids.EMPTY) {
+                    next = fluid;
+                    break;
+                }
+            }
+            setPlasmaFluid(next);
+        }
         preHeatSubs.updateSubscription();
     }
 
@@ -167,14 +224,7 @@ public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMac
         GTRecipe recipe = recipeLogic.getLastRecipe();
         if (recipe != null && recipe != colorRecipe) {
             colorRecipe = recipe;
-            if (!recipe.fluidOutputs.isEmpty()) {
-                if (recipe.fluidOutputs.ingredient(0).displayKey() instanceof AEFluidKey fluidKey) {
-                    int newColor = -16777216 | GTUtil.getFluidColor(fluidKey.getFluid());
-                    if (color != newColor) {
-                        color = newColor;
-                    }
-                }
-            }
+            setPlasmaFluid(extractPlasmaFluid(recipe));
         }
         super.onWorking();
     }
@@ -197,5 +247,16 @@ public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMac
     @Override
     public int getTier() {
         return tier + highEnergyModules;
+    }
+
+    public interface PlasmaState {
+
+        Fluid gtocore$getPlasmaFluid();
+
+        void gtocore$clearPlasmaFluid();
+
+        default boolean gtocore$ensureStartupHeat(GTRecipe recipe) {
+            return true;
+        }
     }
 }

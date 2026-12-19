@@ -69,7 +69,8 @@ public final class ExResearchMachines {
     // *********** 算力机器 *********** //
     /////////////////////////////////////
 
-    public static final MachineDefinition COMPUTATIONAL_DATA_HOLDER = machine("computational_data_holder", "计算数据支架", ComputationalDataHolderMachine::new)
+    public static final MachineDefinition COMPUTATIONAL_DATA_HOLDER = machine("computational_data_holder", "计算采样支架", ComputationalDataHolderMachine::new)
+            .langValue("Computational Sampling Holder")
             .tier(LuV)
             .tips(GTOMachineTooltipsA.ComputationalDataHolder)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
@@ -266,14 +267,16 @@ public final class ExResearchMachines {
             .renderer(() -> new OverlayTieredMachineRenderer(OpV, GTCEu.id("block/machine/part/data_access_hatch")))
             .register();
 
-    public static final MachineDefinition DATA_FORM_TESTING_ME_INTERFACE = machine("data_form_testing_me_interface", "数据形式测试机ME接口", DataFormTestingPart::new)
+    public static final MachineDefinition DATA_FORM_TESTING_ME_INTERFACE = machine("data_form_testing_me_interface", "存储测试 ME 接口", DataFormTestingPart::new)
+            .langValue("Data Storage Testing ME Interface")
             .tier(EV)
             .allRotation()
             .notAllowSharedTooltips()
             .renderer(() -> new OverlayActiveMachineRenderer(GTCEu.id("block/high_power_casing"), GTCEu.id("block/machine/part/me_pattern_buffer_proxy"), GTCEu.id("block/machine/part/me_pattern_buffer_proxy")))
             .register();
 
-    public static final MachineDefinition INTELLIGENT_SCANNING_ME_PROXY = machine("intelligent_scanning_me_proxy", "智能扫描ME代理接口", IntelligentScanningProxyPartMachine::new)
+    public static final MachineDefinition INTELLIGENT_SCANNING_ME_PROXY = machine("intelligent_scanning_me_proxy", "自动扫描 ME 代理", IntelligentScanningProxyPartMachine::new)
+            .langValue("Automated Scanning ME Proxy")
             .tier(UV)
             .allRotation()
             .tips(GTOMachineTooltipsA.IntelligentScanningProxyTooltips)
@@ -281,7 +284,8 @@ public final class ExResearchMachines {
             .renderer(() -> new OverlayActiveMachineRenderer(GTOCore.id("block/neutronium_stable_casing"), GTCEu.id("block/machine/part/me_pattern_buffer_proxy"), GTCEu.id("block/machine/part/me_pattern_buffer_proxy")))
             .register();
 
-    public static final MultiblockMachineDefinition DATA_CENTER = multiblock("data_center", "数据中心", DataCenter::new)
+    public static final MultiblockMachineDefinition DATA_CENTER = multiblock("data_center", "科研数据中心", DataCenter::new)
+            .langValue("Research Data Center")
             .tips(GTOMachineTooltipsA.DataCenterTooltips)
             .nonYAxisRotation()
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
@@ -336,7 +340,8 @@ public final class ExResearchMachines {
     // *********** 研究机器 *********** //
     /////////////////////////////////////
 
-    public static final MachineDefinition CATALYSIS_DATA_HOLDER = machine("catalysis_data_holder", "催化反应数据支架", SimpleResearchTagPartMachine.create(ResearchTag.CATALYSIS, 1024))
+    public static final MachineDefinition CATALYSIS_DATA_HOLDER = machine("catalysis_data_holder", "催化采样支架", SimpleResearchTagPartMachine.create(ResearchTag.CATALYSIS, 1024))
+            .langValue("Catalysis Sampling Holder")
             .tier(LuV)
             .tips(GTOMachineTooltipsA.CatalystDataHolder)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
@@ -345,7 +350,8 @@ public final class ExResearchMachines {
                     GTCEu.id("block/machine/part/object_holder_active")))
             .notAllowSharedTooltips()
             .register();
-    public static final MachineDefinition THERMODYNAMIC_DATA_HOLDER = machine("thermodynamic_data_holder", "热力学数据支架", SimpleResearchTagPartMachine.create(ResearchTag.THERMODYNAMICS, 1024))
+    public static final MachineDefinition THERMODYNAMIC_DATA_HOLDER = machine("thermodynamic_data_holder", "热力学采样支架", SimpleResearchTagPartMachine.create(ResearchTag.THERMODYNAMICS, 1024))
+            .langValue("Thermodynamic Sampling Holder")
             .tier(LuV)
             .tips(GTOMachineTooltipsA.ThermaldynamicsDataHolder)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
@@ -355,7 +361,8 @@ public final class ExResearchMachines {
             .notAllowSharedTooltips()
             .register();
 
-    public static final MachineDefinition ENERGY_DATA_HOLDER = machine("energy_data_holder", "能量数据支架", SimpleResearchTagPartMachine.create(ResearchTag.ENERGY, 1024))
+    public static final MachineDefinition ENERGY_DATA_HOLDER = machine("energy_data_holder", "能源采样支架", SimpleResearchTagPartMachine.create(ResearchTag.ENERGY, 1024))
+            .langValue("Energy Sampling Holder")
             .tier(LuV)
             .tips(GTOMachineTooltipsA.EnergyDataHolder)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
@@ -365,7 +372,8 @@ public final class ExResearchMachines {
                     GTCEu.id("block/machine/part/object_holder_active")))
             .notAllowSharedTooltips()
             .register();
-    public static final MachineDefinition INTERSTELLAR_ENGINEERING_DATA_HOLDER = machine("interstellar_engineering_data_holder", "星际工程数据支架", SimpleResearchTagPartMachine.create(ResearchTag.INTERSTELLAR_ENGINEERING, 256))
+    public static final MachineDefinition INTERSTELLAR_ENGINEERING_DATA_HOLDER = machine("interstellar_engineering_data_holder", "星际工程采样支架", SimpleResearchTagPartMachine.create(ResearchTag.INTERSTELLAR_ENGINEERING, 256))
+            .langValue("Interstellar Engineering Sampling Holder")
             .tier(UV)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
             .allRotation()
@@ -373,7 +381,8 @@ public final class ExResearchMachines {
                     GTCEu.id("block/machine/part/object_holder_active")))
             .notAllowSharedTooltips()
             .register();
-    public static final MachineDefinition STORAGE_DATA_HOLDER = machine("storage_data_holder", "存储数据支架", SimpleResearchTagPartMachine.create(ResearchTag.DATA_STORAGE, 256))
+    public static final MachineDefinition STORAGE_DATA_HOLDER = machine("storage_data_holder", "数据存储采样支架", SimpleResearchTagPartMachine.create(ResearchTag.DATA_STORAGE, 256))
+            .langValue("Data Storage Sampling Holder")
             .tier(LuV)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
             .allRotation()
@@ -381,7 +390,8 @@ public final class ExResearchMachines {
                     GTCEu.id("block/machine/part/object_holder_active")))
             .notAllowSharedTooltips()
             .register();
-    public static final MachineDefinition BIOLOGY_DATA_HOLDER = machine("biology_data_holder", "生物学数据支架", SimpleResearchTagPartMachine.create(ResearchTag.BIOLOGY, 256))
+    public static final MachineDefinition BIOLOGY_DATA_HOLDER = machine("biology_data_holder", "生物采样支架", SimpleResearchTagPartMachine.create(ResearchTag.BIOLOGY, 256))
+            .langValue("Biology Sampling Holder")
             .tier(LuV)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
             .allRotation()
@@ -389,7 +399,8 @@ public final class ExResearchMachines {
                     GTCEu.id("block/machine/part/object_holder_active")))
             .notAllowSharedTooltips()
             .register();
-    public static final MachineDefinition OPTICAL_DATA_HOLDER = machine("optical_data_holder", "光学数据支架", SimpleResearchTagPartMachine.create(ResearchTag.OPTICS, 256))
+    public static final MachineDefinition OPTICAL_DATA_HOLDER = machine("optical_data_holder", "光学采样支架", SimpleResearchTagPartMachine.create(ResearchTag.OPTICS, 256))
+            .langValue("Optical Sampling Holder")
             .tier(UHV)
             .tips(GTOMachineTooltipsA.DataHolderUniversal)
             .allRotation()
@@ -398,7 +409,8 @@ public final class ExResearchMachines {
             .notAllowSharedTooltips()
             .register();
 
-    public static final MachineDefinition ANALYZE_HOLDER = machine("analyze_holder", "分析支架", AnalyzeHolderMachine::new)
+    public static final MachineDefinition RESEARCH_HOLDER = machine("research_holder", "样本解析支架", ResearchHolderMachine::new)
+            .langValue("Sample Analysis Holder")
             .tier(IV)
             .allRotation()
             .renderer(() -> new OverlayTieredActiveMachineRenderer(IV, GTCEu.id("block/machine/part/object_holder"),
@@ -406,23 +418,8 @@ public final class ExResearchMachines {
             .notAllowSharedTooltips()
             .register();
 
-    public static final MachineDefinition RESEARCH_HOLDER = machine("research_holder", "研究支架", ResearchHolderMachine::new)
-            .tier(IV)
-            .allRotation()
-            .renderer(() -> new OverlayTieredActiveMachineRenderer(IV, GTCEu.id("block/machine/part/object_holder"),
-                    GTCEu.id("block/machine/part/object_holder_active")))
-            .notAllowSharedTooltips()
-            .register();
-
-    public static final MachineDefinition DATA_GENERATE_HOLDER = machine("data_generate_holder", "数据构建支架", DataGenerateHolderMachine::new)
-            .tier(IV)
-            .allRotation()
-            .renderer(() -> new OverlayTieredActiveMachineRenderer(IV, GTCEu.id("block/machine/part/object_holder"),
-                    GTCEu.id("block/machine/part/object_holder_active")))
-            .notAllowSharedTooltips()
-            .register();
-
-    public static final MultiblockMachineDefinition PRIMORDIAL_SCANNING_STATION = multiblock("dataunit_scanning_station", "基元扫描站", ScanningStationMachine::new)
+    public static final MultiblockMachineDefinition PRIMORDIAL_SCANNING_STATION = multiblock("dataunit_scanning_station", "样本解析站", ScanningStationMachine::new)
+            .langValue("Sample Analysis Station")
             .nonYAxisRotation()
             .tips(GTOMachineTooltipsA.ScanStationMachineTooltips)
             .recipeTypes(CRYSTAL_SCAN_RECIPES)
@@ -446,48 +443,13 @@ public final class ExResearchMachines {
             .workableCasingRenderer(GTCEu.id("block/casings/hpca/high_power_casing"), GTCEu.id("block/multiblock/research_station"))
             .register();
 
-    public static final MultiblockMachineDefinition ANALYSIS_AND_RESEARCH_CENTER = multiblock("analysis_and_research_center", "分析推演中心", AnalysisAndResearchCenterMachine::new)
-            .nonYAxisRotation()
-            .recipeTypes(DUMMY_RECIPES)
-            .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
-                            .aisle("    ABBBA    ", "    AAAAA    ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "    AAAAA    ", "    AAAAA    ")
-                            .aisle("   ACCCCCA   ", "   A D D A   ", "     E E     ", "     E E     ", "     E E     ", "     D D     ", "     D D     ", "     D D     ", "     D D     ", "   A D D A   ", "   ACCCCCA   ")
-                            .aisle("  AFCFAFCFA  ", "  A   A   A  ", "     ACA     ", "     ACA     ", "     ACA     ", "      A      ", "      A      ", "      A      ", "      A      ", "  A   A   A  ", "  AFCFAFCFA  ")
-                            .aisle(" AFACFAFCAFA ", " A A     A A ", "   A     A   ", "   CA   AC   ", "   CA   AC   ", "   CA   AC   ", "   A     A   ", "   A     A   ", "   A     A   ", " A A     A A ", " AFACFAFCAFA ")
-                            .aisle("ACCCCCCCCCCCA", "A           A", "             ", "   A     A   ", "   A     A   ", "   A     A   ", "             ", "             ", "             ", "A           A", "ACCCCCCCCCCCA")
-                            .aisle("BCFFCAAACFFCB", "AD         DA", " D         D ", " D         D ", " EA       AE ", " EA       AE ", " EA       AE ", " D         D ", " D         D ", "AD         DA", "ACFFCAAACFFCA")
-                            .aisle("BCAACAAACAACB", "A A CEEEC A A", " BA CEGEC AB ", " BA CEEEC AB ", "  C CEHEC C  ", "  C CEEEC C  ", "  C CCCCC C  ", " BA       AB ", " BA       AB ", "A A       A A", "ACAACAAACAACA")
-                            .aisle("BCFFCAAACFFCB", "AD         DA", " D         D ", " D         D ", " EA       AE ", " EA       AE ", " EA       AE ", " D         D ", " D         D ", "AD         DA", "ACFFCAAACFFCA")
-                            .aisle("ACCCCCCCCCCCA", "A           A", "             ", "             ", "             ", "   A     A   ", "   A     A   ", "   A     A   ", "             ", "A           A", "ACCCCCCCCCCCA")
-                            .aisle(" AFACFAFCAFA ", " A A     A A ", "   A     A   ", "   A     A   ", "   A     A   ", "   CA   AC   ", "   CA   AC   ", "   CA   AC   ", "   A     A   ", " A A     A A ", " AFACFAFCAFA ")
-                            .aisle("  AFCFAFCFA  ", "  A       A  ", "             ", "             ", "             ", "     AAA     ", "     ACA     ", "     ACA     ", "     ACA     ", "  A   A   A  ", "  AFCFAFCFA  ")
-                            .aisle("   ACCCCCA   ", "   A D D A   ", "     D D     ", "     D D     ", "     D D     ", "     D D     ", "     E E     ", "     E E     ", "     E E     ", "   A D D A   ", "   ACCCCCA   ")
-                            .aisle("    AAAAA    ", "    A   A    ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "    AAAAA    ", "    AAAAA    ")
-                            .build())
-                    .symbols(Symbols.create()
-                            .where('A', blocks(GTBlocks.COMPUTER_CASING.get()))
-                            .where('B', blocks(GTBlocks.COMPUTER_HEAT_VENT.get()))
-                            .where('C', blocks(GTBlocks.ADVANCED_COMPUTER_CASING.get()))
-                            .where('D', blocks(GTBlocks.HIGH_POWER_CASING.get()))
-                            .wherePart('E', blocks(GTBlocks.HIGH_POWER_CASING.get())
-                                    .or(abilities(PartAbility.INPUT_ENERGY).setMaxGlobalLimited(2))
-                                    .or(abilities(PartAbility.EXPORT_ITEMS).setExactLimit(1))
-                                    .or(abilities(PartAbility.COMPUTATION_DATA_RECEPTION).setExactLimit(1))
-                                    .or(abilities(PartAbility.MAINTENANCE).setExactLimit(1)))
-                            .where('F', blocks(GCYMBlocks.ELECTROLYTIC_CELL.get()))
-                            .where('G', controller(definition))
-                            .where('H', blocks(RESEARCH_HOLDER.get())))
-                    .build())
-            .workableCasingRenderer(GTCEu.id("block/casings/hpca/high_power_casing"), GTCEu.id("block/multiblock/research_station"))
-            .register();
-
-    public static final MultiblockMachineDefinition DATA_FORM_TESTING_PLANT = multiblock("data_form_testing_plant", "数据形式测试厂", DataFormTestingPlantMachine::new)
+    public static final MultiblockMachineDefinition DATA_FORM_TESTING_PLANT = multiblock("data_form_testing_plant", "数据存储测试厂", DataFormTestingPlantMachine::new)
+            .langValue("Data Storage Testing Plant")
             .nonYAxisRotation()
             .recipeTypes(DATA_TESTING_RECIPES)
             .block(GTBlocks.HIGH_POWER_CASING)
             .tips(GTOMachineTooltipsA.DataFormTestingPlantMachineTooltips)
+            .noTwist()
             .structure(definition -> Structure
                     .root(Piece.start(LEFT, UP, FRONT)
                             .aisle("           ", "    EEE    ", "    EGE    ", "    EEE    ", "           ")
@@ -527,6 +489,7 @@ public final class ExResearchMachines {
             .block(GTOBlocks.STABLE_BASE_CASING)
             .tips(GTOMachineTooltipsA.ThermodynamicAnalysisPlatformMachineTooltips)
             .nonYAxisRotation()
+            .noTwist()
             .structure(definition -> Structure
                     .root(MultiBlockFileReader.piece("thermodynamic_analysis_platform").build())
                     .symbols(Symbols.create()
@@ -557,11 +520,13 @@ public final class ExResearchMachines {
             .workableCasingRenderer(GTOCore.id("block/casings/stable_base_casing"), GTCEu.id("block/multiblock/research_station"))
             .register();
     // 激光计算测试平台
-    public static final MultiblockMachineDefinition LASER_COMPUTATION_TESTING_PLATFORM = multiblock("laser_computation_testing_platform", "激光计算测试平台", LaserComputationTestingPlatformMachine::new)
+    public static final MultiblockMachineDefinition LASER_COMPUTATION_TESTING_PLATFORM = multiblock("laser_computation_testing_platform", "光学共振测试平台", LaserComputationTestingPlatformMachine::new)
+            .langValue("Optical Resonance Testing Platform")
             .nonYAxisRotation()
             .recipeTypes(BEAM_GUIDED_COMPUTATION_TESTING_RECIPES)
             .tips(GTOMachineTooltipsA.LaserComputationTestingPlatformMachineTooltips)
             .nonYAxisRotation()
+            .noTwist()
             .block(GCYMBlocks.CASING_LASER_SAFE_ENGRAVING)
             .structure(definition -> Structure
                     .root(MultiBlockFileReader.piece("laser_computation_testing_platform").build())
@@ -589,7 +554,8 @@ public final class ExResearchMachines {
             .register();
 
     // 智能扫描管理平台
-    public static final MultiblockMachineDefinition INTELLIGENT_SCANNING_MANAGEMENT_PLATFORM = multiblock("intelligent_scanning_management_platform", "智能扫描管理平台", IntelligentScanningManagementPlatformMachine::new)
+    public static final MultiblockMachineDefinition INTELLIGENT_SCANNING_MANAGEMENT_PLATFORM = multiblock("intelligent_scanning_management_platform", "自动扫描阵列", IntelligentScanningManagementPlatformMachine::new)
+            .langValue("Automated Scanning Array")
             .nonYAxisRotation()
             .recipeTypes(SCANNER_RECIPES)
             .tips(GTOMachineTooltipsA.IntelligentScanningManagementPlatformMachineTooltips)

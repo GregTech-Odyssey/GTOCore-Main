@@ -88,7 +88,7 @@ import java.util.function.BiPredicate;
 public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBufferPartMachineV2.InternalSlot> {
 
     @AdditionalHolder
-    private final MEStorageCapacity capacity = new MEStorageCapacity(this, this::isCapacityLimited);
+    private final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
 
     protected boolean isCapacityLimited() {
         return GTORules.ME_CAPACITY_LIMIT.get();
@@ -150,7 +150,6 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
                 slot.syncME(grid);
             }
             this.updateSubscription();
-            configureWatchers();
         }
     }
 
@@ -172,7 +171,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
     @Override
     public void onDetailsPostInit() {
         for (InternalSlot slot : getInternalInventory()) {
-            slot.reloadConfig();
+            slot.reloadConfig(false);
         }
         configureWatchers();
     }
@@ -203,7 +202,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
     }
 
     @Override
-    protected boolean supportsSlotConfig() {
+    public boolean supportsSlotConfig() {
         return true;
     }
 
@@ -245,8 +244,14 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
     public @NotNull IPatternDetails convertPattern(@NotNull IPatternDetails pattern, int index) {
         var slot = getInternalInventory()[index];
         return MEPatternVirtualInputHelper.convertPattern(pattern, this::getGrid, this::getActionSource,
-                slot.circuitInventory, slot.notConsumableItem.storage, slot.notConsumableFluid.storage, slot.virtualInputState,
-                () -> true);
+                slot.circuitInventory, slot.notConsumableItem.storage, slot.notConsumableFluid.storage,
+                null, null, slot.virtualInputState,
+                slot.virtualInputAvailability, true, false, () -> true);
+    }
+
+    @Override
+    MEVirtualInputAvailability virtualInputAvailability(int index) {
+        return getInternalInventory()[index].virtualInputAvailability;
     }
 
     @Override
@@ -374,7 +379,15 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
 
         MultiCraftingTracker craftingTracker = new MultiCraftingTracker(this, CONFIG_SLOTS * 2);
 
+        @SaveToDisk(defaultValue = "0")
+        private int virtualItemSlots;
+        @SaveToDisk(defaultValue = "0")
+        private int virtualFluidSlots;
+        @SaveToDisk(defaultValue = "false")
+        private boolean virtualCircuit;
+
         private final MEVirtualInputState virtualInputState;
+        private final MEVirtualInputAvailability virtualInputAvailability = new MEVirtualInputAvailability();
         private final LazyFieldDataManager fieldDataManager = new LazyFieldDataManager(this);
 
         private InternalSlot(MEInputBufferPartMachineV2 machine, int index) {
@@ -411,6 +424,9 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
             this.circuitInventory = CircuitHandler.create(machine);
             this.virtualInputState = new MEVirtualInputState(notConsumableItem.storage, notConsumableFluid.storage, circuitInventory.storage);
             this.itemUiHandlers = virtualInputState.getItemUiHandlers();
+            Runnable onSlotShareChanged = () -> machine.markVirtualInputStale(index);
+            this.notConsumableItem.addChangedListener(onSlotShareChanged);
+            this.notConsumableFluid.addChangedListener(onSlotShareChanged);
         }
 
         private NotifiableNotConsumableItemHandler createShareInventory() {
@@ -421,6 +437,15 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
 
         void clearVirtualInputs() {
             virtualInputState.clearVirtualInputs();
+            virtualInputAvailability.clear();
+        }
+
+        public boolean isMissingVirtualItemSlot(int slot) {
+            return virtualInputAvailability.isItemMissing(slot);
+        }
+
+        public boolean isMissingVirtualFluidSlot(int slot) {
+            return virtualInputAvailability.isFluidMissing(slot);
         }
 
         public IFluidHandler[] getFluidUiHandlers() {
@@ -492,8 +517,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
             if (emitterMode && !canUseEmitterMode()) return;
             if (isEmitterMode == emitterMode) return;
             isEmitterMode = emitterMode;
-            machine.onChanged();
-            ICraftingProvider.requestUpdate(machine.getMainNode());
+            machine.configureWatchers();
         }
 
         public void setMinThreshold(long minThreshold) {
@@ -516,6 +540,10 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
         }
 
         public void reloadConfig() {
+            reloadConfig(true);
+        }
+
+        void reloadConfig(boolean notifyWatchers) {
             final var oldWatcher = reportingKey;
             if (oldWatcher != null) {
                 machine.watcher2SlotMap.remove(oldWatcher, this);
@@ -527,6 +555,9 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
             clearConfig();
             if (details == null) {
                 reportingKey = null;
+                if (notifyWatchers && oldWatcher != null) {
+                    machine.configureWatchers();
+                }
                 return;
             }
             if (details instanceof AEProcessingPattern aeProcessingPattern) {
@@ -553,6 +584,9 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
                         exportOnlyFluidList.getInventory()[fluidIdx++].setConfig(configStack);
                     }
                 }
+            }
+            if (notifyWatchers && oldWatcher != reportingKey) {
+                machine.configureWatchers();
             }
         }
 
@@ -695,6 +729,9 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
 
         @Override
         public @NotNull Object writeValue(@NotNull ValueOps ops) {
+            virtualItemSlots = virtualInputState.getVirtualItemSlots();
+            virtualFluidSlots = virtualInputState.getVirtualFluidSlots();
+            virtualCircuit = virtualInputState.isVirtualCircuit();
             return fieldDataManager.get().writeToValue(ops);
         }
 
@@ -709,6 +746,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
                 }
             }
             fieldDataManager.get().readFromValue(data, ops);
+            virtualInputState.restoreState(virtualItemSlots, virtualFluidSlots, virtualCircuit);
         }
 
         @Override

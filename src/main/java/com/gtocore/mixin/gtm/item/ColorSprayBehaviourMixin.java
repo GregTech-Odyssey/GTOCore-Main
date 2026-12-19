@@ -3,18 +3,23 @@ package com.gtocore.mixin.gtm.item;
 import com.gtocore.common.block.ColorBlockMap;
 import com.gtocore.common.data.GTOBlocks;
 
+import com.gregtechceu.gtceu.api.blockentity.IPaintable;
+import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.common.item.ColorSprayBehaviour;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraftforge.common.util.TriPredicate;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Map;
@@ -43,5 +48,25 @@ public class ColorSprayBehaviourMixin {
                 cir.setReturnValue(true);
             }
         }
+    }
+
+    @ModifyArg(
+               method = "handleSpecialBlockEntities",
+               at = @At(
+                        value = "INVOKE",
+                        target = "Lcom/gregtechceu/gtceu/utils/BreadthFirstBlockSearch;conditionalSearch(Ljava/lang/Class;Ljava/lang/Object;Lnet/minecraft/world/level/Level;Ljava/util/function/Function;Lnet/minecraftforge/common/util/TriPredicate;II)Ljava/util/Set;",
+                        ordinal = 1),
+               index = 4,
+               remap = false)
+    private static TriPredicate<IPaintable, IPaintable, Direction> gto$isolateMetaMachineSpray(TriPredicate<IPaintable, IPaintable, Direction> predicate) {
+        return (parent, child, dir) -> {
+            if (!predicate.test(parent, child, dir)) {
+                return false;
+            }
+            if (parent instanceof MetaMachineBlockEntity p && child instanceof MetaMachineBlockEntity c) {
+                return p.definition != null && p.definition == c.definition;
+            }
+            return true;
+        };
     }
 }

@@ -186,6 +186,17 @@ public class MEWildcardPatternBufferPartMachineV2 extends MEPatternBufferPartMac
     }
 
     @Override
+    protected void onSharedStorageChanged() {}
+
+    @Override
+    protected void onSlotSharedStorageChanged(int index) {}
+
+    @Override
+    void refreshVirtualInputs(int index) {
+        requestPatternUpdate();
+    }
+
+    @Override
     protected void onEditorPatternChanged() {
         getAvailablePatterns();
     }
@@ -339,6 +350,12 @@ public class MEWildcardPatternBufferPartMachineV2 extends MEPatternBufferPartMac
                 templates[i] = new WildcardPatternTemplate(processingPattern);
             }
         }
+        var slot = getInternalInventory()[0];
+        var slotAvailability = virtualInputAvailability(0);
+        if (slotAvailability != null) slotAvailability.clear();
+        boolean slotWasLocked = slot.isLock();
+        if (slotWasLocked) slot.setLock(false);
+        boolean[] lockedInScan = { false };
         for (var material : materials) {
             AEKeySet<AEKey> outputs = null;
             ArrayList<ResourceLocation> recipes = null;
@@ -356,7 +373,13 @@ public class MEWildcardPatternBufferPartMachineV2 extends MEPatternBufferPartMac
                 recipes.add(validRecipe.value.id);
                 for (var stack : detail.getSparseOutputs()) outputs.add(stack.what());
                 if (!blacklistedMaterialSet.contains(material)) {
-                    newPatterns.add(IParallelPatternDetails.of(convertPattern(detail, 0), getLevel(), 1));
+                    newPatterns.add(IParallelPatternDetails.of(convertWildcardPattern(detail, 0, slotWasLocked, () -> {
+                        if (!lockedInScan[0]) {
+                            slot.setLock(true);
+                            lockedInScan[0] = true;
+                        }
+                        return true;
+                    }), getLevel(), 1));
                 }
             }
             if (outputs != null) newMaterials.add(new ScannedMaterial(material, outputs.toArray(AEKey[]::new), recipes.toArray(ResourceLocation[]::new)));
@@ -364,6 +387,7 @@ public class MEWildcardPatternBufferPartMachineV2 extends MEPatternBufferPartMac
         if (!sameScannedMaterials(newMaterials)) scannedMaterials = newMaterials;
         cachedPatterns = newPatterns;
         scannedPatterns = newPatterns.size();
+        watchVirtualProviders();
         if (profile) {
             GTOCore.LOGGER.info("MEWildcardPatternBufferPartMachineV2 recalculated patterns: {} patterns in {} ms",
                     scannedPatterns, (System.nanoTime() - nanos) / 1_000_000.0);

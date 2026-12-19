@@ -5,6 +5,7 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.player.OrganEffect;
 import com.gtolib.api.player.OrganEffects;
 import com.gtolib.api.player.OrganInventory;
+import com.gtolib.api.player.OrganPenalties;
 import com.gtolib.api.player.OrganScope;
 import com.gtolib.api.player.OrganService;
 import com.gtolib.api.player.OrganTier;
@@ -53,6 +54,8 @@ public final class OrganTooltips {
     private static final String INFO_PART = "gtocore.organ.info.part";
     @RegisterLanguage(cn = "缺少此部位时，生命上限 %s", en = "Max health %s while this part is missing")
     private static final String INFO_MISSING = "gtocore.organ.info.missing";
+    @RegisterLanguage(cn = "缺失惩罚 %s", en = "Missing penalty %s")
+    private static final String INFO_MISSING_PENALTY = "gtocore.organ.info.missing_penalty";
     @RegisterLanguage(cn = "下辈子或许可以再领一套...", en = "Maybe you can get another set in your next life...")
     private static final String INFO_SPROUT = "gtocore.organ.info.sprout";
     @RegisterLanguage(cn = "部位 %s · 最高飞行速度 %s", en = "Part %s · Max flight speed %s")
@@ -161,6 +164,8 @@ public final class OrganTooltips {
 
         lines.add(ArmorTooltips.info(INFO_PART, white(type.translationKey), white(tier.getTranslationKey())));
         lines.add(ArmorTooltips.info(INFO_MISSING, ArmorTooltips.value(MISSING_ONE_TEXT, ChatFormatting.RED)));
+        String penaltyKey = OrganPenalties.penaltyKey(type);
+        if (penaltyKey != null) lines.add(ArmorTooltips.info(INFO_MISSING_PENALTY, Component.translatable(penaltyKey).withStyle(ChatFormatting.RED)));
         // 萌芽级：出生自带、死亡重生补发
         if (tier == OrganTier.SPROUT) lines.add(Tips.feature(Component.translatable(INFO_SPROUT)));
 

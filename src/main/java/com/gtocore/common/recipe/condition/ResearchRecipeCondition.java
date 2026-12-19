@@ -1,5 +1,6 @@
 package com.gtocore.common.recipe.condition;
 
+import com.gtocore.api.gui.GTOGuiTextures;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
 import com.gtocore.integration.emi.research.EmiResearchHelper;
@@ -53,13 +54,14 @@ public class ResearchRecipeCondition extends RecipeCondition {
     }
 
     /**
-     * 配方页：一句"需要研究某节点"，并附一个催化剂展示槽——需要节点本身解锁时显示科技节点（可在 EMI 里查看），
+     * 配方页：科技节点名称链接和一个催化剂展示槽。需要节点本身解锁时显示科技节点（可在 EMI 里查看），
      * 否则显示该节点等级的数据物品。
      */
     @Override
     public void appendInfo(GTRecipeDefinition recipe, RecipeInfoBuilder info) {
-        info.link(this::getTooltips, () -> EmiResearchHelper.openTechNode(techNode));
-        info.slot(this::createResearchSlot);
+        info.detailLink(GTOGuiTextures.RECIPE_TECH_NODE,
+                () -> Component.translatable("gtocore.emi.recipe_detail.research_node", techNode.getDisplayName()),
+                () -> EmiResearchHelper.openTechNode(techNode), this::createResearchSlot);
     }
 
     private Widget createResearchSlot() {

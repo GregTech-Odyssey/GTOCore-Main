@@ -2,9 +2,12 @@ package com.gtocore.common.data.translation;
 
 import com.gtocore.api.data.Algae;
 import com.gtocore.api.lang.GTOTips;
+import com.gtocore.api.lang.TipKeys;
 import com.gtocore.api.lang.Tx;
+import com.gtocore.common.machine.multiblock.steam.SteamCrackingPerformance;
 import com.gtocore.config.GTORules;
 
+import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.TipSlot;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
 import com.gregtechceu.gtceu.config.ConfigHolder;
@@ -12,6 +15,9 @@ import com.gregtechceu.gtceu.config.ConfigHolder;
 import net.minecraft.network.chat.Component;
 
 import appeng.api.config.PowerUnits;
+
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 
 import static com.gtocore.common.data.translation.ComponentSlang.AfterModuleInstallation;
 import static com.gtocore.common.data.translation.ComponentSlang.EfficiencyBonus;
@@ -23,8 +29,8 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec ComputationalDataHolder = GTOTips.of("computational_data_holder", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("安装在计算机或超算中心等场所，用于读取算力流动的生产数据", "Installed in computers or supercomputing centers, used to read production data of computational workload flow"));
-        t.feature(t.tr("每5秒，获得√(最大算力+当前使用中的算力)的计算研究点数，并存储于机器内的晶片中", "Every 5 seconds, it generates √(maximum computational workload + currently used computational workload) computational research points, which are stored in the data crystal inside the machine"));
+        t.feature(t.tr("安装在计算机或运算中心等设备上，采集算力运行数据", "Installed on computers or supercomputing centers to sample computational workload flow"));
+        t.feature(t.tr("每5秒生成√(最大算力+当前使用算力)的计算研究点数，并写入支架内的样本晶片", "Every 5 seconds, generates √(maximum CWU + active CWU) Computation research points into the sample crystal inside"));
     });
 
     public static final TipSpec ConnectingRodHatchTooltips = GTOTips.of("connecting_rod_hatch", t -> {
@@ -108,18 +114,18 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec DataExportMachineTooltips = GTOTips.of("data_export_machine", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("用于将科技树解锁的数据导出到闪存等存储设备中", "Used to export data unlocked in the tech tree to flash drives and other storage devices"));
-        t.requirement(t.tr("导出需要消耗7680EU/t与一定时间进行数据拷贝", "Exporting requires consuming 7680 EU/t and a certain amount of time for data copying"));
+        t.feature(t.tr("将已解锁科技节点的配方数据刻录至闪存等数据载体中", "Writes recipe data unlocked in the tech tree onto flash drives and other data carriers"));
+        t.requirement(t.tr("刻录过程消耗7,680 EU/t并需要一定时间", "Writing consumes 7,680 EU/t and takes a short duration"));
     });
 
     public static final TipSpec DataCenterTooltips = GTOTips.of("data_center", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("用于存储大量数据的多功能数据中心", "A multifunctional data center for storing large amounts of data"));
-        t.feature(t.tr("同时，可以接受算力输入进行数据处理与研究", "At the same time, it can accept computational workload input for data processing and research"));
+        t.feature(t.tr("用于存储配方数据并接收算力推进科技研究的科研数据中心", "A Research Data Center that stores recipe data and consumes computation to advance tech research"));
+        t.feature(t.tr("放置后自动绑定至当前队伍，并在科技树界面右侧研究队列中提供一个研究槽位", "Automatically binds to your team when placed, adding a research slot to the tech tree queue"));
         t.requirement(t.tr("接受算力的上限为16*2^(玻璃等级-6)CWU/t", "The upper limit of computational workload accepted is 16*2^(glass level-6) CWU/t"));
         t.bonus(t.tr("每个数据仓的槽位与每个安装的配方数据分别额外提供0.01%和1%的算力输入上限（独立乘区）", "Each data hatch slot and each installed recipe data additionally provides 0.01% and 1% of the computational workload input limit (independently multiplied)"));
         t.formula(t.tr("等效上限公式：16*2^(玻璃等级-6)*(1+数据仓槽位数*0.0001)*(1+配方数据数*0.01)CWU/t", "Equivalent upper limit formula: 16*2^(glass level-6)*(1+data hatch slot count*0.0001)*(1+recipe data count*0.01) CWU/t"));
-        t.control(t.tr("从机器UI的左侧访问科技树与便捷导出功能", "Access the tech tree and convenient export functions from the left side of the machine UI"));
+        t.control(t.tr("从机器界面的左侧访问科技树与配方刻录功能，或在游戏内按 H 键直接打开科技树", "Access the tech tree and recipe exporter from the left side of the machine UI, or press H in-game to open the tech tree"));
 
         t.heading(TipSlot.REQUIREMENTS, RunningRequirements);
         t.requirement(t.tr("闲置时，每个数据/光学仓耗能为§f1920 EU/t§7。", "When idle, each data/optical hatch consumes §f1920 EU/t§7."));
@@ -129,26 +135,26 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec ScanStationMachineTooltips = GTOTips.of("scan_station_machine", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("将存储在晶片中的数据进行解析，转化为团队共享的研究点数", "Parse the data stored in the data crystal and convert it into team-shared research points"));
-        t.feature(t.tr("无论内部有多少数据，每张晶片的解析耗时与耗能均为固定值", "Regardless of how much data is inside, the parsing time and energy consumption for each data crystal are fixed"));
+        t.feature(t.tr("将存储在样本晶片中的数据进行解析，转化为团队共享的研究点数", "Analyzes data stored in sample crystals and converts it into team-shared research points"));
+        t.feature(t.tr("无论内部有多少数据，每张样本晶片的解析耗时与耗能均为固定值", "Regardless of how much data is inside, the analysis time and energy consumption for each sample crystal are fixed"));
     });
 
     public static final TipSpec IntelligentScanningProxyTooltips = GTOTips.of("intelligent_scanning_me_proxy", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("连接ME网络，将其中的物品与流体提供给智能扫描管理平台", "Connects to an ME network and provides its items and fluids to the Intelligent Scanning Management Platform"));
-        t.feature(t.tr("数据晶体不会作为扫描目标；带有标签的物品或流体按无标签的基础类型处理", "Data crystals are excluded from scan targets; tagged items and fluids are treated as their untagged base types"));
+        t.feature(t.tr("连接ME网络，将其中的物品与流体提供给自动扫描阵列", "Connects to an ME network and provides its items and fluids to the Automated Scanning Array"));
+        t.feature(t.tr("样本晶片不会作为扫描目标；带有标签的物品或流体按无标签的基础类型处理", "Sample crystals are excluded from scan targets; tagged items and fluids are treated as their untagged base types"));
         t.feature(t.tr("只记录库存中的物品与储量超过1000mB的流体，并每2秒刷新一次", "Records items and fluids stored above 1,000mB, refreshing every 2 seconds"));
     });
 
     public static final TipSpec IntelligentScanningManagementPlatformMachineTooltips = GTOTips.of("intelligent_scanning_management_platform", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("从ME网络消耗物品或流体进行扫描，并将扫描数据写入数据晶片", "Consumes items or fluids from an ME network to scan them and write the scan data to a data crystal"));
+        t.feature(t.tr("从ME网络消耗物品或流体进行扫描，并将扫描数据写入样本晶片", "Consumes items or fluids from an ME network to scan them and write the scan data to a sample crystal"));
         t.control(t.tr("扫描目标可以在机器GUI的扫描队列页面管理", "Scan targets can be managed on the scan queue page of the machine GUI"));
 
         t.heading(t.tr("工作模式：选定物品模式", "Working Mode: Selected Item Mode"));
         t.keepOrder();
         t.control(t.tr("从界面选择多项物品或流体作为扫描目标", "Select multiple items or fluids from the interface as scan targets"));
-        t.feature(t.tr("机器会试图重复扫描它们，直到填满数据晶片", "The machine will attempt to repeatedly scan them until the data crystal is filled"));
+        t.feature(t.tr("机器会重复扫描所选目标，直到填满样本晶片", "The machine repeatedly scans selected targets until the sample crystal is filled"));
         t.feature(t.tr("选择多项组成材料相同的物品或流体时，机器只会扫描其中的一项", "When selecting multiple items or fluids with the same composition, the machine will only scan one of them"));
 
         t.heading(t.tr("工作模式：选定物品单次扫描模式", "Working Mode: Selected Item Single Scan Mode"));
@@ -165,7 +171,7 @@ public final class GTOMachineTooltipsA {
         t.feature(t.tr("在未找到新的未学习物品或流体后，机器将停止扫描", "The machine will stop scanning after no new unlearned items or fluids are found"));
 
         t.heading(TipSlot.REQUIREMENTS, RunningRequirements);
-        t.requirement(t.tr("扫描使用的晶片必须额外输入到机器中，且每次扫描消耗1个晶片", "The data crystal used for scanning must be additionally input into the machine, and each scan consumes one data crystal"));
+        t.requirement(t.tr("扫描使用的样本晶片必须额外输入到机器中，且每次扫描消耗1张样本晶片", "The sample crystal used for scanning must be input into the machine, and each scan consumes one sample crystal"));
         t.requirement(t.tr("扫描物品时花费1个物品，扫描流体时花费1,000mB流体", "Scanning an item consumes 1 item, scanning a fluid consumes 1,000mB of fluid"));
         t.requirement(t.tr("每次运行持续%s秒，耗能为8×本次扫描的数据字节数+8 EU/t", "Each operation lasts %s seconds and uses 8 × scanned data bytes + 8 EU/t", GTORules.SCAN_DURATION.get() / 20));
         t.feature(t.tr("同一种材料每次运行只扫描一个目标", "Only one target of the same material is scanned per operation"));
@@ -173,22 +179,22 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec CatalystDataHolder = GTOTips.of("catalyst_data_holder", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("安装在化工厂等场所，用于监测使用催化剂的反应", "Installed in chemical plants and other places, used to monitor reactions that use catalysts"));
-        t.feature(t.tr("每次机器运行包含催化剂的反应时，催化剂数据仓将记录该次配方的总效率", "Each time the machine runs a reaction that contains a catalyst, the catalyst data hatch will record the total efficiency of that recipe"));
+        t.feature(t.tr("安装在化工厂等设备上，监测使用催化剂的化学反应", "Installed on chemical plants to monitor reactions that use catalysts"));
+        t.feature(t.tr("每次机器运行包含催化剂的反应时，催化采样支架会记录该次配方的总效率", "Each time the machine runs a catalyzed reaction, the Catalysis Sampling Holder records the total efficiency"));
         t.formula(t.tr("总效率为配方时间乘以能耗与标准配方时间与能耗的比值", "Total efficiency is the product of recipe time and energy consumption divided by the standard recipe time and energy consumption"));
-        t.feature(t.tr("配方完成后，记录并产生(总效率×配方并行数×原始配方等级)的催化研究点数，并存储于机器内的晶片中", "After the recipe is completed, the catalyst data hatch will record and generate (total efficiency × recipe parallelism × original recipe level) catalyst research points, which will be stored in the data crystal inside the machine"));
+        t.feature(t.tr("配方完成后，生成(总效率×配方并行数×原始配方等级)的催化研究点数，并写入支架内的样本晶片", "After the recipe finishes, generates (total efficiency × parallelism × original recipe tier) Catalysis research points into the sample crystal inside"));
     });
 
     public static final TipSpec EnergyDataHolder = GTOTips.of("energy_data_holder", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("安装在能源产生相关的机器上，对能源稳定性与功率进行监测", "Installed on energy generation-related machines to monitor energy stability and power"));
+        t.feature(t.tr("安装在发电设备上，对发电稳定性与输出功率进行采样", "Installed on power generators to sample energy stability and output power"));
         t.requirement(Component.translatable("gtocore.lang.energy_data_holder.2", GTORules.ENERGY_DATA_WARMUP.get() / 20));
-        t.feature(t.tr("此后每次机器完成输出UEV级及以上功率的配方时，能源数据仓将转化(功率等级 - 10)²的能源研究点数，并存储于机器内的晶片中", "Thereafter, each time the machine finishes recipes that output UEV-level or higher power, the energy data hatch will convert (power level - 9)² energy research points and store them in the data crystal inside the machine"));
+        t.feature(t.tr("此后每次机器完成输出UEV级及以上功率的配方时，能源采样支架会生成(功率等级 - 10)²的能源研究点数，并写入支架内的样本晶片", "Thereafter, each time the machine completes a recipe outputting UEV-tier or higher power, the Energy Sampling Holder generates (power tier - 10)² Energy research points into the sample crystal inside"));
     });
 
     public static final TipSpec ThermaldynamicsDataHolder = GTOTips.of("thermodynamic_data_holder", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("配合热力学分析平台使用，用于热力学相关的研究", "Used in conjunction with the thermodynamic analysis platform for thermodynamics-related research"));
+        t.feature(t.tr("配合热力学分析平台使用，采集热力学实验数据", "Installed on the Thermodynamic Analysis Platform to collect thermodynamic experiment data"));
     });
 
     public static final TipSpec ThermodynamicAnalysisPlatformMachineTooltips = GTOTips.of("thermodynamic_analysis_platform_machine", t -> {
@@ -223,9 +229,9 @@ public final class GTOMachineTooltipsA {
     });
 
     public static final TipSpec DataHolderUniversal = GTOTips.of("data_holder_universal", t -> {
-        t.heading(t.tr("数据支架仓", "About Data Holder"));
-        t.feature(t.tr("这种仓室可以收集不同来源的数据，并转化为研究点数存储于晶片中", "This hatch can collect data from different sources and convert it into research points stored in the data crystal"));
-        t.requirement(t.tr("安装到对应的机器上以生效", "Install it on the corresponding machine to take effect"));
+        t.heading(t.tr("采样支架", "About Sampling Holder"));
+        t.feature(t.tr("此类部件可采集对应领域的实验或运行数据，并转化为研究点数写入样本晶片", "Collects domain experiment or operational data and writes research points into a sample crystal"));
+        t.requirement(t.tr("需安装到对应的多方块机器上以生效", "Install on the corresponding multiblock machine to take effect"));
     });
 
     public static final TipSpec meEnergySubstationTooltips = GTOTips.of("me_energy_substation", t -> {
@@ -265,7 +271,7 @@ public final class GTOMachineTooltipsA {
         t.heading(MainFunction);
         t.feature(t.tr("收集太空电梯其他模块的运行数据", "Collects operational data from other modules of the space elevator"));
         t.feature(Component.translatable("gtocore.lang.space_elevator_engineering_data_module.2", GTORules.SPACE_DATA_WORKS.get()));
-        t.feature(t.tr("转化为的研究点数将存储于通用数据仓的晶片中", "The converted research points will be stored in the data crystal of the universal data hatch"));
+        t.feature(t.tr("转化为的研究点数将存储于星际工程采样支架内的样本晶片中", "The converted research points will be stored in the sample crystal inside the Interstellar Engineering Sampling Holder"));
         t.bonus(t.tr("太空电梯动力模块等级为n时，每次收集需要的运行次数乘以(4/(3+n))", "When the power module level of the space elevator is n, the number of runs needed for each collection is multiplied by (4/(3+n))"));
         t.bonus(t.tr("连接到空间站时，转化为的研究点数翻倍", "When connected to the space station, the converted research points are doubled"));
     });
@@ -276,13 +282,13 @@ public final class GTOMachineTooltipsA {
         t.lore(t.tr("欢迎收看这一期的我爱发明《数据形态测试工厂》", "Welcome to this episode of I Love Invention: 'Data Form Testing Plant'"));
 
         t.heading(MainFunction);
-        t.feature(t.tr("用于测试数据存储形态与压缩能力的数据形态测试工厂", "A data form testing plant used to test data storage forms and compression capabilities"));
+        t.feature(t.tr("用于测试数据存储形态与压缩能力的数据存储测试厂", "A Data Storage Testing Plant used to test data storage forms and compression capabilities"));
         t.requirement(t.tr("根据配方输入物品，选择1号电路即可开始测试", "Select circuit 1 to start testing based on the recipe input items"));
         t.feature(t.tr("运行共分为两个阶段：测试阶段与分析阶段", "The operation is divided into two stages: the testing stage and the analysis stage"));
 
         t.heading(t.tr("测试阶段", "Testing Stage"));
         t.keepOrder();
-        t.control(t.tr("测试阶段通过数据形式测试机ME接口向机器提供任意AE物质", "During this stage, provide any AE material to the machine through the Data Form Testing ME Interface"));
+        t.control(t.tr("测试阶段通过存储测试 ME 接口向机器提供任意AE物质", "During this stage, provide any AE material to the machine through the Data Storage Testing ME Interface"));
         t.feature(t.tr("提供的AE物质将被消耗；每次提供都会重置测试进度并增加碎片化等级", "Provided AE materials are consumed; each insertion resets testing progress and increases fragmentation"));
         t.requirement(t.tr("配方的数据密度容量决定测试阶段最多可接受的AE物质数据量", "The recipe's Data Density Capacity determines the maximum amount of AE material data accepted during testing"));
         t.feature(t.tr("碎片化等级决定分析阶段的耗时", "Fragmentation level determines the time consumption of the analysis stage"));
@@ -293,7 +299,7 @@ public final class GTOMachineTooltipsA {
         t.feature(t.tr("中断输入或是填满所有数据密度容量后，机器会自动进入分析阶段", "The machine automatically enters the analysis stage when input is interrupted or all data density capacity is filled"));
 
         t.heading(t.tr("分析阶段", "Analysis Stage"));
-        t.feature(t.tr("根据测试结果，可以转化为数据存储研究点数，并写入存储数据支架中的数据晶体", "Based on the test results, it can be converted into data storage research points and written to the data crystal in the Storage Data Holder"));
+        t.feature(t.tr("根据测试结果，转化为数据存储研究点数并写入数据存储采样支架中的样本晶片", "Converts test results into Data Storage research points and writes them to the sample crystal in the Data Storage Sampling Holder"));
         t.formula(t.tr("研究点数=floor(0.1×log₂(初始容量)²×已记录输入项目数×填充比例²)", "Data Storage research points = floor(0.1 × log₂(initial capacity)² × recorded input entries × fill ratio²)"));
         t.formula(t.tr("其中，填充比例=已写入字节/初始容量；已记录输入项目数以测试阶段机器记录为准", "Fill ratio = bytes written / initial capacity; recorded input entries are those tracked by the machine during testing"));
         t.requirement(t.tr("分析阶段耗时为(20+碎片化等级)秒，耗能与测试阶段相同", "The analysis stage takes (20 + fragmentation level) seconds and uses the same EU/t as the testing stage"));
@@ -405,12 +411,30 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec LargeSteamCrackerTooltips = GTOTips.of("large_steam_cracker", t -> {
         t.feature(t.tr("机器的温度将影响机器的并行与蒸汽裂化程度", "The machine's temperature will affect the machine's parallelism and the degree of steam cracking"));
-        t.formula(t.tr("并行上限 = 向下取整(4^((温度 - 300) / 300))", "Temperature parallel limit = floor(4^((temperature - 300) / 300))"));
-        t.formula(t.tr("重度蒸汽裂化产物占比 = (温度 - 300) / 600，其余为轻度产物", "Severely steam-cracked product share = (temperature - 300) / 600; the remainder is lightly cracked"));
-        t.detail(t.tr("600K时4并行，重度:轻度为1:1；900K时16并行，只产出重度产物", "At 600K: 4 parallels and a 1:1 severe-to-light ratio; at 900K: 16 parallels and only severely cracked products"));
-        t.bonus(t.tr("连续运行提高原料效率，最高提升至105%", "Continuous operation increases raw material efficiency, up to a maximum of 105%"));
+        steamCrackerTooltip(t, TipRole.FORMULA, "并行上限 = 向下取整(4^((温度 - %s) / %s))",
+                "Parallel limit = floor(4^((temperature - %s) / %s))",
+                () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.PARALLEL_TEMPERATURE_STEP });
+        steamCrackerTooltip(t, TipRole.FORMULA, "重度裂化产物占比 = (温度 - %s) / %s",
+                "Severely cracked product share = (temperature - %s) / %s",
+                () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.maxTemperature() - SteamCrackingPerformance.minTemperature() });
+        steamCrackerTooltip(t, TipRole.DETAIL, "计算温度限制在 %s–%s K。达到上限时有 %s 并行，只产出重度裂化产物。",
+                "Calculations clamp temperature to %s–%s K. At the upper limit, the machine runs %s parallels and produces only severely cracked products.",
+                () -> new Object[] { SteamCrackingPerformance.minTemperature(), SteamCrackingPerformance.maxTemperature(),
+                        SteamCrackingPerformance.parallelLimit(SteamCrackingPerformance.maxTemperature()) });
+        steamCrackerTooltip(t, TipRole.BONUS, "连续完成 %s 批后，原料效率达到 %s%%。",
+                "After %s consecutive batches, raw material efficiency reaches %s%%.",
+                () -> {
+                    int batches = SteamCrackingPerformance.fullEfficiencyBatches();
+                    return new Object[] { batches, SteamCrackingPerformance.efficiencyPercent(batches) };
+                });
         t.control(t.tr("（emi显示的基础配方效率为40%）", "(The base recipe efficiency displayed in EMI is 40%)"));
     });
+
+    private static void steamCrackerTooltip(GTOTips tips, TipRole role, String cn, String en, Supplier<Object[]> arguments) {
+        String key = TipKeys.key(cn, en, "gtocore.lang.large_steam_cracker." + tips.line());
+        var loadedArguments = Suppliers.memoize(arguments);
+        tips.dynamic(role, () -> Component.translatable(key, loadedArguments.get()));
+    }
 
     public static final TipSpec ManaFlowAssemblerTooltips = GTOTips.of("mana_flow_assembler", t -> {
         t.lore(t.tr("原始人的泰拉凝聚板", "The original person's Terra Condenser Plate"));
@@ -433,7 +457,7 @@ public final class GTOMachineTooltipsA {
         t.heading(TipSlot.REQUIREMENTS, RunningRequirements);
         t.requirement(t.tr("玻璃等级限制了能量输出仓等级", "The glass tier limits the energy output hatch tier"));
         t.feature(t.tr("实际产出由等离子热值决定", "Actual output is determined by plasma heat value"));
-        t.statText(t.tr("基础并行：64", "Basic parallel: 64"));
+        t.statText(t.tr("基础并行：16", "Basic parallel: 16"));
         t.supported(t.tr("可使用激光源仓或256A及以上的无线动力仓输出能量", "Energy can be output through Laser Source Hatches or wireless dynamo hatches rated at 256A or higher"));
 
         t.heading(EfficiencyBonus);
@@ -443,7 +467,7 @@ public final class GTOMachineTooltipsA {
         t.heading(AfterModuleInstallation);
         t.bonus(t.tr("提升效率 x 2", "Efficiency is increased by x 2"));
         t.bonus(t.tr("基础并行 x 4", "Basic parallel x 4"));
-        t.bonus(t.tr("激光源仓的并行加成提升为 x 4", "The Laser Source Hatch parallel bonus is increased to x 4"));
+        t.bonus(t.tr("激光源仓的并行加成提升为 x 3", "The Laser Source Hatch parallel bonus is increased to x 3"));
 
         t.heading(Overclock);
         t.feature(t.tr("超频输出每级 ×4，不额外增加燃料并行", "Output x4 per overclock level without adding fuel parallel"));
@@ -474,9 +498,8 @@ public final class GTOMachineTooltipsA {
     public static final TipSpec infiniteResourceProviderTooltips = GTOTips.of("infinite_resource_provider", t -> {
         t.heading(MainFunction);
         t.feature(t.tr("为ME网络无限供应已解锁的资源", "Supplies unlocked resources to the ME network without limit"));
-        t.feature(t.tr("默认解锁水、圆石与石头", "Water, cobblestone and stone are unlocked by default"));
-        t.control(t.tr("放入一份样机解锁对应资源，拿走即收起", "Insert one sample to unlock that resource; remove it to stop"));
-        t.control(t.tr("在机器界面里逐个开关要供应的资源", "Toggle each supplied resource in the machine GUI"));
+        t.control(t.tr("装入 ME 无限元件解锁对应资源", "Insert an ME Infinity Cell to unlock its resource"));
+        t.control(t.tr("资源可在机器界面详细配置", "Toggle each supplied resource in the machine GUI"));
         t.control(t.tr("界面里可以设置存储优先级", "Storage priority can be set in the GUI"));
     });
 

@@ -51,6 +51,10 @@ public final class BugReportServer {
 
     public static void init() {}
 
+    public static void clearCooldowns() {
+        LAST_UPLOAD.clear();
+    }
+
     public static void request() {
         REQUEST.send();
     }

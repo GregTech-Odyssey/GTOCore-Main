@@ -24,7 +24,9 @@ import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent
 import net.minecraftforge.event.entity.living.LivingEvent
+import net.minecraftforge.event.entity.player.PlayerEvent
 import net.minecraftforge.event.level.LevelEvent
+import net.minecraftforge.event.server.ServerStoppingEvent
 
 import com.gto.datasynclib.util.holder.ObjHolder
 import com.gtolib.api.annotation.DataGeneratorScanned
@@ -44,6 +46,9 @@ object AnimalsRevengeEvent {
     @JvmStatic
     fun init() {
         MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onLevelLoad)
+        MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onLevelUnload)
+        MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onServerStopping)
+        MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onPlayerLoggedOut)
         MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onLivingTick)
         MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onFinishEat)
     }
@@ -65,8 +70,27 @@ object AnimalsRevengeEvent {
 
     @JvmStatic
     fun onLevelLoad(event: LevelEvent.Load) {
-        val level = event.level
-        if (level !is ServerLevel) return
+        if (event.level !is ServerLevel) return
+        reset()
+    }
+
+    @JvmStatic
+    fun onLevelUnload(event: LevelEvent.Unload) {
+        if (event.level !is ServerLevel) return
+        reset()
+    }
+
+    @JvmStatic
+    fun onServerStopping(event: ServerStoppingEvent) {
+        reset()
+    }
+
+    @JvmStatic
+    fun onPlayerLoggedOut(event: PlayerEvent.PlayerLoggedOutEvent) {
+        eatStates.remove(event.entity.uuid)
+    }
+
+    private fun reset() {
         lootCacheBuilt = false
         lootBuildJob?.cancel()
         lootBuildJob = null

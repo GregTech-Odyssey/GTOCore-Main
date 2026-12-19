@@ -26,7 +26,8 @@ public class GTOFoodProperties {
             .nutrition(0)
             .saturationMod(0)
             .effect(() -> new MobEffectInstance(MobEffects.SATURATION, 200, 0), 1.0F)
-            .effect(() -> new MobEffectInstance(MobEffects.POISON, 200, 0), 0.3f)
+            .effect(() -> new MobEffectInstance(MobEffects.POISON, 200, 3), 0.3f)
+            .effect(() -> new MobEffectInstance(MobEffects.WITHER, 200, 1), 0.3f)
             .alwaysEat()
             .build();
     public final FoodProperties MAGNETIZED_MANA_COOKIE_FOOD = new FoodProperties.Builder()

@@ -7,14 +7,18 @@ import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
 
 import com.gtolib.GTOCore;
 import com.gtolib.ae2.pattern.ParallelAEProcessingPattern;
+import com.gtolib.api.ae2.BlockingType;
 import com.gtolib.api.ae2.IPatternProviderLogic;
 import com.gtolib.api.ae2.PushBatch;
+import com.gtolib.api.ae2.machine.PatternTargetSource;
 import com.gtolib.api.ae2.pattern.IDetails;
 import com.gtolib.api.ae2.pattern.IParallelPatternDetails;
 import com.gtolib.api.wireless.energy.MachineMapCrafting;
 
+import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,9 +30,12 @@ import appeng.api.config.PowerMultiplier;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.features.IPlayerRegistry;
 import appeng.api.networking.IGrid;
+import appeng.api.networking.IInWorldGridNodeHost;
 import appeng.api.networking.crafting.*;
 import appeng.api.networking.energy.IEnergyService;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.parts.IPart;
+import appeng.api.parts.IPartHost;
 import appeng.api.stacks.*;
 import appeng.core.AEConfig;
 import appeng.core.sync.network.NetworkHandler;
@@ -39,6 +46,10 @@ import appeng.crafting.execution.CraftingCpuLogic;
 import appeng.crafting.execution.CraftingSubmitResult;
 import appeng.crafting.execution.ElapsedTimeTracker;
 import appeng.crafting.inv.ListCraftingInventory;
+import appeng.helpers.InterfaceLogicHost;
+import appeng.helpers.patternprovider.MEStorageTarget;
+import appeng.helpers.patternprovider.PatternProviderLogic;
+import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import appeng.hooks.ticking.TickHandler;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.helpers.CraftingJobSource;
@@ -49,8 +60,10 @@ import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
 import com.google.common.collect.Multimaps;
 import com.google.common.collect.SetMultimap;
+import com.suried.gtoutils.level.LoadedChunks;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Iterator;
 import java.util.Set;
@@ -173,7 +186,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
     }
 
-    private static void purgePatternEverywhere(AEKeyObjectMap<AEKey, Object2LongOpenHashMap<IPatternDetails>> allocations, Object patternDefinition) {
+    private static void purgePatternEverywhere(AEKeyObjectMap<AEKey, AEKeyLongMap<AEItemKey>> allocations, AEItemKey patternDefinition) {
         if (allocations == null || allocations.isEmpty() || patternDefinition == null) return;
         for (var outIt = allocations.reference2ObjectEntrySet().fastIterator(); outIt.hasNext();) {
             var out = outIt.next();
@@ -182,12 +195,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 outIt.remove();
                 continue;
             }
-            for (var inIt = inner.object2LongEntrySet().fastIterator(); inIt.hasNext();) {
-                var pe = inIt.next();
-                if (pe.getKey().getDefinition().equals(patternDefinition)) {
-                    inIt.remove();
-                }
-            }
+            inner.remove(patternDefinition);
             if (inner.isEmpty()) {
                 outIt.remove();
             }
@@ -212,28 +220,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 continue;
             }
 
-            // 寻找样板和对应的可用优先物品名额
-            if (!job.allocations.isEmpty()) {
-                job.defsToPurge.clear();
-                for (var outerIt = job.allocations.reference2ObjectEntrySet().fastIterator(); outerIt.hasNext();) {
-                    var outer = outerIt.next();
-                    var inner = outer.getValue();
-                    if (inner == null || inner.isEmpty()) continue;
-                    for (var peIt = inner.object2LongEntrySet().fastIterator(); peIt.hasNext();) {
-                        var pe = peIt.next();
-                        if (pe.getLongValue() <= 0) {
-                            job.defsToPurge.add(pe.getKey().getDefinition());
-                        }
-                    }
-                }
-                for (var def : job.defsToPurge) {
-                    purgePatternEverywhere(job.allocations, def);
-                }
-            }
-
             var pattern = task.getKey();
+            boolean canDownscale = pattern instanceof IParallelPatternDetails;
             long maxParallel = pattern instanceof ParallelAEProcessingPattern processing ? batch.limitProcessingParallel(processing, progress.value) :
-                    pattern instanceof IParallelPatternDetails && progress.value > 1 ? getMaxParallel(progress.value, pattern, inventory.list.getMap()) : 1;
+                    canDownscale && progress.value > 1 ? getMaxParallel(progress.value, pattern, inventory.list.getMap()) : 1;
             if (maxParallel == 0) continue;
             var targetOutputKey = pattern.getPrimaryOutput().what();
             batch.begin(it, progress);
@@ -245,54 +235,88 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 if (iCraftingProvider instanceof MEPatternBufferPartMachineV2 buffer && pattern instanceof ParallelAEProcessingPattern processing) {
                     parallel = buffer.limitInputParallel(processing, parallel);
                     if (parallel == 0) continue;
-                }
-                if (parallel != preparedParallel) {
-                    batch.returnInputs();
-                    preparedParallel = parallel;
-                    batch.prepare(pattern, parallel);
-                }
-                var inputs = batch.inputs();
-                if (inputs == null) continue;
-                var details = batch.details();
-
-                job.currentConsumed.clear();
-                for (var kc : inputs) {
-                    if (kc == null) continue;
-                    for (var entry : kc) {
-                        job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
-                    }
-                }
-                if (!batch.powered(CraftingCpuHelper.calculatePatternPower(inputs))) break;
-
-                long remainingBeforePush = progress.value;
-                if (iCraftingProvider instanceof IPatternProviderLogic logic) {
-                    var result = logic.gtolib$pushPattern(batch);
-                    if (result != IPatternProviderLogic.PushResult.PATTERN_DOES_NOT_EXIST) {
-                        this.pendingRequests.put(targetOutputKey, logic.gto$getPos());
-                    }
-                    if (!result.success()) {
-                        this.craftingResults.put(targetOutputKey, result);
+                } else if (canDownscale && iCraftingProvider instanceof PatternProviderLogic ppLogic && iCraftingProvider instanceof IPatternProviderLogic logic) {
+                    parallel = limitPatternProviderParallel(ppLogic, logic, pattern, parallel, level);
+                    if (parallel == 0) {
+                        this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.NOWHERE_TO_PUSH);
                         continue;
                     }
-                    this.craftingResults.removeAll(targetOutputKey);
-                    this.craftingResults.put(targetOutputKey, result);
-                    cluster.markDirty();
-                } else if (iCraftingProvider.pushPattern(details, inputs)) {
-                    batch.next();
-                    this.craftingResults.removeAll(targetOutputKey);
-                    this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.SUCCESS);
-                    cluster.markDirty();
-                    if (iCraftingProvider instanceof BlockEntity be) {
-                        this.pendingRequests.put(targetOutputKey, GlobalPos.of(be.getLevel().dimension(), be.getBlockPos()));
-                    } else if (iCraftingProvider instanceof MetaMachine mm) {
-                        this.pendingRequests.put(targetOutputKey, GlobalPos.of(mm.getLevel().dimension(), mm.getPos()));
-                    }
-                } else {
-                    continue;
                 }
-                job.recordSubmission(iCraftingProvider, pattern, remainingBeforePush - progress.value);
-                if (batch.stop == TaskBatch.STOP_ALL) break taskLoop;
-                if (batch.stop == TaskBatch.STOP_TASK) continue taskLoop;
+
+                IPatternProviderLogic.PushResult lastFailure = null;
+                boolean outOfPower = false;
+                while (parallel >= 1) {
+                    if (parallel != preparedParallel) {
+                        batch.returnInputs();
+                        preparedParallel = parallel;
+                        batch.prepare(pattern, parallel);
+                    }
+                    if (batch.inputs() == null) {
+                        preparedParallel = 0;
+                        break;
+                    }
+                    if (!batch.fitPower(pattern)) {
+                        outOfPower = true;
+                        break;
+                    }
+                    preparedParallel = batch.parallel;
+                    var inputs = batch.inputs();
+                    var details = batch.details();
+                    long activeParallel = batch.parallel;
+
+                    job.currentConsumed.clear();
+                    for (var kc : inputs) {
+                        if (kc == null) continue;
+                        for (var entry : kc) {
+                            job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
+                        }
+                    }
+
+                    long remainingBeforePush = progress.value;
+                    if (iCraftingProvider instanceof IPatternProviderLogic logic) {
+                        var result = logic.gtolib$pushPattern(batch);
+                        if (result != IPatternProviderLogic.PushResult.PATTERN_DOES_NOT_EXIST) {
+                            this.pendingRequests.put(targetOutputKey, logic.gto$getPos());
+                        }
+                        if (!result.success()) {
+                            lastFailure = result;
+                            if (canDownscale && activeParallel > 1 && canRetrySmaller(result)) {
+                                parallel = activeParallel >>> 1;
+                                continue;
+                            }
+                            break;
+                        }
+                        this.craftingResults.removeAll(targetOutputKey);
+                        this.craftingResults.put(targetOutputKey, result);
+                        cluster.markDirty();
+                    } else if (iCraftingProvider.pushPattern(details, inputs)) {
+                        batch.next();
+                        this.craftingResults.removeAll(targetOutputKey);
+                        this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.SUCCESS);
+                        cluster.markDirty();
+                        if (iCraftingProvider instanceof BlockEntity be) {
+                            this.pendingRequests.put(targetOutputKey, GlobalPos.of(be.getLevel().dimension(), be.getBlockPos()));
+                        } else if (iCraftingProvider instanceof MetaMachine mm) {
+                            this.pendingRequests.put(targetOutputKey, GlobalPos.of(mm.getLevel().dimension(), mm.getPos()));
+                        }
+                    } else {
+                        if (canDownscale && activeParallel > 1) {
+                            parallel = activeParallel >>> 1;
+                            continue;
+                        }
+                        break;
+                    }
+                    lastFailure = null;
+                    job.recordSubmission(iCraftingProvider, pattern, remainingBeforePush - progress.value);
+                    if (batch.stop == TaskBatch.STOP_ALL) break taskLoop;
+                    if (batch.stop == TaskBatch.STOP_TASK) continue taskLoop;
+                    break;
+                }
+
+                if (outOfPower) break;
+                if (lastFailure != null) {
+                    this.craftingResults.put(targetOutputKey, lastFailure);
+                }
                 if (batch.inputs() == null) break;
             }
 
@@ -300,6 +324,105 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
 
         return batch.finish();
+    }
+
+    private static boolean canRetrySmaller(IPatternProviderLogic.PushResult result) {
+        return result == IPatternProviderLogic.PushResult.NOWHERE_TO_PUSH || result == IPatternProviderLogic.PushResult.REJECTED;
+    }
+
+    private long limitPatternProviderParallel(PatternProviderLogic ppLogic, IPatternProviderLogic logic, IPatternDetails pattern, long parallel, Level level) {
+        if (!pattern.supportsPushInputsToExternalInventory()) return parallel;
+        var host = findProviderHost(ppLogic, logic, level);
+        if (host == null) return parallel;
+        var blocking = logic.gtolib$getBlocking();
+        var grid = ppLogic.getGrid();
+        var gridStorage = grid == null ? null : grid.getStorageService().getInventory();
+        long minFit = Long.MAX_VALUE;
+        boolean sawTarget = false;
+        for (Direction dir : host.getTargets()) {
+            var node = host instanceof IPart part ? part.getGridNode() : host instanceof IInWorldGridNodeHost nodeHost ? nodeHost.getGridNode(dir) : null;
+            if (node != null) {
+                var conn = node.getInWorldConnections().get(dir);
+                if (conn != null) {
+                    var other = conn.getOtherSide(node).getOwner();
+                    if (other instanceof PatternProviderLogicHost || (other instanceof InterfaceLogicHost && grid != null && grid.equals(conn.getOtherSide(node).getGrid()))) {
+                        continue;
+                    }
+                }
+            }
+            var cache = ppLogic.getTargetCache(dir);
+            var target = cache.find();
+            var adjBe = cache.targetBlockEntity();
+            if (adjBe instanceof MetaMachineBlockEntity mbe && mbe.metaMachine instanceof PatternTargetSource source) {
+                var targets = source.patternTargets(dir.getOpposite(), cluster.getSrc());
+                if (targets != null) {
+                    for (var pt : targets) {
+                        if (pt == null) continue;
+                        var storage = pt.storage();
+                        if (gridStorage != null && storage.storage() == gridStorage) continue;
+                        if (blocking == BlockingType.ALL && storage.containsAny(null)) continue;
+                        sawTarget = true;
+                        long fit = targetFitParallel(storage, pattern, parallel);
+                        if (fit > 0 && fit < minFit) minFit = fit;
+                    }
+                    continue;
+                }
+            }
+            if (target == null) continue;
+            if (gridStorage != null && target.storage() == gridStorage) continue;
+            if (blocking == BlockingType.ALL && target.containsAny(null)) continue;
+            sawTarget = true;
+            long fit = targetFitParallel(target, pattern, parallel);
+            if (fit > 0 && fit < minFit) minFit = fit;
+        }
+        if (!sawTarget) return parallel;
+        return minFit == Long.MAX_VALUE ? 0 : minFit;
+    }
+
+    @Nullable
+    private static PatternProviderLogicHost findProviderHost(PatternProviderLogic ppLogic, IPatternProviderLogic logic, Level level) {
+        var gpos = logic.gto$getPos();
+        Level targetLevel = level.dimension() == gpos.dimension() ? level : level.getServer() != null ? level.getServer().getLevel(gpos.dimension()) : null;
+        if (targetLevel == null) return null;
+        var be = LoadedChunks.blockEntity(targetLevel, gpos.pos());
+        if (be instanceof PatternProviderLogicHost host && host.getLogic() == ppLogic) return host;
+        if (be instanceof IPartHost partHost) {
+            for (Direction dir : Direction.values()) {
+                if (partHost.getPart(dir) instanceof PatternProviderLogicHost host && host.getLogic() == ppLogic) {
+                    return host;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static long targetFitParallel(MEStorageTarget target, IPatternDetails pattern, long parallel) {
+        long fit = parallel;
+        for (var input : pattern.getInputs()) {
+            var possible = input.getPossibleInputs();
+            if (possible.length == 0) continue;
+            long perCraft = input.getMultiplier();
+            if (perCraft <= 0) continue;
+            long bestByInput = 0;
+            long bestAccepted = 0;
+            for (var candidate : possible) {
+                long unit = candidate.amount() * perCraft;
+                if (unit <= 0) continue;
+                long want = fit > Long.MAX_VALUE / unit ? Long.MAX_VALUE : fit * unit;
+                long ins = target.insert(candidate.what(), want, Actionable.SIMULATE);
+                if (ins > bestAccepted) bestAccepted = ins;
+                long byCand = ins / unit;
+                if (byCand > bestByInput) bestByInput = byCand;
+                if (bestByInput >= fit) break;
+            }
+            if (bestByInput == 0) {
+                if (bestAccepted == 0 || target.containsAny(null)) return 0;
+                fit = 1;
+            } else if (bestByInput < fit) {
+                fit = bestByInput;
+            }
+        }
+        return fit;
     }
 
     private final class TaskBatch extends PushBatch {
@@ -363,6 +486,14 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             }
             job.expectedOutputs.clear();
             var inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+            // 多个可替代槽可能共用同一份库存。提取失败已退回原料，缩小副本的批量重试。
+            if (inputs == null && details instanceof IParallelPatternDetails scaled && !(pattern instanceof ParallelAEProcessingPattern)) {
+                while (inputs == null && requestedParallel > 1) {
+                    requestedParallel >>>= 1;
+                    scaled.parallel(requestedParallel);
+                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+                }
+            }
             if (inputs == null) return;
 
             long allocatedParallel = pattern instanceof ParallelAEProcessingPattern ? requestedParallel :
@@ -406,22 +537,29 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         private long getAllocationQuota(AEKey key, AEItemKey definition) {
             var allocations = job.allocations.get(key);
             if (allocations == null || allocations.isEmpty()) return Long.MAX_VALUE;
-            for (var it = allocations.object2LongEntrySet().fastIterator(); it.hasNext();) {
-                var allocation = it.next();
-                if (allocation.getKey().getDefinition().equals(definition)) return allocation.getLongValue();
-            }
-            return 0;
+            return allocations.getAmount(definition);
         }
 
         private void returnInputs() {
             if (inputs == null) return;
             CraftingCpuHelper.reinjectPatternInputs(inventory, inputs);
             inputs = null;
+            job.expectedOutputs.clear();
         }
 
-        private boolean powered(double power) {
-            this.power = power;
-            return power <= 0 || energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) >= power - 0.01;
+        private boolean fitPower(IPatternDetails pattern) {
+            while (inputs != null) {
+                power = CraftingCpuHelper.calculatePatternPower(inputs);
+                if (power <= 0) return true;
+                double available = energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG);
+                if (available >= power - 0.01) return true;
+                long reduced = Math.min(parallel - 1, (long) (available * parallel / power));
+                if (reduced <= 0) return false;
+                // 缩批后替代原料可能变化，按实际取料重新核算能耗。
+                returnInputs();
+                prepare(pattern, reduced);
+            }
+            return false;
         }
 
         private int finish() {
@@ -452,32 +590,25 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 job.waitingFor.insert(expectedOutput.getKey(), expectedOutput.getLongValue(), Actionable.MODULATE);
             }
 
-            job.purgeDefsLocal.clear();
-            var detailsDef = details.getDefinition();
-            for (var ce : job.currentConsumed) {
-                var key = ce.getKey();
-                var map = job.allocations.get(key);
-                if (map == null || map.isEmpty()) continue;
-                IPatternDetails matchedKey = null;
-                for (var aeIt = map.object2LongEntrySet().fastIterator(); aeIt.hasNext();) {
-                    var ae = aeIt.next();
-                    if (ae.getKey().getDefinition().equals(detailsDef)) {
-                        matchedKey = ae.getKey();
-                        break;
+            if (!job.allocations.isEmpty()) {
+                var detailsDef = details.getDefinition();
+                boolean purge = false;
+                for (var ce : job.currentConsumed) {
+                    var map = job.allocations.get(ce.getKey());
+                    if (map == null || map.isEmpty()) continue;
+                    long q = map.getAmount(detailsDef);
+                    if (q > 0) {
+                        long newQ = q - ce.getLongValue();
+                        if (newQ <= 0) {
+                            purge = true;
+                        } else {
+                            map.set(detailsDef, newQ);
+                        }
                     }
                 }
-                if (matchedKey != null) {
-                    long q = map.getLong(matchedKey);
-                    long newQ = q - ce.getLongValue();
-                    if (newQ <= 0) {
-                        job.purgeDefsLocal.add(detailsDef);
-                    } else {
-                        map.put(matchedKey, newQ);
-                    }
+                if (purge) {
+                    purgePatternEverywhere(job.allocations, detailsDef);
                 }
-            }
-            for (var def : job.purgeDefsLocal) {
-                purgePatternEverywhere(job.allocations, def);
             }
 
             progress.value -= parallel;
@@ -485,7 +616,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (done) tasks.remove();
             if (pushed > maxPatterns) return halt(STOP_ALL);
             if (done || oneShot) return halt(STOP_TASK);
-            if (!powered(power)) return halt(STOP_TASK);
+            if (power > 0 && energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) < power - 0.01) return halt(STOP_TASK);
 
             job.expectedOutputs.reset();
             inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
@@ -789,7 +920,13 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             for (var stack : possibleInputs) {
                 if (!counter.contains(stack.what())) continue;
                 long amount = combineSubstitutes ? 1 : stack.amount();
-                var extracted = sourceInv.extract(stack.what(), amount * remaining, Actionable.MODULATE);
+                long toExtract = amount * remaining;
+                if (amount > 1) {
+                    long sim = sourceInv.extract(stack.what(), toExtract, Actionable.SIMULATE);
+                    toExtract = (sim / amount) * amount;
+                    if (toExtract == 0) continue;
+                }
+                var extracted = sourceInv.extract(stack.what(), toExtract, Actionable.MODULATE);
                 if (extracted == 0) continue;
                 list.add(stack.what(), extracted);
                 remaining -= (extracted / amount);
@@ -814,13 +951,27 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         return inputHolder;
     }
 
-    private static long getMaxParallel(long maxParallel, IPatternDetails details, AEKeyLongMap<AEKey> sourceInv) {
+    private long getMaxParallel(long maxParallel, IPatternDetails details, AEKeyLongMap<AEKey> sourceInv) {
         if (sourceInv.isEmpty()) return 0;
-        var seen = new AEKeySet<AEKey>();
-        for (IPatternDetails.IInput input : details.getInputs()) {
+        var inputs = details.getInputs();
+        var singleRequired = job.totalConsumed;
+        singleRequired.clear();
+        for (IPatternDetails.IInput input : inputs) {
+            var possible = input.getPossibleInputs();
+            if (possible.length == 1) {
+                var stack = possible[0];
+                long perCraft = stack.amount() * input.getMultiplier();
+                if (inputs.length == 1) {
+                    return Math.min(maxParallel, sourceInv.getAmount(stack.what()) / perCraft);
+                }
+                singleRequired.insert(stack.what(), perCraft);
+                continue;
+            }
             long extracted = 0;
-            seen.clear();
-            for (var stack : input.getPossibleInputs()) {
+            var seen = job.seenCandidates;
+            if (seen == null) job.seenCandidates = seen = new AEKeySet<>(possible.length);
+            else seen.clear();
+            for (var stack : possible) {
                 if (seen.add(stack.what())) {
                     extracted += sourceInv.getAmount(stack.what()) / stack.amount();
                 }
@@ -829,6 +980,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (maxParallel < 1) {
                 return 0;
             }
+        }
+        for (var entry : singleRequired) {
+            maxParallel = Math.min(maxParallel, sourceInv.getAmount(entry.getKey()) / entry.getLongValue());
+            if (maxParallel < 1) return 0;
         }
         return maxParallel;
     }

@@ -127,7 +127,7 @@ public final class SatelliteControlCenterMachine extends ElectricMultiblockMachi
     private Dimension target() {
         if (index >= 0 && index < RocketFuels.PLANETS.length) {
             var planet = RocketFuels.PLANETS[index];
-            if (RocketFuels.getRocket(planet.getTier()) != null) return planet;
+            if (RocketFuels.isSatelliteTarget(planet)) return planet;
         }
         return RocketFuels.SATELLITE_TARGETS[0];
     }

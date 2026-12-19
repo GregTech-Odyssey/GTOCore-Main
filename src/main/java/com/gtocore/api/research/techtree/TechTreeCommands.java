@@ -231,7 +231,7 @@ public final class TechTreeCommands {
         @Override
         public ModularUI createUI(Player player) {
             return new ModularUI(176, 166, this, player)
-                    .widget(VIEWER.createWindow());
+                    .widget(VIEWER.createWindow(player));
         }
 
         @Override

@@ -61,12 +61,13 @@ public abstract class AbstractMEPatternAssemblerMachine extends ElectricMultiblo
     @Override
     public void onUnload() {
         super.onUnload();
+        clearPartMachines();
         cancelRetry();
     }
 
     @Override
     public void onStructureFormed() {
-        partMachines.clear();
+        clearPartMachines();
         super.onStructureFormed();
         requestRetry();
     }
@@ -74,8 +75,15 @@ public abstract class AbstractMEPatternAssemblerMachine extends ElectricMultiblo
     @Override
     public void onStructureInvalid() {
         super.onStructureInvalid();
-        partMachines.clear();
+        clearPartMachines();
         cancelRetry();
+    }
+
+    private void clearPartMachines() {
+        for (var machine : partMachines) {
+            machine.setOnContentsChanged(() -> {});
+        }
+        partMachines.clear();
     }
 
     protected abstract boolean planOutputs();

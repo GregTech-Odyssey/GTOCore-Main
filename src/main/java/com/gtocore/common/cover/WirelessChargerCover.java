@@ -65,9 +65,21 @@ public final class WirelessChargerCover extends CoverBehavior implements IWirele
     }
 
     @Override
+    public void onUnload() {
+        super.onUnload();
+        unsubscribe();
+        removeNetMachineCache();
+        machine = null;
+        handlerModifiable = null;
+    }
+
+    @Override
     public void onRemoved() {
         super.onRemoved();
         unsubscribe();
+        removeNetMachineCache();
+        machine = null;
+        handlerModifiable = null;
     }
 
     private void unsubscribe() {

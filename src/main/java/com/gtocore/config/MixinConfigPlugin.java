@@ -41,7 +41,23 @@ public final class MixinConfigPlugin extends AbstractMixinConfigPlugin {
         if (mixinClassName.startsWith("com.gtocore.mixin.corpse.")) {
             return Mods.CORPSE.isLoaded();
         }
+        if (mixinClassName.startsWith("com.gtocore.mixin.curios.")) {
+            return Mods.CURIOS.isLoaded();
+        }
+        if (mixinClassName.startsWith("com.gtocore.mixin.toolbelt.")) {
+            return Mods.TOOLBELT.isLoaded();
+        }
+        if (mixinClassName.startsWith("com.gtocore.mixin.geckolib.")) {
+            return Mods.GECKOLIB.isLoaded();
+        }
+        if (mixinClassName.startsWith("com.gtocore.mixin.ftblibrary.")) {
+            return Mods.FTBLIBRARY.isLoaded();
+        }
+        if (mixinClassName.startsWith("com.gtocore.mixin.easyvillagers.")) {
+            return Mods.EASY_VILLAGERS.isLoaded();
+        }
         return switch (mixinClassName) {
+            case "com.gtocore.mixin.mc.EntityFluidStreamMixin" -> FMLLoader.getLoadingModList().getModFileById("radium") == null && FMLLoader.getLoadingModList().getModFileById("alltheleaks") == null;
             case "com.gtocore.mixin.sophisticatedcore.CraftingUpgradeTweakUIPartMixin" -> Mods.SOPHISTICATEDCORE.isLoaded() && FMLLoader.getLoadingModList().getModFileById("craftingtweaks") != null;
             case "com.gtocore.mixin.ae2.search.RepoSearchMixin", "com.gtocore.mixin.ae2.search.AEKeyMixin" -> Mods.LANG.isLoaded();
             case "com.gtocore.mixin.adastra.ServerboundLandOnSpaceStationPacketMixin" -> Mods.FTBTEAMS.isLoaded();

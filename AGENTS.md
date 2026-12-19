@@ -22,7 +22,6 @@
 | 搭建开发环境、IDE 导入、分支与 PR 要求，或修改 README                                      | [团队开发说明](docs/development.md)                                                                   |
 | 本地开发交接、启动/更新开发客户端、整仓回滚云端                                            | [本地开发交接](HANDOFF.md)                                                                            |
 | 新写或修改任务章节（`data/quest`）、任务书热加载/热修改/编辑模式                           | [任务书热加载与热修改](docs/quest-hot-edit.md)；章节写法不合规时开发环境启动直接崩溃                  |
-| 生成任务文本清单、导入官网下载的任务文本数据集（译文与原文修改）、`assets/gtocore_quest` 下的语言文件 | [任务文本：清单、译文与官网修改的导入](docs/quest-text.md) |
 
 纯文档、提示词或其他不涉及代码语义的修改不要求读取编码规范，也不要求运行 Gradle。
 
@@ -77,7 +76,7 @@ if (-not (Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Valid 
 - `src/test/` 下的 `com.gtolib.*` 测试需要明文 GTOLib 字节码，只在 `-PgtolibUnprotected=true` 下运行，加密构建会自动跳过。
 - GameTest 类放在 `com.gtocore.gametest.*`，不要与独立 GTOLib 模组共用 `com.gtolib.*` 包；保护模式的包冲突会连 `runData` 一起阻断，见 [Agent 常见坑与协作约定](docs/agent-pitfalls.md)。
 - 验证应与改动范围相称。通常只需 `compileJava`、`compileKotlin`、相关测试或专题文档要求的 `runData` / `buildGtolibProtected`，不要为纯说明修改运行 Gradle。
-- 任务报「另一个程序正在使用此文件」（如 `libs/gto-seal-runtime-1.0.jar`）时先 `.\gradlew.bat --stop`，再单独跑目标任务；`runData` 至少 1~3 分钟且可能因 datagen 崩溃偶发失败，先重试再排查。详见 [Agent 常见坑与协作约定](docs/agent-pitfalls.md)。
+- 任务报「另一个程序正在使用此文件」（如 `libs/gto-seal-runtime-2.0.0.jar`）时先 `.\gradlew.bat --stop`，再单独跑目标任务；`runData` 至少 1~3 分钟且可能因 datagen 崩溃偶发失败，先重试再排查。详见 [Agent 常见坑与协作约定](docs/agent-pitfalls.md)。
 - 用 PowerShell 管道接 `gradlew` 输出会让 `$LASTEXITCODE` 失真（可能拿到 -1）：先把输出存进变量，再读退出码。
 
 ## 游戏内文案
@@ -85,7 +84,7 @@ if (-not (Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Valid 
 - 新增或修改游戏内文案时，避免过多限定定语和繁琐的说明，约定俗成的规则无需解释。
 - 不能出现长句、多层嵌套的从句、过多的括号或破折号、过多的逗号或分号。
 - 生成的文案须展示给用户检查。
-- 除英语和中文外，其他语言的译文迁移到 ParaTranz，由 [GTO-Translations](https://github.com/GregTech-Odyssey/GTO-Translations) 同步和分发，本仓不再内置这些译文。API 密钥的本地配置和用法见 [ParaTranz API](docs/paratranz.md)。GTOQuest 例外，任务书译文继续按[官网数据集导入流程](docs/quest-text.md)维护。
+- 除 `runData` 生成的中文、官方英文与繁中外，其他语言以及任务书译文统一由官网翻译平台同步主分支 `zh_cn.json` / `en_us.json` 后维护，并推送至整合包仓库的 `config/openloader/resources/gto_i18n/` 分发，本仓不再内置这些译文。
 
 ## 生成资源
 

@@ -4,11 +4,13 @@ import com.gtocore.common.data.GTOCodecs;
 import com.gtocore.config.GTORules;
 import com.gtocore.integration.jade.AEKeyTooltip;
 
+import com.gtolib.api.gui.PatternHatchListTab;
 import com.gtolib.api.machine.trait.MEStorageCapacity;
 import com.gtolib.utils.LegacyIO;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.IWailaDisplayProvider;
+import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.nbt.CompoundTag;
@@ -45,7 +47,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPatternPartMachineV2.InternalSlot> implements IWailaDisplayProvider {
 
     @AdditionalHolder
-    protected final MEStorageCapacity capacity = new MEStorageCapacity(this, this::isCapacityLimited);
+    protected final MEStorageCapacity capacity = MEStorageCapacity.forMEHatch(this, this::isCapacityLimited);
 
     protected boolean isCapacityLimited() {
         return GTORules.ME_CAPACITY_LIMIT.get();
@@ -62,15 +64,24 @@ public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPat
     }
 
     @Override
+    public void attachSideTabs(TabsWidget sideTabs) {
+        super.attachSideTabs(sideTabs);
+        sideTabs.attachSubTab(new PatternHatchListTab(this));
+    }
+
+    @Override
     public InternalSlot[] createInternalSlotArray() {
         return new InternalSlot[getMaxPatternCount()];
     }
 
     @Override
     public boolean patternFilter(ItemStack stack) {
+        return isCraftingPatternItem(stack) && checkDuplicatedPattern(this, stack);
+    }
+
+    public static boolean isCraftingPatternItem(ItemStack stack) {
         return stack.getItem() instanceof EncodedPatternItem &&
-                !(stack.getItem() instanceof ProcessingPatternItem) &&
-                checkDuplicatedPattern(this, stack);
+                !(stack.getItem() instanceof ProcessingPatternItem);
     }
 
     @Override
@@ -105,6 +116,7 @@ public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPat
             if (addAmount > Math.max(0, machine.capacity.items() - amount)) return false;
             if (output == null) output = itemKey;
             amount += addAmount;
+            markAsChanged();
             machine.onContentsChanged.run();
             return true;
         }
@@ -113,6 +125,7 @@ public class MECraftPatternPartMachineV2 extends MEPatternPartMachine<MECraftPat
         public void onPatternChange() {
             output = null;
             amount = 0;
+            markAsChanged();
         }
 
         @Override

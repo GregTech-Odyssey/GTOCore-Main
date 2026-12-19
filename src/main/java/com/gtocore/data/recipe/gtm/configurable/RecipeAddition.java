@@ -580,7 +580,7 @@ public final class RecipeAddition {
                     'C', new MaterialEntry(gem, Quartzite),
                     'P', ItemTags.WOODEN_SLABS);
 
-            ASSEMBLER_RECIPES.recipeBuilder("note_block").duration(100).EUt(16).inputItems(ItemTags.PLANKS, 8)
+            ASSEMBLER_RECIPES.recipeBuilder("note_block1").duration(100).EUt(16).inputItems(ItemTags.PLANKS, 8)
                     .inputItems(dust, Redstone).circuitMeta(1).outputItems(Blocks.NOTE_BLOCK)
                     .save();
             ASSEMBLER_RECIPES.recipeBuilder("jukebox").duration(100).EUt(16).inputItems(ItemTags.PLANKS, 8)
@@ -802,7 +802,7 @@ public final class RecipeAddition {
                     'G', new MaterialEntry(TagPrefix.gear, GTMaterials.Wood),
                     'R', new MaterialEntry(TagPrefix.rod, GTMaterials.RedAlloy));
 
-            ASSEMBLER_RECIPES.recipeBuilder("note_block")
+            ASSEMBLER_RECIPES.recipeBuilder("note_block2")
                     .inputItems(TagPrefix.plate, GTMaterials.Wood, 4)
                     .inputItems(TagPrefix.gear, GTMaterials.Wood)
                     .inputItems(TagPrefix.rod, GTMaterials.RedAlloy)
