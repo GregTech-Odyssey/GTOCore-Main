@@ -121,7 +121,8 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
                     long capacity = getCapacity();
                     long live = grid.getStorageService().getInventory().extract(key, capacity, Actionable.SIMULATE, machine.getActionSource());
                     this.refreshTime = machine.getOffsetTimer();
-                    this.stock = live > 0 ? new GenericStack(key, Math.min(live, capacity)) : null;
+                    long clamped = Math.min(live, capacity);
+                    this.stock = clamped > 0 ? new GenericStack(key, clamped) : null;
                 }
             }
             onContentsChanged();
@@ -131,8 +132,8 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
         public void setStock(@Nullable GenericStack stack) {
             this.refreshTime = machine.getOffsetTimer();
             if (stack != null) {
-                long capacity = getCapacity();
-                if (stack.amount() > capacity) stack = new GenericStack(stack.what(), capacity);
+                long clamped = Math.min(stack.amount(), getCapacity());
+                stack = clamped > 0 ? (clamped == stack.amount() ? stack : new GenericStack(stack.what(), clamped)) : null;
             }
             super.setStock(stack);
         }
@@ -166,7 +167,7 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
 
         private boolean refresh(IStorageService storageService, @Nullable AEKeyLongMap<AEKey> map, AEKey request, int time) {
             var current = this.stock;
-            boolean sameKey = current != null && request.matches(current);
+            boolean sameKey = current != null && current.amount() > 0 && request.matches(current);
             long currentAmount = sameKey ? current.amount() : 0;
             long capacity = getCapacity();
             if (refreshTime != time && map != null) {
@@ -206,7 +207,7 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
         @Override
         public long extract(long amount, boolean simulate, boolean notify) {
             var current = stock;
-            if (current == null || config == null || !machine.isOnline()) return 0;
+            if (current == null || current.amount() <= 0 || config == null || !machine.isOnline()) return 0;
             long request = Math.min(amount, Math.min(current.amount(), getCapacity()));
             if (request <= 0) return 0;
             var grid = machine.getMainNode().getGrid();
@@ -219,7 +220,7 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
             if (!simulate) {
                 machine.getThroughputCounter().remove(key, extracted);
                 long remaining = current.amount() - extracted;
-                stock = extracted < request || remaining == 0 ? null : new GenericStack(key, remaining);
+                stock = extracted < request || remaining <= 0 ? null : new GenericStack(key, remaining);
                 if (notify) onContentsChanged();
             }
             return extracted;

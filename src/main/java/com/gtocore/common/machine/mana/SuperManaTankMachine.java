@@ -36,6 +36,7 @@ import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.mana.ManaEndpoint;
 import vazkii.botania.api.mana.ManaPool;
 import vazkii.botania.api.mana.ManaReceiver;
+import vazkii.botania.common.block.block_entity.mana.ManaSplitterBlockEntity;
 import vazkii.botania.xplat.XplatAbstractions;
 
 import java.util.Optional;
@@ -178,7 +179,7 @@ public final class SuperManaTankMachine extends MetaMachine implements IManaMach
     }
 
     private void outputMana(ManaReceiver receiver) {
-        if (receiver == this || receiver.isFull() || !receiver.canReceiveManaFromBursts()) return;
+        if (receiver == this || receiver instanceof ManaSplitterBlockEntity || receiver.isFull() || !receiver.canReceiveManaFromBursts()) return;
         ManaEndpoint.transfer(manaEndpoint, receiver, manaContainer.getCurrentMana());
     }
 

@@ -11,6 +11,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
+import appeng.api.networking.GridHelper;
+import appeng.api.networking.IGridNode;
+import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.IManagedGridNode;
 import appeng.api.parts.IPartItem;
 import appeng.api.parts.IPartModel;
 import appeng.api.stacks.AEKey;
@@ -40,13 +44,62 @@ public class PatternContentAccessTerminalPart extends AbstractDisplayPart implem
     public static final IPartModel MODELS_ON = new PartModel(MODEL_BASE, MODEL_ON, MODEL_STATUS_ON);
     public static final IPartModel MODELS_HAS_CHANNEL = new PartModel(MODEL_BASE, MODEL_ON, MODEL_STATUS_HAS_CHANNEL);
 
+    private static final IGridNodeListener<PatternContentAccessTerminalPart> NODE_LISTENER = new NodeListener<>() {
+
+        @Override
+        public void onGridChanged(PatternContentAccessTerminalPart nodeOwner, IGridNode node) {
+            super.onGridChanged(nodeOwner, node);
+            nodeOwner.onGridChanged();
+        }
+    };
+
     private final ConfigInventory config;
 
     private volatile AEKeySubstitutionMap substitutionMap = AEKeySubstitutionMap.EMPTY;
+    private boolean wasOnline;
 
     public PatternContentAccessTerminalPart(IPartItem<?> partItem) {
         super(partItem, false);
         this.config = ConfigInventory.configTypes(32 * 9, this::onConfigChanged);
+    }
+
+    @Override
+    protected IManagedGridNode createMainNode() {
+        return GridHelper.createManagedNode(this, NODE_LISTENER);
+    }
+
+    @Override
+    protected void onMainNodeStateChanged(IGridNodeListener.State reason) {
+        super.onMainNodeStateChanged(reason);
+        if (isClientSide()) return;
+        boolean online = getMainNode().isOnline();
+        if (online != wasOnline) {
+            wasOnline = online;
+            if (!config.isEmpty()) {
+                var grid = getMainNode().getGrid();
+                if (grid != null) {
+                    AEPatternRefresher.refresh(grid);
+                }
+            }
+        }
+    }
+
+    private void onGridChanged() {
+        if (!isClientSide() && getMainNode().isOnline() && !config.isEmpty()) {
+            var grid = getMainNode().getGrid();
+            if (grid != null) {
+                AEPatternRefresher.refresh(grid);
+            }
+        }
+    }
+
+    @Override
+    public void removeFromWorld() {
+        var grid = isClientSide() ? null : getMainNode().getGrid();
+        super.removeFromWorld();
+        if (grid != null && !config.isEmpty()) {
+            AEPatternRefresher.refresh(grid);
+        }
     }
 
     private void onConfigChanged() {
@@ -70,7 +123,7 @@ public class PatternContentAccessTerminalPart extends AbstractDisplayPart implem
                 priorityGroups.add(rowKeys);
             }
         }
-        this.substitutionMap = new AEKeySubstitutionMap(priorityGroups);
+        this.substitutionMap = priorityGroups.isEmpty() ? AEKeySubstitutionMap.EMPTY : new AEKeySubstitutionMap(priorityGroups);
     }
 
     public AEKey getReplacement(AEKey stack) {
