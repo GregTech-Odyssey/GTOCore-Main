@@ -69,6 +69,8 @@ class ExecutingCraftingJob {
     }
 
     final AEKeyObjectMap<AEKey, AEKeyLongMap<AEItemKey>> allocations = new AEKeyObjectMap<>();
+    final Reference2ObjectOpenHashMap<IPatternDetails, Object> blockedBy = new Reference2ObjectOpenHashMap<>();
+    final Reference2LongOpenHashMap<IPatternDetails> blockedVersion = new Reference2LongOpenHashMap<>();
 
     ExecutingCraftingJob(ICraftingPlan plan, ListCraftingInventory.ChangeListener changeListener, CraftingLink link, @Nullable Integer playerId, KeyCounter missingIng) {
         this(plan, changeListener, link, playerId);
