@@ -33,6 +33,21 @@
 
 - 代码格式化（spotless）的 Eclipse 格式化器从 Eclipse 的 p2 站点下载。站点停服时 `spotlessApply` 失败只出一条警告，构建照常继续（2026-10-22 Eclipse 下载站与归档站临时停服时出现过）。
 
+### 单独发布植物魔法
+
+发布账号在 **Build and Sign** 手动选择 `publish-botania`。工作流构建并签名后，只将 `build/libs/botania-forge-<minecraft_version>-<botania_version>.jar` 发布到 [GTO Maven Releases](https://gtodyssey.com/maven/releases)，再下载远端文件比对 SHA-256。主模组的 `-p`、`-cf` 流程保持不变。
+
+发布新版本前更新根目录 `gradle.properties` 中的 `botania_version`。坐标为 `com.gto:botania-forge-1.20.1:<botania_version>`。独立 Gradle 工程使用 `gtopublishgradleplugin`，发布阶段不重新打包。
+
+已有同版本的云端签名文件时，可将它放到上述路径，在仓库根目录使用 JDK 21 执行以下命令。通过环境变量 `ORG_GRADLE_PROJECT_gtodysseyRepositoryUsername` 和 `ORG_GRADLE_PROJECT_gtodysseyRepositoryPassword` 提供仓库凭据。仅检查本地文件时只执行第一条 Gradle 命令。
+
+```powershell
+$env:JAVA_HOME = '<JDK_21_HOME>'
+if (-not (Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Valid JDK 21 required' }
+.\gradlew.bat -p gradle/botania-publish verifyBotaniaRelease
+.\gradlew.bat -p gradle/botania-publish gtoValidate gtoPublishMaven
+```
+
 ## 安全与排查
 
 `pull_request_target` 会执行 PR 侧的 `build.gradle.kts` 等代码并注入签名 secrets 与 GTOLib 只读凭据，因此只允许本仓分支触发；成员评论 `/build` 即表示已审阅并愿意签名。

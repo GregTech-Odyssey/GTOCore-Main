@@ -7,6 +7,7 @@ import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestBook;
 import com.gtolib.quest.QuestLedger;
 import com.gtolib.quest.QuestMilestones;
+import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 
@@ -58,8 +59,8 @@ final class HappyWaterGodRecap {
             { ".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###." } };
     private static final int[] TINTS = { 0xF2B233, 0x3C8CFF, 0xD8E2EA };
     private static final int[] TEXT_COLORS = { 0xFFD860, 0xFFFFFF, 0xC8C8C8 };
-    private static final ResourceLocation FLASH = new ResourceLocation("textures/particle/flash.png");
-    private static final ResourceLocation WHITE = new ResourceLocation("textures/misc/white.png");
+    private static final ResourceLocation FLASH = RLUtils.mc("textures/particle/flash.png");
+    private static final ResourceLocation WHITE = RLUtils.mc("textures/misc/white.png");
     private static final float[] CELL_X, CELL_Y;
     private static final int[] CELL_TINT;
     private static final int CELLS;

@@ -24,7 +24,7 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.NotNull;
-import vazkii.botania.api.mana.ManaEndpoint;
+import vazkii.botania.api.mana.ManaContainer;
 
 public class ManaHatchPartMachine extends WorkableTieredIOPartMachine implements IManaMachine {
 
@@ -34,12 +34,10 @@ public class ManaHatchPartMachine extends WorkableTieredIOPartMachine implements
     Task tickSubs;
     @SaveToDisk
     private final NotifiableManaContainer manaContainer;
-    final ManaEndpoint manaEndpoint;
 
     public ManaHatchPartMachine(MetaMachineBlockEntity holder, int tier, IO io, int rate) {
         super(holder, tier, io);
         manaContainer = createManaContainer(rate);
-        manaEndpoint = ManaUnification.of(manaContainer, 20);
         manaContainer.setAcceptDistributor(io == IO.IN);
     }
 
@@ -80,16 +78,16 @@ public class ManaHatchPartMachine extends WorkableTieredIOPartMachine implements
             Level level = getLevel();
             if (level == null) return;
             var facing = getFrontFacing();
-            var receiver = this.findManaReceiver(facing, null);
+            var receiver = this.findManaContainer(facing, null);
             if (receiver != null && !receiver.isFull()) {
-                if (ManaEndpoint.transfer(manaEndpoint, receiver, manaContainer.getCurrentMana()) > 0) {
+                if (ManaContainer.transfer(manaContainer, receiver, manaContainer.getMaxTransfer(20)) > 0) {
                     manaContainer.notifyListeners();
                 }
             }
             var jarTile = findSourceJar(facing);
             if (jarTile == null) return;
             if (!jarTile.canAcceptSource()) return;
-            if (ManaEndpoint.transfer(manaEndpoint, ManaUnification.of(jarTile), manaContainer.getCurrentMana()) > 0) {
+            if (ManaContainer.transfer(manaContainer, ManaUnification.of(jarTile), manaContainer.getMaxTransfer(20)) > 0) {
                 manaContainer.notifyListeners();
             }
         }

@@ -53,14 +53,13 @@ public final class ColaRecipes {
                 .duration(300)
                 .save();
         for (int tier = ULV; tier <= MAX; tier++) {
-            var co2 = tier >= ZPM ? SupercriticalCarbonDioxide : GTMaterials.CarbonDioxide;
             var r = CANNER_RECIPES.builder("gto_overseer_coke_" + tier)
                     .inputItems("farmersrespite:strong_apple_cider")
                     .outputItems(MYSTERIOUS_BOOST_DRINK[tier])
                     .inputFluids(GTOMaterials.GTOExclusiveColaLacticAcid, 1000L << (tier * 2))
-                    .inputFluids(co2, 1000 * (tier * tier))
                     .EUt(VA[tier] * 4L * GTORules.RECIPE_TIER.level())
                     .duration(200 * (tier + 1));
+            if (tier >= LV) r.inputFluids(tier >= ZPM ? SupercriticalCarbonDioxide : GTMaterials.CarbonDioxide, 1000 * tier * tier);
             if (!GTORules.RECIPE_TIER.isEasy() && tier >= LV) r.inputItems(MYSTERIOUS_BOOST_DRINK[tier - 1]);
             r.save();
         }

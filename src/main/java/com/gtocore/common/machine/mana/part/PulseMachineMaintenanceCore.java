@@ -5,9 +5,7 @@ import com.gtocore.common.machine.mana.multiblock.PulseMachineMaintenancePedesta
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.TieredPartMachine;
 
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.util.LazyOptional;
 
@@ -16,11 +14,11 @@ import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaReceiver;
+import vazkii.botania.api.mana.ManaContainer;
 
 import static com.gregtechceu.gtceu.api.GTValues.LV;
 
-public class PulseMachineMaintenanceCore extends TieredPartMachine implements ManaReceiver {
+public class PulseMachineMaintenanceCore extends TieredPartMachine implements ManaContainer {
 
     @Setter
     @Getter
@@ -32,17 +30,12 @@ public class PulseMachineMaintenanceCore extends TieredPartMachine implements Ma
     }
 
     @Override
-    public Level getManaReceiverLevel() {
-        return getLevel();
+    public long getMaxMana() {
+        return 0;
     }
 
     @Override
-    public BlockPos getManaReceiverPos() {
-        return getPos();
-    }
-
-    @Override
-    public int getCurrentMana() {
+    public long getCurrentMana() {
         return 0;
     }
 
@@ -52,10 +45,15 @@ public class PulseMachineMaintenanceCore extends TieredPartMachine implements Ma
     }
 
     @Override
-    public void receiveMana(int mana) {
-        if (mana >= 240 && pedestal != null) {
-            pedestal.resolveRandomProblem();
-        }
+    public long addMana(long amount, boolean simulate) {
+        if (amount < 240 || pedestal == null) return 0;
+        if (!simulate) pedestal.resolveRandomProblem();
+        return 240;
+    }
+
+    @Override
+    public long removeMana(long amount, boolean simulate) {
+        return 0;
     }
 
     @Override
@@ -68,7 +66,7 @@ public class PulseMachineMaintenanceCore extends TieredPartMachine implements Ma
 
     @Override
     public @Nullable <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == BotaniaForgeCapabilities.MANA_RECEIVER) {
+        if (cap == BotaniaForgeCapabilities.MANA_CONTAINER) {
             return LazyOptional.of(() -> this).cast();
         }
         return super.getCapability(cap, side);
