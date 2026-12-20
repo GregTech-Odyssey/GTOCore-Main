@@ -1,6 +1,5 @@
 package com.gtocore.client;
 
-import com.gtocore.client.screen.MessageListScreen;
 import com.gtocore.client.website.BugReportClient;
 import com.gtocore.client.website.WebsiteConsent;
 import com.gtocore.common.forge.MemoryLeakMonitor;
@@ -75,10 +74,6 @@ public final class GTOClientCommands {
                         .then(notifyTypeCommand("info", NotificationUtils.Type.INFO))
                         .then(notifyTypeCommand("warning", NotificationUtils.Type.WARNING))
                         .then(notifyTypeCommand("error", NotificationUtils.Type.ERROR)))
-                .then(Commands.literal("message").executes((ctx) -> {
-                    Minecraft.getInstance().execute(() -> Minecraft.getInstance().setScreen(new MessageListScreen()));
-                    return 1;
-                }))
                 .then(Commands.literal("guides").executes((ctx) -> {
                     WebsiteConsent.open(null);
                     return 1;

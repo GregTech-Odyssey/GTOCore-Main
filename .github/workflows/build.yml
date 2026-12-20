@@ -22,9 +22,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "build：只构建；publish：构建并只发 Maven（同 -p）；publish-cf：构建并发 Maven 与 CurseForge（同 -cf）"
+        description: "build 只构建，publish 发布主模组到 Maven，publish-cf 另发 CurseForge，publish-botania 只发布植物魔法到 GTO Maven"
         type: choice
-        options: [build, publish, publish-cf]
+        options: [build, publish, publish-cf, publish-botania]
         default: build
 
 concurrency:
@@ -323,12 +323,14 @@ jobs:
             workflow_dispatch)
               case "$DISPATCH_MODE" in
                 build) ;;
-                publish|publish-cf)
+                publish|publish-cf|publish-botania)
                   if [ "$ACTOR_ID" != "$PUBLISHER_ID" ]; then
                     echo "::error::Only the publisher account may run mode=${DISPATCH_MODE}; @${ACTOR} may only use mode=build."
                     exit 1
                   fi
-                  PUBLISH="true"
+                  if [ "$DISPATCH_MODE" != "publish-botania" ]; then
+                    PUBLISH="true"
+                  fi
                   if [ "$DISPATCH_MODE" = "publish-cf" ]; then
                     PUBLISH_CF="true"
                   fi
@@ -437,8 +439,29 @@ jobs:
           repository: ${{ needs.gate.outputs.checkout_repo }}
           ref: ${{ needs.gate.outputs.checkout_ref }}
           persist-credentials: false
-          # 私有子模块由下一步用 deploy key 单独检出
+          # 子模块由后续步骤按主仓 gitlink 单独检出
           submodules: false
+          fetch-depth: 1
+
+      - name: Resolve Botania pointer
+        id: botania
+        run: |
+          set -euo pipefail
+          SHA=$(git ls-tree HEAD Botania | awk '$2 == "commit" { print $3 }')
+          if [ -z "$SHA" ]; then
+            echo "::error::无法从主仓 tree 读出 Botania gitlink"
+            exit 1
+          fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "Botania gitlink = $SHA"
+
+      - name: Checkout Botania
+        uses: actions/checkout@v4
+        with:
+          repository: GregTech-Odyssey/Botania-gto
+          ref: ${{ steps.botania.outputs.sha }}
+          path: Botania
+          persist-credentials: false
           fetch-depth: 1
 
       - name: Resolve GTOLib pointer
@@ -586,11 +609,36 @@ jobs:
           print(f'OK: gtocore {len(gc)} class，改名 {len(gc_renamed)}，无 LVT')
           PY
 
+      - name: Verify Botania packaging
+        run: |
+          set -euo pipefail
+          jars=(build/libs/botania-forge-*.jar)
+          [ "${#jars[@]}" -eq 1 ] || { echo "::error::发现多个 Botania 发行包"; exit 1; }
+          BOTANIA="${jars[0]}"
+          test -s "$BOTANIA"
+          echo "BOTANIA_JAR=$BOTANIA" >> "$GITHUB_ENV"
+          python3 - "$BOTANIA" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as jar:
+              names = jar.namelist()
+              if not any(name.startswith('vazkii/botania/') and name.endswith('.class') for name in names):
+                  sys.exit('::error::Botania jar contains no mod classes')
+              if 'META-INF/mods.toml' not in names:
+                  sys.exit('::error::Botania jar is missing mods.toml')
+              signatures = [name for name in names if name.upper().startswith('META-INF/') and name.upper().endswith(('.SF', '.RSA', '.DSA', '.EC'))]
+              if not signatures:
+                  sys.exit('::error::Botania jar is unsigned')
+              print(f'OK: Botania jar has classes, mods.toml and {len(signatures)} signature files')
+          PY
+          jarsigner -verify -certs "$BOTANIA"
+          echo "OK: Botania signature verified"
+
       - name: List outputs
         run: |
           ls -la build/libs/ || true
-          echo "--- 产物：gtocore（内容 mod）+ gto-seal-runtime（独立 ITransformationService）---"
+          echo "--- 产物：gtocore、独立 Botania 模组与 gto-seal-runtime ---"
           ls -la build/libs/gtocore*.jar 2>/dev/null | grep -v sources | grep -v javadoc || true
+          ls -la "$BOTANIA_JAR"
           ls -la build/libs/gto-seal-runtime*.jar 2>/dev/null || true
           echo "Gate reason: ${{ needs.gate.outputs.reason }}"
           echo "Built: ${{ needs.gate.outputs.checkout_repo }}@${{ needs.gate.outputs.checkout_ref }}"
@@ -645,6 +693,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Upload Botania mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: botania-mod
+          path: ${{ env.BOTANIA_JAR }}
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload seal runtime
         uses: actions/upload-artifact@v4
         with:
@@ -655,6 +711,26 @@ jobs:
 
       # 发布已验证的签名 jar：排除打包任务，只生成 pom/元数据并上传 build/libs 里现有的文件，
       # 不重新编译或重做代码保护（发行字典每次构建都会重新打乱，重建会和上面验证、归档的映射对不上）
+      - name: Publish Botania to GTO Maven
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'publish-botania'
+        env:
+          ORG_GRADLE_PROJECT_gtodysseyRepositoryUsername: ${{ secrets.GTODYSSEY_MAVEN_USERNAME }}
+          ORG_GRADLE_PROJECT_gtodysseyRepositoryPassword: ${{ secrets.GTODYSSEY_MAVEN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          BEFORE=$(sha256sum "$BOTANIA_JAR" | cut -d' ' -f1)
+          ./gradlew -p gradle/botania-publish gtoValidate gtoPublishMaven --no-daemon --no-build-cache --stacktrace
+          URL=$(python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          pom = ET.parse("gradle/botania-publish/build/publications/mavenJava/pom-default.xml")
+          group, name, version = (pom.findtext("{*}" + field) for field in ("groupId", "artifactId", "version"))
+          print(f"https://gtodyssey.com/maven/releases/{group.replace('.', '/')}/{name}/{version}/{name}-{version}.jar")
+          PY
+          )
+          REMOTE=$(curl -fsSL --retry 3 "$URL" | sha256sum | cut -d' ' -f1)
+          [ "$REMOTE" = "$BEFORE" ] || { echo "::error::Botania 远端文件与签名产物不一致"; exit 1; }
+          echo "Botania 发布验证通过 $URL ($BEFORE)"
+
       - name: Publish to Maven
         if: needs.gate.outputs.publish == 'true'
         env:
@@ -721,7 +797,7 @@ jobs:
           case "$JOB_STATUS" in
             success)
               STATUS_LINE="**状态:** ✅ 构建完成"
-              EXTRA=$'\n\n可在构建页面 **Artifacts** 下载 `gtocore-build` 与 `gto-seal-runtime`。\n\n请放入整合包测试你的功能。'
+              EXTRA=$'\n\n可在构建页面 **Artifacts** 下载 `gtocore-build`、`botania-mod` 与 `gto-seal-runtime`。\n\n请放入整合包测试你的功能。'
               ;;
             cancelled)
               STATUS_LINE="**状态:** ⚠️ 构建已取消（可能被同 PR 的新构建取代）"

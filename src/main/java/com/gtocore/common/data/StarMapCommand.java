@@ -1,6 +1,7 @@
 package com.gtocore.common.data;
 
 import com.gtolib.api.scope.GTOScopes;
+import com.gtolib.utils.RLUtils;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -21,13 +22,13 @@ import earth.terrarium.botarium.common.menu.MenuHooks;
 public final class StarMapCommand {
 
     private static final ResourceLocation[] ROCKETS = {
-            new ResourceLocation("ad_astra", "tier_1_rocket"),
-            new ResourceLocation("ad_astra", "tier_2_rocket"),
-            new ResourceLocation("ad_astra", "tier_3_rocket"),
-            new ResourceLocation("ad_astra", "tier_4_rocket"),
-            new ResourceLocation("ad_astra", "tier_5_rocket"),
-            new ResourceLocation("ad_astra", "tier_6_rocket"),
-            new ResourceLocation("ad_astra", "tier_7_rocket"),
+            RLUtils.ad("tier_1_rocket"),
+            RLUtils.ad("tier_2_rocket"),
+            RLUtils.ad("tier_3_rocket"),
+            RLUtils.ad("tier_4_rocket"),
+            RLUtils.ad("tier_5_rocket"),
+            RLUtils.ad("tier_6_rocket"),
+            RLUtils.ad("tier_7_rocket"),
     };
     private static final int OPEN_DELAY = 10;
 

@@ -61,16 +61,16 @@ ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "ars_nouveau"
+modId = "botania"
 mandatory = true
-versionRange = "[4.12.12,)"
-ordering = "AFTER"
+versionRange = "[500.2611.6,)"
+ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.${mod_id}]]
-modId = "botania"
+modId = "ars_nouveau"
 mandatory = true
-versionRange = "[457.2610.9,)"
+versionRange = "[4.12.12,)"
 ordering = "AFTER"
 side = "BOTH"
 
