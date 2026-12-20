@@ -2272,8 +2272,8 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
                 val node = program[name] ?: libraryNode(name)
                 if (node == null) {
                     val isJdk = name.startsWith("java/") || name.startsWith("javax/") || name.startsWith("jdk/") ||
-                        name.startsWith("sun/") || name.startsWith("org/w3c/") || name.startsWith("org/xml/") ||
-                        name.startsWith("org/ietf/") || name.startsWith("kotlin/")
+                        name.startsWith("sun/") || name.startsWith("com/sun/") || name.startsWith("org/w3c/") ||
+                        name.startsWith("org/xml/") || name.startsWith("org/ietf/") || name.startsWith("kotlin/")
                     if (!isJdk) missingParents += "${cls.name} 继承/实现了 library 中缺失的类型 $name"
                     continue
                 }
