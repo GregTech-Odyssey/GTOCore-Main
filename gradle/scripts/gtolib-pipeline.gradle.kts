@@ -718,7 +718,8 @@ fun verifyInheritedMinecraftMembersReobfed(jar: File) {
             }
         }
     }
-    val classpath = (listOf(namedForgeJar) + configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
+    val botaniaClasspath = if (hasBotaniaSubmodule && botaniaDevJar.isFile) listOf(botaniaDevJar) else emptyList()
+    val classpath = (listOf(namedForgeJar) + botaniaClasspath + configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
         .filter { it.isFile && it.name.lowercase().endsWith(".jar") }.distinct()
     val zips = classpath.map { ZipFile(it) }
     try {

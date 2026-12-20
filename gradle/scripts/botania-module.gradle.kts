@@ -130,6 +130,11 @@ val reobfBotaniaMod = tasks.register("reobfBotaniaMod") {
 }
 
 tasks.matching { it.name == "jar" }.configureEach { dependsOn(buildBotaniaMod) }
+tasks.matching { it.name == "reobfJar" }.configureEach {
+    dependsOn(buildBotaniaMod)
+    val libs = javaClass.getMethod("getLibraries").invoke(this) as org.gradle.api.file.ConfigurableFileCollection
+    libs.from(modJar)
+}
 tasks.matching { it.name == "obfuscateGtocoreRelease" }.configureEach { dependsOn(reobfBotaniaMod) }
 
 val installBotaniaMod = tasks.register("installBotaniaMod") {
