@@ -16,7 +16,6 @@ import com.gtocore.common.forge.ForgeCommonEvent;
 import com.gtocore.common.forge.MemoryLeakFixes;
 import com.gtocore.common.item.TesseractTargetMarker;
 import com.gtocore.common.item.misc.OrganFood;
-import com.gtocore.common.item.misc.OrganType;
 import com.gtocore.common.machine.noenergy.game.GameLeaderboardBrowser;
 import com.gtocore.common.machine.tesseract.TesseractDirectedTarget;
 import com.gtocore.common.website.BugReportServer;
@@ -52,7 +51,6 @@ import com.gtolib.api.ae2.me2in1.Me2in1Menu;
 import com.gtolib.api.ae2.me2in1.Wireless;
 import com.gtolib.api.ae2.me2in1.emi.CategoryMappingSubMenu;
 import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
-import com.gtolib.api.capability.IWirelessChargerInteraction;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.IItem;
 import com.gtolib.api.item.terminal.UnifiedTerminal;
@@ -71,7 +69,6 @@ import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
 import com.gregtechceu.gtceu.common.data.GTMaterialBlocks;
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionReactorMachine;
@@ -106,7 +103,6 @@ import appeng.items.tools.powered.WirelessTerminalItem;
 
 import com.gto.datasynclib.DataSyncCodec;
 
-import com.suried.gtoutils.schedule.Cadence;
 import de.mari_023.ae2wtlib.terminal.IUniversalWirelessTerminalItem;
 import de.mari_023.ae2wtlib.wut.WTDefinition;
 import de.mari_023.ae2wtlib.wut.WUTHandler;
@@ -174,7 +170,6 @@ public class CommonProxy {
         MonitorEditorFactory.init();
         MonitorControlFactory.init();
         GTOScopes.init();
-        installImplantCharger();
         MonitorHudEditorFactory.init();
         RecipeEditorUIFactory.init();
         TesseractTargetMarker.init();
@@ -186,28 +181,6 @@ public class CommonProxy {
         if (!GTCEu.isDataGen() && Mods.FTBQUESTS.isLoaded()) {
             GTOQuestTypes.init();
         }
-    }
-
-    private static void installImplantCharger() {
-        GTOScopes.PLAYER.install("implant_wireless_charger", (scope, player) -> {
-            var data = IEnhancedPlayer.of(player).getPlayerData();
-            scope.repeat(Cadence.every(20), () -> {
-                var machine = data.getNetMachine();
-                if (machine == null) return;
-                var organs = data.organs;
-                int first = OrganType.IMPLANT.firstSlot();
-                for (int i = 0; i < OrganType.IMPLANT.slotCount; i++) {
-                    int slot = first + i;
-                    var stack = organs.getStackInSlot(slot);
-                    if (stack.isEmpty()) continue;
-                    var electric = GTCapabilityHelper.getElectricItem(stack);
-                    if (electric == null || !electric.chargeable() || electric.getCharge() >= electric.getMaxCharge()) continue;
-                    long before = electric.getCharge();
-                    IWirelessChargerInteraction.charge(machine, stack);
-                    if (electric.getCharge() != before) organs.markStackUpdated(slot);
-                }
-            });
-        });
     }
 
     private static void modConstruct(FMLConstructModEvent event) {
