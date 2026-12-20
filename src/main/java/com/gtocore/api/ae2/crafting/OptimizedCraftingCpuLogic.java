@@ -290,7 +290,30 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                         this.craftingResults.put(targetOutputKey, result);
                         cluster.markDirty();
                     } else if (iCraftingProvider.pushPattern(details, inputs)) {
-                        batch.next();
+                        while (batch.next()) {
+                            if (iCraftingProvider.isBusy()) break;
+                            inputs = batch.inputs();
+                            details = batch.details();
+                            if (inputs == null) break;
+                            if (!job.allocations.isEmpty() && batch.limitByAllocation(details, inputs, batch.parallel) < batch.parallel) {
+                                batch.returnInputs();
+                                break;
+                            }
+                            if (!batch.fitPower(pattern)) {
+                                outOfPower = true;
+                                break;
+                            }
+                            inputs = batch.inputs();
+                            details = batch.details();
+                            job.currentConsumed.clear();
+                            for (var kc : inputs) {
+                                if (kc == null) continue;
+                                for (var entry : kc) {
+                                    job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
+                                }
+                            }
+                            if (!iCraftingProvider.pushPattern(details, inputs)) break;
+                        }
                         this.craftingResults.removeAll(targetOutputKey);
                         this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.SUCCESS);
                         cluster.markDirty();

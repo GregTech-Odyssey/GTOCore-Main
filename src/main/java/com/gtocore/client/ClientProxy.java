@@ -13,6 +13,8 @@ import com.gtocore.client.overlay.TravelTargetsClientHandler;
 import com.gtocore.client.renderer.GTORenderTypes;
 import com.gtocore.client.renderer.HappyWaterGodStatueRenderer;
 import com.gtocore.client.renderer.SolarGlobeGlowShader;
+import com.gtocore.client.renderer.block.ApothecaryModel;
+import com.gtocore.client.renderer.blockentity.AlfheimPortalRenderer;
 import com.gtocore.client.renderer.entity.FrostCoatLayer;
 import com.gtocore.client.renderer.fx.DysonForceFieldRenderer;
 import com.gtocore.client.renderer.item.WirelessEnergyUnitItemDecorations;
@@ -20,10 +22,11 @@ import com.gtocore.client.renderer.sky.CelestialSkyRenderer;
 import com.gtocore.client.website.WebsiteAccount;
 import com.gtocore.client.website.WebsiteConsent;
 import com.gtocore.common.CommonProxy;
-import com.gtocore.common.block.LaurerilManaPools;
 import com.gtocore.common.block.WirelessEnergyUnitBlock;
+import com.gtocore.common.blockentity.AlfheimPortalBlockEntity;
 import com.gtocore.common.data.GTOAEParts;
 import com.gtocore.common.data.GTOFluids;
+import com.gtocore.common.data.machines.ManaMachine;
 import com.gtocore.common.forge.ClientForge;
 import com.gtocore.common.item.misc.WingTrails;
 import com.gtocore.common.quest.hot.QuestHotConfig;
@@ -89,6 +92,7 @@ import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -98,6 +102,7 @@ import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
@@ -135,14 +140,18 @@ public final class ClientProxy extends CommonProxy {
         eventBus.addListener(ClientProxy::registerItemDeco);
         eventBus.addListener(ClientProxy::registerGuiOverlays);
         eventBus.addListener(ClientProxy::registerAdditionalModels);
+        eventBus.addListener(ApothecaryModel::onBake);
         eventBus.addListener(ClientProxy::registerGeometryLoaders);
         eventBus.addListener(ClientProxy::registerMenuScreen);
         eventBus.addListener(ClientProxy::registerItemColors);
-        eventBus.addListener(LaurerilManaPools.Client::registerBlockColors);
         eventBus.addListener(ClientProxy::registerShaders);
         eventBus.addListener(ClientProxy::registerReloadListeners);
         eventBus.addListener(WildcardRecipeTooltip::register);
         eventBus.addListener((EntityRenderersEvent.AddLayers event) -> FrostCoatLayer.addLayers(event));
+        eventBus.addListener((EntityRenderersEvent.RegisterRenderers event) -> event.registerBlockEntityRenderer(
+                (BlockEntityType<AlfheimPortalBlockEntity>) ManaMachine.BOTANIA_ALFHEIM_PORTAL.getBlockEntityType(),
+                AlfheimPortalRenderer::new));
+        MinecraftForge.EVENT_BUS.addListener(AlfheimPortalRenderer::clientTick);
         registerAEModels();
         AEKeyRendering.register(TagPrefixKeyType.TYPE, TagPrefixKey.class, new TagPrefixRenderer.AEKeyHandler());
         if (GTCEu.Mods.isShimmerLoaded()) eventBus.addListener(ClientProxy::registerLights);
@@ -366,6 +375,7 @@ public final class ClientProxy extends CommonProxy {
     }
 
     private static void registerAdditionalModels(ModelEvent.RegisterAdditional evt) {
+        evt.register(AlfheimPortalRenderer.ACTIVE_MODEL);
         for (TagPrefix tagPrefix : TagPrefix.values()) {
             if (tagPrefix.materialIconType() == null || (!tagPrefix.doGenerateItem() && !tagPrefix.doGenerateBlock())) continue;
             evt.register(GTOCore.id("item/" + tagPrefix.getLowerCaseName()));

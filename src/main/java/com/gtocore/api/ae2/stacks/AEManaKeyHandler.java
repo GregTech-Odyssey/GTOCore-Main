@@ -1,24 +1,16 @@
 package com.gtocore.api.ae2.stacks;
 
-import com.gtolib.utils.MathUtil;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.DyeColor;
-import net.minecraft.world.level.Level;
-
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
 
 import lombok.Setter;
-import org.jetbrains.annotations.Nullable;
-import vazkii.botania.api.mana.ManaPool;
+import vazkii.botania.api.mana.ManaContainer;
 import vazkii.botania.forge.integration.ae2.ManaKey;
 
-import java.util.Optional;
 import java.util.function.LongSupplier;
 import java.util.function.ObjLongConsumer;
 
-public final class AEManaKeyHandler implements ManaPool {
+public final class AEManaKeyHandler implements ManaContainer {
 
     @Setter
     private AEKeyLongMap<AEKey> map;
@@ -30,46 +22,10 @@ public final class AEManaKeyHandler implements ManaPool {
     @Setter
     private ObjLongConsumer<AEKey> onChange;
 
-    @Setter
-    @Nullable
-    private Level level;
-
-    @Setter
-    @Nullable
-    private BlockPos pos;
-
-    @Override
-    public Level getManaReceiverLevel() {
-        return this.level;
-    }
-
-    @Override
-    public BlockPos getManaReceiverPos() {
-        return this.pos;
-    }
-
-    @Override
-    public int getCurrentMana() {
-        if (map == null) return 0;
-        return MathUtil.saturatedCast(map.getAmount(ManaKey.KEY));
-    }
-
     @Override
     public boolean isFull() {
         if (storageSupplier == null) return true;
         return storageSupplier.getAsLong() >= capacity;
-    }
-
-    @Override
-    public void receiveMana(int mana) {
-        if (map == null || mana == 0) return;
-        long applied;
-        if (mana > 0) {
-            applied = map.insert(ManaKey.KEY, mana, Long.MAX_VALUE);
-        } else {
-            applied = -map.extract(ManaKey.KEY, -mana);
-        }
-        onChange.accept(ManaKey.KEY, applied);
     }
 
     @Override
@@ -79,44 +35,43 @@ public final class AEManaKeyHandler implements ManaPool {
     }
 
     @Override
-    public boolean isOutputtingPower() {
-        return false;
+    public boolean canAutoExtractMana() {
+        return true;
     }
 
     @Override
-    public int getMaxMana() {
-        return MathUtil.saturatedCast(getMaxManaLong());
+    public long getMaxMana() {
+        long stored = getCurrentMana();
+        return stored + Math.min(Long.MAX_VALUE - stored, freeMana());
     }
 
-    @Override
-    public long getMaxManaLong() {
+    private long freeMana() {
         if (storageSupplier == null) return 0;
         long free = Math.max(0, capacity - storageSupplier.getAsLong());
         return free > Long.MAX_VALUE / 62 ? Long.MAX_VALUE : free * 62;
     }
 
     @Override
-    public long getCurrentManaLong() {
+    public long getCurrentMana() {
         return map == null ? 0 : map.getAmount(ManaKey.KEY);
     }
 
     @Override
-    public void receiveManaLong(long mana) {
-        if (map == null || mana == 0) return;
-        long applied;
-        if (mana > 0) {
-            applied = map.insert(ManaKey.KEY, mana, Long.MAX_VALUE);
-        } else {
-            applied = -map.extract(ManaKey.KEY, -mana);
-        }
-        onChange.accept(ManaKey.KEY, applied);
+    public long addMana(long amount, boolean simulate) {
+        if (map == null || amount <= 0) return 0;
+        long change = Math.min(amount, Math.min(freeMana(), Long.MAX_VALUE - getCurrentMana()));
+        if (simulate || change <= 0) return change;
+        long applied = map.insert(ManaKey.KEY, change, Long.MAX_VALUE);
+        if (applied > 0) onChange.accept(ManaKey.KEY, applied);
+        return applied;
     }
 
     @Override
-    public Optional<DyeColor> getColor() {
-        return Optional.of(DyeColor.GRAY);
+    public long removeMana(long amount, boolean simulate) {
+        if (map == null || amount <= 0) return 0;
+        if (simulate) return Math.min(amount, getCurrentMana());
+        long applied = map.extract(ManaKey.KEY, amount);
+        if (applied > 0) onChange.accept(ManaKey.KEY, -applied);
+        return applied;
     }
-
-    @Override
-    public void setColor(Optional<DyeColor> color) {}
 }
