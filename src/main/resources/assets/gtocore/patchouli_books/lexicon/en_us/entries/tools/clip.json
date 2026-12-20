@@ -1,0 +1,12 @@
+{
+  "name": "botania.entry.clip",
+  "category": "gtocore:tools",
+  "icon": "botania:clip",
+  "entry_color": "aa00",
+  "pages": [
+    {
+      "type": "crafting",
+      "recipe": "botania:clip"
+    }
+  ]
+}
