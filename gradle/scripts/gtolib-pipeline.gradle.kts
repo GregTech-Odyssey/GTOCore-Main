@@ -649,11 +649,19 @@ fun runArtInProcess(args: List<String>) {
 }
 
 /** ART 继承库：Forge named + 编译和运行时依赖的全部 jar（includeOwnClasses 时含主工程自己的 class 输出）。客户端专属依赖也必须参与。 */
+val hasBotaniaSubmodule = file("Botania/src/main/java/vazkii/botania/Botania.java").isFile
+val botaniaBaseJarName = "botania-forge-${property("minecraft_version")}-${property("botania_version")}"
+val botaniaDevJar: File = layout.buildDirectory.file("botania/$botaniaBaseJarName-dev.jar").get().asFile
+val botaniaReleaseJar: File = layout.buildDirectory.file("libs/$botaniaBaseJarName.jar").get().asFile
+
 fun artInheritanceLibs(includeOwnClasses: Boolean): List<File> {
     val libs = mutableListOf(namedForgeJar)
     if (includeOwnClasses) {
         libs += classesJava
         libs += classesKotlin
+    }
+    if (hasBotaniaSubmodule && botaniaDevJar.isFile) {
+        libs += botaniaDevJar
     }
     (configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
         .filter { it.name.lowercase().endsWith(".jar") }
@@ -863,6 +871,10 @@ fun proguardLibraryJars(srgInput: Boolean): LinkedHashSet<File> {
             // 自家 build/gtolib 产物（如测试编译用的 dev 轨 jar）不能当库，否则会读到上一轮的旧 gtolib 或不存在的文件
             if (f.name.endsWith(".jar") && !(srgInput && f.name == namedForgeJar.name) && !f.canonicalFile.startsWith(gtolibOut.canonicalFile)) libs += f.canonicalFile
         }
+    }
+    if (hasBotaniaSubmodule) {
+        val botaniaLib = if (srgInput) botaniaReleaseJar else botaniaDevJar
+        if (botaniaLib.isFile) libs += botaniaLib.canonicalFile
     }
     return libs
 }
@@ -2238,6 +2250,7 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
         ClassNode(Opcodes.ASM9).also { ClassReader(zf.getInputStream(zf.getEntry("$name.class")).readBytes()).accept(it, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) }
     }
     val broken = linkedSetOf<String>()
+    val missingParents = linkedSetOf<String>()
     var checked = 0
     try {
         program.values.forEach { cls ->
@@ -2256,7 +2269,14 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
             while (queue.isNotEmpty()) {
                 val name = queue.removeFirst()
                 if (!seen.add(name)) continue
-                val node = program[name] ?: libraryNode(name) ?: continue
+                val node = program[name] ?: libraryNode(name)
+                if (node == null) {
+                    val isJdk = name.startsWith("java/") || name.startsWith("javax/") || name.startsWith("jdk/") ||
+                        name.startsWith("sun/") || name.startsWith("org/w3c/") || name.startsWith("org/xml/") ||
+                        name.startsWith("org/ietf/") || name.startsWith("kotlin/")
+                    if (!isJdk) missingParents += "${cls.name} 继承/实现了 library 中缺失的类型 $name"
+                    continue
+                }
                 if (name !in program) {
                     node.methods.forEach { m ->
                         if (m.access and (Opcodes.ACC_PRIVATE or Opcodes.ACC_STATIC) == 0 && (m.name + m.desc) in renamed) broken += "${cls.name}.${m.name}${m.desc} 覆盖 library $name 却被改名"
@@ -2268,6 +2288,9 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
         }
     } finally {
         opened.values.forEach { it.close() }
+    }
+    if (missingParents.isNotEmpty()) {
+        throw GradleException("gtocore 代码保护: ${missingParents.size} 处父类型不在 libraryjars 中（可能遗漏子模块依赖并导致运行时 AbstractMethodError）:\n" + missingParents.take(15).joinToString("\n") { "  - $it" })
     }
     if (broken.isNotEmpty()) {
         throw GradleException("gtocore 代码保护: ${broken.size} 个覆盖 library 的方法被改名（运行时会 AbstractMethodError）:\n" + broken.take(15).joinToString("\n") { "  - $it" })
@@ -2425,7 +2448,13 @@ val obfuscateGtocoreRelease = tasks.register<JavaExec>("obfuscateGtocoreRelease"
         if (program.isEmpty()) throw GradleException("gtocore 代码保护: ${jar.name} 里没有 gtocore 类")
         verifyNoSubscribeEvent(program)
         keptClasses = writeGtocoreKeepRules(program, generatedKeep)
-        libs = proguardLibraryJars(true) + embeddedLibraryJar
+        val botaniaExtra = if (hasBotaniaSubmodule) {
+            requireJar(botaniaReleaseJar, "gtocore 代码保护: Botania SRG 库（先运行 reobfBotaniaMod）", 1024)
+            listOf(botaniaReleaseJar)
+        } else {
+            emptyList()
+        }
+        libs = proguardLibraryJars(true) + embeddedLibraryJar + botaniaExtra
         val extra = writeProguardExtraFile(name, libs, gtocoreMappingFile, gtocoreObfDir)
         setArgs(listOf(gtocoreObfRules, generatedKeep, extra).map { "@${it.absolutePath}" } + listOf("-injars", programJar.absolutePath, "-outjars", obfJar.absolutePath))
     }

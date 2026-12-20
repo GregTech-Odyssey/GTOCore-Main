@@ -130,6 +130,7 @@ val reobfBotaniaMod = tasks.register("reobfBotaniaMod") {
 }
 
 tasks.matching { it.name == "jar" }.configureEach { dependsOn(buildBotaniaMod) }
+tasks.matching { it.name == "obfuscateGtocoreRelease" }.configureEach { dependsOn(reobfBotaniaMod) }
 
 val installBotaniaMod = tasks.register("installBotaniaMod") {
     group = "botania"
