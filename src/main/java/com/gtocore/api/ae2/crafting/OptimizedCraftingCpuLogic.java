@@ -108,7 +108,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         if (this.job != null) return CraftingSubmitResult.CPU_BUSY;
         if (!cluster.isActive()) return CraftingSubmitResult.CPU_OFFLINE;
         if (cluster.getAvailableStorage() < plan.bytes()) return CraftingSubmitResult.CPU_TOO_SMALL;
-        if (!plan.missingItems().isEmpty() && plan.patternTimes().isEmpty() && plan.emittedItems().isEmpty()) {
+        if (plan.patternTimes().isEmpty() && plan.emittedItems().isEmpty()) {
             return CraftingSubmitResult.INCOMPLETE_PLAN;
         }
 
@@ -328,29 +328,12 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     } else if (iCraftingProvider.pushPattern(details, inputs)) {
                         while (batch.next()) {
                             if (iCraftingProvider.isBusy()) break;
-                            inputs = batch.inputs();
-                            details = batch.details();
-                            if (inputs == null) break;
-                            if (!job.allocations.isEmpty() && batch.limitByAllocation(details, inputs, batch.parallel) < batch.parallel) {
-                                batch.returnInputs();
-                                break;
-                            }
+                            // 替代材料可能改变本次推送的能耗。
                             if (!batch.fitPower(pattern)) {
                                 outOfPower = true;
                                 break;
                             }
-                            inputs = batch.inputs();
-                            details = batch.details();
-                            if (!job.allocations.isEmpty()) {
-                                job.currentConsumed.clear();
-                                for (var kc : inputs) {
-                                    if (kc == null) continue;
-                                    for (var entry : kc) {
-                                        job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
-                                    }
-                                }
-                            }
-                            if (!iCraftingProvider.pushPattern(details, inputs)) break;
+                            if (!iCraftingProvider.pushPattern(batch.details(), batch.inputs())) break;
                         }
                         this.craftingResults.removeAll(targetOutputKey);
                         this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.SUCCESS);

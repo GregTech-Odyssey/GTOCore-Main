@@ -52,10 +52,9 @@ public class CraftingCpuHelperExtended {
                 var entry = it.next();
                 var what = entry.getKey();
                 long amount = entry.getLongValue();
-                long removed = cpuInventory.extract(what, amount, Actionable.MODULATE);
-                if (removed > 0) {
-                    storage.insert(what, removed, Actionable.MODULATE, src);
-                }
+                // 网络拒收的余量留在 CPU，空闲时由 storeItems 重试。
+                long returned = storage.insert(what, amount, Actionable.MODULATE, src);
+                if (returned > 0) cpuInventory.extract(what, returned, Actionable.MODULATE);
             }
             throw t;
         }

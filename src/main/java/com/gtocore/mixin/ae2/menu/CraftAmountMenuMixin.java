@@ -80,11 +80,12 @@ public abstract class CraftAmountMenuMixin extends AEBaseMenu implements ICraftA
         var processPattern = PatternDetailsHelper.encodeProcessingPattern(
                 gto$whatToCraft.genericStackSet().toArray(new GenericStack[0]),
                 new GenericStack[] { new GenericStack(whatToCraft, 1) });
+        var previous = ITemporaryCraftableService.peekPending();
         ITemporaryCraftableService.setPending(PatternDetailsHelper.decodePattern(processPattern, getLevel()));
         try {
             return original.call(instance, what, amount, strategy);
         } finally {
-            ITemporaryCraftableService.setPending(null);
+            ITemporaryCraftableService.setPending(previous);
         }
     }
 }

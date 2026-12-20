@@ -39,8 +39,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.Collections;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Future;
 
@@ -71,9 +69,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
     @Unique
     private long gto$mapCraftingRevision;
     @Unique
-    private long gto$providerRevision;
-    @Unique
-    private final CraftingGraphCache gto$graphCache = new CraftingGraphCache();
+    private CraftingGraphCache gto$graphCache;
     @Unique
     private final AEKeyObjectMap<AEKey, ReferenceArrayList<CraftingCPUCluster>> gto$waitingCpus = new AEKeyObjectMap<>();
 
@@ -142,8 +138,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
 
     @Inject(method = "addNode", at = @At("TAIL"), remap = false)
     private void addNode(IGridNode gridNode, CompoundTag savedData, CallbackInfo ci) {
-        gto$providerRevision++;
-        gto$graphCache.invalidate(gto$providerRevision);
+        if (gridNode.getService(ICraftingProvider.class) != null) gto$graphCache = null;
         if (gridNode.getOwner() instanceof CraftingInterfacePartMachine) {
             updateList = true;
         }
@@ -151,8 +146,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
 
     @Inject(method = "removeNode", at = @At("TAIL"), remap = false)
     private void gto$removeNode(IGridNode gridNode, CallbackInfo ci) {
-        gto$providerRevision++;
-        gto$graphCache.invalidate(gto$providerRevision);
+        if (gridNode.getService(ICraftingProvider.class) != null) gto$graphCache = null;
         if (gridNode.getOwner() instanceof CraftingInterfacePartMachine) {
             updateList = true;
         }
@@ -160,8 +154,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
 
     @Inject(method = "refreshNodeCraftingProvider", at = @At("TAIL"), remap = false)
     private void gto$refreshNodeCraftingProvider(IGridNode node, CallbackInfo ci) {
-        gto$providerRevision++;
-        gto$graphCache.invalidate(gto$providerRevision);
+        gto$graphCache = null;
     }
 
     /**
@@ -257,14 +250,12 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
             throw new IllegalArgumentException("Invalid Crafting Job Request");
         }
         var tempPattern = ITemporaryCraftableService.peekPending();
-        long rev = gto$providerRevision;
-        long lastMod = craftingProviders.getLastModifiedOnTick();
-        var cachedTopology = tempPattern == null ? gto$graphCache.get(rev, lastMod, what) : null;
+        if (gto$graphCache == null) gto$graphCache = new CraftingGraphCache(craftingProviders);
+        var cache = gto$graphCache;
+        var cachedTopology = tempPattern == null ? cache.get(what) : null;
         var inventory = CraftingGraphCache.extractInventoryFor(grid.getStorageService().getCachedInventory(), cachedTopology);
-        var liveEmittable = craftingProviders.getEmittableKeys();
-        Set<AEKey> emittableSnapshot = liveEmittable.isEmpty() ? Collections.emptySet() : new AEKeySet<>(liveEmittable);
-        return GTOUtils.ASYNC_SINGLE_THREAD_EXECUTOR.submit(() -> OptimizedCalculation.executeV2(grid, inventory, simRequester, what, amount, strategy,
-                tempPattern, gto$graphCache, cachedTopology, rev, lastMod, emittableSnapshot));
+        return GTOUtils.ASYNC_SINGLE_THREAD_EXECUTOR.submit(() -> OptimizedCalculation.executeV2(level, inventory, simRequester, what, amount, strategy,
+                tempPattern, cache, cachedTopology));
     }
 
     @Inject(method = "findSuitableCraftingCPU", at = @At("RETURN"), remap = false, cancellable = true)
