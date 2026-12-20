@@ -160,14 +160,51 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
     @Inject(method = "findSuitableCraftingCPU", at = @At("RETURN"), remap = false, cancellable = true)
     private void findSuitableCraftingCPU(ICraftingPlan job, boolean prioritizePower, IActionSource src, MutableObject<UnsuitableCpus> unsuitableCpus, CallbackInfoReturnable<CraftingCPUCluster> cir) {
         if (cir.getReturnValue() == null) {
+            CraftingCPUCluster best = null;
+            boolean bestPreferred = false;
             for (var machine : this.grid.getMachines(CraftingInterfacePartMachine.class)) {
-                var cpu = machine.findSuitableCraftingCPU(job);
-                if (cpu != null) {
-                    cir.setReturnValue(cpu);
-                    break;
+                var cpu = machine.findSuitableCraftingCPU(job, src);
+                if (cpu == null) continue;
+                boolean preferred = cpu.isPreferredFor(src);
+                if (best == null || gto$isBetterCpu(cpu, preferred, best, bestPreferred, prioritizePower)) {
+                    best = cpu;
+                    bestPreferred = preferred;
                 }
             }
+            if (best != null) {
+                cir.setReturnValue(best);
+            }
         }
+    }
+
+    @Inject(method = "submitJob", at = @At("RETURN"), remap = false)
+    private void gto$afterSubmitJob(ICraftingPlan job, ICraftingRequester requestingMachine, ICraftingCPU target,
+                                    boolean prioritizePower, IActionSource src,
+                                    CallbackInfoReturnable<ICraftingSubmitResult> cir) {
+        if (!cir.getReturnValue().successful()) return;
+        boolean changed = false;
+        for (var machine : this.grid.getMachines(CraftingInterfacePartMachine.class)) {
+            if (machine.refreshExposedClusters()) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            updateCPUClusters();
+        }
+    }
+
+    @Unique
+    private static boolean gto$isBetterCpu(CraftingCPUCluster candidate, boolean candidatePreferred,
+                                           CraftingCPUCluster current, boolean currentPreferred,
+                                           boolean prioritizePower) {
+        if (candidatePreferred != currentPreferred) {
+            return candidatePreferred;
+        }
+        int coCmp = Integer.compare(candidate.getCoProcessors(), current.getCoProcessors());
+        if (coCmp != 0) {
+            return prioritizePower ? coCmp > 0 : coCmp < 0;
+        }
+        return candidate.getAvailableStorage() < current.getAvailableStorage();
     }
 
     @Override

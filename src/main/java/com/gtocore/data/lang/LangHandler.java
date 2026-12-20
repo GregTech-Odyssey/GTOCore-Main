@@ -591,6 +591,7 @@ public final class LangHandler {
 
         addCNEN("gtocore.recipe.recycler.random_output", "随机物品", "Random Item");
         addCNEN("gtocore.recipe.coil.uruium", "超级热熔", "Uruium");
+        addCNEN("gtocore.recipe.require_research_data", "需在数据访问仓中放入[%s]对应的配方数据载体", "Requires the recipe data carrier from [%s] in a Data Access Hatch");
         addCNEN("gtocore.recipe.require_technode", "可通过科技节点[%s]解锁", "Unlockable through [%s]");
         addCNEN("gtocore.machine.spacestation.research_locked_hatches", "解锁[%2$s]前，请拆除%1$s。使用普通能源仓供电。", "Remove %1$s to run before researching %2$s. Use a standard Energy Input Hatch.");
         addCNEN("gtocore.recipe.data_form_density_testing.density", "数据密度容量: %s字节", "Data Density Capacity: %s bytes");

@@ -28,6 +28,7 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.data.storage.SuperStorageMigration;
+import com.gtolib.api.dimension.save.DimensionChunkEdits;
 import com.gtolib.api.item.tool.VajraItem;
 import com.gtolib.api.machine.feature.IVacuumMachine;
 import com.gtolib.api.misc.FastSavedData;
@@ -146,6 +147,8 @@ public final class ForgeCommonEvent {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ForgeCommonEvent::onLivingDamage);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, HeatInsulationArmorItem::onLivingAttack);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, HeatInsulationArmorItem::onLivingHurt);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeCommonEvent::onBlockPlace);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeCommonEvent::onBlockBreak);
         AnimalsRevengeEvent.init();
         WirelessEvents.init();
         WirelessGridEvents.init();
@@ -159,6 +162,24 @@ public final class ForgeCommonEvent {
 
     public static void onPortalSpawnEvent(BlockEvent.PortalSpawnEvent event) {
         event.setCanceled(true);
+    }
+
+    public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel serverLevel)) return;
+        var entity = event.getEntity();
+        if (entity != null && !(entity instanceof Player)) return;
+        if (event instanceof BlockEvent.EntityMultiPlaceEvent multi) {
+            for (var snapshot : multi.getReplacedBlockSnapshots()) {
+                DimensionChunkEdits.includeEditedChunk(serverLevel, snapshot.getPos());
+            }
+        } else {
+            DimensionChunkEdits.includeEditedChunk(serverLevel, event.getPos());
+        }
+    }
+
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel serverLevel)) return;
+        DimensionChunkEdits.includeEditedChunk(serverLevel, event.getPos());
     }
 
     public static void onEntityTravelToDimension(EntityTravelToDimensionEvent event) {
