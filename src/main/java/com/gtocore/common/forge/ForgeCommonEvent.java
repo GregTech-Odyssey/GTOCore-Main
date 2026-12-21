@@ -32,6 +32,7 @@ import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.dimension.save.DimensionChunkEdits;
 import com.gtolib.api.item.tool.VajraItem;
 import com.gtolib.api.machine.feature.IVacuumMachine;
+import com.gtolib.api.migration.botania.BotaniaDev36Migration;
 import com.gtolib.api.misc.FastSavedData;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.OrganEffects;
@@ -156,6 +157,7 @@ public final class ForgeCommonEvent {
         WirelessGridEvents.init();
         PartProxyConnections.init();
         QuestServer.init();
+        BotaniaDev36Migration.init();
     }
 
     public static void onDropsEvent(LivingDropsEvent e) {
@@ -604,6 +606,7 @@ public final class ForgeCommonEvent {
 
     public static void remapIds(MissingMappingsEvent event) {
         SuperStorageMigration.remap(event);
+        BotaniaDev36Migration.remap(event);
         ElectrochemistryMigration.remap(event);
         SpeedCards.remap(event);
         TieredInterfaces.remap(event);

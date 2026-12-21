@@ -42,8 +42,6 @@ val ae2_version = prop("ae2_version")
 val extendedae_version = prop("extendedae_version")
 val emi_version = prop("emi_version")
 val botania_version = prop("botania_version")
-// 未初始化的子模块也可能有空目录，以模组入口源码为准。
-val hasBotaniaSources = file("Botania/src/main/java/vazkii/botania/Botania.java").isFile
 val ars_nouveau_version = prop("ars_nouveau_version")
 val gtceu_version = prop("gtceu_version")
 val datasynclib_version = prop("datasynclib_version")
@@ -331,16 +329,10 @@ dependencies {
     // EMI
     modImplementation("dev.emi:emi-forge-1.20.1:$emi_version")
 
+    // Botania (merged with ExtraBotany and MythicBotany)
     modImplementation("top.theillusivec4.curios:curios-forge:$curiosVersion+$minecraft_version")
+    modImplementation("vazkii.botania:Botania-forge-1.20.1:$botania_version")
     modImplementation("vazkii.patchouli:Patchouli:$minecraft_version-84.1-FORGE")
-    if (!hasBotaniaSources) {
-        val botania = "com.gto:botania-forge-$minecraft_version:$botania_version"
-        logger.lifecycle("Botania: Maven → $botania")
-        modImplementation(botania)
-    }
-    // modImplementation("curse.maven:extrabotany-reburn-1271869:7182385")
-    // modImplementation("curse.maven:event-wrapper-1256971:7182179")
-    // modImplementation("curse.maven:mythicbotany-400058:6702112")
 
     // Apotheosis
     modImplementation("dev.shadowsoffire:ApothicAttributes:$minecraft_version-1.3.7")
@@ -360,7 +352,6 @@ dependencies {
     modImplementation("curse.maven:building-gadgets-298187:6850495")
     modImplementation("curse.maven:configuration-444699:5840405")
     modImplementation("curse.maven:endremastered-404183:5598990")
-    modImplementation("curse.maven:libx-412525:5207625")
     modImplementation("curse.maven:functional-storage-556861:5650296")
     modImplementation("curse.maven:titanium-287342:5468426")
     modImplementation("curse.maven:deeperdarker-659011:5906086")
@@ -470,17 +461,6 @@ dependencies {
 
 // GTOLib：打包 → 加密 → 嵌入 gtocore；run*/jar 都依赖这条流水线
 apply(from = "gradle/scripts/gtolib-pipeline.gradle.kts")
-if (hasBotaniaSources) {
-    apply(from = "gradle/scripts/botania-module.gradle.kts")
-} else {
-    // 切回 Maven 时仅清理 installBotaniaMod 生成的固定文件，避免 Forge 重复加载。
-    tasks.register<Delete>("removeLocalBotaniaMod") {
-        group = "botania"
-        for (run in listOf("client", "data", "server", "gametest")) {
-            delete("run/$run/mods/botania-mod.jar")
-        }
-    }
-}
 apply(from = "gradle/scripts/release-smoke.gradle.kts")
 if (extra["isGtolibDebugMode"] == true) {
     legacyForge.runs.configureEach { systemProperty("gtolib.debug", "true") }
@@ -489,7 +469,7 @@ if (extra["isGtolibDebugMode"] == true) {
 val questHotReloadClasspath = layout.buildDirectory.file("quest-hotreload/classpath.txt")
 val writeQuestHotReloadClasspath = tasks.register("writeQuestHotReloadClasspath") {
     val main = sourceSets.main.get()
-    val entries = main.output.classesDirs + tasks.named<JavaCompile>("compileJava").get().classpath
+    val entries = main.output.classesDirs + main.compileClasspath
     val sourceRoot = file("src/main/java")
     outputs.upToDateWhen { false }
     doLast {
@@ -499,15 +479,12 @@ val writeQuestHotReloadClasspath = tasks.register("writeQuestHotReloadClasspath"
     }
 }
 legacyForge.runs.configureEach { systemProperty("gtocore.questHotReload", questHotReloadClasspath.get().asFile.absolutePath) }
-tasks.matching { it.name in setOf("runClient", "runServer", "runData", "runGameTestServer") }.configureEach {
-    dependsOn(writeQuestHotReloadClasspath, if (hasBotaniaSources) "installBotaniaMod" else "removeLocalBotaniaMod")
-}
+tasks.matching { it.name in setOf("runClient", "runServer", "runData", "runGameTestServer") }.configureEach { dependsOn(writeQuestHotReloadClasspath) }
 
 // ---------- 资源与 jar ----------
 
 val generateModMetadata = tasks.register<ProcessResources>("generateModMetadata") {
     val replaceProperties = mapOf(
-        "botania_version" to botania_version,
         "version" to version,
         "mod_id" to mod_id,
         "mod_license" to mod_license,
@@ -697,7 +674,6 @@ mapOf("Client" to "clientRuntimeClasspath", "Server" to "serverRuntimeClasspath"
 
 val signJar = tasks.register("signJar") {
     dependsOn("stageSealRuntimeArtifact")
-    if (hasBotaniaSources) dependsOn("reobfBotaniaMod")
     outputs.upToDateWhen { false }
     onlyIf { file("keystore.jks").exists() }
     doLast {
@@ -717,11 +693,6 @@ val signJar = tasks.register("signJar") {
             ),
         )
         sign(libsDir.resolve("$mod_id-forge-1.20.1-$version.jar"))
-        if (hasBotaniaSources) {
-            val botaniaJar = tasks.named("reobfBotaniaMod").get().outputs.files.singleFile
-            sign(botaniaJar)
-            logger.lifecycle("Botania: signed ${botaniaJar.name}")
-        }
         // Seal Runtime 独立产物一并签名（与 gtocore 并列分发）
         val sealJar = libsDir.resolve("gto-seal-runtime-2.0.0.jar")
         if (!sealJar.isFile) {
@@ -790,7 +761,6 @@ idea {
         isDownloadJavadoc = true
         // 仅供 IDEA 索引/跳转
         sourceDirs.add(file("GTOLib/src/main/java"))
-        if (hasBotaniaSources) sourceDirs.add(file("Botania/src/main/java"))
     }
 }
 
@@ -820,7 +790,7 @@ eclipse {
 spotless {
     encoding("UTF-8")
     java {
-        target("src/main/java/**/*.java", "GTOLib/src/main/java/**/*.java", "Botania/src/main/java/**/*.java")
+        target("src/main/java/**/*.java", "GTOLib/src/main/java/**/*.java")
         toggleOffOn()
         importOrderFile(file("gradle/spotless/spotless.importorder"))
         removeUnusedImports("cleanthat-javaparser-unnecessaryimport")
@@ -837,7 +807,6 @@ spotless {
         target(
             "src/*/resources/**/*.json", "src/*/resources/**/*.mcmeta",
             "GTOLib/src/main/resources/**/*.json", "GTOLib/src/main/resources/**/*.mcmeta",
-            "Botania/src/main/resources/**/*.json", "Botania/src/main/resources/**/*.mcmeta",
         )
         targetExclude("src/generated/resources/**")
         biome()

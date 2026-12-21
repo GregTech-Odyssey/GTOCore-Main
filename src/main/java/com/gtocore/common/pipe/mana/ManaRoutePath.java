@@ -12,10 +12,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import vazkii.botania.api.BotaniaForgeCapabilities;
-import vazkii.botania.api.mana.ManaContainer;
+import vazkii.botania.api.mana.ManaReceiver;
+import vazkii.botania.xplat.XplatAbstractions;
 
-public final class ManaRoutePath implements IRoutePath<ManaContainer> {
+public final class ManaRoutePath implements IRoutePath<ManaReceiver> {
 
     @Getter
     private final ManaPipeBlockEntity targetPipe;
@@ -37,7 +37,7 @@ public final class ManaRoutePath implements IRoutePath<ManaContainer> {
 
     @Nullable
     @Override
-    public ManaContainer getHandler(Level world) {
+    public ManaReceiver getHandler(Level world) {
         // a paused pipe must not push mana into its neighbours
         if (!targetPipe.isWorkingEnabled()) return null;
         var blockEntity = targetPipe.getNeighborBlockEntity(targetFacing);
@@ -45,9 +45,9 @@ public final class ManaRoutePath implements IRoutePath<ManaContainer> {
     }
 
     @Nullable
-    public static ManaContainer receiverOf(@Nullable BlockEntity blockEntity, Direction side) {
+    public static ManaReceiver receiverOf(@Nullable BlockEntity blockEntity, Direction side) {
         if (blockEntity == null || blockEntity.getLevel() == null) return null;
-        return blockEntity.getCapability(BotaniaForgeCapabilities.MANA_CONTAINER, side).orElse(null);
+        return XplatAbstractions.INSTANCE.findManaReceiver(blockEntity.getLevel(), blockEntity.getBlockPos(), blockEntity.getBlockState(), blockEntity, side);
     }
 
     public @NotNull Direction getTargetFacing() {

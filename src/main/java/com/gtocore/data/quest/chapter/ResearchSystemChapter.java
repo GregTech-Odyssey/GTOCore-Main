@@ -23,7 +23,7 @@ import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 
-import vazkii.botania.common.BotaniaItems;
+import vazkii.botania.common.item.BotaniaItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -358,7 +358,7 @@ public final class ResearchSystemChapter {
             .title("精灵研究点数（暂未启用）")
             .at(16.03, 7.45)
             .shape(QuestShape.CIRCLE)
-            .icon(BotaniaItems.getItem("mana_pearl"))
+            .icon(BotaniaItems.manaPearl)
             .task(Task.checkmark().title("暂未启用"))
             .desc(d -> d
                     .line("{当前版本科技树尚未启用此学识（暂无节点需求）。}", GRAY)
