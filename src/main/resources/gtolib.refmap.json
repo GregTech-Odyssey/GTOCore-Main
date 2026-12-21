@@ -317,6 +317,9 @@
     "com/gtolib/mixin/mc/client/WorldOpenFlowsMixin": {
       "loadLevel": "Lnet/minecraft/client/gui/screens/worldselection/WorldOpenFlows;m_233133_(Lnet/minecraft/client/gui/screens/Screen;Ljava/lang/String;)V"
     },
+    "com/gtocore/mixin/botania/ManaSparkEntityMixin": {
+      "tick": "Lvazkii/botania/common/entity/ManaSparkEntity;m_8119_()V"
+    },
     "com/gtolib/mixin/emi/screen/RecipeScreenMixin": {
       "onClose": "Ldev/emi/emi/screen/RecipeScreen;m_7379_()V",
       "keyPressed": "Ldev/emi/emi/screen/RecipeScreen;m_7933_(III)Z",
@@ -446,6 +449,12 @@
       "channelRead0": "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V",
       "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V": "Lnet/minecraft/network/Connection;channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V"
     },
+    "com/gtocore/mixin/botania/optimize/BergamuteBlockEntityMixin": {
+      "Lnet/minecraft/world/level/Level;hasNeighborSignal(Lnet/minecraft/core/BlockPos;)Z": "Lnet/minecraft/world/level/Level;m_276867_(Lnet/minecraft/core/BlockPos;)Z"
+    },
+    "com/gtocore/mixin/botania/optimize/HopperhockBlockEntityMixin": {
+      "Lvazkii/botania/common/block/flower/functional/HopperhockBlockEntity;getLevel()Lnet/minecraft/world/level/Level;": "Lvazkii/botania/common/block/flower/functional/HopperhockBlockEntity;m_58904_()Lnet/minecraft/world/level/Level;"
+    },
     "com/gtocore/mixin/mc/ItemAccessor": {
       "descriptionId": "f_41379_:Ljava/lang/String;"
     },
@@ -454,6 +463,10 @@
     },
     "com/gtocore/mixin/mc/MappedRegistryAccessor": {
       "unregisteredIntrusiveHolders": "f_244282_:Ljava/util/Map;"
+    },
+    "com/gtocore/mixin/mc/BlockEntityMixin": {
+      "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+      "setLevel": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_142339_(Lnet/minecraft/world/level/Level;)V"
     },
     "com/gtolib/mixin/mc/entity/FoodDataAccessor": {
       "saturationLevel": "f_38697_:F"
@@ -662,7 +675,8 @@
       "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
     },
     "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
-      "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;"
+      "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
+      "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
     }
   },
   "data": {
@@ -984,6 +998,9 @@
       "com/gtolib/mixin/mc/client/WorldOpenFlowsMixin": {
         "loadLevel": "Lnet/minecraft/client/gui/screens/worldselection/WorldOpenFlows;m_233133_(Lnet/minecraft/client/gui/screens/Screen;Ljava/lang/String;)V"
       },
+      "com/gtocore/mixin/botania/ManaSparkEntityMixin": {
+        "tick": "Lvazkii/botania/common/entity/ManaSparkEntity;m_8119_()V"
+      },
       "com/gtolib/mixin/emi/screen/RecipeScreenMixin": {
         "onClose": "Ldev/emi/emi/screen/RecipeScreen;m_7379_()V",
         "keyPressed": "Ldev/emi/emi/screen/RecipeScreen;m_7933_(III)Z",
@@ -1113,6 +1130,12 @@
         "channelRead0": "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V",
         "channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V": "Lnet/minecraft/network/Connection;channelRead0(Lio/netty/channel/ChannelHandlerContext;Lnet/minecraft/network/protocol/Packet;)V"
       },
+      "com/gtocore/mixin/botania/optimize/BergamuteBlockEntityMixin": {
+        "Lnet/minecraft/world/level/Level;hasNeighborSignal(Lnet/minecraft/core/BlockPos;)Z": "Lnet/minecraft/world/level/Level;m_276867_(Lnet/minecraft/core/BlockPos;)Z"
+      },
+      "com/gtocore/mixin/botania/optimize/HopperhockBlockEntityMixin": {
+        "Lvazkii/botania/common/block/flower/functional/HopperhockBlockEntity;getLevel()Lnet/minecraft/world/level/Level;": "Lvazkii/botania/common/block/flower/functional/HopperhockBlockEntity;m_58904_()Lnet/minecraft/world/level/Level;"
+      },
       "com/gtocore/mixin/mc/ItemAccessor": {
         "descriptionId": "f_41379_:Ljava/lang/String;"
       },
@@ -1121,6 +1144,10 @@
       },
       "com/gtocore/mixin/mc/MappedRegistryAccessor": {
         "unregisteredIntrusiveHolders": "f_244282_:Ljava/util/Map;"
+      },
+      "com/gtocore/mixin/mc/BlockEntityMixin": {
+        "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+        "setLevel": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_142339_(Lnet/minecraft/world/level/Level;)V"
       },
       "com/gtolib/mixin/mc/entity/FoodDataAccessor": {
         "saturationLevel": "f_38697_:F"
@@ -1329,7 +1356,8 @@
         "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
       },
       "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
-        "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;"
+        "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
+        "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
       }
     }
   }

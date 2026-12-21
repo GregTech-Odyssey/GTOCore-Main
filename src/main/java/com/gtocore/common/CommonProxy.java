@@ -40,6 +40,7 @@ import com.gtocore.integration.ae.hooks.IPushResultsHandler;
 import com.gtocore.integration.ae.wtlib.WFTMenu;
 import com.gtocore.integration.ae.wtlib.WRTMenu;
 import com.gtocore.integration.apotheosis.OreByproductGemBonus;
+import com.gtocore.integration.botania.BotaniaFlowerTicking;
 import com.gtocore.integration.construction_wand.ConstructionWandRegistrar;
 import com.gtocore.integration.emi.GTEMIPlugin;
 import com.gtocore.integration.ftbquests.GTOQuestTypes;
@@ -57,9 +58,9 @@ import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.IItem;
 import com.gtolib.api.item.terminal.UnifiedTerminal;
 import com.gtolib.api.machine.trait.MEStorageCapacityPanel;
+import com.gtolib.api.migration.botania.BotaniaDev36Migration;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.attribute.PlayerAttributes;
-import com.gtolib.api.registries.GTORegistration;
 import com.gtolib.api.scope.GTOScopes;
 import com.gtolib.drone.DroneServer;
 import com.gtolib.gtm.recipe.editor.RecipeEditorUIFactory;
@@ -67,7 +68,6 @@ import com.gtolib.monitor.MonitorControlFactory;
 import com.gtolib.monitor.MonitorEditorFactory;
 import com.gtolib.monitor.MonitorHudEditorFactory;
 import com.gtolib.quest.QuestNetwork;
-import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -82,7 +82,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.Pack;
@@ -121,12 +120,6 @@ public class CommonProxy {
         init();
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
         GTO.registerEventListeners(eventBus);
-        GTORegistration.MYTHICBOTANY.registerEventListeners(eventBus);
-        GTORegistration.BOTANIA.registerEventListeners(eventBus);
-        GTORegistration.EXTRABOTANY.registerEventListeners(eventBus);
-        var botaniaTab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, RLUtils.bot("gto_botania"));
-        GTORegistration.BOTANIA.defaultCreativeTab(botaniaTab);
-        GTORegistration.EXTRABOTANY.defaultCreativeTab(botaniaTab);
         GTOFluids.FLUID_TYPE.register(eventBus);
         GTOFluids.FLUID.register(eventBus);
         GTOEffects.init(eventBus);
@@ -136,6 +129,7 @@ public class CommonProxy {
         eventBus.addListener(EventPriority.HIGHEST, CommonProxy::commonSetup);
         eventBus.addListener(CommonProxy::initMenu);
         eventBus.addListener(SuperStorageMigration::aliases);
+        eventBus.addListener(BotaniaDev36Migration::aliases);
         eventBus.addListener(Datagen::onGatherData);
         eventBus.addListener(CommonProxy::registerJumboFurnacePack);
         eventBus.addListener(CommonProxy::modConstruct);
@@ -244,6 +238,7 @@ public class CommonProxy {
         TravelRegistry.addTravelEntry(PatternTravelTarget.SERIALIZED_NAME, PatternTravelTarget::loadClientTarget, () -> TravelAnchorRenderers::getRenderer);
 
         AreaShape.register();
+        BotaniaFlowerTicking.init();
 
         if (GTCEu.isClientSide()) {
             TipSpec tips = TipSpec.builder().lines(l -> l.plain(Component.translatable(GTOTagPrefix.PIPE_TOOLTIP))).build();

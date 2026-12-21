@@ -53,7 +53,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMaps;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
-import vazkii.botania.common.block.mana.ManaPools;
+import vazkii.botania.common.block.block_entity.mana.ManaPoolBlockEntity;
 
 import java.util.*;
 import java.util.function.BiFunction;
@@ -403,7 +403,7 @@ public final class GTOPredicates {
     }
 
     static {
-        Structure.addWhitelistBlockEntity(ManaPools.Pool.class);
+        Structure.addWhitelistBlockEntity(ManaPoolBlockEntity.class);
     }
 
     public static final class DataKeys {

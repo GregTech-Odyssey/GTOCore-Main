@@ -8,6 +8,7 @@ import com.gtocore.client.ClientWorldLeakFixes;
 import com.gtocore.client.GTOClientCommands;
 import com.gtocore.client.GTOKeyBind;
 import com.gtocore.client.MaterialTypeTooltips;
+import com.gtocore.client.Message;
 import com.gtocore.client.QuestBookEntries;
 import com.gtocore.client.SpaceResourceTooltips;
 import com.gtocore.client.TechTreeKeyBind;
@@ -130,6 +131,7 @@ public final class ForgeClientEvent {
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::replaceTitleScreen);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeClientEvent::styleStarMapTooltip);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::registerCommands);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeClientEvent::onClientLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onClientDisconnect);
     }
 
@@ -313,6 +315,11 @@ public final class ForgeClientEvent {
 
     public static void registerCommands(RegisterClientCommandsEvent evt) {
         GTOClientCommands.init(evt.getDispatcher());
+    }
+
+    public static void onClientLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        String langCode = Minecraft.getInstance().getLanguageManager().getSelected();
+        Message.serverLangSync.send(buf -> buf.writeUtf(langCode));
     }
 
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {

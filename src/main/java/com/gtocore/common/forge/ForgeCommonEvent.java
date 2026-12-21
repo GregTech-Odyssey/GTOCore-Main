@@ -21,6 +21,7 @@ import com.gtocore.integration.ae.wireless.WirelessEvents;
 import com.gtocore.integration.ae.wireless.WirelessNetworks;
 import com.gtocore.integration.ae.wireless.WirelessSync;
 import com.gtocore.integration.ftbquests.AdditionalTeamData;
+import com.gtocore.utils.GTOWebsite;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.annotation.DataGeneratorScanned;
@@ -31,6 +32,7 @@ import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.dimension.save.DimensionChunkEdits;
 import com.gtolib.api.item.tool.VajraItem;
 import com.gtolib.api.machine.feature.IVacuumMachine;
+import com.gtolib.api.migration.botania.BotaniaDev36Migration;
 import com.gtolib.api.misc.FastSavedData;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.OrganEffects;
@@ -63,6 +65,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
 import net.minecraft.resources.ResourceLocation;
@@ -154,6 +157,7 @@ public final class ForgeCommonEvent {
         WirelessGridEvents.init();
         PartProxyConnections.init();
         QuestServer.init();
+        BotaniaDev36Migration.init();
     }
 
     public static void onDropsEvent(LivingDropsEvent e) {
@@ -369,9 +373,7 @@ public final class ForgeCommonEvent {
     public static void onPlayerLoggedInEvent(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (!GTCEu.isDev()) {
-                player.displayClientMessage(Component.translatable("gtocore.gtm", Component.literal("GitHub").withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/GregTech-Odyssey/GregTech-Odyssey/issues")))), false);
-                player.displayClientMessage(Component.translatable("gtocore.dev", Component.literal("GitHub").withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/GregTech-Odyssey/GregTech-Odyssey/issues")))), false);
-                player.displayClientMessage(Component.translatable("gtocore.lang." + COMMON_HOTKEY_HINT).withStyle(ChatFormatting.GREEN), false);
+                player.displayClientMessage(buildLoginMessage(), false);
                 Configurator.setRootLevel(org.apache.logging.log4j.Level.INFO);
             }
             WirelessSync.pushTo(player);
@@ -379,6 +381,73 @@ public final class ForgeCommonEvent {
             TechTreeSavedData.sync(player);
             CelestialSavedData.sync(player);
         }
+    }
+
+    private static Component buildLoginMessage() {
+        Component divider = Component.literal("───────────────────────────────────────").withStyle(ChatFormatting.DARK_GRAY);
+        Component slash = Component.literal(" / ").withStyle(ChatFormatting.DARK_GRAY);
+        Component keySep = Component.literal("  /  ").withStyle(ChatFormatting.DARK_GRAY);
+        Component githubLink = clickableLink("gtocore.login.link.github",
+                "https://github.com/GregTech-Odyssey/GregTech-Odyssey/issues",
+                ChatFormatting.AQUA, false);
+        Component websiteLink = clickableLink("gtocore.login.link.website",
+                GTOWebsite.SITE,
+                ChatFormatting.AQUA, false);
+        Component afdianLink = sponsorLink("gtocore.login.link.afdian", "gtocore.login.link.afdian_region",
+                "https://afdian.com/a/suried");
+        Component kofiLink = sponsorLink("gtocore.login.link.kofi", "gtocore.login.link.kofi_region",
+                "https://ko-fi.com/suried");
+
+        return Component.empty()
+                .append(divider)
+                .append("\n")
+                .append(Component.literal("GregTech Odyssey").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+                .append(Component.literal("  "))
+                .append(Component.translatable("gtocore.login.dev_tag").withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.unofficial_label").withStyle(ChatFormatting.GRAY))
+                .append(Component.translatable("gtocore.login.unofficial_mods").withStyle(ChatFormatting.WHITE))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.feedback", githubLink, slash, websiteLink).withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.hotkeys",
+                        keycap("~"), keySep, keycap("Tab"), keySep, keycap("M")).withStyle(ChatFormatting.GRAY))
+                .append("\n\n")
+                .append(Component.translatable("gtocore.login.sponsor_line1").withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.sponsor_line2").withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(afdianLink)
+                .append(Component.literal("     "))
+                .append(kofiLink)
+                .append("\n")
+                .append(divider);
+    }
+
+    private static Component clickableLink(String labelKey, String url, ChatFormatting color, boolean bold) {
+        Style style = Style.EMPTY
+                .withColor(color)
+                .withBold(bold)
+                .withUnderlined(true)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        Component.translatable("gtocore.login.link.hover", url).withStyle(ChatFormatting.GRAY)));
+        return Component.translatable(labelKey).withStyle(style);
+    }
+
+    private static Component sponsorLink(String nameKey, String regionKey, String url) {
+        ClickEvent click = new ClickEvent(ClickEvent.Action.OPEN_URL, url);
+        HoverEvent hover = new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                Component.translatable("gtocore.login.link.hover", url).withStyle(ChatFormatting.GRAY));
+        return Component.empty()
+                .append(Component.literal("→ ").withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withClickEvent(click).withHoverEvent(hover)))
+                .append(Component.translatable(nameKey).withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withBold(true).withUnderlined(true).withClickEvent(click).withHoverEvent(hover)))
+                .append(Component.literal(" "))
+                .append(Component.translatable(regionKey).withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withClickEvent(click).withHoverEvent(hover)));
+    }
+
+    private static Component keycap(String key) {
+        return Component.literal(key).withStyle(ChatFormatting.WHITE);
     }
 
     public static void onServerTickEvent(TickEvent.ServerTickEvent event) {
@@ -472,9 +541,6 @@ public final class ForgeCommonEvent {
     @RegisterLanguage(valuePrefix = "gtocore.lang", en = "Channel mode command banned in expert", cn = "在专家模式下，频道模式命令被禁止")
     private static final String CHANNEL_MODE_COMMAND_BANNED = "banned";
 
-    @RegisterLanguage(valuePrefix = "gtocore.lang", en = "Common default hotkeys: [~] Ultimine, [Tab] Quest Book, [M] Map.", cn = "常用默认快捷键：[~] 连锁挖掘，[Tab] 打开任务书，[M] 打开地图。")
-    public static final String COMMON_HOTKEY_HINT = "common_hotkey_hint";
-
     @RegisterLanguage(valuePrefix = "gtocore.lang", en = "Use /gtocore void time to toggle whether the void world stays fixed at 1000.", cn = "使用 /gtocore void time 切换虚空世界是否固定在 1000。")
     public static final String VOID_WORLD_TIME_HINT = "void_world_time_hint";
 
@@ -540,6 +606,7 @@ public final class ForgeCommonEvent {
 
     public static void remapIds(MissingMappingsEvent event) {
         SuperStorageMigration.remap(event);
+        BotaniaDev36Migration.remap(event);
         ElectrochemistryMigration.remap(event);
         SpeedCards.remap(event);
         TieredInterfaces.remap(event);
