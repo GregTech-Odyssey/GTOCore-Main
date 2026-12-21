@@ -220,7 +220,12 @@ repositories {
     maven("https://maven.quiltmc.org/repository/release/")
     maven("https://maven.parchmentmc.org")
     maven("https://maven.architectury.dev/")
-    maven("https://maven.teamresourceful.com/repository/maven-public/")
+    maven("https://maven.teamresourceful.com/repository/maven-public/") {
+        content {
+            includeGroupAndSubgroups("com.teamresourceful")
+            includeGroupAndSubgroups("earth.terrarium")
+        }
+    }
     maven("https://maven.jt-dev.tech/releases/")
     maven("https://mvnrepository.com/artifact/com.hollingsworth.ars_nouveau")
     maven("https://maven.bawnorton.com/releases")
