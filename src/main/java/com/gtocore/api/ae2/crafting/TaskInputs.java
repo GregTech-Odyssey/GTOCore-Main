@@ -28,8 +28,14 @@ final class TaskInputs {
         var inputs = pattern.getInputs();
         for (int i = 0; i < inputs.length; i++) {
             long available = 0;
-            for (var entry : remaining[i]) available += Math.min(entry.getLongValue(), stock.get(entry.getKey()));
-            long unit = inputs[i].getPossibleInputs()[0].amount() * inputs[i].getMultiplier();
+            for (var entry : remaining[i]) {
+                long amount = Math.min(entry.getLongValue(), stock.get(entry.getKey()));
+                available = amount > Long.MAX_VALUE - available ? Long.MAX_VALUE : available + amount;
+            }
+            long amount = inputs[i].getPossibleInputs()[0].amount();
+            long multiplier = inputs[i].getMultiplier();
+            if (amount <= 0 || multiplier <= 0 || amount > Long.MAX_VALUE / multiplier) return 0;
+            long unit = amount * multiplier;
             parallel = Math.min(parallel, available / unit);
             if (parallel == 0) break;
         }

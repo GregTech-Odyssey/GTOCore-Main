@@ -530,6 +530,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
 
         private void prepare(IPatternDetails pattern, long requestedParallel) {
+            this.oneShot = pattern instanceof IParallelPatternDetails;
             var details = pattern;
             if (pattern instanceof IParallelPatternDetails parallelPattern &&
                     (requestedParallel > 1 || pattern instanceof ParallelAEProcessingPattern && parallelPattern.getParallel() != 1)) {
@@ -566,7 +567,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             this.inputs = inputs;
             this.parallel = allocatedParallel;
             if (slots != null) slots.prepare(inputs);
-            this.oneShot = pattern instanceof IParallelPatternDetails || !job.allocations.isEmpty();
         }
 
         private long limitByAllocation(IPatternDetails pattern, KeyCounter[] inputs, long parallel) {
@@ -580,7 +580,9 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             long allowed = parallel;
             var definition = pattern.getDefinition();
             for (var consumed : job.totalConsumed) {
-                long quota = getAllocationQuota(consumed.getKey(), definition);
+                var allocations = job.allocations.get(consumed.getKey());
+                if (allocations != null && allocations.containsKey(definition)) this.oneShot = true;
+                long quota = allocations == null || allocations.isEmpty() ? Long.MAX_VALUE : allocations.getAmount(definition);
                 long perCraft = Math.max(1, consumed.getLongValue() / parallel);
                 allowed = Math.min(allowed, quota / perCraft);
                 if (allowed <= 0) return 0;
