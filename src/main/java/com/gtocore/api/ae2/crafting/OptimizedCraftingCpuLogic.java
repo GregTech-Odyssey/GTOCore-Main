@@ -330,8 +330,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     } else if (iCraftingProvider.pushPattern(details, inputs)) {
                         while (batch.next()) {
                             if (iCraftingProvider.isBusy()) break;
-                            // 替代材料可能改变本次推送的能耗。
-                            if (!batch.fitPower(pattern)) {
+                            if (batch.slots == null && !batch.fitPower(pattern)) {
                                 outOfPower = true;
                                 break;
                             }
@@ -567,7 +566,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             this.inputs = inputs;
             this.parallel = allocatedParallel;
             if (slots != null) slots.prepare(inputs);
-            this.oneShot = slots != null || pattern instanceof IParallelPatternDetails || !job.allocations.isEmpty();
+            this.oneShot = pattern instanceof IParallelPatternDetails || !job.allocations.isEmpty();
         }
 
         private long limitByAllocation(IPatternDetails pattern, KeyCounter[] inputs, long parallel) {
@@ -679,11 +678,20 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (done) tasks.remove();
             if (pushed > maxPatterns) return halt(STOP_ALL);
             if (done || oneShot) return halt(STOP_TASK);
-            if (power > 0 && energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) < power - 0.01) return halt(STOP_TASK);
+            if (slots == null && power > 0 && energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) < power - 0.01) return halt(STOP_TASK);
 
             job.expectedOutputs.reset();
             inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
-            return inputs != null;
+            if (inputs == null) return false;
+            if (slots != null) {
+                // 两种供应器都通过 next 连推，下一批可能选择不同原料，重新保存快照并核算能耗。
+                slots.prepare(inputs);
+                if (!fitPower(details)) {
+                    returnInputs();
+                    return halt(STOP_TASK);
+                }
+            }
+            return true;
         }
     }
 
