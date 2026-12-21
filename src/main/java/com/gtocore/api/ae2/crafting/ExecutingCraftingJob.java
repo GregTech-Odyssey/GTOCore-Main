@@ -2,6 +2,7 @@ package com.gtocore.api.ae2.crafting;
 
 import com.gtocore.common.data.GTOItems;
 
+import com.gtolib.ae2.crafting2.model.PlannedTasks;
 import com.gtolib.api.ae2.pattern.IParallelPatternDetails;
 
 import net.minecraft.nbt.CompoundTag;
@@ -58,6 +59,7 @@ class ExecutingCraftingJob {
     final long startedAt;
     final long usedBytes;
 
+    final Reference2ObjectOpenHashMap<IPatternDetails, TaskInputs> slotInputs = new Reference2ObjectOpenHashMap<>();
     final KeyCounter expectedOutputs = new KeyCounter();
     final AEKeyLongMap<AEKey> totalConsumed = new AEKeyLongMap<>();
     final AEKeyLongMap<AEKey> currentConsumed = new AEKeyLongMap<>();
@@ -113,6 +115,10 @@ class ExecutingCraftingJob {
             var key = entry.getKey();
             long value = entry.getLongValue();
             tasks.computeIfAbsent(key, p -> new LongHolder(0)).value += value;
+            if (plan.patternTimes() instanceof PlannedTasks planned) {
+                var slots = planned.copyInputs(key);
+                if (slots != null) slotInputs.put(key, new TaskInputs(slots));
+            }
             for (var output : key.getOutputs()) {
                 var amount = output.amount() * value;
                 tt.gtolib$addMaxItems(amount, output.what().getType());
@@ -158,6 +164,8 @@ class ExecutingCraftingJob {
                 }
                 final LongHolder tp = new LongHolder(item.getLong(NBT_CRAFTING_PROGRESS));
                 this.tasks.put(details, tp);
+                var slots = TaskInputs.read(item, details);
+                if (slots != null) slotInputs.put(details, slots);
             }
         }
 
@@ -204,6 +212,8 @@ class ExecutingCraftingJob {
             var details = e.getKey();
             var item = details.getDefinition().toTag();
             item.putLong(NBT_CRAFTING_PROGRESS, e.getValue().value);
+            var slots = slotInputs.get(details);
+            if (slots != null) slots.write(item);
             if (details instanceof IParallelPatternDetails parallelPatternDetails) {
                 item.putLong("parallel", parallelPatternDetails.getParallel());
             }

@@ -251,9 +251,11 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 job.blockedVersion.removeLong(pattern);
             }
 
+            batch.slots = job.slotInputs.get(pattern);
             boolean canDownscale = pattern instanceof IParallelPatternDetails;
             long maxParallel = pattern instanceof ParallelAEProcessingPattern processing ? batch.limitProcessingParallel(processing, progress.value) :
-                    canDownscale && progress.value > 1 ? getMaxParallel(progress.value, pattern, inventory.list.getMap()) : 1;
+                    canDownscale && progress.value > 1 ? (batch.slots == null ? getMaxParallel(progress.value, pattern, inventory.list.getMap()) :
+                            batch.slots.limit(pattern, inventory.list, progress.value)) : 1;
             if (maxParallel == 0) continue;
             var targetOutputKey = pattern.getPrimaryOutput().what();
             batch.begin(it, progress);
@@ -362,6 +364,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     this.craftingResults.put(targetOutputKey, lastFailure);
                 }
                 if (batch.inputs() == null) break;
+                if (batch.slots != null) preparedParallel = 0;
             }
 
             batch.returnInputs();
@@ -479,6 +482,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         private IEnergyService energy;
         private Iterator<?> tasks;
         private LongHolder progress;
+        private TaskInputs slots;
         private long parallel;
         private boolean oneShot;
         private double power;
@@ -535,13 +539,13 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 details = scaled;
             }
             job.expectedOutputs.clear();
-            var inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+            var inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
             // 多个可替代槽可能共用同一份库存。提取失败已退回原料，缩小副本的批量重试。
             if (inputs == null && details instanceof IParallelPatternDetails scaled && !(pattern instanceof ParallelAEProcessingPattern)) {
                 while (inputs == null && requestedParallel > 1) {
                     requestedParallel >>>= 1;
                     scaled.parallel(requestedParallel);
-                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
                 }
             }
             if (inputs == null) return;
@@ -556,13 +560,14 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 }
                 scaled.parallel(allocatedParallel);
                 job.expectedOutputs.reset();
-                inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+                inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
                 if (inputs == null) return;
             }
             this.details = details;
             this.inputs = inputs;
             this.parallel = allocatedParallel;
-            this.oneShot = pattern instanceof IParallelPatternDetails || !job.allocations.isEmpty();
+            if (slots != null) slots.prepare(inputs);
+            this.oneShot = slots != null || pattern instanceof IParallelPatternDetails || !job.allocations.isEmpty();
         }
 
         private long limitByAllocation(IPatternDetails pattern, KeyCounter[] inputs, long parallel) {
@@ -592,7 +597,8 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
         private void returnInputs() {
             if (inputs == null) return;
-            CraftingCpuHelper.reinjectPatternInputs(inventory, inputs);
+            if (slots == null) CraftingCpuHelper.reinjectPatternInputs(inventory, inputs);
+            else slots.rollback(inventory);
             inputs = null;
             job.expectedOutputs.clear();
         }
@@ -617,6 +623,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             energy = null;
             tasks = null;
             progress = null;
+            slots = null;
             details = null;
             inputs = null;
             return pushed;
@@ -666,6 +673,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 }
             }
 
+            if (slots != null) slots.commit();
             progress.value -= parallel;
             boolean done = progress.value <= 0;
             if (done) tasks.remove();
@@ -674,7 +682,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (power > 0 && energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) < power - 0.01) return halt(STOP_TASK);
 
             job.expectedOutputs.reset();
-            inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+            inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
             return inputs != null;
         }
     }
@@ -966,7 +974,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
     }
 
-    private static KeyCounter[] extractPatternInputs(IPatternDetails details, ListCraftingInventory sourceInv, KeyCounter expectedOutputs) {
+    static KeyCounter[] extractPatternInputs(IPatternDetails details, ListCraftingInventory sourceInv, KeyCounter expectedOutputs, TaskInputs slots) {
         var inputs = details.getInputs();
         KeyCounter[] inputHolder = getInputHolder((IDetails) details);
         boolean found = true;
@@ -976,6 +984,13 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var list = inputHolder[x];
             var input = inputs[x];
             var possibleInputs = input.getPossibleInputs();
+            if (slots != null) {
+                if (!slots.extract(x, possibleInputs[0].amount() * input.getMultiplier(), sourceInv, list)) {
+                    found = false;
+                    break;
+                }
+                continue;
+            }
             boolean combineSubstitutes = possibleInputs.length > 1 && hasSameTemplateAmount(possibleInputs);
             long remaining = input.getMultiplier();
             if (combineSubstitutes) {
