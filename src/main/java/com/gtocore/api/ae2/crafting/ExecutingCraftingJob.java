@@ -23,6 +23,7 @@ import appeng.crafting.inv.ListCraftingInventory;
 import appeng.me.service.CraftingService;
 
 import com.gto.datasynclib.util.holder.LongHolder;
+import com.gto.fastcollection.fastutil.O2LOpenCacheHashMap;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 
 import it.unimi.dsi.fastutil.objects.*;
@@ -59,7 +60,7 @@ class ExecutingCraftingJob {
     final long startedAt;
     final long usedBytes;
 
-    final Reference2ObjectOpenHashMap<IPatternDetails, TaskInputs> slotInputs = new Reference2ObjectOpenHashMap<>();
+    final O2OOpenCacheHashMap<IPatternDetails, TaskInputs> slotInputs = new O2OOpenCacheHashMap<>();
     final KeyCounter expectedOutputs = new KeyCounter();
     final AEKeyLongMap<AEKey> totalConsumed = new AEKeyLongMap<>();
     final AEKeyLongMap<AEKey> currentConsumed = new AEKeyLongMap<>();
@@ -71,8 +72,8 @@ class ExecutingCraftingJob {
     }
 
     final AEKeyObjectMap<AEKey, AEKeyLongMap<AEItemKey>> allocations = new AEKeyObjectMap<>();
-    final Reference2ObjectOpenHashMap<IPatternDetails, Object> blockedBy = new Reference2ObjectOpenHashMap<>();
-    final Reference2LongOpenHashMap<IPatternDetails> blockedVersion = new Reference2LongOpenHashMap<>();
+    final O2OOpenCacheHashMap<IPatternDetails, Object> blockedBy = new O2OOpenCacheHashMap<>();
+    final O2LOpenCacheHashMap<IPatternDetails> blockedVersion = new O2LOpenCacheHashMap<>();
 
     ExecutingCraftingJob(ICraftingPlan plan, ListCraftingInventory.ChangeListener changeListener, CraftingLink link, @Nullable Integer playerId, KeyCounter missingIng) {
         this(plan, changeListener, link, playerId);

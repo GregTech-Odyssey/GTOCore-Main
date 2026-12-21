@@ -202,13 +202,13 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
         int size = cpus.size();
         if (size == 1) {
             var cpu = cpus.get(0);
-            return cpu.isDestroyed() ? 0 : cpu.craftingLogic.insert(what, amount, type);
+            return cpu.isDestroyed() || cpu.getGrid() != this.grid ? 0 : cpu.craftingLogic.insert(what, amount, type);
         }
         long inserted = 0;
         if (type == Actionable.SIMULATE) {
             for (int i = 0; i < size; i++) {
                 var cpu = cpus.get(i);
-                if (cpu.isDestroyed()) continue;
+                if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
                 inserted += cpu.craftingLogic.insert(what, amount - inserted, type);
                 if (inserted >= amount) return inserted;
             }
@@ -216,7 +216,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
         }
         var snapshot = cpus.toArray(new CraftingCPUCluster[size]);
         for (var cpu : snapshot) {
-            if (cpu.isDestroyed()) continue;
+            if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
             inserted += cpu.craftingLogic.insert(what, amount - inserted, type);
             if (inserted >= amount) return inserted;
         }
@@ -234,7 +234,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
         long requested = 0;
         for (int i = 0, n = cpus.size(); i < n; i++) {
             var cpu = cpus.get(i);
-            if (!cpu.isDestroyed()) requested += cpu.craftingLogic.getWaitingFor(what);
+            if (!cpu.isDestroyed() && cpu.getGrid() == this.grid) requested += cpu.craftingLogic.getWaitingFor(what);
         }
         return requested;
     }
