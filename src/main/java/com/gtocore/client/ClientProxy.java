@@ -27,7 +27,6 @@ import com.gtocore.common.blockentity.AlfheimPortalBlockEntity;
 import com.gtocore.common.data.GTOAEParts;
 import com.gtocore.common.data.GTOFluids;
 import com.gtocore.common.data.machines.ManaMachine;
-import com.gtocore.common.forge.ClientForge;
 import com.gtocore.common.item.misc.WingTrails;
 import com.gtocore.common.quest.hot.QuestHotConfig;
 import com.gtocore.eio_travel.TravelEvents;
@@ -199,8 +198,6 @@ public final class ClientProxy extends CommonProxy {
         TravelParticleHandler.init();
         DroneClient.init();
         if (QuestHotConfig.enabled()) QuestHotReload.init();
-        ClientForge.init();
-        ClientForge.INSTANCE.getMESSAGE_DEFINITIONS().forEach(ClientForge.MessageDefinition::getContentHash);
         GTDynamicResourcePack.EVENT.addListener(ClientProxy.class, () -> {
             for (var tagPrefix : TagPrefix.values()) {
                 var iconType = tagPrefix.materialIconType();

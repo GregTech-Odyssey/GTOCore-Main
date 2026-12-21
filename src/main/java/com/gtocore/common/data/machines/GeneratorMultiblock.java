@@ -443,15 +443,15 @@ public final class GeneratorMultiblock {
                     new ThermalReactorSpec.CoolantSpec(
                             GTOMaterials.TaraniumEnrichedLiquidHelium3::getFluid,
                             GTMaterials.Helium3::getFluid,
-                            0.015, 100),
+                            0.015, 4),
                     new ThermalReactorSpec.CoolantSpec(
-                            GTOFluids.GELID_CRYOTHEUM::get,
+                            GTOMaterials.Starlight::getFluid,
                             null,
-                            0.004, 120),
+                            0.004, 4),
                     new ThermalReactorSpec.CoolantSpec(
-                            GTOMaterials.DimensionAllyshiftedSuperFluid::getFluid,
+                            GTOMaterials.CosmicElement::getFluid,
                             null,
-                            0.001, 200)
+                            0.001, 4)
             },
             new ThermalReactorSpec.BoosterSpec[] {
                     new ThermalReactorSpec.BoosterSpec(0L, () -> GTOMaterials.Starmetal.getFluid(FluidStorageKeys.PLASMA), 0.50, 1.45, 32),

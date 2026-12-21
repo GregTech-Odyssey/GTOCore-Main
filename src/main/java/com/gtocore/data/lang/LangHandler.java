@@ -194,8 +194,20 @@ public final class LangHandler {
         addCNEN("gtocore.pattern_encoder_stats.without_encoder", "无编码者信息处理样板：%s 个", "Processing patterns without encoder: %s");
         addCNEN("gtocore.pattern_encoder_stats.hidden", "还有 %s 行未显示", "%s more lines hidden");
 
-        addCNEN("gtocore.gtm", "整合包使用的GregTech-Modern模组，以及Applied Energistics 2模组均为非官方版本，如果您遇到任何问题或有任何建议，请前往%s提供反馈，而不是模组官方渠道", "The GregTech-Modern and Applied Energistics 2 mod used in the modpack is an unofficial version. If you encounter any issues or have any suggestions, please go to %s to provide feedback instead of the official mod channel.");
-        addCNEN("gtocore.dev", "当前版本是开发测试版本，不能保证内容的稳定性和完整性。如果您遇到任何问题或有任何建议，请前往%s提供反馈。", "The current version is a development test version and cannot guarantee the stability and completeness of the content. If you encounter any issues or have any suggestions, please go to %s to provide feedback.");
+        addCNEN("gtocore.login.dev_tag", "开发测试版", "Dev Build");
+        addCNEN("gtocore.login.unofficial_label", "非官方版：", "Modified: ");
+        addCNEN("gtocore.login.unofficial_mods", "GregTech Modern、AE2、ExtendedAE、EMI、植物魔法、新生魔艺", "GregTech Modern, AE2, ExtendedAE, EMI, Botania, Ars Nouveau");
+        addCNEN("gtocore.login.feedback", "问题反馈：%s%s%s（请勿提交至模组官方渠道）", "Feedback: %s%s%s (do not report to upstream mod channels)");
+        addCNEN("gtocore.login.link.github", "GitHub Issues", "GitHub Issues");
+        addCNEN("gtocore.login.link.website", "官方网站", "Official Website");
+        addCNEN("gtocore.login.link.hover", "点击打开：%s", "Click to open: %s");
+        addCNEN("gtocore.login.hotkeys", "常用按键：%s\u00A0连锁挖掘%s%s\u00A0任务书%s%s\u00A0地图", "Hotkeys:  %s Ultimine%s%s Quest Book%s%s Map");
+        addCNEN("gtocore.login.sponsor_line1", "感谢您游玩 GregTech Odyssey，整合包的持续开发与维护离不开大家的支持。", "Thank you for playing GregTech Odyssey. Ongoing development relies on community support.");
+        addCNEN("gtocore.login.sponsor_line2", "如果您喜欢本整合包，恳请赞助支持我们的开发，您的名字将展示在官网感谢名单中：", "If you enjoy this modpack, please consider sponsoring us. Sponsors are listed on our website:");
+        addCNEN("gtocore.login.link.afdian", "爱发电", "Afdian");
+        addCNEN("gtocore.login.link.afdian_region", "(中国大陆)", "(China)");
+        addCNEN("gtocore.login.link.kofi", "Ko-fi", "Ko-fi");
+        addCNEN("gtocore.login.link.kofi_region", "(海外/全球)", "(Global)");
         addCNEN("gtodyssey.com", "GTOdyssey 官方维基网站", "GTOdyssey Official Wiki Website");
         addCNEN("gtocore.spacetime.element", "熔炼为流体的时空", "Spacetime, Smelted into Fluid");
         addCNEN("gtocore.fly_speed_reset", "飞行速度已重置", "fly Speed Reset");
