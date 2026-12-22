@@ -72,7 +72,7 @@ class ExecutingCraftingJob {
     }
 
     final AEKeyObjectMap<AEKey, AEKeyLongMap<AEItemKey>> allocations = new AEKeyObjectMap<>();
-    final O2OOpenCacheHashMap<IPatternDetails, Object> blockedBy = new O2OOpenCacheHashMap<>();
+    final O2OOpenCacheHashMap<IPatternDetails, AEKey> blockedBy = new O2OOpenCacheHashMap<>();
     final O2LOpenCacheHashMap<IPatternDetails> blockedVersion = new O2LOpenCacheHashMap<>();
 
     ExecutingCraftingJob(ICraftingPlan plan, ListCraftingInventory.ChangeListener changeListener, CraftingLink link, @Nullable Integer playerId, KeyCounter missingIng) {

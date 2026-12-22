@@ -2842,6 +2842,8 @@
   "gtocore.crafting2.error.not_in_list": "元素 %s 不在列表中",
   "gtocore.crafting2.error.not_self_increase": "不是目标物品的自增样板，或每次净产出不大于 0",
   "gtocore.crafting2.error.output_short": "制作所得小于此算子的请求数量: 产出量=%s, 计算时需求=%s, 当前需求=%s, 差异=%s, 目标物品=%s, 样板=%s, 净产出/次=%s, 制作次数=%s, 初始请求=%s, 实际并行=%s",
+  "gtocore.crafting2.error.plan_overflow": "合成计划超出数量或存储上限，请减少请求数量。",
+  "gtocore.crafting2.error.route_limit": "合成路线组合过多，请减少请求数量。",
   "gtocore.crafting2.error.topo_sort": "拓扑排序失败：检测到环或未压缩的组合算子依赖",
   "gtocore.crafting2.error.unsupported_pattern": "不支持的样板类型：%s",
   "gtocore.crafting2.log_level.detail": "详情",

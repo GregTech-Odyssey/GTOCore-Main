@@ -72,8 +72,6 @@ import java.util.function.Consumer;
 
 public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
-    private static final Object ALLOC_BLOCKER = new Object();
-
     private ExecutingCraftingJob job = null;
 
     private Consumer<AEKey> listener = null;
@@ -221,9 +219,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
         var batch = this.batch;
         batch.start(job, energyService, maxPatterns);
-        var busyProviders = this.busyProviders;
-        busyProviders.clear();
-
         var it = job.tasks.object2ObjectEntrySet().fastIterator();
 
         taskLoop:
@@ -242,12 +237,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var pattern = task.getKey();
             var blocker = job.blockedBy.get(pattern);
             if (blocker != null) {
-                long recorded = job.blockedVersion.getLong(pattern);
-                if (blocker == ALLOC_BLOCKER) {
-                    if (recorded == this.allocVersion) continue;
-                } else if (this.stockVersions.getLong((AEKey) blocker) == recorded) {
-                    continue;
-                }
+                if (job.blockedVersion.getLong(pattern) == stockVersions.getLong(blocker) + allocVersion) continue;
                 job.blockedBy.remove(pattern);
                 job.blockedVersion.removeLong(pattern);
             }
@@ -349,6 +339,11 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 if (lastFailure != null) {
                     this.craftingResults.put(targetOutputKey, lastFailure);
                 }
+                if (batch.stop == TaskBatch.NEXT_PROVIDER) {
+                    batch.stop = TaskBatch.GO;
+                    preparedParallel = 0;
+                    continue;
+                }
                 if (batch.inputs() == null) break;
                 if (batch.slots != null) preparedParallel = 0;
             }
@@ -356,6 +351,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             batch.returnInputs();
         }
 
+        busyProviders.clear();
         return batch.finish();
     }
 
@@ -463,6 +459,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         private static final byte GO = 0;
         private static final byte STOP_TASK = 1;
         private static final byte STOP_ALL = 2;
+        private static final byte NEXT_PROVIDER = 3;
 
         private ExecutingCraftingJob job;
         private IEnergyService energy;
@@ -493,27 +490,24 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var stock = inventory.list.getMap();
             var definition = pattern.getDefinition();
             boolean allocate = !job.allocations.isEmpty();
-            long allocated = parallel;
             for (var input : pattern.getInputs()) {
                 var key = input.getPossibleInputs()[0].what();
                 long perCraft = input.getMultiplier();
                 if (perCraft <= 0) return 0;
-                parallel = Math.min(parallel, stock.getAmount(key) / perCraft);
+                long inStock = stock.getAmount(key);
+                var allocations = allocate ? job.allocations.get(key) : null;
+                long available = allocations == null ? inStock : Math.min(inStock, getAllocationQuota(allocations, definition, inStock));
+                parallel = Math.min(parallel, available / perCraft);
                 if (parallel == 0) {
+                    if (inStock >= perCraft) {
+                        craftingResults.put(pattern.getPrimaryOutput().what(), IPatternProviderLogic.PushResult.INSUFFICIENT_PRIORITY);
+                    }
                     job.blockedBy.put(pattern, key);
-                    job.blockedVersion.put(pattern, stockVersions.getLong(key));
+                    job.blockedVersion.put(pattern, stockVersions.getLong(key) + allocVersion);
                     return 0;
                 }
-                if (allocate) {
-                    allocated = Math.min(allocated, getAllocationQuota(key, definition) / perCraft);
-                }
             }
-            if (allocated == 0) {
-                craftingResults.put(pattern.getPrimaryOutput().what(), IPatternProviderLogic.PushResult.INSUFFICIENT_PRIORITY);
-                job.blockedBy.put(pattern, ALLOC_BLOCKER);
-                job.blockedVersion.put(pattern, allocVersion);
-            }
-            return Math.min(parallel, allocated);
+            return parallel;
         }
 
         private void prepare(IPatternDetails pattern, long requestedParallel) {
@@ -570,7 +564,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             for (var consumed : job.currentConsumed) {
                 var allocations = job.allocations.get(consumed.getKey());
                 if (allocations == null || allocations.isEmpty()) continue;
-                long quota = allocations.getAmount(definition);
+                long quota = getAllocationQuota(allocations, definition, inventory.list.get(consumed.getKey()) + consumed.getLongValue());
                 if (quota <= 0) return 0;
                 this.oneShot = true;
                 if (consumed.getLongValue() <= quota) continue;
@@ -581,10 +575,14 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             return allowed;
         }
 
-        private long getAllocationQuota(AEKey key, AEItemKey definition) {
-            var allocations = job.allocations.get(key);
-            if (allocations == null || allocations.isEmpty()) return Long.MAX_VALUE;
-            return allocations.getAmount(definition);
+        private static long getAllocationQuota(AEKeyLongMap<AEItemKey> allocations, AEItemKey definition, long stock) {
+            long own = allocations.getAmount(definition);
+            if (own > 0) return own;
+            for (var entry : allocations) {
+                if (entry.getLongValue() >= stock) return 0;
+                stock -= entry.getLongValue();
+            }
+            return stock;
         }
 
         private void returnInputs() {
@@ -675,7 +673,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (done) tasks.remove();
             if (pushed > maxPatterns) return halt(STOP_ALL);
             if (done || oneShot) return halt(STOP_TASK);
-            if (!prepareNext) return halt(STOP_TASK);
+            if (!prepareNext) return halt(NEXT_PROVIDER);
 
             // 上一批已交付，下一批可能换料，必须按新输入重新核对配额。
             inputs = null;

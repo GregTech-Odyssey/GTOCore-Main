@@ -204,23 +204,20 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
             var cpu = cpus.get(0);
             return cpu.isDestroyed() || cpu.getGrid() != this.grid ? 0 : cpu.craftingLogic.insert(what, amount, type);
         }
-        long inserted = 0;
-        if (type == Actionable.SIMULATE) {
-            for (int i = 0; i < size; i++) {
-                var cpu = cpus.get(i);
-                if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
-                inserted += cpu.craftingLogic.insert(what, amount - inserted, type);
-                if (inserted >= amount) return inserted;
-            }
-            return inserted;
-        }
-        var snapshot = cpus.toArray(new CraftingCPUCluster[size]);
-        for (var cpu : snapshot) {
+        var snapshot = type == Actionable.MODULATE ? cpus.toArray(new CraftingCPUCluster[size]) : null;
+        long remainingCredit = amount;
+        long intercepted = 0;
+        for (int i = 0; i < size && remainingCredit > 0; i++) {
+            var cpu = snapshot == null ? cpus.get(i) : snapshot[i];
             if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
-            inserted += cpu.craftingLogic.insert(what, amount - inserted, type);
-            if (inserted >= amount) return inserted;
+            var logic = cpu.craftingLogic;
+            long credited = Math.min(remainingCredit, logic.getWaitingFor(what));
+            if (credited <= 0) continue;
+            // 独立订单扣减等待量但不拦截成品，实物仍由后续网络存储接收。
+            intercepted += logic.insert(what, credited, type);
+            remainingCredit -= credited;
         }
-        return inserted;
+        return intercepted;
     }
 
     /**

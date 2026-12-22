@@ -32,12 +32,13 @@ public class CraftingCpuHelperExtended {
                     missings.add(what, toExtract - extracted);
                 }
             }
-            // 启动时补采确认期间已新入网的缺料，仅把仍未提足的差额记入 waitingFor。
+            // 确认期间入网的原料可补采，缺失的成品必须等待回流才能扣减订单剩余量。
+            var finalOutput = plan.finalOutput();
             for (var entry : plan.missingItems()) {
                 var what = entry.getKey();
                 var needed = entry.getLongValue();
                 if (needed <= 0) continue;
-                var extracted = storage.extract(what, needed, Actionable.MODULATE, src);
+                var extracted = what.matches(finalOutput) ? 0 : storage.extract(what, needed, Actionable.MODULATE, src);
                 if (extracted > 0) {
                     cpuInventory.insert(what, extracted, Actionable.MODULATE);
                     extractedLog.addTo(what, extracted);

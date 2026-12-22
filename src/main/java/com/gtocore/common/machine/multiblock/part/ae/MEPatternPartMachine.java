@@ -51,7 +51,6 @@ import appeng.api.config.Actionable;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.crafting.PatternDetailsHelper;
 import appeng.api.implementations.blockentities.PatternContainerGroup;
-import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.IStackWatcher;
@@ -64,6 +63,7 @@ import appeng.api.stacks.KeyCounter;
 import appeng.core.definitions.AEItems;
 import appeng.crafting.pattern.AEProcessingPattern;
 import appeng.crafting.pattern.ProcessingPatternItem;
+import appeng.helpers.patternprovider.PatternContainer;
 
 import com.gto.datasynclib.AbstractDataSerializable;
 import com.gto.datasynclib.LogicalSide;
@@ -961,7 +961,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     }
 
     /** 给 AE 样板终端看的样板槽视图，写入时同时触发样板变化处理。 */
-    public static final class PatternInventory implements InternalInventory {
+    public static final class PatternInventory implements PatternContainer.BatchInventory {
 
         @Getter
         private final MEPatternPartMachine<?> machine;
@@ -1027,10 +1027,26 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
 
         @Override
+        public boolean requiresDistinctOutputs() {
+            return true;
+        }
+
+        @Override
+        public void stagePattern(int slot, ItemStack stack) {
+            // 批量移动已通过槽位过滤；整批提交前不触发库存监听、退料或清除待产物。
+            machine.patternInventory.stacks[slot] = stack;
+        }
+
+        @Override
+        public void commitPattern(int slot) {
+            machine.patternInventory.onContentsChanged(slot);
+            machine.onPatternChange(slot);
+        }
+
+        @Override
         public void setItemDirect(int slotIndex, ItemStack stack) {
-            machine.patternInventory.setStackInSlot(slotIndex, stack);
-            machine.patternInventory.onContentsChanged(slotIndex);
-            machine.onPatternChange(slotIndex);
+            stagePattern(slotIndex, stack);
+            commitPattern(slotIndex);
         }
     }
 }

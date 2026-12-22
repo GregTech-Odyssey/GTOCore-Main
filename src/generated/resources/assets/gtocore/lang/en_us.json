@@ -2842,6 +2842,8 @@
   "gtocore.crafting2.error.not_in_list": "Element %s is not in the list",
   "gtocore.crafting2.error.not_self_increase": "Not a self-increase pattern for target output or net output per craft <= 0",
   "gtocore.crafting2.error.output_short": "Operator output is less than requested: output=%s, requested=%s, current=%s, difference=%s, target=%s, pattern=%s, net per craft=%s, crafts=%s, initial request=%s, parallel=%s",
+  "gtocore.crafting2.error.plan_overflow": "Crafting plan exceeds the quantity or storage limit. Request fewer items.",
+  "gtocore.crafting2.error.route_limit": "Too many crafting combinations. Request fewer items.",
   "gtocore.crafting2.error.topo_sort": "Topological sort failed: cycle or uncompressed composite dependency",
   "gtocore.crafting2.error.unsupported_pattern": "Unsupported pattern type: %s",
   "gtocore.crafting2.log_level.detail": "Detail",

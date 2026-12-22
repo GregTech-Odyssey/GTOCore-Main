@@ -5,10 +5,15 @@ import appeng.api.crafting.IPatternDetails;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 临时订单样板的请求级作用域传递：仅在同步调用 planJob → beginCraftingCalculation 期间挂在当前线程，
- * 避免挂载在全网共享的 CraftingService 字段上导致多人覆盖或取消残留。
+ * 服务端确认菜单持有临时订单样板，首次规划与重新规划时仅在同步调用 beginCraftingCalculation 期间
+ * 通过当前线程传给合成服务，避免多人覆盖或取消残留。
  */
 public interface ITemporaryCraftableService {
+
+    interface ConfirmMenu {
+
+        void gto$setTempPattern(@Nullable IPatternDetails pattern);
+    }
 
     ThreadLocal<IPatternDetails> PENDING_TEMP_PATTERN = new ThreadLocal<>();
 
