@@ -6,7 +6,9 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.world.level.Level;
 
 import appeng.api.config.Actionable;
+import appeng.api.config.FuzzyMode;
 import appeng.api.crafting.IPatternDetails;
+import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 import appeng.crafting.execution.CraftingCpuHelper;
@@ -18,7 +20,6 @@ final class TaskInputs {
     private static final String TAG = "slotInputs";
     private final KeyCounter[] remaining;
     private final KeyCounter[] prepared;
-    private final KeyCounter candidates = new KeyCounter();
 
     TaskInputs(KeyCounter[] remaining) {
         this.remaining = remaining;
@@ -30,25 +31,67 @@ final class TaskInputs {
         var inputs = pattern.getInputs();
         for (int i = 0; i < inputs.length; i++) {
             var input = inputs[i];
-            long available = 0;
-            long quota = 0;
             var possibleInputs = input.getPossibleInputs();
-            for (var entry : remaining[i]) {
-                long amount = Math.min(entry.getLongValue(), stock.get(entry.getKey()));
-                available = amount > Long.MAX_VALUE - available ? Long.MAX_VALUE : available + amount;
-                quota = entry.getLongValue() > Long.MAX_VALUE - quota ? Long.MAX_VALUE : quota + entry.getLongValue();
-            }
             long amount = possibleInputs[0].amount();
             long multiplier = input.getMultiplier();
             if (amount <= 0 || multiplier <= 0 || amount > Long.MAX_VALUE / multiplier) return 0;
             long unit = amount * multiplier;
-            if (available / unit < parallel) {
-                long validStock = 0;
-                for (var entry : stock) {
-                    if (!input.isValid(entry.getKey(), level)) continue;
-                    validStock = entry.getLongValue() > Long.MAX_VALUE - validStock ? Long.MAX_VALUE : validStock + entry.getLongValue();
+
+            long available = 0;
+            long quota = 0;
+            boolean hasItemShortfall = false;
+            for (var entry : remaining[i]) {
+                long planned = entry.getLongValue();
+                if (planned <= 0) continue;
+                var key = entry.getKey();
+                long matched = Math.min(planned, stock.get(key));
+                available = saturatingAdd(available, matched);
+                quota = saturatingAdd(quota, planned);
+                if (matched < planned && key instanceof AEItemKey) {
+                    hasItemShortfall = true;
                 }
-                available = Math.max(available, Math.min(quota, validStock));
+            }
+            if (available / unit < parallel && hasItemShortfall) {
+                // 仅允许同一物品且带容器或工具余量的动态变体补足本槽缺口，禁止跨物品抢占其他任务库存。
+                int seenIndex = 0;
+                for (var entry : remaining[i]) {
+                    int currentIndex = seenIndex++;
+                    long planned = entry.getLongValue();
+                    if (planned <= 0 || !(entry.getKey() instanceof AEItemKey sampleItem)) continue;
+                    if (stock.get(sampleItem) >= planned) continue;
+                    if (seenSameItemShortfall(remaining[i], sampleItem, currentIndex, stock)) continue;
+
+                    long shortfallWithRem = 0;
+                    long shortfallNoRem = 0;
+                    for (var other : remaining[i]) {
+                        long p = other.getLongValue();
+                        if (p <= 0 || !(other.getKey() instanceof AEItemKey otherItem) || otherItem.getItem() != sampleItem.getItem()) continue;
+                        long m = Math.min(p, stock.get(otherItem));
+                        if (m >= p) continue;
+                        if (input.getRemainingKey(otherItem) != null) {
+                            shortfallWithRem = saturatingAdd(shortfallWithRem, p - m);
+                        } else {
+                            shortfallNoRem = saturatingAdd(shortfallNoRem, p - m);
+                        }
+                    }
+                    long extraAny = 0;
+                    long extraNeedPlannedRem = 0;
+                    for (var candidate : stock.findFuzzyKey(sampleItem, FuzzyMode.IGNORE_ALL)) {
+                        if (!(candidate instanceof AEItemKey candidateItem) || candidateItem.getItem() != sampleItem.getItem()) continue;
+                        if (remaining[i].get(candidateItem) > 0 || !input.isValid(candidateItem, level)) continue;
+                        long candStock = stock.get(candidateItem);
+                        if (candStock <= 0) continue;
+                        if (input.getRemainingKey(candidateItem) != null) {
+                            extraAny = saturatingAdd(extraAny, candStock);
+                        } else if (shortfallWithRem > 0) {
+                            extraNeedPlannedRem = saturatingAdd(extraNeedPlannedRem, candStock);
+                        }
+                    }
+                    long usedPlannedRem = Math.min(shortfallWithRem, extraNeedPlannedRem);
+                    long remShortfall = saturatingAdd(shortfallWithRem - usedPlannedRem, shortfallNoRem);
+                    long usedAny = Math.min(remShortfall, extraAny);
+                    available = saturatingAdd(available, saturatingAdd(usedPlannedRem, usedAny));
+                }
             }
             available = Math.min(available, quota);
             parallel = Math.min(parallel, available / unit);
@@ -57,36 +100,64 @@ final class TaskInputs {
         return parallel;
     }
 
-    boolean extract(int slot, long needed, IPatternDetails.IInput input, Level level, ListCraftingInventory inventory, KeyCounter taken) {
-        long quota = 0;
-        for (var entry : remaining[slot]) {
-            quota = entry.getLongValue() > Long.MAX_VALUE - quota ? Long.MAX_VALUE : quota + entry.getLongValue();
-            long amount = Math.min(needed, entry.getLongValue());
-            if (amount <= 0) continue;
-            var key = entry.getKey();
-            long used = inventory.extract(key, amount, Actionable.MODULATE);
-            if (used == 0) continue;
-            taken.add(key, used);
-            needed -= used;
-            quota -= used;
-            if (needed == 0) return true;
-        }
-        if (needed > 0 && quota > 0) {
-            candidates.clear();
-            candidates.addAll(inventory.list.getMap());
-            for (var entry : candidates) {
-                var key = entry.getKey();
-                if (!input.isValid(key, level)) continue;
-                long used = inventory.extract(key, Math.min(needed, quota), Actionable.MODULATE);
-                if (used == 0) continue;
-                taken.add(key, used);
-                needed -= used;
-                quota -= used;
-                if (needed == 0) return true;
-                if (quota == 0) break;
+    private static boolean seenSameItemShortfall(KeyCounter slotRemaining, AEItemKey target, int limitIndex, KeyCounter stock) {
+        int idx = 0;
+        for (var prev : slotRemaining) {
+            if (idx++ >= limitIndex) break;
+            long planned = prev.getLongValue();
+            if (planned > 0 && prev.getKey() instanceof AEItemKey prevItem && prevItem.getItem() == target.getItem() && stock.get(prevItem) < planned) {
+                return true;
             }
         }
         return false;
+    }
+
+    private static boolean allowsDynamicRemainder(IPatternDetails.IInput input, AEItemKey planned, AEItemKey candidate, Level level) {
+        return candidate != planned && candidate.getItem() == planned.getItem() &&
+                (input.getRemainingKey(planned) != null || input.getRemainingKey(candidate) != null) &&
+                input.isValid(candidate, level);
+    }
+
+    private static long saturatingAdd(long a, long b) {
+        return b > Long.MAX_VALUE - a ? Long.MAX_VALUE : a + b;
+    }
+
+    boolean extract(int slot, long needed, IPatternDetails.IInput input, Level level, ListCraftingInventory inventory, KeyCounter taken) {
+        boolean hasItemShortfall = false;
+        for (var entry : remaining[slot]) {
+            long planned = entry.getLongValue();
+            if (planned <= 0) continue;
+            var key = entry.getKey();
+            long amount = Math.min(needed, planned);
+            long used = amount > 0 ? inventory.extract(key, amount, Actionable.MODULATE) : 0;
+            if (used > 0) {
+                taken.add(key, used);
+                needed -= used;
+                if (needed == 0) return true;
+            }
+            if (used < planned && key instanceof AEItemKey) {
+                hasItemShortfall = true;
+            }
+        }
+        if (needed > 0 && hasItemShortfall) {
+            for (var entry : remaining[slot]) {
+                if (!(entry.getKey() instanceof AEItemKey plannedItem)) continue;
+                long quotaLeft = entry.getLongValue() - taken.get(plannedItem);
+                if (quotaLeft <= 0) continue;
+                for (var candidate : inventory.list.findFuzzyKey(plannedItem, FuzzyMode.IGNORE_ALL)) {
+                    if (!(candidate instanceof AEItemKey candidateItem) || remaining[slot].get(candidateItem) > 0) continue;
+                    if (!allowsDynamicRemainder(input, plannedItem, candidateItem, level)) continue;
+                    long used = inventory.extract(candidateItem, Math.min(needed, quotaLeft), Actionable.MODULATE);
+                    if (used == 0) continue;
+                    taken.add(candidateItem, used);
+                    needed -= used;
+                    quotaLeft -= used;
+                    if (needed == 0) return true;
+                    if (quotaLeft == 0) break;
+                }
+            }
+        }
+        return needed == 0;
     }
 
     void prepare(KeyCounter[] inputs) {
@@ -102,19 +173,38 @@ final class TaskInputs {
 
     void commit() {
         for (int i = 0; i < prepared.length; i++) {
-            long fallback = 0;
+            boolean hasFallback = false;
             for (var entry : prepared[i]) {
+                var key = entry.getKey();
                 long amount = entry.getLongValue();
-                long expected = Math.min(amount, remaining[i].get(entry.getKey()));
-                remaining[i].remove(entry.getKey(), expected);
-                fallback += amount - expected;
+                long expected = Math.min(amount, remaining[i].get(key));
+                if (expected > 0) remaining[i].remove(key, expected);
+                if (amount > expected) hasFallback = true;
             }
-            if (fallback > 0) {
-                for (var entry : remaining[i]) {
-                    long amount = Math.min(fallback, entry.getLongValue());
-                    remaining[i].remove(entry.getKey(), amount);
-                    fallback -= amount;
-                    if (fallback == 0) break;
+            if (hasFallback) {
+                for (var entry : prepared[i]) {
+                    var key = entry.getKey();
+                    long amount = entry.getLongValue();
+                    if (!(key instanceof AEItemKey usedItem) || remaining[i].contains(key)) continue;
+                    long fallback = amount;
+                    for (var remEntry : remaining[i]) {
+                        long remVal = remEntry.getLongValue();
+                        if (remVal <= 0 || !(remEntry.getKey() instanceof AEItemKey plannedItem) || plannedItem.getItem() != usedItem.getItem()) continue;
+                        long deducted = Math.min(fallback, remVal);
+                        remEntry.setValue(remVal - deducted);
+                        fallback -= deducted;
+                        if (fallback == 0) break;
+                    }
+                    if (fallback > 0) {
+                        for (var remEntry : remaining[i]) {
+                            long remVal = remEntry.getLongValue();
+                            if (remVal <= 0) continue;
+                            long deducted = Math.min(fallback, remVal);
+                            remEntry.setValue(remVal - deducted);
+                            fallback -= deducted;
+                            if (fallback == 0) break;
+                        }
+                    }
                 }
             }
             remaining[i].removeZeros();

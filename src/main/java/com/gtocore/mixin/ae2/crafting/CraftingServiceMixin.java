@@ -158,8 +158,8 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
     }
 
     /**
-     * @author .
-     * @reason .
+     * @author GTO
+     * @reason Include CraftingInterfacePartMachine clusters and rebuild waiting CPU index
      */
     @Overwrite(remap = false)
     private void updateCPUClusters() {
@@ -240,8 +240,8 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
     }
 
     /**
-     * @author .
-     * @reason .
+     * @author GTO
+     * @reason Reuse per-grid CraftingGraphCache and extract touched inventory subset for async crafting2 calculation
      */
     @Overwrite(remap = false)
     public Future<ICraftingPlan> beginCraftingCalculation(Level level, ICraftingSimulationRequester simRequester,
