@@ -3,6 +3,7 @@ package com.gtocore.api.ae2.crafting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.world.level.Level;
 
 import appeng.api.config.Actionable;
 import appeng.api.crafting.IPatternDetails;
@@ -17,6 +18,7 @@ final class TaskInputs {
     private static final String TAG = "slotInputs";
     private final KeyCounter[] remaining;
     private final KeyCounter[] prepared;
+    private final KeyCounter candidates = new KeyCounter();
 
     TaskInputs(KeyCounter[] remaining) {
         this.remaining = remaining;
@@ -24,26 +26,41 @@ final class TaskInputs {
         for (int i = 0; i < remaining.length; i++) prepared[i] = new KeyCounter();
     }
 
-    long limit(IPatternDetails pattern, KeyCounter stock, long parallel) {
+    long limit(IPatternDetails pattern, KeyCounter stock, long parallel, Level level) {
         var inputs = pattern.getInputs();
         for (int i = 0; i < inputs.length; i++) {
+            var input = inputs[i];
             long available = 0;
+            long quota = 0;
+            var possibleInputs = input.getPossibleInputs();
             for (var entry : remaining[i]) {
                 long amount = Math.min(entry.getLongValue(), stock.get(entry.getKey()));
                 available = amount > Long.MAX_VALUE - available ? Long.MAX_VALUE : available + amount;
+                quota = entry.getLongValue() > Long.MAX_VALUE - quota ? Long.MAX_VALUE : quota + entry.getLongValue();
             }
-            long amount = inputs[i].getPossibleInputs()[0].amount();
-            long multiplier = inputs[i].getMultiplier();
+            long amount = possibleInputs[0].amount();
+            long multiplier = input.getMultiplier();
             if (amount <= 0 || multiplier <= 0 || amount > Long.MAX_VALUE / multiplier) return 0;
             long unit = amount * multiplier;
+            if (available / unit < parallel) {
+                long validStock = 0;
+                for (var entry : stock) {
+                    if (!input.isValid(entry.getKey(), level)) continue;
+                    validStock = entry.getLongValue() > Long.MAX_VALUE - validStock ? Long.MAX_VALUE : validStock + entry.getLongValue();
+                }
+                available = Math.max(available, Math.min(quota, validStock));
+            }
+            available = Math.min(available, quota);
             parallel = Math.min(parallel, available / unit);
             if (parallel == 0) break;
         }
         return parallel;
     }
 
-    boolean extract(int slot, long needed, ListCraftingInventory inventory, KeyCounter taken) {
+    boolean extract(int slot, long needed, IPatternDetails.IInput input, Level level, ListCraftingInventory inventory, KeyCounter taken) {
+        long quota = 0;
         for (var entry : remaining[slot]) {
+            quota = entry.getLongValue() > Long.MAX_VALUE - quota ? Long.MAX_VALUE : quota + entry.getLongValue();
             long amount = Math.min(needed, entry.getLongValue());
             if (amount <= 0) continue;
             var key = entry.getKey();
@@ -51,7 +68,23 @@ final class TaskInputs {
             if (used == 0) continue;
             taken.add(key, used);
             needed -= used;
+            quota -= used;
             if (needed == 0) return true;
+        }
+        if (needed > 0 && quota > 0) {
+            candidates.clear();
+            candidates.addAll(inventory.list.getMap());
+            for (var entry : candidates) {
+                var key = entry.getKey();
+                if (!input.isValid(key, level)) continue;
+                long used = inventory.extract(key, Math.min(needed, quota), Actionable.MODULATE);
+                if (used == 0) continue;
+                taken.add(key, used);
+                needed -= used;
+                quota -= used;
+                if (needed == 0) return true;
+                if (quota == 0) break;
+            }
         }
         return false;
     }
@@ -69,7 +102,21 @@ final class TaskInputs {
 
     void commit() {
         for (int i = 0; i < prepared.length; i++) {
-            for (var entry : prepared[i]) remaining[i].remove(entry.getKey(), entry.getLongValue());
+            long fallback = 0;
+            for (var entry : prepared[i]) {
+                long amount = entry.getLongValue();
+                long expected = Math.min(amount, remaining[i].get(entry.getKey()));
+                remaining[i].remove(entry.getKey(), expected);
+                fallback += amount - expected;
+            }
+            if (fallback > 0) {
+                for (var entry : remaining[i]) {
+                    long amount = Math.min(fallback, entry.getLongValue());
+                    remaining[i].remove(entry.getKey(), amount);
+                    fallback -= amount;
+                    if (fallback == 0) break;
+                }
+            }
             remaining[i].removeZeros();
         }
     }

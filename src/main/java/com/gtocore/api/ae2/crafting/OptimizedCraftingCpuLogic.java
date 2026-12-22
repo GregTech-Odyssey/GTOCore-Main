@@ -255,7 +255,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             boolean canDownscale = pattern instanceof IParallelPatternDetails;
             long maxParallel = pattern instanceof ParallelAEProcessingPattern processing ? batch.limitProcessingParallel(processing, progress.value) :
                     canDownscale && progress.value > 1 ? (batch.slots == null ? getMaxParallel(progress.value, pattern, inventory.list.getMap()) :
-                            batch.slots.limit(pattern, inventory.list, progress.value)) : 1;
+                            batch.slots.limit(pattern, inventory.list, progress.value, level)) : 1;
             if (maxParallel == 0) continue;
             var targetOutputKey = pattern.getPrimaryOutput().what();
             batch.begin(it, progress);
@@ -328,12 +328,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                         this.craftingResults.put(targetOutputKey, result);
                         cluster.markDirty();
                     } else if (iCraftingProvider.pushPattern(details, inputs)) {
-                        while (batch.next()) {
-                            if (iCraftingProvider.isBusy()) break;
-                            if (batch.slots == null && !batch.fitPower(pattern)) {
-                                outOfPower = true;
-                                break;
-                            }
+                        while (batch.next(!iCraftingProvider.isBusy())) {
                             if (!iCraftingProvider.pushPattern(batch.details(), batch.inputs())) break;
                         }
                         this.craftingResults.removeAll(targetOutputKey);
@@ -539,13 +534,13 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 details = scaled;
             }
             job.expectedOutputs.clear();
-            var inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
+            var inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
             // 多个可替代槽可能共用同一份库存。提取失败已退回原料，缩小副本的批量重试。
             if (inputs == null && details instanceof IParallelPatternDetails scaled && !(pattern instanceof ParallelAEProcessingPattern)) {
                 while (inputs == null && requestedParallel > 1) {
                     requestedParallel >>>= 1;
                     scaled.parallel(requestedParallel);
-                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
+                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
                 }
             }
             if (inputs == null) return;
@@ -560,7 +555,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 }
                 scaled.parallel(allocatedParallel);
                 job.expectedOutputs.reset();
-                inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
+                inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
                 if (inputs == null) return;
             }
             this.details = details;
@@ -638,6 +633,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
         @Override
         public boolean next() {
+            return next(true);
+        }
+
+        private boolean next(boolean prepareNext) {
             var job = this.job;
             if (power > 0) {
                 energy.extractAEPower(power, Actionable.MODULATE, PowerMultiplier.CONFIG);
@@ -680,18 +679,15 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (done) tasks.remove();
             if (pushed > maxPatterns) return halt(STOP_ALL);
             if (done || oneShot) return halt(STOP_TASK);
-            if (slots == null && power > 0 && energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) < power - 0.01) return halt(STOP_TASK);
+            if (!prepareNext) return halt(STOP_TASK);
 
             job.expectedOutputs.reset();
-            inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots);
+            inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
             if (inputs == null) return false;
-            if (slots != null) {
-                // 两种供应器都通过 next 连推，下一批可能选择不同原料，重新保存快照并核算能耗。
-                slots.prepare(inputs);
-                if (!fitPower(details)) {
-                    returnInputs();
-                    return halt(STOP_TASK);
-                }
+            if (slots != null) slots.prepare(inputs);
+            if (!fitPower(details)) {
+                returnInputs();
+                return halt(STOP_TASK);
             }
             return true;
         }
@@ -984,7 +980,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
     }
 
-    static KeyCounter[] extractPatternInputs(IPatternDetails details, ListCraftingInventory sourceInv, KeyCounter expectedOutputs, TaskInputs slots) {
+    static KeyCounter[] extractPatternInputs(IPatternDetails details, ListCraftingInventory sourceInv, KeyCounter expectedOutputs, TaskInputs slots, Level level) {
         var inputs = details.getInputs();
         KeyCounter[] inputHolder = getInputHolder((IDetails) details);
         boolean found = true;
@@ -995,7 +991,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var input = inputs[x];
             var possibleInputs = input.getPossibleInputs();
             if (slots != null) {
-                if (!slots.extract(x, possibleInputs[0].amount() * input.getMultiplier(), sourceInv, list)) {
+                if (!slots.extract(x, possibleInputs[0].amount() * input.getMultiplier(), input, level, sourceInv, list)) {
                     found = false;
                     break;
                 }
