@@ -175,10 +175,16 @@ public final class GeneratorArrayMachine extends StorageMultiblockMachine implem
     }
 
     @Override
+    protected long getScreenEnergyRate(boolean generator) {
+        if (isw) return isActive() && getRecipeLogic().getLastRecipe() != null ? eut : 0;
+        return super.getScreenEnergyRate(generator);
+    }
+
+    @Override
     public void addScreenReadouts(MultiblockPage page) {
         super.addScreenReadouts(page);
-        page.addLine(WIRELESS_OUTPUT, MultiblockPage.cached(() -> isw && isActive() && getRecipeLogic().getLastRecipe() != null ? eut : 0,
-                value -> WirelessText.power(value, getTier())));
+        page.addLine(WIRELESS_OUTPUT, MultiblockPage.cached(() -> !isw ? -1L : isActive() && getRecipeLogic().getLastRecipe() != null ? eut : 0L,
+                value -> value < 0 ? MultiblockPage.NO_VALUE : WirelessText.power(value, getTier())));
     }
 
     @Override

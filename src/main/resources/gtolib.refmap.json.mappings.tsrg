@@ -4,9 +4,7 @@ com/gtolib/mixin/mc/ResourceLocationMixn toString ()Ljava/lang/String; toString
 com/gtolib/mixin/mc/ResourceLocationMixn assertValidNamespace (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; m_245413_
 com/gtolib/mixin/mc/ResourceLocationMixn assertValidPath (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; m_245185_
 com/gtolib/mixin/mc/ResourceLocationMixn withPath (Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation; m_247449_
-com/gtocore/mixin/mc/EntityTickListMixin passive f_156904_
 com/gtocore/mixin/mc/LanguageMixin instance f_128104_
-com/gtocore/mixin/mc/PlayerListFakeAdvancementMixin server f_11195_
 com/gtolib/mixin/mc/client/DroneGameRendererMixin renderBlockOutline f_109071_
 com/gtolib/mixin/mc/client/LevelSummaryMixin settings f_78344_
 com/gtolib/mixin/mc/client/MinecraftMixin singleplayerServer f_91007_
@@ -67,8 +65,6 @@ com/gtolib/mixin/mc/world/ServerChunkCacheMixin level f_8329_
 com/gtolib/mixin/mc/world/ServerLevelMixin entityManager f_143244_
 com/gtolib/mixin/mc/world/TimerNeighborUpdaterMixin$Simple block f_230726_
 com/gtolib/mixin/mc/world/TimerNeighborUpdaterMixin$Multi sourceBlock f_230693_
-com/gtocore/mixin/ae2/eae/BlockExIOPortMixin neighborChanged (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos;Z)V m_6861_
-com/gtocore/mixin/ae2/eae/BlockExPatternProviderMixin neighborChanged (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos;Z)V m_6861_
 com/gtocore/mixin/mc/client/ClientPacketListenerMixin getLevel ()Lnet/minecraft/client/multiplayer/ClientLevel; m_105147_
 com/gtocore/mixin/mc/GameRendererMixin getNightVisionScale (Lnet/minecraft/world/entity/LivingEntity;F)F m_109108_
 com/gtocore/mixin/mc/GuiGraphicsMixin renderItem (Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;IIII)V m_280405_
@@ -82,7 +78,6 @@ com/gtolib/mixin/forge/NamespacedWrapperMixin bindTags (Ljava/util/Map;)V m_2036
 com/gtolib/mixin/forge/NamespacedWrapperMixin resetTags ()V m_203635_
 com/gtolib/mixin/lowdraglib/CompassManagerMixin onResourceManagerReload (Lnet/minecraft/server/packs/resources/ResourceManager;)V m_6213_
 com/gtolib/mixin/mc/BlockMixin wasExploded (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Explosion;)V m_7592_
-com/gtolib/mixin/mc/client/LevelRendererMixin needsUpdate ()V m_109826_
 com/gtolib/mixin/mc/client/MinecraftMixin isConnectedToRealms ()Z m_91294_
 com/gtolib/mixin/mc/client/MinecraftMixin getCurrentServer ()Lnet/minecraft/client/multiplayer/ServerData; m_91089_
 com/gtolib/mixin/mc/client/MinecraftMixin getConnection ()Lnet/minecraft/client/multiplayer/ClientPacketListener; m_91403_

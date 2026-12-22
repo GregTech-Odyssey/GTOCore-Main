@@ -232,6 +232,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var progress = task.getValue();
             if (progress.value <= 0) {
                 var finishedPattern = task.getKey();
+                job.slotInputs.remove(finishedPattern);
                 job.blockedBy.remove(finishedPattern);
                 job.blockedVersion.removeLong(finishedPattern);
                 it.remove();
@@ -300,16 +301,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     var details = batch.details();
                     long activeParallel = batch.parallel;
 
-                    if (!job.allocations.isEmpty()) {
-                        job.currentConsumed.clear();
-                        for (var kc : inputs) {
-                            if (kc == null) continue;
-                            for (var entry : kc) {
-                                job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
-                            }
-                        }
-                    }
-
                     long remainingBeforePush = progress.value;
                     if (iCraftingProvider instanceof IPatternProviderLogic logic) {
                         var result = logic.gtolib$pushPattern(batch);
@@ -348,6 +339,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     }
                     lastFailure = null;
                     job.recordSubmission(iCraftingProvider, pattern, remainingBeforePush - progress.value);
+                    if (batch.slots != null && progress.value <= 0) job.slotInputs.remove(pattern);
                     if (batch.stop == TaskBatch.STOP_ALL) break taskLoop;
                     if (batch.stop == TaskBatch.STOP_TASK) continue taskLoop;
                     break;
@@ -528,7 +520,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             this.oneShot = pattern instanceof IParallelPatternDetails;
             var details = pattern;
             if (pattern instanceof IParallelPatternDetails parallelPattern &&
-                    (requestedParallel > 1 || pattern instanceof ParallelAEProcessingPattern && parallelPattern.getParallel() != 1)) {
+                    (requestedParallel > 1 || parallelPattern.getParallel() != requestedParallel)) {
                 var scaled = parallelPattern.getCopy();
                 scaled.parallel(requestedParallel);
                 details = scaled;
@@ -545,42 +537,46 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             }
             if (inputs == null) return;
 
-            long allocatedParallel = pattern instanceof ParallelAEProcessingPattern ? requestedParallel :
-                    limitByAllocation(details, inputs, requestedParallel);
-            if (allocatedParallel < requestedParallel) {
+            while (!job.allocations.isEmpty()) {
+                long allowed = limitByAllocation(details, inputs, requestedParallel);
+                if (allowed == requestedParallel) break;
                 CraftingCpuHelper.reinjectPatternInputs(inventory, inputs);
-                if (allocatedParallel <= 0 || !(details instanceof IParallelPatternDetails scaled) || scaled.getParallel() <= 1) {
+                job.expectedOutputs.clear();
+                if (allowed <= 0 || !(details instanceof IParallelPatternDetails scaled) || scaled.getParallel() <= 1) {
                     craftingResults.put(pattern.getPrimaryOutput().what(), IPatternProviderLogic.PushResult.INSUFFICIENT_PRIORITY);
                     return;
                 }
-                scaled.parallel(allocatedParallel);
-                job.expectedOutputs.reset();
+                requestedParallel = allowed;
+                scaled.parallel(allowed);
                 inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
                 if (inputs == null) return;
             }
             this.details = details;
             this.inputs = inputs;
-            this.parallel = allocatedParallel;
+            this.parallel = requestedParallel;
             if (slots != null) slots.prepare(inputs);
         }
 
         private long limitByAllocation(IPatternDetails pattern, KeyCounter[] inputs, long parallel) {
-            if (job.allocations.isEmpty()) return parallel;
-            job.totalConsumed.clear();
+            job.currentConsumed.clear();
             for (var input : inputs) {
                 for (var entry : input) {
-                    job.totalConsumed.insert(entry.getKey(), entry.getLongValue());
+                    job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
                 }
             }
+            if (pattern instanceof ParallelAEProcessingPattern) return parallel;
             long allowed = parallel;
             var definition = pattern.getDefinition();
-            for (var consumed : job.totalConsumed) {
+            for (var consumed : job.currentConsumed) {
                 var allocations = job.allocations.get(consumed.getKey());
-                if (allocations != null && allocations.containsKey(definition)) this.oneShot = true;
-                long quota = allocations == null || allocations.isEmpty() ? Long.MAX_VALUE : allocations.getAmount(definition);
+                if (allocations == null || allocations.isEmpty()) continue;
+                long quota = allocations.getAmount(definition);
+                if (quota <= 0) return 0;
+                this.oneShot = true;
+                if (consumed.getLongValue() <= quota) continue;
+                // 替代料不一定均分到每次合成，缩批后按重新取出的实际总量复查。
                 long perCraft = Math.max(1, consumed.getLongValue() / parallel);
-                allowed = Math.min(allowed, quota / perCraft);
-                if (allowed <= 0) return 0;
+                allowed = Math.min(allowed, Math.min(parallel - 1, quota / perCraft));
             }
             return allowed;
         }
@@ -681,10 +677,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             if (done || oneShot) return halt(STOP_TASK);
             if (!prepareNext) return halt(STOP_TASK);
 
-            job.expectedOutputs.reset();
-            inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
-            if (inputs == null) return false;
-            if (slots != null) slots.prepare(inputs);
+            // 上一批已交付，下一批可能换料，必须按新输入重新核对配额。
+            inputs = null;
+            prepare(details, 1);
+            if (inputs == null) return halt(STOP_TASK);
             if (!fitPower(details)) {
                 returnInputs();
                 return halt(STOP_TASK);

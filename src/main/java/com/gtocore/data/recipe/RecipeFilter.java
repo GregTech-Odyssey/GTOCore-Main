@@ -303,10 +303,6 @@ public final class RecipeFilter {
         filters.add(RLUtils.ars("ritual_brazier"));
         filters.add(RLUtils.ars("redstone_relay"));
         filters.add(RLUtils.ars("alchemical_sourcelink"));
-        filters.add(RLUtils.ars("rotating_spell_turret"));
-        filters.add(RLUtils.ars("timer_spell_turret"));
-        filters.add(RLUtils.ars("rotating_turret_to_basic_spell_turret"));
-        filters.add(RLUtils.ars("spell_turret"));
 
         filters.add(DeeperDarker.rl("reinforced_echo_shard"));
         filters.add(DeeperDarker.rl("resonarium_shovel_smithing"));

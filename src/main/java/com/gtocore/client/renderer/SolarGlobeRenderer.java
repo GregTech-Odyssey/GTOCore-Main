@@ -1,7 +1,5 @@
 package com.gtocore.client.renderer;
 
-import com.gtolib.utils.RLUtils;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,7 +13,7 @@ import org.joml.Matrix4f;
 
 public final class SolarGlobeRenderer {
 
-    private static final ResourceLocation MODEL = RLUtils.ad("block/solar_surface_globe_cube");
+    private static final ResourceLocation MODEL = new ResourceLocation("ad_astra", "block/solar_surface_globe_cube");
     private static final float GLOW_RADIUS = 0.95F;
 
     private SolarGlobeRenderer() {}

@@ -34,8 +34,9 @@ import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ModPotions;
 import com.teamremastered.endrem.registers.ERItems;
-import vazkii.botania.common.BotaniaBlocks;
-import vazkii.botania.common.BotaniaItems;
+import vazkii.botania.common.block.BotaniaBlocks;
+import vazkii.botania.common.block.BotaniaFlowerBlocks;
+import vazkii.botania.common.item.BotaniaItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -53,7 +54,7 @@ public final class Magic1Chapter {
             .nodeScale(3)
             .title("欢迎来到{魔法线}", QuestStyle.LIGHT_PURPLE)
             .desc(d -> d.line("魔法线糅合了{植物魔法}和{新生魔艺}两个模组", QuestStyle.GREEN, QuestStyle.YELLOW))
-            .task(Task.item(BotaniaItems.getItem("lexicon")), Task.item(ItemsRegistry.WORN_NOTEBOOK))
+            .task(Task.item(BotaniaItems.lexicon), Task.item(ItemsRegistry.WORN_NOTEBOOK))
             .mainNode());
 
     public static final Quest APOTHECARY_DEFAULT = CHAPTER.quest("apothecary_default", q -> q
@@ -62,8 +63,12 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("现在我们已经拥有基础花卉,可以通过{花药台}将普通植物转化为功能性产能花!", QuestStyle.GREEN)
                     .line()
-                    .line("花药台遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。"))
-            .task(Task.item(ManaMachine.BOTANIA_PETAL_APOTHECARY.asItem()))
+                    .line("要激活{神秘花}{花瓣的能量,需先向花药台注入}{水}.可通过{右键}{使用水桶或直接投掷水桶完成注水.}", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.AQUA, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{合成时只需将配方物品投入花药台.}{空手右键}{可取出已放置的物品.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{完成首次合成后,20秒内}{空手右键}可快速重复上次配方,方便批量制作!", QuestStyle.WHITE, QuestStyle.GREEN))
+            .task(Task.item(BotaniaBlocks.defaultAltar))
             .dependsOn(WELCOME_TO_THE_MAGIC_LINE));
 
     public static final Quest OUR_FIRST_FLOWER = CHAPTER.quest("our_first_flower", q -> q
@@ -73,8 +78,8 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("{白雏菊}是您最早制作的神奇花卉之一!", QuestStyle.GREEN)
                     .line()
-                    .line("白雏菊遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。"))
-            .task(Task.item(ManaMachine.BOTANIA_PURE_DAISY.asItem()))
+                    .line("该花卉能将周围8格内的{原木}或{石头}分别转化为{活木}或{活石},转化范围为以花为中心的1格半径区域.", QuestStyle.DARK_GREEN, QuestStyle.BLUE, QuestStyle.DARK_GREEN, QuestStyle.BLUE))
+            .task(Task.item(BotaniaFlowerBlocks.pureDaisy))
             .dependsOn(APOTHECARY_DEFAULT));
 
     public static final Quest LIVINGROCK = CHAPTER.quest("livingrock", q -> q
@@ -82,7 +87,7 @@ public final class Magic1Chapter {
             .nodeScale(1.5)
             .title("{活石}", QuestStyle.GRAY)
             .desc(d -> d.line("使用{白雏菊}将石头转化为活石!", QuestStyle.GREEN))
-            .task(Task.item(BotaniaBlocks.getBlock("livingrock"), 8))
+            .task(Task.item(BotaniaBlocks.livingrock, 8))
             .dependsOn(OUR_FIRST_FLOWER));
 
     public static final Quest MANA = CHAPTER.quest("mana", q -> q
@@ -92,8 +97,12 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("现在我们制作了{活石},可以开始合成{魔力池}了.", QuestStyle.AQUA, QuestStyle.GREEN)
                     .line()
-                    .line("魔力池遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。"))
-            .task(Task.item(ManaMachine.BOTANIA_MANA_POOL.asItem()))
+                    .line("{魔力池}{是储存魔力的核心设施.当池中存储足够魔力后,即可将特定资源转化为魔能材料.转换时只需将物品投入注有魔力的池中即可.}", QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{要}{生成魔力},您需要制作{产能花},例如{火红莲}.", QuestStyle.WHITE, QuestStyle.AQUA, QuestStyle.GREEN, QuestStyle.RED)
+                    .line()
+                    .line("提示:{魔力池}{可以存储1,000,000魔力.手持}{森林法杖}观察池体可查看当前魔力储量.", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN))
+            .task(Task.item(BotaniaBlocks.manaPool), Task.item(BotaniaFlowerBlocks.endoflame).optional())
             .dependsOn(LIVINGROCK));
 
     public static final Quest FERTILIZER = CHAPTER.quest("fertilizer", q -> q
@@ -108,7 +117,7 @@ public final class Magic1Chapter {
                     .line("{推荐使用}{灌注室}直接制作.", QuestStyle.WHITE, QuestStyle.YELLOW)
                     .line()
                     .line("当你获得了所有{神秘花}就可以使用{附魔装置}大量生产,你之后需要超超超多的{神秘花}.", QuestStyle.GREEN, QuestStyle.YELLOW, QuestStyle.GREEN))
-            .task(Task.item(BotaniaItems.getItem("fertilizer")))
+            .task(Task.item(BotaniaItems.fertilizer))
             .reward(Reward.item(Items.BONE_MEAL, 32))
             .hiddenDependsOn(WELCOME_TO_THE_MAGIC_LINE)
             .hideUntilDepsVisible(false));
@@ -116,24 +125,24 @@ public final class Magic1Chapter {
     public static final Quest WHITE = CHAPTER.quest("white", q -> q
             .at(18.5, 7.5)
             .title("白色")
-            .task(Task.item(BotaniaBlocks.getBlock("white_mystical_flower")), Task.item(BotaniaBlocks.getBlock("white_double_flower")), Task.item(BotaniaBlocks.getBlock("white_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("white_petal"), 16))
+            .task(Task.item(BotaniaBlocks.whiteFlower), Task.item(BotaniaBlocks.doubleFlowerWhite), Task.item(BotaniaBlocks.whiteMushroom))
+            .reward(Reward.item(BotaniaItems.whitePetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest ORANGE = CHAPTER.quest("orange", q -> q
             .at(16.5, 7.5)
             .title("橙色")
-            .task(Task.item(BotaniaBlocks.getBlock("orange_mystical_flower")), Task.item(BotaniaBlocks.getBlock("orange_double_flower")), Task.item(BotaniaBlocks.getBlock("orange_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("orange_petal"), 16))
+            .task(Task.item(BotaniaBlocks.orangeFlower), Task.item(BotaniaBlocks.doubleFlowerOrange), Task.item(BotaniaBlocks.orangeMushroom))
+            .reward(Reward.item(BotaniaItems.orangePetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest MAGENTA = CHAPTER.quest("magenta", q -> q
             .at(19.5, 12)
             .title("品红色")
-            .task(Task.item(BotaniaBlocks.getBlock("magenta_mystical_flower")), Task.item(BotaniaBlocks.getBlock("magenta_double_flower")), Task.item(BotaniaBlocks.getBlock("magenta_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("magenta_petal"), 16))
+            .task(Task.item(BotaniaBlocks.magentaFlower), Task.item(BotaniaBlocks.doubleFlowerMagenta), Task.item(BotaniaBlocks.magentaMushroom))
+            .reward(Reward.item(BotaniaItems.magentaPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
@@ -141,42 +150,42 @@ public final class Magic1Chapter {
             .at(15, 11)
             .title("淡蓝色")
             .task(
-                    Task.item(BotaniaBlocks.getBlock("light_blue_mystical_flower")),
-                    Task.item(BotaniaBlocks.getBlock("light_blue_double_flower")),
-                    Task.item(BotaniaBlocks.getBlock("light_blue_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("light_blue_petal"), 16))
+                    Task.item(BotaniaBlocks.lightBlueFlower),
+                    Task.item(BotaniaBlocks.doubleFlowerLightBlue),
+                    Task.item(BotaniaBlocks.lightBlueMushroom))
+            .reward(Reward.item(BotaniaItems.lightBluePetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest YELLOW = CHAPTER.quest("yellow", q -> q
             .at(17.5, 12.5)
             .title("黄色")
-            .task(Task.item(BotaniaBlocks.getBlock("yellow_mystical_flower")), Task.item(BotaniaBlocks.getBlock("yellow_double_flower")), Task.item(BotaniaBlocks.getBlock("yellow_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("yellow_petal"), 16))
+            .task(Task.item(BotaniaBlocks.yellowFlower), Task.item(BotaniaBlocks.doubleFlowerYellow), Task.item(BotaniaBlocks.yellowMushroom))
+            .reward(Reward.item(BotaniaItems.yellowPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest LIME = CHAPTER.quest("lime", q -> q
             .at(16.5, 12.5)
             .title("黄绿色")
-            .task(Task.item(BotaniaBlocks.getBlock("lime_mystical_flower")), Task.item(BotaniaBlocks.getBlock("lime_double_flower")), Task.item(BotaniaBlocks.getBlock("lime_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("lime_petal"), 16))
+            .task(Task.item(BotaniaBlocks.limeFlower), Task.item(BotaniaBlocks.doubleFlowerLime), Task.item(BotaniaBlocks.limeMushroom))
+            .reward(Reward.item(BotaniaItems.limePetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest PINK = CHAPTER.quest("pink", q -> q
             .at(17.5, 7.5)
             .title("粉色")
-            .task(Task.item(BotaniaBlocks.getBlock("pink_mystical_flower")), Task.item(BotaniaBlocks.getBlock("pink_double_flower")), Task.item(BotaniaBlocks.getBlock("pink_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("pink_petal"), 16))
+            .task(Task.item(BotaniaBlocks.pinkFlower), Task.item(BotaniaBlocks.doubleFlowerPink), Task.item(BotaniaBlocks.pinkMushroom))
+            .reward(Reward.item(BotaniaItems.pinkPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest GRAY = CHAPTER.quest("gray", q -> q
             .at(15, 10)
             .title("灰色")
-            .task(Task.item(BotaniaBlocks.getBlock("gray_mystical_flower")), Task.item(BotaniaBlocks.getBlock("gray_double_flower")), Task.item(BotaniaBlocks.getBlock("gray_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("gray_petal"), 16))
+            .task(Task.item(BotaniaBlocks.grayFlower), Task.item(BotaniaBlocks.doubleFlowerGray), Task.item(BotaniaBlocks.grayMushroom))
+            .reward(Reward.item(BotaniaItems.grayPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
@@ -184,68 +193,158 @@ public final class Magic1Chapter {
             .at(18.5, 12.5)
             .title("淡灰色")
             .task(
-                    Task.item(BotaniaBlocks.getBlock("light_gray_mystical_flower")),
-                    Task.item(BotaniaBlocks.getBlock("light_gray_double_flower")),
-                    Task.item(BotaniaBlocks.getBlock("light_gray_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("light_gray_petal"), 16))
+                    Task.item(BotaniaBlocks.lightGrayFlower),
+                    Task.item(BotaniaBlocks.doubleFlowerLightGray),
+                    Task.item(BotaniaBlocks.lightGrayMushroom))
+            .reward(Reward.item(BotaniaItems.lightGrayPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest CYAN = CHAPTER.quest("cyan", q -> q
             .at(19.5, 8)
             .title("青色")
-            .task(Task.item(BotaniaBlocks.getBlock("cyan_mystical_flower")), Task.item(BotaniaBlocks.getBlock("cyan_double_flower")), Task.item(BotaniaBlocks.getBlock("cyan_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("cyan_petal"), 16))
+            .task(Task.item(BotaniaBlocks.cyanFlower), Task.item(BotaniaBlocks.doubleFlowerCyan), Task.item(BotaniaBlocks.cyanMushroom))
+            .reward(Reward.item(BotaniaItems.cyanPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest PURPLE = CHAPTER.quest("purple", q -> q
             .at(15, 9)
             .title("紫色")
-            .task(Task.item(BotaniaBlocks.getBlock("purple_mystical_flower")), Task.item(BotaniaBlocks.getBlock("purple_double_flower")), Task.item(BotaniaBlocks.getBlock("purple_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("purple_petal"), 16))
+            .task(Task.item(BotaniaBlocks.purpleFlower), Task.item(BotaniaBlocks.doubleFlowerPurple), Task.item(BotaniaBlocks.purpleMushroom))
+            .reward(Reward.item(BotaniaItems.purplePetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest BLUE = CHAPTER.quest("blue", q -> q
             .at(20, 9)
             .title("蓝色")
-            .task(Task.item(BotaniaBlocks.getBlock("blue_mystical_flower")), Task.item(BotaniaBlocks.getBlock("blue_double_flower")), Task.item(BotaniaBlocks.getBlock("blue_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("blue_petal"), 16))
+            .task(Task.item(BotaniaBlocks.blueFlower), Task.item(BotaniaBlocks.doubleFlowerBlue), Task.item(BotaniaBlocks.blueMushroom))
+            .reward(Reward.item(BotaniaItems.bluePetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest BROWN = CHAPTER.quest("brown", q -> q
             .at(20, 10)
             .title("棕色")
-            .task(Task.item(BotaniaBlocks.getBlock("brown_mystical_flower")), Task.item(BotaniaBlocks.getBlock("brown_double_flower")), Task.item(BotaniaBlocks.getBlock("brown_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("brown_petal"), 16))
+            .task(Task.item(BotaniaBlocks.brownFlower), Task.item(BotaniaBlocks.doubleFlowerBrown), Task.item(BotaniaBlocks.brownMushroom))
+            .reward(Reward.item(BotaniaItems.brownPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest RED = CHAPTER.quest("red", q -> q
             .at(15.5, 12)
             .title("红色")
-            .task(Task.item(BotaniaBlocks.getBlock("red_mystical_flower")), Task.item(BotaniaBlocks.getBlock("red_double_flower")), Task.item(BotaniaBlocks.getBlock("red_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("red_petal"), 16))
+            .task(Task.item(BotaniaBlocks.redFlower), Task.item(BotaniaBlocks.doubleFlowerRed), Task.item(BotaniaBlocks.redMushroom))
+            .reward(Reward.item(BotaniaItems.redPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
 
     public static final Quest BLACK = CHAPTER.quest("black", q -> q
             .at(20, 11)
             .title("黑色")
-            .task(Task.item(BotaniaBlocks.getBlock("black_mystical_flower")), Task.item(BotaniaBlocks.getBlock("black_double_flower")), Task.item(BotaniaBlocks.getBlock("black_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("black_petal"), 16))
+            .task(Task.item(BotaniaBlocks.blackFlower), Task.item(BotaniaBlocks.doubleFlowerBlack), Task.item(BotaniaBlocks.blackMushroom))
+            .reward(Reward.item(BotaniaItems.blackPetal, 16))
             .hideUntilDepsVisible()
             .hiddenDependsOn(FERTILIZER));
 
     public static final Quest GREEN = CHAPTER.quest("green", q -> q
             .at(15.5, 8)
             .title("绿色")
-            .task(Task.item(BotaniaBlocks.getBlock("green_mystical_flower")), Task.item(BotaniaBlocks.getBlock("green_double_flower")), Task.item(BotaniaBlocks.getBlock("green_mushroom")))
-            .reward(Reward.item(BotaniaItems.getItem("green_petal"), 16))
+            .task(Task.item(BotaniaBlocks.greenFlower), Task.item(BotaniaBlocks.doubleFlowerGreen), Task.item(BotaniaBlocks.greenMushroom))
+            .reward(Reward.item(BotaniaItems.greenPetal, 16))
             .hiddenDependsOn(FERTILIZER)
             .hideUntilDepsVisible());
+
+    public static final Quest THAUMIUM_MANA_FLOWER = CHAPTER.quest("thaumium_mana_flower", q -> q
+            .at(23.5, 4)
+            .title("神秘的魔力莲花")
+            .desc(d -> d
+                    .line("{黑莲花}仅存于宝箱中,可投入非空{魔力池}{为其注入少量魔力.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
+            .task(Task.anyOf(1, BotaniaItems.blackLotus, BotaniaItems.blackerLotus).title("{黑莲花}", QuestStyle.GREEN))
+            .hiddenDependsOn(MANA)
+            .optional().hideUntilDepsVisible());
+
+    public static final Quest MANA_CONTAINER_REGULATION = CHAPTER.quest("mana_container_regulation", q -> q
+            .at(21, 8)
+            .title("魔力存储调控")
+            .desc(d -> d
+                    .line("{魔力分配器}可将输入魔力脉冲分流至多个{魔力池}{.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{火花}用于定向传输魔力,在{植物魔法}{进阶中至关重要.}", QuestStyle.LIGHT_PURPLE, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
+                    .line()
+                    .line("{在}{魔力池}{与接收方块上各放置火花,即可\"无线传输\"魔力.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{使用}{森林法杖}潜行-{右击}{可移除火花.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
+            .task(Task.item(BotaniaBlocks.distributor), Task.item(BotaniaItems.spark))
+            .dependsOn(MANA));
+
+    public static final Quest PORTABLE_MANA_STORAGE = CHAPTER.quest("portable_mana_storage", q -> q
+            .at(23, 8)
+            .title("便携式魔力存储")
+            .desc(d -> d
+                    .line("{魔力石板}是便携式{魔力池}{!}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{投入池中可充/放魔力,使用}{森林法杖}潜行-{右击}{切换模式.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{注:石板不会消失.}", QuestStyle.WHITE))
+            .task(Task.item(BotaniaItems.manaTablet))
+            .dependsOn(MANA));
+
+    public static final Quest MANA_RING = CHAPTER.quest("mana_ring", q -> q
+            .at(22, 9)
+            .desc(d -> d.line("{魔力之戒}是可佩戴的{魔力石板}{,}{可装备}{如饰品般使用.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE))
+            .task(Task.item(BotaniaItems.manaRing))
+            .dependsOn(PORTABLE_MANA_STORAGE));
+
+    public static final Quest MANA_RING_GREATER = CHAPTER.quest("mana_ring_greater", q -> q
+            .at(22, 11)
+            .desc(d -> d.line("将{魔力之戒}{与泰拉钢锭合成可升级为}{高阶魔力之戒},魔力储存容量提升至4倍.", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.LIGHT_PURPLE))
+            .task(Task.item(BotaniaItems.manaRingGreater))
+            .dependsOn(MANA_RING));
+
+    public static final Quest FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER = CHAPTER.quest("functional_flower_and_generating_flower", q -> q
+            .at(10.5, 10)
+            .nodeScale(1.5)
+            .title("功能花、产能花")
+            .desc(d -> d
+                    .line("{花药台}{可以制造多种花朵，这些花朵分为两大类：}{功能花}和{产能花}。", GOLD, QuestStyle.WHITE, LIGHT_PURPLE, LIGHT_PURPLE)
+                    .line()
+                    .line("{功能花}是辅助日常事务的花卉。例如{漏斗花}会像漏斗一样运作，吸收周围一定范围内的物品。", LIGHT_PURPLE, QuestStyle.GRAY)
+                    .line("部分{功能花}{需要消耗}{魔力}才能运作。", LIGHT_PURPLE, QuestStyle.WHITE, AQUA)
+                    .line()
+                    .line("{产能花}是通过不同方式产生{魔力}的花卉，可以分为主动产能花和被动产能花两类。", LIGHT_PURPLE, AQUA)
+                    .line()
+                    .line("最普通的被动产能花是[item]，白天会自动生产微量魔力，但{所有被动产能花都会慢慢枯萎}。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "sunshine_lily"))), QuestStyle.YELLOW)
+                    .line()
+                    .line("最普通的主动产能花是[item]，通过消耗附近煤炭等可燃物来生产魔力。", item(BotaniaFlowerBlocks.endoflame))
+                    .line()
+                    .line("{可以通过}[item]查阅各花朵的具体功能.", QuestStyle.WHITE, item(BotaniaItems.lexicon)))
+            .task(Task.checkmark().title("{功能类植物}", QuestStyle.GREEN))
+            .dependsOn(APOTHECARY_DEFAULT)
+            .hideUntilDepsVisible(false));
+
+    public static final Quest USE_FIRE_TO_GENERATE_MANA = CHAPTER.quest("use_fire_to_generate_mana", q -> q
+            .at(9, 11.5)
+            .title("使用{火}产生魔力", QuestStyle.RED)
+            .desc(d -> d
+                    .line("{火红莲}会吸收附近掉落的可燃物品/方块(逐个吸收)，通过焚烧这些材料来生成{魔力}。", QuestStyle.RED, QuestStyle.AQUA))
+            .task(Task.item(BotaniaFlowerBlocks.endoflame))
+            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
+            .hideUntilDepsVisible());
+
+    public static final Quest THIS_IS_A_HOPPER = CHAPTER.quest("this_is_a_hopper", q -> q
+            .at(12, 8.5)
+            .title("这是一个漏斗")
+            .desc(d -> d
+                    .line("吸收附近的物品到身边的容器。")
+                    .line()
+                    .line("连接到魔力池时消耗少量{魔力}扩大吸收范围。", AQUA)
+                    .line()
+                    .line("使用[item]来查看功能花的作用范围。", item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("botania", "monocle")))))
+            .task(Task.item(BotaniaFlowerBlocks.hopperhock))
+            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER)
+            .optional().hideUntilDepsVisible());
 
     public static final Quest NOVICE_SPELL_BOOK = CHAPTER.quest("novice_spell_book", q -> q
             .at(10.5, 2)
@@ -275,7 +374,7 @@ public final class Magic1Chapter {
             .nodeScale(1.5)
             .title("{活木}", QuestStyle.DARK_GREEN)
             .desc(d -> d.line("使用{白雏菊}将至高木转化为活木!", QuestStyle.GREEN))
-            .task(Task.item(BotaniaBlocks.getBlock("livingwood_log"), 8))
+            .task(Task.item(BotaniaBlocks.livingwoodLog, 8))
             .dependsOn(OUR_FIRST_FLOWER, ARCHWOOD_TREES));
 
     public static final Quest BOTANIA_S_UNIVERSAL_TOOL = CHAPTER.quest("botania_s_universal_tool", q -> q
@@ -283,21 +382,55 @@ public final class Magic1Chapter {
             .nodeScale(1.5)
             .title("{植物魔法}{的万用工具}", QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
             .desc(d -> d
-                    .line("{森林法杖 }{曾经}是{植物魔法}{的必备工具。}", QuestStyle.GREEN, QuestStyle.WHITE.strike(), QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE))
-            .task(Task.item(BotaniaItems.getItem("twig_wand")))
+                    .line("{森林法杖}是{植物魔法}{的必备工具。}", QuestStyle.GREEN, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE)
+                    .line()
+                    .line("{法杖拥有}{绑定}与{功能}双模式：", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.BLUE)
+                    .line()
+                    .line("{绑定模式}用于连接植物魔法装置，潜行-右击{方块/花朵，再潜行-}右击{目标即可建立连接。}", QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.WHITE)
+                    .line()
+                    .line("{工作模式}可调节功能花的工作状态，也可用于旋转方块。", QuestStyle.GREEN)
+                    .line()
+                    .line("{现在森林法杖集成了魔力读取功能，可以直接读取到准确的魔力数值。}", QuestStyle.YELLOW))
+            .task(Task.item(BotaniaItems.twigWand))
             .dependsOn(LIVINGWOOD));
 
     public static final Quest INFUSE_MAGIC_MATERIALS = CHAPTER.quest("infuse_magic_materials", q -> q
             .at(25.5, 4)
             .nodeScale(2)
             .title("灌注魔法材料")
+            .desc(d -> d
+                    .line("将特定物品投入{魔力池}可灌注{魔力}.", QuestStyle.GREEN, QuestStyle.BLUE)
+                    .line()
+                    .line("各物品所需魔力请通过JEI查看合成配方."))
             .task(
-                    Task.item(BotaniaItems.getItem("manasteel_ingot")),
-                    Task.item(BotaniaItems.getItem("mana_diamond")),
+                    Task.item(BotaniaItems.manaSteel),
+                    Task.item(BotaniaItems.manaDiamond),
                     Task.item(TagPrefix.ingot, GTOMaterials.InfusedGold),
                     Task.item(TagPrefix.ingot, GTOMaterials.OriginalBronze))
             .dependsOn(MANA, BOTANIA_S_UNIVERSAL_TOOL)
             .mainNode());
+
+    public static final Quest MANA_CONDUCTION = CHAPTER.quest("mana_conduction", q -> q
+            .at(22, -1)
+            .nodeScale(1.5)
+            .title("魔力传导")
+            .desc(d -> d
+                    .line("{魔力发射器}通过发射{魔力脉冲}{引导魔力流向.}", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{使用}{森林法杖}将发射器绑定至方块即可设定脉冲方向.持杖时还能查看魔力缓冲器及{魔力脉冲}{状态.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.WHITE))
+            .task(Task.item(BotaniaBlocks.manaSpreader))
+            .dependsOn(BOTANIA_S_UNIVERSAL_TOOL));
+
+    public static final Quest REDSTONE_SPREADER = CHAPTER.quest("redstone_spreader", q -> q
+            .at(22, -3)
+            .nodeScale(1.5)
+            .desc(d -> d
+                    .line("将{红石}与{魔力发射器}结合可制作{红石魔力发射器}.", QuestStyle.DARK_RED, QuestStyle.GREEN, QuestStyle.GREEN)
+                    .line()
+                    .line("该装置可通过红石信号控制,仅在接收到红石脉冲时才会发射魔力脉冲."))
+            .task(Task.item(BotaniaBlocks.redstoneSpreader))
+            .dependsOn(MANA_CONDUCTION)
+            .optional());
 
     public static final Quest SCRIBES_TABLE = CHAPTER.quest("scribes_table", q -> q
             .at(10.5, -3.5)
@@ -496,7 +629,7 @@ public final class Magic1Chapter {
             .dependsOn(RITUAL_BRAZIER));
 
     public static final Quest RITUAL_CHALLENGE = CHAPTER.quest("ritual_challenge", q -> q
-            .at(29.75, 7)
+            .at(29, 7.5)
             .task(Task.item(QuestExternalRefs.RITUAL_CHALLENGE))
             .dependsOn(RITUAL_BRAZIER));
 
@@ -540,6 +673,11 @@ public final class Magic1Chapter {
     public static final Quest RITUAL_AWAKENING = CHAPTER.quest("ritual_awakening", q -> q
             .at(28.25, 8.25)
             .task(Task.item(QuestExternalRefs.RITUAL_AWAKENING))
+            .dependsOn(RITUAL_BRAZIER));
+
+    public static final Quest RITUAL_FLIGHT = CHAPTER.quest("ritual_flight", q -> q
+            .at(29.75, 7)
+            .task(Task.item(QuestExternalRefs.RITUAL_FLIGHT))
             .dependsOn(RITUAL_BRAZIER));
 
     public static final Quest RITUAL_WILDEN_SUMMON = CHAPTER.quest("ritual_wilden_summon", q -> q
@@ -749,13 +887,14 @@ public final class Magic1Chapter {
     public static final Quest MANA_PEARL = CHAPTER.quest("mana_pearl", q -> q
             .at(39, 0)
             .nodeScale(1.5)
-            .task(Task.item(BotaniaItems.getItem("mana_pearl")))
+            .task(Task.item(BotaniaItems.manaPearl))
             .dependsOn(FROZEN_PEARL));
 
     public static final Quest ALCHEMY_CATALYST = CHAPTER.quest("alchemy_catalyst", q -> q
             .at(36, 3)
             .nodeScale(1.5)
-            .task(Task.item(BotaniaBlocks.getBlock("alchemy_catalyst")))
+            .desc(d -> d.line("将{炼金催化器}置于{魔力池}下方可开启{炼金术},实现物品转化(如腐肉变皮革).", QuestStyle.GREEN, QuestStyle.GREEN, QuestStyle.BLUE))
+            .task(Task.item(BotaniaBlocks.alchemyCatalyst))
             .dependsOn(MANA_PEARL));
 
     public static final Quest ARCHMAGE_SPELL_BOOK = CHAPTER.quest("archmage_spell_book", q -> q
@@ -779,7 +918,7 @@ public final class Magic1Chapter {
     public static final Quest MANA_STRING = CHAPTER.quest("mana_string", q -> q
             .at(36, 6)
             .nodeScale(1.5)
-            .task(Task.item(BotaniaItems.getItem("mana_string")))
+            .task(Task.item(BotaniaItems.manaString))
             .dependsOn(MAGEBLOOM_FIBER));
 
     public static final Quest MANA_INFUSER = CHAPTER.quest("mana_infuser", q -> q
@@ -788,6 +927,38 @@ public final class Magic1Chapter {
             .subtitle("多方块魔力池")
             .task(Task.item(ManaMultiBlock.MANA_INFUSER))
             .dependsOn(MANA_PEARL));
+
+    public static final Quest DAYBLOOM_MOTIF = CHAPTER.quest("daybloom_motif", q -> q
+            .at(10.5, 12.5)
+            .title("太阳花装饰")
+            .desc(d -> d.line("如果你已经有光伏电站，打开UI放入一组太阳花，你就可以使用它来简易快速地获取魔力！"))
+            .task(Task.item(BotaniaBlocks.motifDaybloom, 64))
+            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
+
+    public static final Quest AQUAPANTHUS = CHAPTER.quest("aquapanthus", q -> q
+            .at(9, 8.5)
+            .title("全自动给{水}", AQUA)
+            .desc(d -> d
+                    .line("自动向附近的炼药锅和花药台注水，只消耗{魔力}不需要水。", AQUA))
+            .task(Task.item(QuestExternalRefs.MythicBotanyItems.AQUAPANTHUS))
+            .optional().hideUntilDepsVisible()
+            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
+
+    public static final Quest ELVEN_SPREADER = CHAPTER.quest("elven_spreader", q -> q
+            .at(20, -1)
+            .nodeScale(1.5)
+            .desc(d -> d.line("快一些"))
+            .task(Task.item(BotaniaBlocks.elvenSpreader))
+            .dependsOn(MANA_CONDUCTION, Magic2Chapter.OPEN_WARP_GATE)
+            .optional());
+
+    public static final Quest GAIA_SPREADER = CHAPTER.quest("gaia_spreader", q -> q
+            .at(18, -1)
+            .nodeScale(1.5)
+            .desc(d -> d.line("更快一些"))
+            .task(Task.item(BotaniaBlocks.gaiaSpreader))
+            .dependsOn(MANA_CONDUCTION, Magic2Chapter.GAIA)
+            .optional());
 
     public static final Quest MANASTEEL_CASING = CHAPTER.quest("manasteel_casing", q -> q
             .at(24.5, 7)
@@ -874,8 +1045,12 @@ public final class Magic1Chapter {
             .desc(d -> d
                     .line("{符文}是{植物魔法}{中众多高阶合成配方的重要组件,需在}{符文祭坛}{上制作.}", QuestStyle.BLUE, QuestStyle.LIGHT_PURPLE, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
                     .line()
-                    .line("{符文祭坛遭到来自泛银河系格雷科技的改造，你可以直接打开UI放入物品以合成。}", QuestStyle.WHITE))
-            .task(Task.item(ManaMachine.BOTANIA_RUNIC_ALTAR.asItem()))
+                    .line("{使用符文祭坛时,首先将所需符文的材料放置其上.可通过}{右键点击}{或直接投掷物品完成.祭坛还需魔力供应,请确保连接一台接收魔力的}{魔力发射器}{.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE)
+                    .line()
+                    .line("{放置完材料后,手持法杖悬停于祭坛上方可查看合成进度.完成后将活石投入祭坛,用法杖收取符文.}", QuestStyle.WHITE)
+                    .line()
+                    .line("{注意:}{符文祭坛}{配方中使用的符文部分作为催化剂不会被消耗.类似}{花药台}{,配方完成后空手右键点击祭坛可自动填充上次配方所需物品.}", QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE, QuestStyle.GREEN, QuestStyle.WHITE))
+            .task(Task.item(BotaniaBlocks.runeAltar))
             .dependsOn(MANA_PEARL, VARIOUS_ESSENCES, Magic1Chapter.STONE)
             .mainNode());
 
@@ -981,7 +1156,7 @@ public final class Magic1Chapter {
                     .line("会升起一小团的末地空气云团，")
                     .line("手持玻璃瓶可以被收集为一个瓶装末地空气。")
                     .line("也可以使用内部装有空玻璃瓶的发射器来收集。"))
-            .task(Task.item(BotaniaItems.getItem("ender_air_bottle")))
+            .task(Task.item(BotaniaItems.enderAirBottle))
             .dependsOn(GO_TO_THE_END)
             .requireAny());
 
@@ -1023,16 +1198,16 @@ public final class Magic1Chapter {
             .shape(QuestShape.HEXAGON)
             .nodeScale(1.5)
             .desc(d -> d.line("恶魔南瓜头下面放两个铁栏杆可以召唤必掉烈焰粉的烈焰人"))
-            .task(Task.item(BotaniaBlocks.getBlock("fel_pumpkin")), Task.item(Items.BLAZE_POWDER))
+            .task(Task.item(BotaniaBlocks.felPumpkin), Task.item(Items.BLAZE_POWDER))
             .reward(Reward.item(Items.BLAZE_POWDER, 4)));
 
     public static final Quest NORMAL_MANA_PIPE = CHAPTER.quest("normal_mana_pipe", q -> q
-            .at(22, -0.62)
+            .at(26.7, 1.88)
             .nodeScale(1.25)
             .desc(d -> d.line("它可以用来运输魔力或魔源，{并按 4 魔源 = 1 魔力互相换算}", QuestStyle.YELLOW))
             .reward(Reward.item(GTOTagPrefix.COIN, GTMaterials.Copper, 1))
-            .task(Task.anyOf(1, GTOBlocks.MANA_PIPES[GTValues.ULV], GTOBlocks.MANA_PIPES[GTValues.LV], GTOBlocks.MANA_PIPES[GTValues.MV], GTOBlocks.MANA_PIPES[GTValues.HV], GTOBlocks.MANA_PIPES[GTValues.IV], GTOBlocks.MANA_PIPES[GTValues.EV]))
-            .dependsOn(BOTANIA_S_UNIVERSAL_TOOL));
+            .dependsOn(INFUSE_MAGIC_MATERIALS)
+            .task(Task.anyOf(1, GTOBlocks.MANA_PIPES[GTValues.ULV], GTOBlocks.MANA_PIPES[GTValues.LV], GTOBlocks.MANA_PIPES[GTValues.MV], GTOBlocks.MANA_PIPES[GTValues.HV], GTOBlocks.MANA_PIPES[GTValues.IV], GTOBlocks.MANA_PIPES[GTValues.EV])));
 
     public static final Quest HOT_LAFIUM_INGOT = CHAPTER.quest("hot_lafium_ingot", q -> q
             .at(29, 7.75)
@@ -1068,20 +1243,29 @@ public final class Magic1Chapter {
                     .line("{接下来魔法线的难度和复杂度会陡升，做好准备}", QuestStyle.RED))
             .task(Task.checkmark()));
 
+    public static final Quest SUNSHINE_LILY = CHAPTER.quest("sunshine_lily", q -> q
+            .at(12, 11.5)
+            .desc(d -> d
+                    .line("凋零...")
+                    .line()
+                    .line("{也就大前期勉强能用}", DARK_GRAY.italic()))
+            .task(Task.item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("extrabotany", "sunshine_lily"))))
+            .dependsOn(FUNCTIONAL_FLOWER_AND_GENERATING_FLOWER));
+
     public static final Quest RITUAL_BURROWING = CHAPTER.quest("ritual_burrowing", q -> q
             .at(27.5, 6.25)
             .task(Task.item(BuiltInRegistries.ITEM.get(RLUtils.fromNamespaceAndPath("ars_nouveau", "ritual_burrowing"))))
             .dependsOn(RITUAL_BRAZIER));
 
     public static final Quest ULV_MANA_GENERATOR = CHAPTER.quest("ulv_mana_generator", q -> q
-            .at(11.8, 8.5)
+            .at(24.3, 1.88)
             .subtitle("冲刺！冲！")
             .desc(d -> d
                     .line("非常强大的电力转魔力机器。"))
             .shape(QuestShape.CIRCLE)
             .nodeScale(1.25)
-            .task(Task.anyOf(1, ManaMachine.MANA_GENERATOR[GTValues.ULV], ManaMachine.MANA_GENERATOR[GTValues.LV], ManaMachine.MANA_GENERATOR[GTValues.MV], ManaMachine.MANA_GENERATOR[GTValues.HV]))
-            .dependsOn(APOTHECARY_DEFAULT));
+            .dependsOn(INFUSE_MAGIC_MATERIALS)
+            .task(Task.anyOf(1, ManaMachine.MANA_GENERATOR[GTValues.ULV], ManaMachine.MANA_GENERATOR[GTValues.LV], ManaMachine.MANA_GENERATOR[GTValues.MV], ManaMachine.MANA_GENERATOR[GTValues.HV])));
 
     public static final Quest SUPER_MANA_TANK = CHAPTER.quest("super_mana_tank", q -> q
             .at(26.5, 9)
@@ -1091,23 +1275,6 @@ public final class Magic1Chapter {
             .nodeScale(1.25)
             .task(Task.item(ManaMachine.SUPER_MANA_TANK))
             .dependsOn(LV_MANA_MACHINE_HULL));
-
-    public static final Quest MECHANIZED_ENDOFLAME = CHAPTER.quest("mechanized_endoflame", q -> q
-            .at(9.5, 8.5)
-            .shape(QuestShape.CIRCLE)
-            .nodeScale(1.25)
-            .title("生产魔力")
-            .desc(d -> d
-                    .line("向其中放入煤炭以产生魔力"))
-            .task(Task.item(ManaMachine.MECHANIZED_ENDOFLAME))
-            .dependsOn(APOTHECARY_DEFAULT));
-
-    public static final Quest MECHANIZED_PETAL_APOTHECARY = CHAPTER.quest("mechanized_petal_apothecary", q -> q
-            .at(12, 4)
-            .desc(d -> d
-                    .line("接受了更高级的机械化改造"))
-            .task(Task.anyOf(1, ManaMachine.PURE_DAISY_STATION, ManaMachine.MANA_POOL_STATION, ManaMachine.PETAL_APOTHECARY_STATION, ManaMachine.RUNIC_ALTAR_STATION, ManaMachine.TERRA_PLATE_STATION, ManaMachine.PEDESTAL_STATION, ManaMachine.ELVEN_PORTAL_STATION, ManaMachine.IMBUEMENT_CHAMBER_STATION, ManaMachine.ENCHANTING_APPARATUS_STATION))
-            .dependsOn(APOTHECARY_DEFAULT));
 
     static {
         CHAPTER.decorate(d -> d

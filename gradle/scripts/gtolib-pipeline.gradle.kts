@@ -107,7 +107,7 @@ fun sha256(f: File): String {
 
 fun computeGtolibFingerprint(): String {
     val md = MessageDigest.getInstance("SHA-256")
-    listOf(file("GTOLib/src"), protectDir, file("gradle/scripts/gtolib-pipeline.gradle.kts"), file("Botania/src/main/java/vazkii/botania/api")).filter { it.exists() }
+    listOf(file("GTOLib/src"), protectDir, file("gradle/scripts/gtolib-pipeline.gradle.kts")).filter { it.exists() }
         .flatMap { root -> root.walkTopDown().filter { it.isFile }.toList() }
         .filterNot { it.name.endsWith(".jks") || it.name.endsWith(".cert") || it.name.endsWith(".jar") && it.name.contains("seal") }
         .sortedBy { it.absolutePath }
@@ -649,20 +649,11 @@ fun runArtInProcess(args: List<String>) {
 }
 
 /** ART 继承库：Forge named + 编译和运行时依赖的全部 jar（includeOwnClasses 时含主工程自己的 class 输出）。客户端专属依赖也必须参与。 */
-val hasBotaniaSubmodule = file("Botania/src/main/java/vazkii/botania/Botania.java").isFile
-val botaniaBaseJarName = "botania-forge-${property("minecraft_version")}-${property("botania_version")}"
-val botaniaDevJar: File = layout.buildDirectory.file("botania/$botaniaBaseJarName-dev.jar").get().asFile
-val botaniaReleaseJar: File = layout.buildDirectory.file("libs/$botaniaBaseJarName.jar").get().asFile
-
 fun artInheritanceLibs(includeOwnClasses: Boolean): List<File> {
     val libs = mutableListOf(namedForgeJar)
     if (includeOwnClasses) {
         libs += classesJava
         libs += classesKotlin
-    }
-    if (hasBotaniaSubmodule) {
-        requireJar(botaniaDevJar, "ART 继承库: Botania named 库（先运行 buildBotaniaMod）", 1024)
-        libs += botaniaDevJar
     }
     (configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
         .filter { it.name.lowercase().endsWith(".jar") }
@@ -719,13 +710,7 @@ fun verifyInheritedMinecraftMembersReobfed(jar: File) {
             }
         }
     }
-    val botaniaClasspath = if (hasBotaniaSubmodule) {
-        requireJar(botaniaDevJar, "reobfGtolib 校验: Botania named 库（先运行 buildBotaniaMod）", 1024)
-        listOf(botaniaDevJar)
-    } else {
-        emptyList()
-    }
-    val classpath = (listOf(namedForgeJar) + botaniaClasspath + configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
+    val classpath = (listOf(namedForgeJar) + configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
         .filter { it.isFile && it.name.lowercase().endsWith(".jar") }.distinct()
     val zips = classpath.map { ZipFile(it) }
     try {
@@ -878,12 +863,6 @@ fun proguardLibraryJars(srgInput: Boolean): LinkedHashSet<File> {
             // 自家 build/gtolib 产物（如测试编译用的 dev 轨 jar）不能当库，否则会读到上一轮的旧 gtolib 或不存在的文件
             if (f.name.endsWith(".jar") && !(srgInput && f.name == namedForgeJar.name) && !f.canonicalFile.startsWith(gtolibOut.canonicalFile)) libs += f.canonicalFile
         }
-    }
-    if (hasBotaniaSubmodule) {
-        val botaniaLib = if (srgInput) botaniaReleaseJar else botaniaDevJar
-        val expectedTask = if (srgInput) "reobfBotaniaMod" else "buildBotaniaMod"
-        requireJar(botaniaLib, "ProGuard: Botania ${if (srgInput) "SRG" else "named"} 库（先运行 $expectedTask）", 1024)
-        libs += botaniaLib.canonicalFile
     }
     return libs
 }
