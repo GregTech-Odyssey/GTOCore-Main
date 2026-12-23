@@ -268,8 +268,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public int getTypes() {
-            if (dataStorage == null || dataStorage.getStoredMap() == null) return 0;
-            return dataStorage.getStoredMap().size();
+            return dataStorage == null ? 0 : dataStorage.getStoredTypes();
         }
 
         @Override
@@ -333,6 +332,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             var data = getCellStorage();
             if (data == CellDataStorage.EMPTY) return 0;
             if (!isInfinite) {
+                if (data.hasUnresolved()) return 0;
                 double free = capacity - data.getBytes();
                 if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
             }
@@ -575,8 +575,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public int getTypes() {
-            if (dataStorage == null || dataStorage.getStoredMap() == null) return 0;
-            return dataStorage.getStoredMap().size();
+            return dataStorage == null ? 0 : dataStorage.getStoredTypes();
         }
 
         @Override
@@ -624,6 +623,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             var data = getCellStorage();
             if (data == BigCellDataStorage.EMPTY) return 0;
             if (!isInfinite) {
+                if (data.hasUnresolved()) return 0;
                 double free = capacity - data.getBytes();
                 if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
             }

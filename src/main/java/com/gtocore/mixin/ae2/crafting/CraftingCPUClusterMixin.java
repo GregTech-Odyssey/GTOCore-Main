@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
 import appeng.api.networking.IGridNode;
+import appeng.api.networking.crafting.ICraftingCPU;
 import appeng.blockentity.crafting.CraftingBlockEntity;
 import appeng.crafting.execution.CraftingCpuLogic;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
@@ -21,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(CraftingCPUCluster.class)
-public abstract class CraftingCPUClusterMixin implements ICraftingCPUCluster, ICraftingCpuSource {
+public abstract class CraftingCPUClusterMixin implements ICraftingCPUCluster, ICraftingCpuSource, ICraftingCPU {
 
     @Mutable
     @Shadow(remap = false)
@@ -86,5 +87,10 @@ public abstract class CraftingCPUClusterMixin implements ICraftingCPUCluster, IC
     @Override
     public @Nullable CraftingInterfacePartMachine gtocore$getSourceMachine() {
         return gtolib$machine;
+    }
+
+    @Override
+    public boolean isPaused() {
+        return craftingLogic instanceof OptimizedCraftingCpuLogic optimized && optimized.isPaused();
     }
 }
