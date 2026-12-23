@@ -34,15 +34,14 @@ public class TesseractClientHandler {
     }
 
     public static void renderLevel(RenderLevelStageEvent event) {
-        if (Minecraft.getInstance().player == null) return;
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || Minecraft.getInstance().player == null) return;
         var item = Minecraft.getInstance().player.getMainHandItem();
         if (TesseractTargetMarker.isTesseractTargetMarker(item)) {
             var faces = TesseractTargetMarker.getOrderedTargets(item);
             onRenderDirected(event, faces);
         }
-        if (!AdvancedTesseractMachine.HIGHLIGHTS.isEmpty()) {
-            AdvancedTesseractMachine.HIGHLIGHTS.elementSet().forEach(faces -> onRenderBlocks(event, List.copyOf(faces)));
-        }
+        for (var faces : AdvancedTesseractMachine.HIGHLIGHTS.elementSet()) onRenderBlocks(event, faces);
+        RenderHelper.flushHighlights();
     }
 
     public static void clientTick(TickEvent.ClientTickEvent event) {
@@ -51,10 +50,9 @@ public class TesseractClientHandler {
         }
     }
 
-    public static void onRenderDirected(RenderLevelStageEvent event, List<TesseractDirectedTarget> faces) {
+    private static void onRenderDirected(RenderLevelStageEvent event, List<TesseractDirectedTarget> faces) {
         if (faces.isEmpty()) return;
         var level = getClientLevel();
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS) return;
         var poseStack = event.getPoseStack();
         poseStack.pushPose();
         {
@@ -73,7 +71,7 @@ public class TesseractClientHandler {
                 var faceMaxY = faceMinY + (face.face().getAxis() == Direction.Axis.Y ? 0.0 : 1.0);
                 var faceMaxZ = faceMinZ + (face.face().getAxis() == Direction.Axis.Z ? 0.0 : 1.0);
 
-                RenderHelper.highlightBox(
+                RenderHelper.queueHighlightBox(
                         event.getCamera(),
                         poseStack,
                         color.getRed() / 255f,
@@ -102,41 +100,40 @@ public class TesseractClientHandler {
         poseStack.popPose();
     }
 
-    public static void onRenderBlocks(RenderLevelStageEvent event, List<GlobalPos> packedPositions) {
+    private static void onRenderBlocks(RenderLevelStageEvent event, List<GlobalPos> packedPositions) {
         if (packedPositions.isEmpty()) return;
         var level = getClientLevel();
-        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS) {
-            var poseStack = event.getPoseStack();
-            poseStack.pushPose();
-            {
-                for (int i = 0; i < packedPositions.size(); i++) {
-                    var globalPos = packedPositions.get(i);
-                    if (globalPos.dimension() != level.dimension()) continue;
-                    var blockPos = globalPos.pos();
-                    if (!level.isLoaded(blockPos)) continue;
-                    var order = i + 1;
-                    var color = Color.getHSBColor(lerpHue(order / (float) (packedPositions.size() * 2)), 1.0f, 1.0f);
+        var poseStack = event.getPoseStack();
+        poseStack.pushPose();
+        {
+            for (int i = 0; i < packedPositions.size(); i++) {
+                var globalPos = packedPositions.get(i);
+                if (globalPos.dimension() != level.dimension()) continue;
+                var blockPos = globalPos.pos();
+                if (!level.isLoaded(blockPos)) continue;
+                var order = i + 1;
+                var color = Color.getHSBColor(lerpHue(order / (float) (packedPositions.size() * 2)), 1.0f, 1.0f);
 
-                    RenderHelper.highlightBlock(
-                            event.getCamera(),
-                            poseStack,
-                            color.getRed() / 255f,
-                            color.getGreen() / 255f,
-                            color.getBlue() / 255f,
-                            blockPos,
-                            blockPos);
+                RenderHelper.queueHighlightBlock(
+                        event.getCamera(),
+                        poseStack,
+                        color.getRed() / 255f,
+                        color.getGreen() / 255f,
+                        color.getBlue() / 255f,
+                        3,
+                        blockPos,
+                        blockPos);
 
-                    RenderHelper.renderSeeThroughText(
-                            event.getCamera(),
-                            poseStack,
-                            blockPos,
-                            color.getRGB(),
-                            String.valueOf(order),
-                            event.getLevelRenderer().renderBuffers.bufferSource());
-                }
+                RenderHelper.renderSeeThroughText(
+                        event.getCamera(),
+                        poseStack,
+                        blockPos,
+                        color.getRGB(),
+                        String.valueOf(order),
+                        event.getLevelRenderer().renderBuffers.bufferSource());
             }
-            poseStack.popPose();
         }
+        poseStack.popPose();
     }
 
     public static void onInteractionKeyPressed(InputEvent.InteractionKeyMappingTriggered event) {

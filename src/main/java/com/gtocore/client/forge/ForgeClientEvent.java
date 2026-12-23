@@ -252,14 +252,15 @@ public final class ForgeClientEvent {
             CUstomHighlightNeeds.object2IntEntrySet().fastForEach(
                     entry -> {
                         Color color = Color.rgb(entry.getKey().color);
-                        RenderHelper.highlightBlock(camera, poseStack, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, entry.getKey().start, entry.getKey().end);
+                        RenderHelper.queueHighlightBlock(camera, poseStack, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, 3, entry.getKey().start, entry.getKey().end);
                     });
             if (ClientCache.machineNotFormedHighlight) {
                 MultiblockControllerMachine.getHighlightCache(level).forEach(p -> {
                     var pos = BlockPos.of(p);
-                    RenderHelper.highlightBlock(camera, poseStack, 1, 0.1f, 0.1f, pos, pos);
+                    RenderHelper.queueHighlightBlock(camera, poseStack, 1, 0.1f, 0.1f, 3, pos, pos);
                 });
             }
+            RenderHelper.flushHighlights();
         }
     }
 

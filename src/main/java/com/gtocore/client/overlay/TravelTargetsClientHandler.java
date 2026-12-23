@@ -51,6 +51,7 @@ public class TravelTargetsClientHandler {
         @Nullable
         ITravelTarget activeTarget = activeTeammate == null ? anchorTarget : null;
         var targets = TravelUtils.filterTargets(player, data.getTravelTargetsWithin(player.blockPosition(), BlockRange.sphere(TravelHandler.maxTargetRange() + 2)).stream()).toList();
+        boolean rendered = false;
         for (ITravelTarget target : targets) {
             double range = itemTeleport ? target.getItem2BlockRange() : target.getBlock2BlockRange();
             double distanceSquared = target.getPos().distToCenterSqr(player.position());
@@ -67,13 +68,16 @@ public class TravelTargetsClientHandler {
             boolean active = activeTarget == target;
             TravelRegistry.getRenderer(target).render(target, event.getLevelRenderer(), poseStack, distanceSquared, active);
             poseStack.popPose();
+            rendered = true;
         }
+        if (rendered) Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
 
         if (!itemTeleport || !TravelTargetType.TEAMMATE.isEnabled(TravelHandler.getHeldStaff(player))) {
             return;
         }
         Vec3 projectedView = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         UUID team = TeamUtil.getTeamUUID(player.getUUID());
+        rendered = false;
         for (AbstractClientPlayer other : level.players()) {
             if (!TravelHandler.isTeammateTarget(player, team, other)) {
                 continue;
@@ -83,6 +87,8 @@ public class TravelTargetsClientHandler {
             poseStack.translate(-projectedView.x, -projectedView.y, -projectedView.z);
             TeammateHeadRenderer.render(other, poseStack, event.getPartialTick(), other.distanceToSqr(player), other == activeTeammate);
             poseStack.popPose();
+            rendered = true;
         }
+        if (rendered) Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
     }
 }

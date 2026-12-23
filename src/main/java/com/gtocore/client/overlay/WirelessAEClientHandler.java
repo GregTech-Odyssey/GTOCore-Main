@@ -57,9 +57,10 @@ public class WirelessAEClientHandler {
                 var name = WirelessClientCache.name(id);
                 if (name == null) continue;
                 int color = getGridColor(id, id.equals(emphasized));
-                RenderHelper.highlightBlock(camera, poseStack, (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 4, pos, pos);
+                RenderHelper.queueHighlightBlock(camera, poseStack, (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 4, pos, pos);
                 RenderHelper.renderSeeThroughText(camera, poseStack, pos, color, name, bufferSource);
             }
+            RenderHelper.flushHighlights();
         } finally {
             FOUND.clear();
         }
