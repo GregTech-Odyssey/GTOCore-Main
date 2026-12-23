@@ -55,10 +55,9 @@ public final class FlocculationPurificationUnitMachine extends WaterPurification
     @Override
     public void afterWorking() {
         super.afterWorking();
-        outputFluid(FlocculationWasteSolution, outputCount);
-        long outputCount = inputCount * 9 / 10;
-        if (Math.random() * 100 < getSuccessChance()) outputFluid(WaterPurificationPlantMachine.GradePurifiedWater3, outputCount);
-        else outputFluid(WaterPurificationPlantMachine.GradePurifiedWater2, outputCount);
+        finishFluid(FlocculationWasteSolution, outputCount);
+        var water = Math.random() * 100 < getSuccessChance() ? WaterPurificationPlantMachine.GradePurifiedWater3 : WaterPurificationPlantMachine.GradePurifiedWater2;
+        finishFluid(water, inputCount * 9 / 10);
     }
 
     @Override

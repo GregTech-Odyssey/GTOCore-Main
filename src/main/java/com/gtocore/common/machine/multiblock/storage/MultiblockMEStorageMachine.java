@@ -133,8 +133,9 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
 
     private int cells;
     private long storage;
-    /// 已用容量的精确累计值：写入路径按增量累加，`storage` 是它的取整快照
-    private double storageExact;
+    // 24 件和 1000 mB 的最小公倍数，避免分批存取时累积浮点误差。
+    private static final int UNITS_PER_CAPACITY = 3000;
+    private double usedUnits;
     @Getter
     private long capacity;
 
@@ -300,7 +301,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         if (manaHandler != null) manaHandler.setCapacity(capacity);
     }
 
-    /** 容量（按 {@link #getCapacityUsage} 计）：密封机械方块数量 × 800 × (密封等级 + 1)。 */
+    /** 容量：密封机械方块数量 × 800 × (密封等级 + 1)。 */
     protected long computeCapacity() {
         return cells * 800L * (getAssembly().getOrDefault(GTORecipeDataKeys.HERMETIC_CASING_TIER, 0) + 1);
     }
@@ -391,15 +392,16 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
         var type = what.getType();
         if (!isFormed || (this.type != null && type != this.type)) return 0;
-        var amountPerCapacity = getAmountPerCapacity(type);
-        amount = Math.min(amountPerCapacity * (capacity - storage), amount);
+        double freeUnits = (double) capacity * UNITS_PER_CAPACITY - usedUnits;
+        amount = Math.min((long) (freeUnits / unitsPerAmount(type)), amount);
         if (amount < 1) return 0;
-        if (mode == Actionable.MODULATE) {
-            keyMap.insert(what, amount);
-            addUsage(what, amount);
+        if (mode == Actionable.SIMULATE) return Math.min(amount, Long.MAX_VALUE - keyMap.getAmount(what));
+        long inserted = keyMap.insert(what, amount, Long.MAX_VALUE);
+        if (inserted > 0) {
+            addUsage(what, inserted);
             saveChanges();
         }
-        return amount;
+        return inserted;
     }
 
     @Override
@@ -428,21 +430,19 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         holder.setChanged();
     }
 
-    /// 按本次实际变动的数量增量更新已用容量；`storageExact` 保留小数，逐次取整不会把零头吃掉
     private void addUsage(AEKey key, long delta) {
         if (delta == 0) return;
-        storageExact += getCapacityUsage(key.getType(), delta);
-        storage = (long) storageExact;
+        usedUnits += delta * unitsPerAmount(key.getType());
+        storage = (long) (usedUnits / UNITS_PER_CAPACITY);
     }
 
     /// 全表重算已用容量，只在加载、导入这类一次性路径上调用
     private void recalculateStorage() {
-        double totalAmount = 0;
+        usedUnits = 0;
         for (var e : keyMap) {
-            totalAmount += getCapacityUsage(e.getKey().getType(), e.getLongValue());
+            usedUnits += e.getLongValue() * unitsPerAmount(e.getKey().getType());
         }
-        storageExact = totalAmount;
-        storage = (long) totalAmount;
+        storage = (long) (usedUnits / UNITS_PER_CAPACITY);
     }
 
     @Override
@@ -472,8 +472,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         return type == ITEM ? 24 : type.getAmountPerByte() / 8;
     }
 
-    private static double getCapacityUsage(AEKeyType type, long amount) {
-        if (type == ITEM) return (double) amount / 24;
-        return (double) amount * 8 / type.getAmountPerByte();
+    private static double unitsPerAmount(AEKeyType type) {
+        return type == ITEM ? UNITS_PER_CAPACITY / 24 : (double) UNITS_PER_CAPACITY * 8 / type.getAmountPerByte();
     }
 }

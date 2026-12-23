@@ -16,6 +16,7 @@ import com.gtocore.data.IdleReason;
 import com.gtolib.api.ae2.MEStockingRecovery;
 import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
 import com.gtolib.api.recipe.GTORecipeModifiers;
+import com.gtolib.api.recipe.extension.RunLimitRecipeExtension;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IAssemblyLine;
@@ -188,6 +189,7 @@ public final class AdvancedAssemblyLineMachine extends ElectricMultiblockMachine
             unitUsed = true;
         }
         if (unitUsed) unit.onCommitted(recipe);
+        RunLimitRecipeExtension.commitIfLimited(this, recipe.definition);
         return true;
     }
 
