@@ -11,10 +11,12 @@ import net.minecraft.world.item.ItemStack;
 import appeng.api.config.Actionable;
 import appeng.api.config.IncludeExclude;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.KeyCounter;
+import appeng.api.storage.StorageCells;
 import appeng.api.storage.cells.IBasicCellItem;
 import appeng.api.storage.cells.ISaveProvider;
 import appeng.api.storage.cells.StorageCell;
@@ -150,7 +152,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
                 var tag = i.getTag();
                 if (tag != null) {
                     tag.putLong(USED_BYTE, (long) storage.getBytes());
-                    tag.putInt(USED_TYPE, gtocore$aeKeyMap.size());
+                    tag.putInt(USED_TYPE, storage.getStoredTypes());
                 }
             }
         }
@@ -189,7 +191,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     public boolean canHoldNewItem() {
         var data = gtolib$getCellStorage();
-        return data.getBytes() < gtolib$totalbytes;
+        return !data.hasUnresolved() && data.getBytes() < gtolib$totalbytes;
     }
 
     /**
@@ -226,7 +228,8 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
             if (tag == null) return 0;
             return tag.getLong(USED_TYPE);
         }
-        return gtolib$getCellStoredMap().size();
+        gtolib$getCellStoredMap();
+        return gtolib$getCellStorage().getStoredTypes();
     }
 
     /**
@@ -236,11 +239,10 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     public void persist() {
         var storage = gtolib$getCellStorage();
-        var map = gtolib$getCellStoredMap();
         var tag = i.getTag();
         if (tag != null) {
             tag.putLong(USED_BYTE, (long) storage.getBytes());
-            tag.putInt(USED_TYPE, map.size());
+            tag.putInt(USED_TYPE, storage.getStoredTypes());
         }
     }
 
@@ -300,6 +302,12 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         if (amount == 0 || !keyType.contains(what)) return 0;
         if (!this.partitionList.matchesFilter(what, this.partitionListMode)) return 0;
         if (this.cellType.isBlackListed(this.i, what)) return 0;
+        // 缺失资源的字节倍率未知，恢复前只允许取出，也不能让销毁卡吞掉输入。
+        if (gtolib$getCellStorage().hasUnresolved()) return 0;
+        if (what instanceof AEItemKey item && item.getItem() instanceof IBasicCellItem && item.hasTag()) {
+            var nested = StorageCells.getCellInventory(item.toStack(), null);
+            if (nested != null && !nested.canFitInsideCell()) return 0;
+        }
         long inserted = innerInsert(what, amount, mode);
         if (!hasVoidUpgrade) return inserted;
         if (inserted == 0 && partitionList.isEmpty() && gtolib$getCellStoredMap().getAmount(what) == 0) return 0;

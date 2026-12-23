@@ -288,7 +288,7 @@ object AdvMathExpParser {
 
                         Op.L_SHIFT -> {
                             val bi = a.toBigInteger()
-                            val shift = b.toInt()
+                            val shift = b.intValueExact()
                             if (shift < 0 || shift > MAX_SHIFT) {
                                 throw ArithmeticException("Shift amount out of range")
                             }
@@ -297,7 +297,7 @@ object AdvMathExpParser {
 
                         Op.R_SHIFT -> {
                             val bi = a.toBigInteger()
-                            val shift = b.toInt()
+                            val shift = b.intValueExact()
                             if (shift < 0 || shift > MAX_SHIFT) {
                                 throw ArithmeticException("Shift amount out of range")
                             }
