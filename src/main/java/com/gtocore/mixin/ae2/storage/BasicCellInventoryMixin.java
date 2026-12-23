@@ -189,7 +189,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     public boolean canHoldNewItem() {
         var data = gtolib$getCellStorage();
-        return data.getBytes() <= gtolib$totalbytes;
+        return data.getBytes() < gtolib$totalbytes;
     }
 
     /**
@@ -301,7 +301,9 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         if (!this.partitionList.matchesFilter(what, this.partitionListMode)) return 0;
         if (this.cellType.isBlackListed(this.i, what)) return 0;
         long inserted = innerInsert(what, amount, mode);
-        return hasVoidUpgrade ? amount : inserted;
+        if (!hasVoidUpgrade) return inserted;
+        if (inserted == 0 && partitionList.isEmpty() && gtolib$getCellStoredMap().getAmount(what) == 0) return 0;
+        return amount;
     }
 
     /**
@@ -311,6 +313,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     private long innerInsert(AEKey what, long amount, Actionable mode) {
         if (gtolib$getUUID() == null) {
+            if (GTCEu.isClientThread()) return 0;
             if (mode == Actionable.SIMULATE) {
                 return Math.min(amount, Math.min(gtolib$totalAmount, maxItemsPerType));
             }
