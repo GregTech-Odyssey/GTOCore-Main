@@ -3,6 +3,7 @@ package com.gtocore.common.machine.multiblock.water;
 import com.gtolib.api.capability.IIWirelessInteractor;
 import com.gtolib.api.machine.feature.multiblock.IParallelMachine;
 import com.gtolib.api.machine.multiblock.NoEnergyCustomParallelMultiblockMachine;
+import com.gtolib.api.recipe.IdleReason;
 import com.gtolib.utils.GTOUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -11,6 +12,7 @@ import com.gregtechceu.gtceu.api.machine.feature.IDataInfoProvider;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
+import com.gregtechceu.gtceu.api.recipe.info.FluidRecipeInfo;
 import com.gregtechceu.gtceu.api.sound.SoundEntry;
 import com.gregtechceu.gtceu.common.data.GTSoundEntries;
 import com.gregtechceu.gtceu.common.item.PortableScannerBehavior;
@@ -21,8 +23,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.KeyCounter;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
+import com.gto.datasynclib.blockentity.SaveToItem;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -49,6 +56,9 @@ abstract class WaterPurificationUnitMachine extends NoEnergyCustomParallelMultib
     long eut;
     public final long multiple;
     private final ConditionalSubscriptionHandler tickSubs;
+    @SaveToDisk
+    @SaveToItem(saveOnClone = false)
+    private KeyCounter pendingFluids = new KeyCounter();
 
     WaterPurificationUnitMachine(MetaMachineBlockEntity holder, long multiple) {
         super(holder, m -> IParallelMachine.MAX_PARALLEL, m -> MB_PER_PARALLEL);
@@ -105,6 +115,43 @@ abstract class WaterPurificationUnitMachine extends NoEnergyCustomParallelMultib
     }
 
     void onLogicReset() {}
+
+    final void finishFluid(Fluid fluid, long amount) {
+        if (amount > 0) pendingFluids.add(AEFluidKey.of(fluid), amount);
+    }
+
+    private void finishOutputs(GTRecipe recipe) {
+        // 前两级开工时已确定出水，其余单元在 afterWorking 结算。
+        var outputs = recipe.fluidOutputs;
+        if (outputs.isEmpty()) {
+            handleRecipeOutput(recipe);
+        } else {
+            for (int i = 0; i < outputs.size(); i++) {
+                pendingFluids.add(outputs.outputKey(i), outputs.amount(i));
+            }
+        }
+        if (!pendingFluids.isEmpty() && !flushPendingFluids()) onChanged();
+    }
+
+    final boolean flushPendingFluids() {
+        if (pendingFluids.isEmpty()) return true;
+        boolean changed = false;
+        for (var it = pendingFluids.iterator(); it.hasNext();) {
+            var entry = it.next();
+            long amount = entry.getLongValue();
+            long delivered = outputUpTo(entry.getKey(), amount);
+            if (delivered == amount || canVoidRecipeOutputs(FluidRecipeInfo.INSTANCE)) {
+                it.remove();
+            } else if (delivered > 0) {
+                entry.setValue(amount - delivered);
+            } else continue;
+            changed = true;
+        }
+        if (changed) onChanged();
+        if (pendingFluids.isEmpty()) return true;
+        IdleReason.INSUFFICIENT_OUT.setReason(this);
+        return false;
+    }
 
     @Override
     public boolean supportLockRecipe() {
@@ -250,9 +297,9 @@ abstract class WaterPurificationUnitMachine extends NoEnergyCustomParallelMultib
 
         @Override
         public boolean onRecipeFinish() {
-            machine.afterWorking();
             if (lastRecipe != null) {
-                machine.handleRecipeOutput(lastRecipe);
+                machine.afterWorking();
+                ((WaterPurificationUnitMachine) machine).finishOutputs(lastRecipe);
                 lastRecipe = null;
             }
             if (suspendAfterFinish) {

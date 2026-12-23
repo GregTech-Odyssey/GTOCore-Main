@@ -57,7 +57,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
 import java.util.function.BooleanSupplier;
-import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 import static com.gtocore.common.item.GregMembershipCardItem.createWithUuidAndSharedList;
 import static com.gtocore.data.transaction.data.TradeLang.TECH_OPERATOR_COIN;
@@ -85,6 +85,7 @@ public class PalmSizedBankBehavior implements IItemUIFactory, IFancyUIProvider {
 
     private static final String TEXT_HEADER = "gtocore.palm_sized_bank.textList.";
     private static final String CURRENCY_HEADER = "gtocore.currency.";
+    private static final Pattern TARGET_ID = Pattern.compile("[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}");
     /// 页内"返回/取消选择"按钮的可点击数据
     private static final String CLEAR_SELECTION = "clear_selection";
     private static final String UNSET = "—";
@@ -123,7 +124,7 @@ public class PalmSizedBankBehavior implements IItemUIFactory, IFancyUIProvider {
      */
     private static long amountLimit(Player player, @Nullable String currency) {
         if (player.level().isClientSide) return Long.MAX_VALUE;
-        return currency == null ? 0L : WalletUtils.getCurrencyAmount(player, currency);
+        return currency == null ? 0L : Math.max(0L, WalletUtils.getCurrencyAmount(player, currency));
     }
 
     // ==================== 物品行为 ====================
@@ -279,6 +280,12 @@ public class PalmSizedBankBehavior implements IItemUIFactory, IFancyUIProvider {
                                         ComponentPanelWidget.withButton(text, entry.getKey().toString()),
                                         literal(entry.getKey())));
                             }
+                        }, data -> {
+                            if (!TARGET_ID.matcher(data).matches()) return;
+                            UUID id = UUID.fromString(data);
+                            if (!WalletUtils.hasWallet(id, player.level())) return;
+                            target = id;
+                            amount = 0;
                         })),
                         BankTab.halfWidth(BankTab.textPane("gtocore.bank.transfer.currencies", HALF_WIDTH, LIST_HEIGHT, LIST_MAX_HEIGHT, remote, list -> {
                             list.add(trans(51).withStyle(ChatFormatting.AQUA));
@@ -295,13 +302,17 @@ public class PalmSizedBankBehavior implements IItemUIFactory, IFancyUIProvider {
                                 if (entry.getKey().equals(currency)) text.append(Component.literal(" ◀"));
                                 list.add(ComponentPanelWidget.withButton(text, entry.getKey()));
                             }
+                        }, data -> {
+                            if (CLEAR_SELECTION.equals(data)) currency = null;
+                            else if (WalletUtils.getCurrencyMap(player).containsKey(data)) currency = data;
+                            else return;
+                            amount = 0;
                         }))));
 
                 // 金额与服务端对齐：上限是当前货币余额（服务端取值下发），确认转账也只在服务端执行。
                 // 建页时两端都会取一次上下限：客户端取不到余额，先报"无上限"（真实上界随初始数据下发）；
                 // 写入时服务端再按余额夹一次，客户端改不出超过余额的金额。
-                var field = NumberField.ofLong(HALF_WIDTH, () -> amount,
-                        value -> amount = Math.clamp(value, 0L, Math.max(0L, amountLimit(player, currency))),
+                var field = NumberField.ofLong(HALF_WIDTH, () -> amount, value -> amount = value,
                         () -> 0L, () -> amountLimit(player, currency))
                         .layout(l -> l.flex(1));
                 page.addChild(UIElement.row(UISizes.CONTROL_HEIGHT).layout(l -> l.gapAll(UISizes.GAP)).addChildren(
@@ -309,22 +320,16 @@ public class PalmSizedBankBehavior implements IItemUIFactory, IFancyUIProvider {
                         Button.text(LayoutStyle.AUTO, trans(54))
                                 .setVariant(UITheme.ButtonVariant.CONFIRM)
                                 .layout(l -> l.flex(1))
-                                .disabled(() -> serverDisabled(player, () -> target == null || currency == null || amount <= 0 || WalletUtils.getCurrencyAmount(player, currency) < amount), null)
+                                .disabled(() -> serverDisabled(player, () -> !WalletUtils.transferCurrency(player, target, currency, amount, true)), null)
                                 .setOnServerClick(() -> {
-                                    if (!(player instanceof ServerPlayer serverPlayer)) return;
-                                    if (target == null || currency == null || amount <= 0) return;
-                                    ServerLevel level = serverPlayer.serverLevel();
-                                    if (WalletUtils.getCurrencyAmount(player, currency) < amount) return;
-                                    WalletUtils.subtractCurrency(player.getUUID(), level, currency, amount);
-                                    WalletUtils.addCurrency(target, level, currency, amount);
-                                    amount = 0;
+                                    if (WalletUtils.transferCurrency(player, target, currency, amount, false)) amount = 0;
                                 })));
                 return page;
             }
 
             private @NotNull Component targetName(Player player) {
                 if (target == null) return Component.literal(UNSET);
-                String name = WalletUtils.getAllWalletPlayers(player.level()).get(target);
+                String name = WalletUtils.getWalletPlayerName(target, player.level());
                 return name == null ? literal(target) : Component.literal(name);
             }
         };
@@ -361,11 +366,8 @@ public class PalmSizedBankBehavior implements IItemUIFactory, IFancyUIProvider {
                 var details = BankTab.textPane("gtocore.bank.records.details", HALF_WIDTH, LIST_HEIGHT, LIST_MAX_HEIGHT, remote, list -> {
                     if (choose == null) {
                         list.add(trans(21).withStyle(ChatFormatting.AQUA));
-                        for (String key : WalletUtils.getTransactionKeys(player)) {
-                            list.add(literal(key).copy()
-                                    .append(Component.literal("  " + trans(22).getString() + ": "))
-                                    .append(literal(WalletUtils.getTransactionTotalAmount(player.getUUID(), player.level(), key))));
-                        }
+                        WalletUtils.forEachTransactionTotal(player, (key, total) -> list.add(literal(key)
+                                .append("  ").append(trans(22)).append(": ").append(literal(total))));
                         list.add(trans(26).withStyle(ChatFormatting.DARK_GRAY));
                         return;
                     }

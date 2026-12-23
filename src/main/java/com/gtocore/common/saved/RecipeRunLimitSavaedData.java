@@ -10,19 +10,17 @@ import net.minecraft.world.level.saveddata.SavedData;
 import com.gto.fastcollection.fastutil.O2IOpenCacheHashMap;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 
-import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Map;
 import java.util.UUID;
 
 public class RecipeRunLimitSavaedData extends SavedData {
 
     public static RecipeRunLimitSavaedData INSTANCE = new RecipeRunLimitSavaedData();
-    private final Map<UUID, Object2IntOpenHashMap<ResourceLocation>> recipeRunLimit = new O2OOpenCacheHashMap<>();
+    private final O2OOpenCacheHashMap<UUID, O2IOpenCacheHashMap<ResourceLocation>> recipeRunLimit = new O2OOpenCacheHashMap<>();
 
-    public static void set(UUID uuid, ResourceLocation recipe, int count) {
-        INSTANCE.recipeRunLimit.computeIfAbsent(uuid, k -> new O2IOpenCacheHashMap<>()).put(recipe, count);
+    public static void increment(UUID uuid, ResourceLocation recipe) {
+        INSTANCE.recipeRunLimit.computeIfAbsent(uuid, k -> new O2IOpenCacheHashMap<>()).addTo(recipe, 1);
         INSTANCE.setDirty();
     }
 
@@ -38,7 +36,7 @@ public class RecipeRunLimitSavaedData extends SavedData {
             CompoundTag uuidTag = uuid.getCompound(i);
             UUID uuid1 = uuidTag.getUUID("u");
             ListTag list = uuidTag.getList("r", 10);
-            Object2IntOpenHashMap<ResourceLocation> map = new O2IOpenCacheHashMap<>();
+            var map = new O2IOpenCacheHashMap<ResourceLocation>(list.size());
             for (int j = 0; j < list.size(); j++) {
                 CompoundTag id = list.getCompound(j);
                 map.put(RLUtils.parse(id.getString("i")), id.getInt("c"));
@@ -51,7 +49,8 @@ public class RecipeRunLimitSavaedData extends SavedData {
     @NotNull
     public CompoundTag save(@NotNull CompoundTag compoundTag) {
         ListTag uuid = new ListTag();
-        for (Map.Entry<UUID, Object2IntOpenHashMap<ResourceLocation>> uuidEntry : recipeRunLimit.entrySet()) {
+        for (var owners = recipeRunLimit.object2ObjectEntrySet().fastIterator(); owners.hasNext();) {
+            var uuidEntry = owners.next();
             ListTag list = new ListTag();
             for (var it = uuidEntry.getValue().object2IntEntrySet().fastIterator(); it.hasNext();) {
                 var recipeEntry = it.next();
