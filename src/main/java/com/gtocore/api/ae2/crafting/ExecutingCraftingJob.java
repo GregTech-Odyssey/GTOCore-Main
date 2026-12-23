@@ -26,6 +26,7 @@ import com.gto.datasynclib.util.holder.LongHolder;
 import com.gto.fastcollection.fastutil.O2LOpenCacheHashMap;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 
+import com.google.common.math.LongMath;
 import it.unimi.dsi.fastutil.objects.*;
 import org.jetbrains.annotations.Nullable;
 
@@ -121,7 +122,7 @@ class ExecutingCraftingJob {
                 if (slots != null) slotInputs.put(key, new TaskInputs(slots));
             }
             for (var output : key.getOutputs()) {
-                var amount = output.amount() * value;
+                var amount = LongMath.saturatedMultiply(output.amount(), value);
                 tt.gtolib$addMaxItems(amount, output.what().getType());
             }
         });

@@ -5,7 +5,6 @@ import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV
 import com.gtocore.integration.ae.CraftingCpuHelperExtended;
 import com.gtocore.integration.ae.hooks.ICraftingWaitingIndex;
 
-import com.gtolib.GTOCore;
 import com.gtolib.ae2.pattern.ParallelAEProcessingPattern;
 import com.gtolib.api.ae2.BlockingType;
 import com.gtolib.api.ae2.IPatternProviderLogic;
@@ -54,12 +53,14 @@ import appeng.hooks.ticking.TickHandler;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.helpers.CraftingJobSource;
 import appeng.me.service.CraftingService;
+import appeng.me.storage.NetworkStorage;
 
 import com.gto.datasynclib.util.holder.LongHolder;
 import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
 import com.google.common.collect.Multimaps;
 import com.google.common.collect.SetMultimap;
+import com.google.common.math.LongMath;
 import com.suried.gtoutils.level.LoadedChunks;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
@@ -69,6 +70,7 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.ObjLongConsumer;
 
 public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
@@ -78,6 +80,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
     private boolean mapCpuActive;
 
     private final TaskBatch batch = new TaskBatch();
+    private final ObjLongConsumer<AEKey> storageReceipt = this::confirmDelivery;
     private final ReferenceOpenHashSet<ICraftingProvider> busyProviders = new ReferenceOpenHashSet<>();
     private final AEKeyLongMap<AEKey> stockVersions = new AEKeyLongMap<>();
     private long allocVersion;
@@ -103,21 +106,22 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     @Override
     public ICraftingSubmitResult trySubmitJob(IGrid grid, ICraftingPlan plan, IActionSource src, ICraftingRequester requester) {
-        if (this.job != null) return CraftingSubmitResult.CPU_BUSY;
+        if (this.job != null || !inventory.list.isEmpty()) return CraftingSubmitResult.CPU_BUSY;
         if (!cluster.isActive()) return CraftingSubmitResult.CPU_OFFLINE;
         if (cluster.getAvailableStorage() < plan.bytes()) return CraftingSubmitResult.CPU_TOO_SMALL;
         if (plan.patternTimes().isEmpty() && plan.emittedItems().isEmpty()) {
             return CraftingSubmitResult.INCOMPLETE_PLAN;
         }
 
-        if (!inventory.list.isEmpty()) GTOCore.LOGGER.error("Crafting CPU inventory is not empty yet a job was submitted.");
-
         KeyCounter missingIng;
         if (AEConfig.instance().isAllowMissingCraftingJobs() && src.player().isPresent()) {
             missingIng = CraftingCpuHelperExtended.tryExtractInitialItemsIgnoreMissing(plan, grid, inventory, src);
         } else {
             var missingIngredient = CraftingCpuHelper.tryExtractInitialItems(plan, grid, inventory, src);
-            if (missingIngredient != null) return CraftingSubmitResult.missingIngredient(missingIngredient);
+            if (missingIngredient != null) {
+                if (!inventory.list.isEmpty()) cluster.markDirty();
+                return CraftingSubmitResult.missingIngredient(missingIngredient);
+            }
             missingIng = new KeyCounter();
         }
 
@@ -692,49 +696,43 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         if (what == null || job == null)
             return 0;
 
-        var waitingFor = job.waitingFor.extract(what, amount, Actionable.SIMULATE);
-        if (waitingFor <= 0) {
-            return 0;
-        }
-
-        if (amount > waitingFor) {
-            amount = waitingFor;
-        }
-
-        if (type == Actionable.MODULATE) {
-            job.waitingFor.extract(what, amount, Actionable.MODULATE);
-            if (job.waitingFor.list.get(what) <= 0) {
-                this.pendingRequests.removeAll(what);
-                var waitingIndex = getWaitingIndex(cluster.getGrid());
-                if (waitingIndex != null) waitingIndex.gto$removeWaiting(what, cluster);
-            }
-            job.tt.gtolib$decrementItems(amount, what.getType());
-            cluster.markDirty();
-            MachineMapCrafting.markChanged(cluster.getGrid());
-        }
-
-        long inserted = amount;
-        if (what.matches(job.finalOutput)) {
-            inserted = job.link.insert(what, amount, type);
-
-            if (type == Actionable.MODULATE) {
-                postChange(what);
-                job.remainingAmount = Math.max(0, job.remainingAmount - amount);
-
-                if (job.remainingAmount <= 0) {
-                    finishJob(true);
-                    cluster.updateOutput(null);
-                } else {
-                    cluster.updateOutput(new GenericStack(job.finalOutput.what(), job.remainingAmount));
-                }
-            }
-        } else {
-            if (type == Actionable.MODULATE) {
-                inventory.insert(what, amount, Actionable.MODULATE);
+        amount = job.waitingFor.extract(what, amount, Actionable.SIMULATE);
+        if (amount <= 0) return 0;
+        long inserted = what.matches(job.finalOutput) ? job.link.insert(what, amount, type) : amount;
+        // 模拟与实收均为本网络预留份额，子网只能分配剩余部分。
+        if (inserted < amount) {
+            var grid = cluster.getGrid();
+            if (grid != null && grid.getStorageService().getInventory() instanceof NetworkStorage storage) {
+                storage.confirmCraftingOnStorage(amount - inserted, storageReceipt, type);
             }
         }
-
+        if (type == Actionable.MODULATE && inserted > 0) confirmDelivery(what, inserted);
         return inserted;
+    }
+
+    private void confirmDelivery(AEKey what, long amount) {
+        if (job == null) return;
+        amount = job.waitingFor.extract(what, amount, Actionable.MODULATE);
+        if (amount <= 0) return;
+        if (job.waitingFor.list.get(what) <= 0) {
+            this.pendingRequests.removeAll(what);
+            var waitingIndex = getWaitingIndex(cluster.getGrid());
+            if (waitingIndex != null) waitingIndex.gto$removeWaiting(what, cluster);
+        }
+        job.tt.gtolib$decrementItems(amount, what.getType());
+        cluster.markDirty();
+        MachineMapCrafting.markChanged(cluster.getGrid());
+        if (!what.matches(job.finalOutput)) {
+            inventory.insert(what, amount, Actionable.MODULATE);
+            return;
+        }
+        job.remainingAmount = Math.max(0, job.remainingAmount - amount);
+        if (job.remainingAmount == 0) {
+            finishJob(true);
+            cluster.updateOutput(null);
+        } else {
+            cluster.updateOutput(new GenericStack(job.finalOutput.what(), job.remainingAmount));
+        }
     }
 
     @Override
@@ -801,14 +799,17 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
     @Override
     public void readFromNBT(CompoundTag data) {
         unregisterAllWaiting(cluster.getGrid());
+        this.job = null;
+        this.pendingRequests.clear();
+        this.craftingResults.clear();
+        this.stockVersions.clear();
+        this.allocVersion++;
         this.inventory.readFromNBT(data.getList("inventory", 10));
         if (data.contains("job")) {
             this.job = new ExecutingCraftingJob(data.getCompound("job"), this::postChange, this);
             if (job.finalOutput == null) {
                 this.job = null;
             } else {
-                this.stockVersions.clear();
-                this.allocVersion++;
                 registerAllWaiting(cluster.getGrid());
                 cluster.updateOutput(new GenericStack(job.finalOutput.what(), job.remainingAmount));
                 return;
@@ -868,7 +869,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 var entry = it.next();
                 for (var output : entry.getKey().getOutputs()) {
                     if (template.matches(output)) {
-                        count += output.amount() * entry.getValue().value;
+                        count = LongMath.saturatedAdd(count, LongMath.saturatedMultiply(output.amount(), entry.getValue().value));
                     }
                 }
             }
@@ -915,7 +916,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             for (ObjectIterator<Object2ObjectMap.Entry<IPatternDetails, LongHolder>> it = job.tasks.object2ObjectEntrySet().fastIterator(); it.hasNext();) {
                 var entry = it.next();
                 for (var output : entry.getKey().getOutputs()) {
-                    out.add(output.what(), output.amount() * entry.getValue().value);
+                    out.add(output.what(), LongMath.saturatedMultiply(output.amount(), entry.getValue().value));
                 }
             }
         }
@@ -1052,7 +1053,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             else seen.clear();
             for (var stack : possible) {
                 if (seen.add(stack.what())) {
-                    extracted += sourceInv.getAmount(stack.what()) / stack.amount();
+                    extracted = LongMath.saturatedAdd(extracted, sourceInv.getAmount(stack.what()) / stack.amount());
                 }
             }
             maxParallel = Math.min(maxParallel, extracted / input.getMultiplier());

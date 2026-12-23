@@ -20,6 +20,7 @@ final class TaskInputs {
     private static final String TAG = "slotInputs";
     private final KeyCounter[] remaining;
     private final KeyCounter[] prepared;
+    private KeyCounter[] substitutions;
 
     TaskInputs(KeyCounter[] remaining) {
         this.remaining = remaining;
@@ -112,17 +113,12 @@ final class TaskInputs {
         return false;
     }
 
-    private static boolean allowsDynamicRemainder(IPatternDetails.IInput input, AEItemKey planned, AEItemKey candidate, Level level) {
-        return candidate != planned && candidate.getItem() == planned.getItem() &&
-                (input.getRemainingKey(planned) != null || input.getRemainingKey(candidate) != null) &&
-                input.isValid(candidate, level);
-    }
-
     private static long saturatingAdd(long a, long b) {
         return b > Long.MAX_VALUE - a ? Long.MAX_VALUE : a + b;
     }
 
     boolean extract(int slot, long needed, IPatternDetails.IInput input, Level level, ListCraftingInventory inventory, KeyCounter taken) {
+        if (substitutions != null && substitutions[slot] != null) substitutions[slot].clear();
         boolean hasItemShortfall = false;
         for (var entry : remaining[slot]) {
             long planned = entry.getLongValue();
@@ -139,16 +135,24 @@ final class TaskInputs {
                 hasItemShortfall = true;
             }
         }
-        if (needed > 0 && hasItemShortfall) {
+        if (!hasItemShortfall) return false;
+        // 无余量的计划项只能用带余量的变体替换，先满足它，保留可双向替换的配额。
+        for (int pass = 0; pass < 2; pass++) {
             for (var entry : remaining[slot]) {
                 if (!(entry.getKey() instanceof AEItemKey plannedItem)) continue;
                 long quotaLeft = entry.getLongValue() - taken.get(plannedItem);
                 if (quotaLeft <= 0) continue;
+                boolean hasRemainder = input.getRemainingKey(plannedItem) != null;
+                if (hasRemainder != (pass == 1)) continue;
                 for (var candidate : inventory.list.findFuzzyKey(plannedItem, FuzzyMode.IGNORE_ALL)) {
                     if (!(candidate instanceof AEItemKey candidateItem) || remaining[slot].get(candidateItem) > 0) continue;
-                    if (!allowsDynamicRemainder(input, plannedItem, candidateItem, level)) continue;
+                    if (candidateItem.getItem() != plannedItem.getItem() || !input.isValid(candidateItem, level)) continue;
+                    if (!hasRemainder && input.getRemainingKey(candidateItem) == null) continue;
                     long used = inventory.extract(candidateItem, Math.min(needed, quotaLeft), Actionable.MODULATE);
                     if (used == 0) continue;
+                    if (substitutions == null) substitutions = new KeyCounter[remaining.length];
+                    if (substitutions[slot] == null) substitutions[slot] = new KeyCounter();
+                    substitutions[slot].add(plannedItem, used);
                     taken.add(candidateItem, used);
                     needed -= used;
                     quotaLeft -= used;
@@ -157,7 +161,7 @@ final class TaskInputs {
                 }
             }
         }
-        return needed == 0;
+        return false;
     }
 
     void prepare(KeyCounter[] inputs) {
@@ -173,40 +177,11 @@ final class TaskInputs {
 
     void commit() {
         for (int i = 0; i < prepared.length; i++) {
-            boolean hasFallback = false;
             for (var entry : prepared[i]) {
                 var key = entry.getKey();
-                long amount = entry.getLongValue();
-                long expected = Math.min(amount, remaining[i].get(key));
-                if (expected > 0) remaining[i].remove(key, expected);
-                if (amount > expected) hasFallback = true;
+                if (remaining[i].get(key) > 0) remaining[i].remove(key, entry.getLongValue());
             }
-            if (hasFallback) {
-                for (var entry : prepared[i]) {
-                    var key = entry.getKey();
-                    long amount = entry.getLongValue();
-                    if (!(key instanceof AEItemKey usedItem) || remaining[i].contains(key)) continue;
-                    long fallback = amount;
-                    for (var remEntry : remaining[i]) {
-                        long remVal = remEntry.getLongValue();
-                        if (remVal <= 0 || !(remEntry.getKey() instanceof AEItemKey plannedItem) || plannedItem.getItem() != usedItem.getItem()) continue;
-                        long deducted = Math.min(fallback, remVal);
-                        remEntry.setValue(remVal - deducted);
-                        fallback -= deducted;
-                        if (fallback == 0) break;
-                    }
-                    if (fallback > 0) {
-                        for (var remEntry : remaining[i]) {
-                            long remVal = remEntry.getLongValue();
-                            if (remVal <= 0) continue;
-                            long deducted = Math.min(fallback, remVal);
-                            remEntry.setValue(remVal - deducted);
-                            fallback -= deducted;
-                            if (fallback == 0) break;
-                        }
-                    }
-                }
-            }
+            if (substitutions != null && substitutions[i] != null) remaining[i].removeAll(substitutions[i]);
             remaining[i].removeZeros();
         }
     }

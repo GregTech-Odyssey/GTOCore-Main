@@ -213,7 +213,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
             var logic = cpu.craftingLogic;
             long credited = Math.min(remainingCredit, logic.getWaitingFor(what));
             if (credited <= 0) continue;
-            // 独立订单扣减等待量但不拦截成品，实物仍由后续网络存储接收。
+            // 独立订单预留本次分配的份额，实际入库后再扣减等待量。
             intercepted += logic.insert(what, credited, type);
             remainingCredit -= credited;
         }
@@ -231,7 +231,10 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
         long requested = 0;
         for (int i = 0, n = cpus.size(); i < n; i++) {
             var cpu = cpus.get(i);
-            if (!cpu.isDestroyed() && cpu.getGrid() == this.grid) requested += cpu.craftingLogic.getWaitingFor(what);
+            if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
+            long waiting = cpu.craftingLogic.getWaitingFor(what);
+            if (waiting >= Long.MAX_VALUE - requested) return Long.MAX_VALUE;
+            requested += waiting;
         }
         return requested;
     }
