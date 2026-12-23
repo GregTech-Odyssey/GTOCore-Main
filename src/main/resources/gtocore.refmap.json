@@ -686,19 +686,16 @@
       "computeSubstance": "Lnet/minecraft/world/level/levelgen/Aquifer$NoiseBasedAquifer;m_207104_(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;D)Lnet/minecraft/world/level/block/state/BlockState;"
     },
     "com/gtolib/mixin/mc/FlowingFluidAccessor": {
-      "canHoldFluid": "m_75972_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z",
       "getNewLiquid": "m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
       "isWaterHole": "m_75956_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
       "canPassThroughWall": "m_76061_(Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
+      "canPassThrough": "m_75963_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z",
       "getSlopeDistance": "m_76026_(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;ILnet/minecraft/core/Direction;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lit/unimi/dsi/fastutil/shorts/Short2ObjectMap;Lit/unimi/dsi/fastutil/shorts/Short2BooleanMap;)I"
     },
     "com/gtolib/mixin/mc/FlowingFluidMixin": {
-      "getFlowing(IZ)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_75953_(IZ)Lnet/minecraft/world/level/material/FluidState;",
+      "Lnet/minecraft/world/level/material/FluidState;isSource()Z": "Lnet/minecraft/world/level/material/FluidState;m_76170_()Z",
       "getNewLiquid": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
-      "canPassThroughWall": "Lnet/minecraft/world/level/material/FlowingFluid;m_76061_(Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
       "Lnet/minecraft/world/level/material/FlowingFluid;getNewLiquid(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
-      "getSpread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76079_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Map;",
-      "getSource(Z)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76068_(Z)Lnet/minecraft/world/level/material/FluidState;",
       "spread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76010_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;)V"
     },
     "com/gtolib/mixin/mc/world/gen/NoiseInterpolatorAccessor": {
@@ -729,11 +726,16 @@
       "net.minecraft.world.level.levelgen.DensityFunctions$Mapped": "net/minecraft/world/level/levelgen/DensityFunctions$Mapped",
       "mapAll(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;": "Lnet/minecraft/world/level/levelgen/DensityFunctions$Mapped;m_207456_(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;"
     },
+    "com/gtolib/mixin/mc/world/gen/CacheAllInCellAccessor": {
+      "net.minecraft.world.level.levelgen.NoiseChunk$CacheAllInCell": "net/minecraft/world/level/levelgen/NoiseChunk$CacheAllInCell",
+      "noiseFiller": "f_209297_:Lnet/minecraft/world/level/levelgen/DensityFunction;",
+      "values": "f_209298_:[D"
+    },
     "com/gtolib/mixin/mc/world/gen/NoiseChunkMixin": {
       "Lnet/minecraft/world/level/levelgen/DensityFunction;mapAll(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;": "Lnet/minecraft/world/level/levelgen/DensityFunction;m_207456_(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;",
+      "Lnet/minecraft/world/level/levelgen/NoiseChunk;wrapped:Ljava/util/Map;": "Lnet/minecraft/world/level/levelgen/NoiseChunk;f_209161_:Ljava/util/Map;",
       "Lnet/minecraft/world/level/levelgen/NoiseRouter;mapAll(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/NoiseRouter;": "Lnet/minecraft/world/level/levelgen/NoiseRouter;m_224412_(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/NoiseRouter;",
-      "<init>": "Lnet/minecraft/world/level/levelgen/NoiseChunk;<init>(ILnet/minecraft/world/level/levelgen/RandomState;IILnet/minecraft/world/level/levelgen/NoiseSettings;Lnet/minecraft/world/level/levelgen/DensityFunctions$BeardifierOrMarker;Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;Lnet/minecraft/world/level/levelgen/Aquifer$FluidPicker;Lnet/minecraft/world/level/levelgen/blending/Blender;)V",
-      "selectCellYZ": "Lnet/minecraft/world/level/levelgen/NoiseChunk;m_188810_(II)V"
+      "<init>": "Lnet/minecraft/world/level/levelgen/NoiseChunk;<init>(ILnet/minecraft/world/level/levelgen/RandomState;IILnet/minecraft/world/level/levelgen/NoiseSettings;Lnet/minecraft/world/level/levelgen/DensityFunctions$BeardifierOrMarker;Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;Lnet/minecraft/world/level/levelgen/Aquifer$FluidPicker;Lnet/minecraft/world/level/levelgen/blending/Blender;)V"
     }
   },
   "data": {
@@ -1424,19 +1426,16 @@
         "computeSubstance": "Lnet/minecraft/world/level/levelgen/Aquifer$NoiseBasedAquifer;m_207104_(Lnet/minecraft/world/level/levelgen/DensityFunction$FunctionContext;D)Lnet/minecraft/world/level/block/state/BlockState;"
       },
       "com/gtolib/mixin/mc/FlowingFluidAccessor": {
-        "canHoldFluid": "m_75972_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/Fluid;)Z",
         "getNewLiquid": "m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
         "isWaterHole": "m_75956_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
         "canPassThroughWall": "m_76061_(Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
+        "canPassThrough": "m_75963_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/level/material/Fluid;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/material/FluidState;)Z",
         "getSlopeDistance": "m_76026_(Lnet/minecraft/world/level/LevelReader;Lnet/minecraft/core/BlockPos;ILnet/minecraft/core/Direction;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lit/unimi/dsi/fastutil/shorts/Short2ObjectMap;Lit/unimi/dsi/fastutil/shorts/Short2BooleanMap;)I"
       },
       "com/gtolib/mixin/mc/FlowingFluidMixin": {
-        "getFlowing(IZ)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_75953_(IZ)Lnet/minecraft/world/level/material/FluidState;",
+        "Lnet/minecraft/world/level/material/FluidState;isSource()Z": "Lnet/minecraft/world/level/material/FluidState;m_76170_()Z",
         "getNewLiquid": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
-        "canPassThroughWall": "Lnet/minecraft/world/level/material/FlowingFluid;m_76061_(Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
         "Lnet/minecraft/world/level/material/FlowingFluid;getNewLiquid(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
-        "getSpread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76079_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Map;",
-        "getSource(Z)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76068_(Z)Lnet/minecraft/world/level/material/FluidState;",
         "spread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76010_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;)V"
       },
       "com/gtolib/mixin/mc/world/gen/NoiseInterpolatorAccessor": {
@@ -1467,11 +1466,16 @@
         "net.minecraft.world.level.levelgen.DensityFunctions$Mapped": "net/minecraft/world/level/levelgen/DensityFunctions$Mapped",
         "mapAll(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;": "Lnet/minecraft/world/level/levelgen/DensityFunctions$Mapped;m_207456_(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;"
       },
+      "com/gtolib/mixin/mc/world/gen/CacheAllInCellAccessor": {
+        "net.minecraft.world.level.levelgen.NoiseChunk$CacheAllInCell": "net/minecraft/world/level/levelgen/NoiseChunk$CacheAllInCell",
+        "noiseFiller": "f_209297_:Lnet/minecraft/world/level/levelgen/DensityFunction;",
+        "values": "f_209298_:[D"
+      },
       "com/gtolib/mixin/mc/world/gen/NoiseChunkMixin": {
         "Lnet/minecraft/world/level/levelgen/DensityFunction;mapAll(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;": "Lnet/minecraft/world/level/levelgen/DensityFunction;m_207456_(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/DensityFunction;",
+        "Lnet/minecraft/world/level/levelgen/NoiseChunk;wrapped:Ljava/util/Map;": "Lnet/minecraft/world/level/levelgen/NoiseChunk;f_209161_:Ljava/util/Map;",
         "Lnet/minecraft/world/level/levelgen/NoiseRouter;mapAll(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/NoiseRouter;": "Lnet/minecraft/world/level/levelgen/NoiseRouter;m_224412_(Lnet/minecraft/world/level/levelgen/DensityFunction$Visitor;)Lnet/minecraft/world/level/levelgen/NoiseRouter;",
-        "<init>": "Lnet/minecraft/world/level/levelgen/NoiseChunk;<init>(ILnet/minecraft/world/level/levelgen/RandomState;IILnet/minecraft/world/level/levelgen/NoiseSettings;Lnet/minecraft/world/level/levelgen/DensityFunctions$BeardifierOrMarker;Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;Lnet/minecraft/world/level/levelgen/Aquifer$FluidPicker;Lnet/minecraft/world/level/levelgen/blending/Blender;)V",
-        "selectCellYZ": "Lnet/minecraft/world/level/levelgen/NoiseChunk;m_188810_(II)V"
+        "<init>": "Lnet/minecraft/world/level/levelgen/NoiseChunk;<init>(ILnet/minecraft/world/level/levelgen/RandomState;IILnet/minecraft/world/level/levelgen/NoiseSettings;Lnet/minecraft/world/level/levelgen/DensityFunctions$BeardifierOrMarker;Lnet/minecraft/world/level/levelgen/NoiseGeneratorSettings;Lnet/minecraft/world/level/levelgen/Aquifer$FluidPicker;Lnet/minecraft/world/level/levelgen/blending/Blender;)V"
       }
     }
   }

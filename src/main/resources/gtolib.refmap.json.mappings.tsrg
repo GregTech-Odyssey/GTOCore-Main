@@ -4,7 +4,9 @@ com/gtolib/mixin/mc/ResourceLocationMixn toString ()Ljava/lang/String; toString
 com/gtolib/mixin/mc/ResourceLocationMixn assertValidNamespace (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; m_245413_
 com/gtolib/mixin/mc/ResourceLocationMixn assertValidPath (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String; m_245185_
 com/gtolib/mixin/mc/ResourceLocationMixn withPath (Ljava/lang/String;)Lnet/minecraft/resources/ResourceLocation; m_247449_
+com/gtocore/mixin/mc/EntityTickListMixin passive f_156904_
 com/gtocore/mixin/mc/LanguageMixin instance f_128104_
+com/gtocore/mixin/mc/PlayerListFakeAdvancementMixin server f_11195_
 com/gtolib/mixin/mc/client/DroneGameRendererMixin renderBlockOutline f_109071_
 com/gtolib/mixin/mc/client/LevelSummaryMixin settings f_78344_
 com/gtolib/mixin/mc/client/MinecraftMixin singleplayerServer f_91007_
@@ -14,6 +16,7 @@ com/gtolib/mixin/mc/entity/DronePlayerPacketMixin player f_9743_
 com/gtolib/mixin/mc/entity/EntityMixin tickCount f_19797_
 com/gtolib/mixin/mc/entity/PlayerMixin abilities f_36077_
 com/gtolib/mixin/mc/entity/ServerPlayerMixin server f_8924_
+com/gtolib/mixin/mc/FlowingFluidMixin OCCLUSION_CACHE f_75949_
 com/gtolib/mixin/mc/ItemLayerModelMixin LAYERS f_111635_
 com/gtolib/mixin/mc/ItemMixin maxDamage f_41371_
 com/gtolib/mixin/mc/ItemMixin maxStackSize f_41370_
@@ -47,11 +50,28 @@ com/gtolib/mixin/mc/world/DimensionPlayerChunkMixin level f_9244_
 com/gtolib/mixin/mc/world/DimensionSectionSaveMixin levelHeightAccessor f_156618_
 com/gtolib/mixin/mc/world/DimensionSectionSaveMixin dirty f_63775_
 com/gtolib/mixin/mc/world/DimensionSectionSaveMixin storage f_63774_
+com/gtolib/mixin/mc/world/gen/AquiferNoiseBasedAquiferMixin aquiferCache f_157998_
 com/gtolib/mixin/mc/world/gen/ImprovedNoiseMixin p f_75324_
 com/gtolib/mixin/mc/world/gen/ImprovedNoiseMixin xo f_75321_
 com/gtolib/mixin/mc/world/gen/ImprovedNoiseMixin yo f_75322_
 com/gtolib/mixin/mc/world/gen/ImprovedNoiseMixin zo f_75323_
 com/gtolib/mixin/mc/world/gen/NoiseChunkMixin wrapped f_209161_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin beardifier f_209166_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin interpolators f_188725_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cellCaches f_209160_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cellNoiseMinY f_188720_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin firstCellZ f_188722_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cellWidth f_209170_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cellHeight f_209171_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin fillingCell f_209173_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cellStartBlockX f_209150_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cellStartBlockY f_209151_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cellStartBlockZ f_209152_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin inCellX f_209153_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin inCellY f_209154_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin inCellZ f_209155_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin interpolationCounter f_209156_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin arrayInterpolationCounter f_209157_
 com/gtolib/mixin/mc/world/gen/PerlinNoiseMixin lowestFreqInputFactor f_75393_
 com/gtolib/mixin/mc/world/gen/PerlinNoiseMixin lowestFreqValueFactor f_75392_
 com/gtolib/mixin/mc/world/gen/PerlinNoiseMixin noiseLevels f_75390_
@@ -65,6 +85,8 @@ com/gtolib/mixin/mc/world/ServerChunkCacheMixin level f_8329_
 com/gtolib/mixin/mc/world/ServerLevelMixin entityManager f_143244_
 com/gtolib/mixin/mc/world/TimerNeighborUpdaterMixin$Simple block f_230726_
 com/gtolib/mixin/mc/world/TimerNeighborUpdaterMixin$Multi sourceBlock f_230693_
+com/gtocore/mixin/ae2/eae/BlockExIOPortMixin neighborChanged (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos;Z)V m_6861_
+com/gtocore/mixin/ae2/eae/BlockExPatternProviderMixin neighborChanged (Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/Block;Lnet/minecraft/core/BlockPos;Z)V m_6861_
 com/gtocore/mixin/mc/client/ClientPacketListenerMixin getLevel ()Lnet/minecraft/client/multiplayer/ClientLevel; m_105147_
 com/gtocore/mixin/mc/GameRendererMixin getNightVisionScale (Lnet/minecraft/world/entity/LivingEntity;F)F m_109108_
 com/gtocore/mixin/mc/GuiGraphicsMixin renderItem (Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;IIII)V m_280405_
@@ -78,11 +100,18 @@ com/gtolib/mixin/forge/NamespacedWrapperMixin bindTags (Ljava/util/Map;)V m_2036
 com/gtolib/mixin/forge/NamespacedWrapperMixin resetTags ()V m_203635_
 com/gtolib/mixin/lowdraglib/CompassManagerMixin onResourceManagerReload (Lnet/minecraft/server/packs/resources/ResourceManager;)V m_6213_
 com/gtolib/mixin/mc/BlockMixin wasExploded (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/Explosion;)V m_7592_
+com/gtolib/mixin/mc/client/LevelRendererMixin needsUpdate ()V m_109826_
 com/gtolib/mixin/mc/client/MinecraftMixin isConnectedToRealms ()Z m_91294_
 com/gtolib/mixin/mc/client/MinecraftMixin getCurrentServer ()Lnet/minecraft/client/multiplayer/ServerData; m_91089_
 com/gtolib/mixin/mc/client/MinecraftMixin getConnection ()Lnet/minecraft/client/multiplayer/ClientPacketListener; m_91403_
 com/gtolib/mixin/mc/EnchantmentTableBlockMixin isValidBookShelf (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Z m_207909_
 com/gtolib/mixin/mc/entity/GlowSquidMixin checkGlowSquideSpawnRules (Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/world/entity/MobSpawnType;Lnet/minecraft/core/BlockPos;Lnet/minecraft/util/RandomSource;)Z m_217017_
+com/gtolib/mixin/mc/FlowingFluidMixin getFlowing ()Lnet/minecraft/world/level/material/Fluid; m_5615_
+com/gtolib/mixin/mc/FlowingFluidMixin getSource ()Lnet/minecraft/world/level/material/Fluid; m_5613_
+com/gtolib/mixin/mc/FlowingFluidMixin getFlowing (IZ)Lnet/minecraft/world/level/material/FluidState; m_75953_
+com/gtolib/mixin/mc/FlowingFluidMixin getSource (Z)Lnet/minecraft/world/level/material/FluidState; m_76068_
+com/gtolib/mixin/mc/FlowingFluidMixin canPassThroughWall (Lnet/minecraft/core/Direction;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z m_76061_
+com/gtolib/mixin/mc/FlowingFluidMixin getSpread (Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Map; m_76079_
 com/gtolib/mixin/mc/ItemMixin getMaxStackSize ()I m_41459_
 com/gtolib/mixin/mc/ItemMixin canBeDepleted ()Z m_41465_
 com/gtolib/mixin/mc/ItemMixin toString ()Ljava/lang/String; toString
@@ -109,11 +138,23 @@ com/gtolib/mixin/mc/util/MthMixin sin (F)F m_14031_
 com/gtolib/mixin/mc/util/MthMixin cos (F)F m_14089_
 com/gtolib/mixin/mc/util/UtilMixin getMillis ()J m_137550_
 com/gtolib/mixin/mc/world/ChunkMapMixin getChunks ()Ljava/lang/Iterable; m_140416_
+com/gtolib/mixin/mc/world/gen/AquiferNoiseBasedAquiferMixin gridX (I)I m_158039_
+com/gtolib/mixin/mc/world/gen/AquiferNoiseBasedAquiferMixin gridY (I)I m_158045_
+com/gtolib/mixin/mc/world/gen/AquiferNoiseBasedAquiferMixin gridZ (I)I m_158047_
+com/gtolib/mixin/mc/world/gen/AquiferNoiseBasedAquiferMixin getIndex (III)I m_158027_
+com/gtolib/mixin/mc/world/gen/AquiferNoiseBasedAquiferMixin computeFluid (III)Lnet/minecraft/world/level/levelgen/Aquifer$FluidStatus; m_188447_
+com/gtolib/mixin/mc/world/gen/AquiferNoiseBasedAquiferMixin getAquiferStatus (J)Lnet/minecraft/world/level/levelgen/Aquifer$FluidStatus; m_188445_
 com/gtolib/mixin/mc/world/gen/ImprovedNoiseMixin noise (DDD)D m_164308_
 com/gtolib/mixin/mc/world/gen/ImprovedNoiseMixin noise (DDDDD)D m_75327_
 com/gtolib/mixin/mc/world/gen/ImprovedNoiseMixin sampleAndLerp (IIIDDDD)D m_164317_
 com/gtolib/mixin/mc/world/gen/NoiseChunkMixin wrapNew (Lnet/minecraft/world/level/levelgen/DensityFunction;)Lnet/minecraft/world/level/levelgen/DensityFunction; m_209233_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin cachedClimateSampler (Lnet/minecraft/world/level/levelgen/NoiseRouter;Ljava/util/List;)Lnet/minecraft/world/level/biome/Climate$Sampler; m_224359_
 com/gtolib/mixin/mc/world/gen/NoiseChunkMixin wrap (Lnet/minecraft/world/level/levelgen/DensityFunction;)Lnet/minecraft/world/level/levelgen/DensityFunction; m_209213_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin selectCellYZ (II)V m_188810_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin updateForY (ID)V m_209191_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin updateForX (ID)V m_209230_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin updateForZ (ID)V m_209241_
+com/gtolib/mixin/mc/world/gen/NoiseChunkMixin swapSlices ()V m_188804_
 com/gtolib/mixin/mc/world/gen/PerlinNoiseMixin wrap (D)D m_75406_
 com/gtolib/mixin/mc/world/gen/PerlinNoiseMixin getValue (DDD)D m_75408_
 com/gtolib/mixin/mc/world/LevelChunkMixin clearAllBlockEntities ()V m_187957_
