@@ -3,9 +3,8 @@ package com.gtocore.api.ae2.crafting;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV2;
 import com.gtocore.integration.ae.CraftingCpuHelperExtended;
-import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
+import com.gtocore.integration.ae.hooks.ICraftingWaitingIndex;
 
-import com.gtolib.GTOCore;
 import com.gtolib.ae2.pattern.ParallelAEProcessingPattern;
 import com.gtolib.api.ae2.BlockingType;
 import com.gtolib.api.ae2.IPatternProviderLogic;
@@ -54,12 +53,14 @@ import appeng.hooks.ticking.TickHandler;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.helpers.CraftingJobSource;
 import appeng.me.service.CraftingService;
+import appeng.me.storage.NetworkStorage;
 
 import com.gto.datasynclib.util.holder.LongHolder;
 import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
 import com.google.common.collect.Multimaps;
 import com.google.common.collect.SetMultimap;
+import com.google.common.math.LongMath;
 import com.suried.gtoutils.level.LoadedChunks;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
@@ -69,6 +70,7 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.ObjLongConsumer;
 
 public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
@@ -78,6 +80,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
     private boolean mapCpuActive;
 
     private final TaskBatch batch = new TaskBatch();
+    private final ObjLongConsumer<AEKey> storageReceipt = this::confirmDelivery;
+    private final ReferenceOpenHashSet<ICraftingProvider> busyProviders = new ReferenceOpenHashSet<>();
+    private final AEKeyLongMap<AEKey> stockVersions = new AEKeyLongMap<>();
+    private long allocVersion;
 
     private final SetMultimap<AEKey, GlobalPos> pendingRequests = Multimaps.newSetMultimap(new AEKeyObjectMap<>(), OpenCacheHashSet::new);
     @Getter
@@ -90,6 +96,9 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
     @Override
     protected void postChange(AEKey what) {
         lastModifiedOnTick = TickHandler.instance().getCurrentTick();
+        if (what != null) {
+            stockVersions.addTo(what, 1);
+        }
         if (listener != null) {
             listener.accept(what);
         }
@@ -97,18 +106,22 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     @Override
     public ICraftingSubmitResult trySubmitJob(IGrid grid, ICraftingPlan plan, IActionSource src, ICraftingRequester requester) {
-        if (this.job != null) return CraftingSubmitResult.CPU_BUSY;
+        if (this.job != null || !inventory.list.isEmpty()) return CraftingSubmitResult.CPU_BUSY;
         if (!cluster.isActive()) return CraftingSubmitResult.CPU_OFFLINE;
         if (cluster.getAvailableStorage() < plan.bytes()) return CraftingSubmitResult.CPU_TOO_SMALL;
-
-        if (!inventory.list.isEmpty()) GTOCore.LOGGER.error("Crafting CPU inventory is not empty yet a job was submitted.");
+        if (plan.patternTimes().isEmpty() && plan.emittedItems().isEmpty()) {
+            return CraftingSubmitResult.INCOMPLETE_PLAN;
+        }
 
         KeyCounter missingIng;
         if (AEConfig.instance().isAllowMissingCraftingJobs() && src.player().isPresent()) {
             missingIng = CraftingCpuHelperExtended.tryExtractInitialItemsIgnoreMissing(plan, grid, inventory, src);
         } else {
             var missingIngredient = CraftingCpuHelper.tryExtractInitialItems(plan, grid, inventory, src);
-            if (missingIngredient != null) return CraftingSubmitResult.missingIngredient(missingIngredient);
+            if (missingIngredient != null) {
+                if (!inventory.list.isEmpty()) cluster.markDirty();
+                return CraftingSubmitResult.missingIngredient(missingIngredient);
+            }
             missingIng = new KeyCounter();
         }
 
@@ -118,12 +131,14 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         var craftId = UUID.randomUUID();
         var linkCpu = new CraftingLink(CraftingCpuHelper.generateLinkData(craftId, requester == null, false), cluster);
         this.job = new ExecutingCraftingJob(plan, this::postChange, linkCpu, playerId, missingIng);
+        this.stockVersions.clear();
+        this.allocVersion++;
+        registerAllWaiting(grid);
         MachineMapCrafting.markChanged(grid);
         this.job.followJob = src instanceof CraftingJobSource craftingSource && craftingSource.isFollowing();
         cluster.updateOutput(plan.finalOutput());
         cluster.markDirty();
         notifyJobOwner(job, CraftingJobStatusPacket.Status.STARTED);
-        ((ITemporaryCraftableService) grid.getCraftingService()).gto$setTempPatternDetails(null);
         if (requester != null) {
             var linkReq = new CraftingLink(CraftingCpuHelper.generateLinkData(craftId, false, true), requester);
 
@@ -208,7 +223,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
         var batch = this.batch;
         batch.start(job, energyService, maxPatterns);
-
         var it = job.tasks.object2ObjectEntrySet().fastIterator();
 
         taskLoop:
@@ -216,20 +230,37 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var task = it.next();
             var progress = task.getValue();
             if (progress.value <= 0) {
+                var finishedPattern = task.getKey();
+                job.slotInputs.remove(finishedPattern);
+                job.blockedBy.remove(finishedPattern);
+                job.blockedVersion.removeLong(finishedPattern);
                 it.remove();
                 continue;
             }
 
             var pattern = task.getKey();
+            var blocker = job.blockedBy.get(pattern);
+            if (blocker != null) {
+                if (job.blockedVersion.getLong(pattern) == stockVersions.getLong(blocker) + allocVersion) continue;
+                job.blockedBy.remove(pattern);
+                job.blockedVersion.removeLong(pattern);
+            }
+
+            batch.slots = job.slotInputs.get(pattern);
             boolean canDownscale = pattern instanceof IParallelPatternDetails;
             long maxParallel = pattern instanceof ParallelAEProcessingPattern processing ? batch.limitProcessingParallel(processing, progress.value) :
-                    canDownscale && progress.value > 1 ? getMaxParallel(progress.value, pattern, inventory.list.getMap()) : 1;
+                    canDownscale && progress.value > 1 ? (batch.slots == null ? getMaxParallel(progress.value, pattern, inventory.list.getMap()) :
+                            batch.slots.limit(pattern, inventory.list, progress.value, level)) : 1;
             if (maxParallel == 0) continue;
             var targetOutputKey = pattern.getPrimaryOutput().what();
             batch.begin(it, progress);
             long preparedParallel = 0;
             for (ICraftingProvider iCraftingProvider : craftingService.getProviders(pattern)) {
-                if (iCraftingProvider.isBusy()) continue;
+                if (busyProviders.contains(iCraftingProvider)) continue;
+                if (iCraftingProvider.isBusy()) {
+                    busyProviders.add(iCraftingProvider);
+                    continue;
+                }
 
                 long parallel = maxParallel;
                 if (iCraftingProvider instanceof MEPatternBufferPartMachineV2 buffer && pattern instanceof ParallelAEProcessingPattern processing) {
@@ -264,14 +295,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     var details = batch.details();
                     long activeParallel = batch.parallel;
 
-                    job.currentConsumed.clear();
-                    for (var kc : inputs) {
-                        if (kc == null) continue;
-                        for (var entry : kc) {
-                            job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
-                        }
-                    }
-
                     long remainingBeforePush = progress.value;
                     if (iCraftingProvider instanceof IPatternProviderLogic logic) {
                         var result = logic.gtolib$pushPattern(batch);
@@ -290,29 +313,8 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                         this.craftingResults.put(targetOutputKey, result);
                         cluster.markDirty();
                     } else if (iCraftingProvider.pushPattern(details, inputs)) {
-                        while (batch.next()) {
-                            if (iCraftingProvider.isBusy()) break;
-                            inputs = batch.inputs();
-                            details = batch.details();
-                            if (inputs == null) break;
-                            if (!job.allocations.isEmpty() && batch.limitByAllocation(details, inputs, batch.parallel) < batch.parallel) {
-                                batch.returnInputs();
-                                break;
-                            }
-                            if (!batch.fitPower(pattern)) {
-                                outOfPower = true;
-                                break;
-                            }
-                            inputs = batch.inputs();
-                            details = batch.details();
-                            job.currentConsumed.clear();
-                            for (var kc : inputs) {
-                                if (kc == null) continue;
-                                for (var entry : kc) {
-                                    job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
-                                }
-                            }
-                            if (!iCraftingProvider.pushPattern(details, inputs)) break;
+                        while (batch.next(!iCraftingProvider.isBusy())) {
+                            if (!iCraftingProvider.pushPattern(batch.details(), batch.inputs())) break;
                         }
                         this.craftingResults.removeAll(targetOutputKey);
                         this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.SUCCESS);
@@ -331,6 +333,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     }
                     lastFailure = null;
                     job.recordSubmission(iCraftingProvider, pattern, remainingBeforePush - progress.value);
+                    if (batch.slots != null && progress.value <= 0) job.slotInputs.remove(pattern);
                     if (batch.stop == TaskBatch.STOP_ALL) break taskLoop;
                     if (batch.stop == TaskBatch.STOP_TASK) continue taskLoop;
                     break;
@@ -340,12 +343,19 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 if (lastFailure != null) {
                     this.craftingResults.put(targetOutputKey, lastFailure);
                 }
+                if (batch.stop == TaskBatch.NEXT_PROVIDER) {
+                    batch.stop = TaskBatch.GO;
+                    preparedParallel = 0;
+                    continue;
+                }
                 if (batch.inputs() == null) break;
+                if (batch.slots != null) preparedParallel = 0;
             }
 
             batch.returnInputs();
         }
 
+        busyProviders.clear();
         return batch.finish();
     }
 
@@ -453,11 +463,13 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         private static final byte GO = 0;
         private static final byte STOP_TASK = 1;
         private static final byte STOP_ALL = 2;
+        private static final byte NEXT_PROVIDER = 3;
 
         private ExecutingCraftingJob job;
         private IEnergyService energy;
         private Iterator<?> tasks;
         private LongHolder progress;
+        private TaskInputs slots;
         private long parallel;
         private boolean oneShot;
         private double power;
@@ -482,90 +494,105 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var stock = inventory.list.getMap();
             var definition = pattern.getDefinition();
             boolean allocate = !job.allocations.isEmpty();
-            long allocated = parallel;
             for (var input : pattern.getInputs()) {
                 var key = input.getPossibleInputs()[0].what();
                 long perCraft = input.getMultiplier();
                 if (perCraft <= 0) return 0;
-                parallel = Math.min(parallel, stock.getAmount(key) / perCraft);
-                if (parallel == 0) return 0;
-                if (allocate) {
-                    allocated = Math.min(allocated, getAllocationQuota(key, definition) / perCraft);
+                long inStock = stock.getAmount(key);
+                var allocations = allocate ? job.allocations.get(key) : null;
+                long available = allocations == null ? inStock : Math.min(inStock, getAllocationQuota(allocations, definition, inStock));
+                parallel = Math.min(parallel, available / perCraft);
+                if (parallel == 0) {
+                    if (inStock >= perCraft) {
+                        craftingResults.put(pattern.getPrimaryOutput().what(), IPatternProviderLogic.PushResult.INSUFFICIENT_PRIORITY);
+                    }
+                    job.blockedBy.put(pattern, key);
+                    job.blockedVersion.put(pattern, stockVersions.getLong(key) + allocVersion);
+                    return 0;
                 }
             }
-            if (allocated == 0) {
-                craftingResults.put(pattern.getPrimaryOutput().what(), IPatternProviderLogic.PushResult.INSUFFICIENT_PRIORITY);
-            }
-            return Math.min(parallel, allocated);
+            return parallel;
         }
 
         private void prepare(IPatternDetails pattern, long requestedParallel) {
+            this.oneShot = pattern instanceof IParallelPatternDetails;
             var details = pattern;
             if (pattern instanceof IParallelPatternDetails parallelPattern &&
-                    (requestedParallel > 1 || pattern instanceof ParallelAEProcessingPattern && parallelPattern.getParallel() != 1)) {
+                    (requestedParallel > 1 || parallelPattern.getParallel() != requestedParallel)) {
                 var scaled = parallelPattern.getCopy();
                 scaled.parallel(requestedParallel);
                 details = scaled;
             }
             job.expectedOutputs.clear();
-            var inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+            var inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
             // 多个可替代槽可能共用同一份库存。提取失败已退回原料，缩小副本的批量重试。
             if (inputs == null && details instanceof IParallelPatternDetails scaled && !(pattern instanceof ParallelAEProcessingPattern)) {
                 while (inputs == null && requestedParallel > 1) {
                     requestedParallel >>>= 1;
                     scaled.parallel(requestedParallel);
-                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+                    inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
                 }
             }
             if (inputs == null) return;
 
-            long allocatedParallel = pattern instanceof ParallelAEProcessingPattern ? requestedParallel :
-                    limitByAllocation(details, inputs, requestedParallel);
-            if (allocatedParallel < requestedParallel) {
+            while (!job.allocations.isEmpty()) {
+                long allowed = limitByAllocation(details, inputs, requestedParallel);
+                if (allowed == requestedParallel) break;
                 CraftingCpuHelper.reinjectPatternInputs(inventory, inputs);
-                if (allocatedParallel <= 0 || !(details instanceof IParallelPatternDetails scaled) || scaled.getParallel() <= 1) {
+                job.expectedOutputs.clear();
+                if (allowed <= 0 || !(details instanceof IParallelPatternDetails scaled) || scaled.getParallel() <= 1) {
                     craftingResults.put(pattern.getPrimaryOutput().what(), IPatternProviderLogic.PushResult.INSUFFICIENT_PRIORITY);
                     return;
                 }
-                scaled.parallel(allocatedParallel);
-                job.expectedOutputs.reset();
-                inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
+                requestedParallel = allowed;
+                scaled.parallel(allowed);
+                inputs = extractPatternInputs(details, inventory, job.expectedOutputs, slots, cluster.getLevel());
                 if (inputs == null) return;
             }
             this.details = details;
             this.inputs = inputs;
-            this.parallel = allocatedParallel;
-            this.oneShot = pattern instanceof IParallelPatternDetails;
+            this.parallel = requestedParallel;
+            if (slots != null) slots.prepare(inputs);
         }
 
         private long limitByAllocation(IPatternDetails pattern, KeyCounter[] inputs, long parallel) {
-            if (job.allocations.isEmpty()) return parallel;
-            job.totalConsumed.clear();
+            job.currentConsumed.clear();
             for (var input : inputs) {
                 for (var entry : input) {
-                    job.totalConsumed.insert(entry.getKey(), entry.getLongValue());
+                    job.currentConsumed.insert(entry.getKey(), entry.getLongValue());
                 }
             }
+            if (pattern instanceof ParallelAEProcessingPattern) return parallel;
             long allowed = parallel;
             var definition = pattern.getDefinition();
-            for (var consumed : job.totalConsumed) {
-                long quota = getAllocationQuota(consumed.getKey(), definition);
+            for (var consumed : job.currentConsumed) {
+                var allocations = job.allocations.get(consumed.getKey());
+                if (allocations == null || allocations.isEmpty()) continue;
+                long quota = getAllocationQuota(allocations, definition, inventory.list.get(consumed.getKey()) + consumed.getLongValue());
+                if (quota <= 0) return 0;
+                this.oneShot = true;
+                if (consumed.getLongValue() <= quota) continue;
+                // 替代料不一定均分到每次合成，缩批后按重新取出的实际总量复查。
                 long perCraft = Math.max(1, consumed.getLongValue() / parallel);
-                allowed = Math.min(allowed, quota / perCraft);
-                if (allowed <= 0) return 0;
+                allowed = Math.min(allowed, Math.min(parallel - 1, quota / perCraft));
             }
             return allowed;
         }
 
-        private long getAllocationQuota(AEKey key, AEItemKey definition) {
-            var allocations = job.allocations.get(key);
-            if (allocations == null || allocations.isEmpty()) return Long.MAX_VALUE;
-            return allocations.getAmount(definition);
+        private static long getAllocationQuota(AEKeyLongMap<AEItemKey> allocations, AEItemKey definition, long stock) {
+            long own = allocations.getAmount(definition);
+            if (own > 0) return own;
+            for (var entry : allocations) {
+                if (entry.getLongValue() >= stock) return 0;
+                stock -= entry.getLongValue();
+            }
+            return stock;
         }
 
         private void returnInputs() {
             if (inputs == null) return;
-            CraftingCpuHelper.reinjectPatternInputs(inventory, inputs);
+            if (slots == null) CraftingCpuHelper.reinjectPatternInputs(inventory, inputs);
+            else slots.rollback(inventory);
             inputs = null;
             job.expectedOutputs.clear();
         }
@@ -590,6 +617,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             energy = null;
             tasks = null;
             progress = null;
+            slots = null;
             details = null;
             inputs = null;
             return pushed;
@@ -603,14 +631,21 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
         @Override
         public boolean next() {
+            return next(true);
+        }
+
+        private boolean next(boolean prepareNext) {
             var job = this.job;
             if (power > 0) {
                 energy.extractAEPower(power, Actionable.MODULATE, PowerMultiplier.CONFIG);
             }
             pushed++;
 
+            var waitingIndex = getWaitingIndex(cluster.getGrid());
             for (var expectedOutput : job.expectedOutputs) {
-                job.waitingFor.insert(expectedOutput.getKey(), expectedOutput.getLongValue(), Actionable.MODULATE);
+                var key = expectedOutput.getKey();
+                job.waitingFor.insert(key, expectedOutput.getLongValue(), Actionable.MODULATE);
+                if (waitingIndex != null) waitingIndex.gto$addWaiting(key, cluster);
             }
 
             if (!job.allocations.isEmpty()) {
@@ -627,23 +662,32 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                         } else {
                             map.set(detailsDef, newQ);
                         }
+                        allocVersion++;
                     }
                 }
                 if (purge) {
                     purgePatternEverywhere(job.allocations, detailsDef);
+                    allocVersion++;
                 }
             }
 
+            if (slots != null) slots.commit();
             progress.value -= parallel;
             boolean done = progress.value <= 0;
             if (done) tasks.remove();
             if (pushed > maxPatterns) return halt(STOP_ALL);
             if (done || oneShot) return halt(STOP_TASK);
-            if (power > 0 && energy.extractAEPower(power, Actionable.SIMULATE, PowerMultiplier.CONFIG) < power - 0.01) return halt(STOP_TASK);
+            if (!prepareNext) return halt(NEXT_PROVIDER);
 
-            job.expectedOutputs.reset();
-            inputs = extractPatternInputs(details, inventory, job.expectedOutputs);
-            return inputs != null;
+            // 上一批已交付，下一批可能换料，必须按新输入重新核对配额。
+            inputs = null;
+            prepare(details, 1);
+            if (inputs == null) return halt(STOP_TASK);
+            if (!fitPower(details)) {
+                returnInputs();
+                return halt(STOP_TASK);
+            }
+            return true;
         }
     }
 
@@ -652,47 +696,43 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         if (what == null || job == null)
             return 0;
 
-        var waitingFor = job.waitingFor.extract(what, amount, Actionable.SIMULATE);
-        if (waitingFor <= 0) {
-            return 0;
-        }
-
-        if (amount > waitingFor) {
-            amount = waitingFor;
-        }
-
-        if (type == Actionable.MODULATE) {
-            job.waitingFor.extract(what, amount, Actionable.MODULATE);
-            if (amount == waitingFor) {
-                this.pendingRequests.removeAll(what);
-            }
-            job.tt.gtolib$decrementItems(amount, what.getType());
-            cluster.markDirty();
-            MachineMapCrafting.markChanged(cluster.getGrid());
-        }
-
-        long inserted = amount;
-        if (what.matches(job.finalOutput)) {
-            inserted = job.link.insert(what, amount, type);
-
-            if (type == Actionable.MODULATE) {
-                postChange(what);
-                job.remainingAmount = Math.max(0, job.remainingAmount - amount);
-
-                if (job.remainingAmount <= 0) {
-                    finishJob(true);
-                    cluster.updateOutput(null);
-                } else {
-                    cluster.updateOutput(new GenericStack(job.finalOutput.what(), job.remainingAmount));
-                }
-            }
-        } else {
-            if (type == Actionable.MODULATE) {
-                inventory.insert(what, amount, Actionable.MODULATE);
+        amount = job.waitingFor.extract(what, amount, Actionable.SIMULATE);
+        if (amount <= 0) return 0;
+        long inserted = what.matches(job.finalOutput) ? job.link.insert(what, amount, type) : amount;
+        // 模拟与实收均为本网络预留份额，子网只能分配剩余部分。
+        if (inserted < amount) {
+            var grid = cluster.getGrid();
+            if (grid != null && grid.getStorageService().getInventory() instanceof NetworkStorage storage) {
+                storage.confirmCraftingOnStorage(amount - inserted, storageReceipt, type);
             }
         }
-
+        if (type == Actionable.MODULATE && inserted > 0) confirmDelivery(what, inserted);
         return inserted;
+    }
+
+    private void confirmDelivery(AEKey what, long amount) {
+        if (job == null) return;
+        amount = job.waitingFor.extract(what, amount, Actionable.MODULATE);
+        if (amount <= 0) return;
+        if (job.waitingFor.list.get(what) <= 0) {
+            this.pendingRequests.removeAll(what);
+            var waitingIndex = getWaitingIndex(cluster.getGrid());
+            if (waitingIndex != null) waitingIndex.gto$removeWaiting(what, cluster);
+        }
+        job.tt.gtolib$decrementItems(amount, what.getType());
+        cluster.markDirty();
+        MachineMapCrafting.markChanged(cluster.getGrid());
+        if (!what.matches(job.finalOutput)) {
+            inventory.insert(what, amount, Actionable.MODULATE);
+            return;
+        }
+        job.remainingAmount = Math.max(0, job.remainingAmount - amount);
+        if (job.remainingAmount == 0) {
+            finishJob(true);
+            cluster.updateOutput(null);
+        } else {
+            cluster.updateOutput(new GenericStack(job.finalOutput.what(), job.remainingAmount));
+        }
     }
 
     @Override
@@ -758,12 +798,19 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     @Override
     public void readFromNBT(CompoundTag data) {
+        unregisterAllWaiting(cluster.getGrid());
+        this.job = null;
+        this.pendingRequests.clear();
+        this.craftingResults.clear();
+        this.stockVersions.clear();
+        this.allocVersion++;
         this.inventory.readFromNBT(data.getList("inventory", 10));
         if (data.contains("job")) {
             this.job = new ExecutingCraftingJob(data.getCompound("job"), this::postChange, this);
             if (job.finalOutput == null) {
                 this.job = null;
             } else {
+                registerAllWaiting(cluster.getGrid());
                 cluster.updateOutput(new GenericStack(job.finalOutput.what(), job.remainingAmount));
                 return;
             }
@@ -822,7 +869,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 var entry = it.next();
                 for (var output : entry.getKey().getOutputs()) {
                     if (template.matches(output)) {
-                        count += output.amount() * entry.getValue().value;
+                        count = LongMath.saturatedAdd(count, LongMath.saturatedMultiply(output.amount(), entry.getValue().value));
                     }
                 }
             }
@@ -869,7 +916,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             for (ObjectIterator<Object2ObjectMap.Entry<IPatternDetails, LongHolder>> it = job.tasks.object2ObjectEntrySet().fastIterator(); it.hasNext();) {
                 var entry = it.next();
                 for (var output : entry.getKey().getOutputs()) {
-                    out.add(output.what(), output.amount() * entry.getValue().value);
+                    out.add(output.what(), LongMath.saturatedMultiply(output.amount(), entry.getValue().value));
                 }
             }
         }
@@ -882,6 +929,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             job.link.cancel();
         }
 
+        unregisterAllWaiting(cluster.getGrid());
         job.waitingFor.clear();
         for (ObjectIterator<Object2ObjectMap.Entry<IPatternDetails, LongHolder>> it = job.tasks.object2ObjectEntrySet().fastIterator(); it.hasNext();) {
             for (var output : it.next().getKey().getOutputs()) {
@@ -896,6 +944,8 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
         this.pendingRequests.clear();
         this.craftingResults.clear();
+        this.stockVersions.clear();
+        this.allocVersion++;
 
         this.storeItems();
     }
@@ -925,7 +975,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
     }
 
-    private static KeyCounter[] extractPatternInputs(IPatternDetails details, ListCraftingInventory sourceInv, KeyCounter expectedOutputs) {
+    static KeyCounter[] extractPatternInputs(IPatternDetails details, ListCraftingInventory sourceInv, KeyCounter expectedOutputs, TaskInputs slots, Level level) {
         var inputs = details.getInputs();
         KeyCounter[] inputHolder = getInputHolder((IDetails) details);
         boolean found = true;
@@ -935,6 +985,13 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             var list = inputHolder[x];
             var input = inputs[x];
             var possibleInputs = input.getPossibleInputs();
+            if (slots != null) {
+                if (!slots.extract(x, possibleInputs[0].amount() * input.getMultiplier(), input, level, sourceInv, list)) {
+                    found = false;
+                    break;
+                }
+                continue;
+            }
             boolean combineSubstitutes = possibleInputs.length > 1 && hasSameTemplateAmount(possibleInputs);
             long remaining = input.getMultiplier();
             if (combineSubstitutes) {
@@ -996,7 +1053,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             else seen.clear();
             for (var stack : possible) {
                 if (seen.add(stack.what())) {
-                    extracted += sourceInv.getAmount(stack.what()) / stack.amount();
+                    extracted = LongMath.saturatedAdd(extracted, sourceInv.getAmount(stack.what()) / stack.amount());
                 }
             }
             maxParallel = Math.min(maxParallel, extracted / input.getMultiplier());
@@ -1036,5 +1093,27 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
             return this.job.paused;
         }
         return false;
+    }
+
+    private static ICraftingWaitingIndex getWaitingIndex(IGrid grid) {
+        return grid != null && grid.getCraftingService() instanceof ICraftingWaitingIndex index ? index : null;
+    }
+
+    private void registerAllWaiting(IGrid grid) {
+        var index = getWaitingIndex(grid);
+        if (index == null || this.job == null) return;
+        for (var entry : this.job.waitingFor.list) {
+            if (entry.getLongValue() > 0) {
+                index.gto$addWaiting(entry.getKey(), cluster);
+            }
+        }
+    }
+
+    private void unregisterAllWaiting(IGrid grid) {
+        var index = getWaitingIndex(grid);
+        if (index == null || this.job == null) return;
+        for (var entry : this.job.waitingFor.list) {
+            index.gto$removeWaiting(entry.getKey(), cluster);
+        }
     }
 }

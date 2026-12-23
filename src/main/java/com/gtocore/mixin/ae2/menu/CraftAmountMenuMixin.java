@@ -70,19 +70,17 @@ public abstract class CraftAmountMenuMixin extends AEBaseMenu implements ICraftA
                             remap = false),
                    remap = false)
     private boolean onConfirm(CraftConfirmMenu instance, AEKey what, long amount, CalculationStrategy strategy, Operation<Boolean> original) {
-        check:
-        if (this.gto$whatToCraft != null) {
-            var actionHost = getActionHost();
-            if (actionHost == null) break check;
-            var gridNode = actionHost.getActionableNode();
-            if (gridNode == null) break check;
-            var grid = gridNode.getGrid();
-            var service = ((ITemporaryCraftableService) grid.getCraftingService());
-            var processPattern = PatternDetailsHelper.encodeProcessingPattern(
-                    gto$whatToCraft.genericStackSet().toArray(new GenericStack[0]),
-                    new GenericStack[] { new GenericStack(whatToCraft, 1) });
-            service.gto$setTempPatternDetails(PatternDetailsHelper.decodePattern(processPattern, getLevel()));
+        if (this.gto$whatToCraft == null) {
+            return original.call(instance, what, amount, strategy);
         }
+        var actionHost = getActionHost();
+        if (actionHost == null || actionHost.getActionableNode() == null) {
+            return original.call(instance, what, amount, strategy);
+        }
+        var processPattern = PatternDetailsHelper.encodeProcessingPattern(
+                gto$whatToCraft.genericStackSet().toArray(new GenericStack[0]),
+                new GenericStack[] { new GenericStack(whatToCraft, 1) });
+        ((ITemporaryCraftableService.ConfirmMenu) instance).gto$setTempPattern(PatternDetailsHelper.decodePattern(processPattern, getLevel()));
         return original.call(instance, what, amount, strategy);
     }
 }
