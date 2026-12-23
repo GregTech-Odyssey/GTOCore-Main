@@ -5,6 +5,8 @@ import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferProxyPartMac
 
 import com.gtolib.api.machine.trait.ProxyRecipeHandler;
 
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.trait.IRecipeHandlerTrait;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -13,7 +15,11 @@ import com.gregtechceu.gtceu.api.recipe.handler.IRecipeHandler;
 import com.gregtechceu.gtceu.api.recipe.handler.PlanScratch;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 
+import com.gto.recipesearch.IntLongMap;
+
 import lombok.Getter;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -37,9 +43,9 @@ public final class ProxySlotRecipeHandler {
     public ProxySlotRecipeHandler(MEPatternBufferProxyPartMachineV2 machine, MEPatternBufferPartMachineV2 patternBuffer) {
         int slots = patternBuffer.getMaxPatternCount();
         var slotHandlers = patternBuffer.internalRecipeHandler.getSlotHandlers();
-        var circuit = new ProxyRecipeHandler(machine, patternBuffer.circuitInventorySimulated, true, false);
-        var sharedItem = new ProxyRecipeHandler(machine, patternBuffer.shareInventory, true, false);
-        var sharedFluid = new ProxyRecipeHandler(machine, patternBuffer.shareTank, false, true);
+        var circuit = new BufferProxyHandler(machine, patternBuffer.circuitInventorySimulated, true, false);
+        var sharedItem = new BufferProxyHandler(machine, patternBuffer.shareInventory, true, false);
+        var sharedFluid = new BufferProxyHandler(machine, patternBuffer.shareTank, false, true);
         var all = new ProxyRecipeHandler[3 + slots * 4];
         all[0] = circuit;
         all[1] = sharedItem;
@@ -49,11 +55,15 @@ public final class ProxySlotRecipeHandler {
         for (int i = 0; i < slots; ++i) {
             var slotRHL = (InternalSlotRecipeHandler.PatternBufferRHL) slotHandlers.get(i);
             var slot = slotRHL.slot;
-            var slotHandler = all[h++] = new ProxyRecipeHandler(machine, slotRHL.recipeHandler, true, true);
-            var slotCircuit = all[h++] = new ProxyRecipeHandler(machine, slot.circuitInventory, true, false);
-            var slotSharedItem = all[h++] = new ProxyRecipeHandler(machine, slot.shareInventory, true, false);
-            var slotSharedFluid = all[h++] = new ProxyRecipeHandler(machine, slot.shareTank, false, true);
-            proxySlotHandlers.add(new PatternBufferProxyRHL(machine, slot, slotHandler, circuit, slotCircuit, sharedItem, slotSharedItem, sharedFluid, slotSharedFluid));
+            var slotHandler = new BufferProxyHandler(machine, slotRHL.recipeHandler, true, true);
+            var slotCircuit = new BufferProxyHandler(machine, slot.circuitInventory, true, false);
+            var slotSharedItem = new BufferProxyHandler(machine, slot.shareInventory, true, false);
+            var slotSharedFluid = new BufferProxyHandler(machine, slot.shareTank, false, true);
+            all[h++] = slotHandler;
+            all[h++] = slotCircuit;
+            all[h++] = slotSharedItem;
+            all[h++] = slotSharedFluid;
+            proxySlotHandlers.add(new PatternBufferProxyRHL(machine, slotRHL, slot, slotHandler, circuit, slotCircuit, sharedItem, slotSharedItem, sharedFluid, slotSharedFluid));
         }
         handlers = all;
     }
@@ -64,14 +74,41 @@ public final class ProxySlotRecipeHandler {
         }
     }
 
+    private static final class BufferProxyHandler extends ProxyRecipeHandler implements InternalSlotRecipeHandler.ProxyTarget {
+
+        private BufferProxyHandler(MetaMachine machine, IRecipeHandlerTrait proxy, boolean canHandleItem, boolean canHandleFluid) {
+            super(machine, proxy, canHandleItem, canHandleFluid);
+        }
+
+        @Override
+        public IRecipeHandler target() {
+            return proxy;
+        }
+    }
+
     private static final class PatternBufferProxyRHL extends InternalSlotRecipeHandler.PatternSlotRHL {
 
-        private PatternBufferProxyRHL(MEPatternBufferProxyPartMachineV2 machine, MEPatternBufferPartMachineV2.InternalSlot slot, ProxyRecipeHandler slotHandler, ProxyRecipeHandler circuit, ProxyRecipeHandler slotCircuit, ProxyRecipeHandler sharedItem, ProxyRecipeHandler slotSharedItem, ProxyRecipeHandler sharedFluid, ProxyRecipeHandler slotSharedFluid) {
+        @Nullable
+        private final InternalSlotRecipeHandler.PatternBufferRHL delegate;
+
+        private PatternBufferProxyRHL(MEPatternBufferProxyPartMachineV2 machine, InternalSlotRecipeHandler.PatternBufferRHL delegate, MEPatternBufferPartMachineV2.InternalSlot slot, BufferProxyHandler slotHandler, BufferProxyHandler circuit, BufferProxyHandler slotCircuit, BufferProxyHandler sharedItem, BufferProxyHandler slotSharedItem, BufferProxyHandler sharedFluid, BufferProxyHandler slotSharedFluid) {
             super(slot, machine, slotHandler, circuit, slotCircuit, sharedItem, slotSharedItem, sharedFluid, slotSharedFluid);
+            this.delegate = delegate;
         }
 
         private PatternBufferProxyRHL(MEPatternBufferPartMachineV2.InternalSlot slot, IRecipeHandler[] handlers) {
             super(slot, null, handlers);
+            this.delegate = null;
+        }
+
+        @Override
+        public IntLongMap getSearchMap(@NotNull GTRecipeType type) {
+            return delegate != null ? delegate.getSearchMap(type) : super.getSearchMap(type);
+        }
+
+        @Override
+        public int[] searchKeys(IntLongMap map) {
+            return delegate != null ? delegate.searchKeys(map) : super.searchKeys(map);
         }
 
         @Override

@@ -5,6 +5,7 @@ import com.gtocore.common.machine.multiblock.part.ae.AbstractRecipeInternalSlot;
 import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV2;
 
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+import com.gregtechceu.gtceu.api.machine.trait.NotifiableContentHandler;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableRecipeHandlerTrait;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
@@ -45,6 +46,10 @@ public final class InternalSlotRecipeHandler {
     public abstract static class AbstractRHL<S extends AbstractRecipeInternalSlot> extends RecipeHandlerUnit implements RecipeTypeOverrideUnit {
 
         protected final S slot;
+        @Nullable
+        private GTRecipeDefinition cachedRuntimeDefinition;
+        @Nullable
+        private GTRecipe cachedRuntime;
 
         protected AbstractRHL(S slot, IMultiPart part, IRecipeHandler... handlers) {
             super(IO.IN, part, handlers);
@@ -90,16 +95,31 @@ public final class InternalSlotRecipeHandler {
                     return true;
                 } else if (isCachedRecipeAvailable(cachedRecipe)) {
                     // 缺电/输出满等暂时失败时保留缓存，也不按当前机器模式重搜，否则会串到别的配方
-                    if (matchInputs(cachedRecipe.toRuntime())) return false;
+                    if (matchInputs(cachedRuntime(cachedRecipe))) return false;
                 } else {
                     clearCachedRecipe();
+                    cachedRuntimeDefinition = null;
+                    cachedRuntime = null;
                 }
+            } else if (cachedRuntime != null) {
+                cachedRuntimeDefinition = null;
+                cachedRuntime = null;
             }
             recipeType = getEffectiveRecipeType(recipeType);
             if (recipeType == null) return false;
             var map = this.getSearchMap(recipeType);
             if (map.isEmpty()) return false;
             return recipeType.search(this, map, canHandle);
+        }
+
+        /// 仅用于 matchInputs 只读规划（scale=1、不改写字段），按定义引用失效
+        private GTRecipe cachedRuntime(GTRecipeDefinition recipe) {
+            var runtime = cachedRuntime;
+            if (runtime == null || cachedRuntimeDefinition != recipe) {
+                cachedRuntimeDefinition = recipe;
+                cachedRuntime = runtime = recipe.toRuntime();
+            }
+            return runtime;
         }
 
         @Override
@@ -115,14 +135,83 @@ public final class InternalSlotRecipeHandler {
         }
     }
 
+    interface ProxyTarget {
+
+        IRecipeHandler target();
+    }
+
     static class PatternSlotRHL extends AbstractRHL<MEPatternBufferPartMachineV2.InternalSlot> {
+
+        private final IRecipeHandler[] versionedHandlers;
+        private final boolean patternSearchCacheable;
+        @Nullable
+        private GTRecipeType patternSearchType;
+        private int patternSearchStamp;
+        private long patternSearchActiveMask;
+        private int @Nullable [] patternSearchKeys;
 
         PatternSlotRHL(MEPatternBufferPartMachineV2.InternalSlot slot, IMultiPart part, IRecipeHandler... handlers) {
             super(slot, part, handlers);
+            int n = contentHandlers.length;
+            var unwrapped = new IRecipeHandler[n];
+            boolean cacheable = n <= 64;
+            for (int i = 0; i < n; i++) {
+                var h = contentHandlers[i];
+                if (h instanceof ProxyTarget p) h = p.target();
+                unwrapped[i] = h;
+                if (cacheable && !(h instanceof NotifiableContentHandler) && !(h instanceof SlotRecipeHandler)) {
+                    cacheable = false;
+                }
+            }
+            this.versionedHandlers = unwrapped;
+            this.patternSearchCacheable = cacheable;
         }
 
         private PatternSlotRHL(IRecipeHandler handler, MEPatternBufferPartMachineV2.InternalSlot slot, MEPatternBufferPartMachineV2 buffer) {
-            super(slot, buffer, handler, slot.circuitInventory, slot.shareInventory, slot.shareTank, buffer.circuitInventorySimulated, buffer.shareInventory, buffer.shareTank);
+            this(slot, buffer, handler, slot.circuitInventory, slot.shareInventory, slot.shareTank, buffer.circuitInventorySimulated, buffer.shareInventory, buffer.shareTank);
+        }
+
+        @Override
+        public IntLongMap getSearchMap(@NotNull GTRecipeType type) {
+            if (!patternSearchCacheable) return super.getSearchMap(type);
+            var map = intIngredientMap;
+            var handlers = versionedHandlers;
+            int stamp = 0;
+            long activeMask = 0;
+            for (int i = 0; i < handlers.length; i++) {
+                var h = handlers[i];
+                if (!h.isActive()) continue;
+                activeMask |= 1L << i;
+                if (h instanceof SlotRecipeHandler s) {
+                    s.getSearchMap(type);
+                    stamp += s.searchMapVersion();
+                } else {
+                    var n = (NotifiableContentHandler) h;
+                    n.getSearchMap(type);
+                    stamp += n.searchMapVersion();
+                }
+            }
+            if (patternSearchType == type && patternSearchStamp == stamp && patternSearchActiveMask == activeMask) {
+                return map;
+            }
+            patternSearchKeys = null;
+            map.clear();
+            for (int i = 0; i < handlers.length; i++) {
+                if ((activeMask & (1L << i)) != 0) handlers[i].addToSearchMap(map, type);
+            }
+            patternSearchType = type;
+            patternSearchStamp = stamp;
+            patternSearchActiveMask = activeMask;
+            return map;
+        }
+
+        @Override
+        public int[] searchKeys(IntLongMap map) {
+            if (!patternSearchCacheable) return super.searchKeys(map);
+            if (map != intIngredientMap) return map.toIntArray();
+            var keys = patternSearchKeys;
+            if (keys == null) patternSearchKeys = keys = map.toIntArray();
+            return keys;
         }
 
         @Override
@@ -181,6 +270,7 @@ public final class InternalSlotRecipeHandler {
         @Nullable
         private GTRecipeType searchType;
         private int searchGeneration;
+        private int searchMapVersion;
 
         private SlotRecipeHandler(MEPatternBufferPartMachineV2 buffer, MEPatternBufferPartMachineV2.InternalSlot slot) {
             super(buffer);
@@ -210,8 +300,13 @@ public final class InternalSlotRecipeHandler {
                 map.clear();
                 fill(type, slot.fluidInventory, map);
                 fill(type, slot.itemInventory, map);
+                searchMapVersion++;
             }
             return slot.ingredientMap;
+        }
+
+        int searchMapVersion() {
+            return searchMapVersion;
         }
 
         private static void fill(GTRecipeType type, KeyInventory<?> inventory, IntLongMap map) {
