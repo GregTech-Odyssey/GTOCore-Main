@@ -7,6 +7,8 @@ import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 
 import org.jetbrains.annotations.NotNull;
 
+import java.util.function.BooleanSupplier;
+
 public class MECatalystPatternBufferPartMachineV2 extends MEPatternBufferPartMachineV2 {
 
     public MECatalystPatternBufferPartMachineV2(MetaMachineBlockEntity holder, PatternBufferType type) {
@@ -15,7 +17,7 @@ public class MECatalystPatternBufferPartMachineV2 extends MEPatternBufferPartMac
 
     @Override
     @NotNull
-    NotifiableNotConsumableItemHandler createShareInventory() {
-        return CatalystRecipeExtension.createSharedInventory(this, SHARE_SLOTS);
+    NotifiableNotConsumableItemHandler createShareInventory(BooleanSupplier enabled) {
+        return CatalystRecipeExtension.createSharedInventory(this, SHARE_SLOTS, enabled);
     }
 }

@@ -3,6 +3,7 @@ package com.gtocore.common.machine.multiblock.part;
 import com.gtocore.api.gui.configurators.MultiMachineModeFancyConfigurator;
 import com.gtocore.api.machine.RecipeTypeOverrideUnit;
 import com.gtocore.common.data.GTORecipeTypes;
+import com.gtocore.common.machine.trait.ProxySlotRecipeHandler;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 
@@ -419,7 +420,7 @@ public final class ProgrammableHatchPartMachine extends DualHatchPartMachine imp
         private final ProgrammableHatchPartMachine part;
 
         private ProgrammableRHL(IO handlerIO, ProgrammableHatchPartMachine part, Collection<IRecipeHandler> handlers) {
-            super(handlerIO, part, handlers.toArray(new IRecipeHandler[0]));
+            super(handlerIO, part, ProxySlotRecipeHandler.mergedHandlers(handlers));
             this.part = part;
             this.priority = 10000;
         }

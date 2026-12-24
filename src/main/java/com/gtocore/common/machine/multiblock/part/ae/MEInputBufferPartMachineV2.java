@@ -7,6 +7,7 @@ import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEItemList;
 import com.gtocore.common.machine.multiblock.part.ae.widget.MEInputBufferPartMachineUI;
 import com.gtocore.common.machine.multiblock.part.ae.widget.slot.MEPatternViewSlotWidget;
 import com.gtocore.common.machine.trait.InternalSlotRecipeHandler;
+import com.gtocore.common.machine.trait.ProxySlotRecipeHandler;
 import com.gtocore.config.GTORules;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
@@ -817,7 +818,7 @@ public class MEInputBufferPartMachineV2 extends MEPatternPartMachine<MEInputBuff
 
         @Override
         public RecipeHandlerUnit wrapper(Collection<IRecipeHandler> handlers) {
-            return new SlotRHL(slot, handlers.toArray(new IRecipeHandler[0]));
+            return new SlotRHL(slot, ProxySlotRecipeHandler.mergedHandlers(handlers));
         }
 
         @Override

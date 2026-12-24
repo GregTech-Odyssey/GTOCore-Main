@@ -246,9 +246,10 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
     public MEPatternBufferPartMachineV2(MetaMachineBlockEntity holder, PatternBufferType type) {
         super(holder, type.getSlots());
         this.type = type;
-        this.shareInventory = createShareInventory();
-        this.shareTank = createShareTank();
-        this.circuitInventorySimulated = CircuitHandler.create(this);
+        BooleanSupplier loaded = () -> !isRemoved();
+        this.shareInventory = createShareInventory(loaded);
+        this.shareTank = createShareTank(loaded);
+        this.circuitInventorySimulated = createCircuit(loaded);
         this.internalRecipeHandler = new InternalSlotRecipeHandler(this, getInternalInventory());
         this.shareInventory.addChangedListener(this::onSharedStorageChanged);
         this.shareTank.addChangedListener(this::onSharedStorageChanged);
@@ -269,14 +270,58 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         RecipeHandlerUnit.notify(this);
     }
 
-    NotifiableNotConsumableItemHandler createShareInventory() {
-        var h = new NotifiableNotConsumableItemHandler(this, SHARE_SLOTS, IO.NONE);
+    @Override
+    public boolean isRecipeHandlingActive() {
+        // 整仓开关同步切换三个公共仓。单独停用共享输入或某个样板不能连带停用其他原料。
+        return circuitInventorySimulated.isActive() || shareInventory.isActive() || shareTank.isActive();
+    }
+
+    NotifiableNotConsumableItemHandler createShareInventory(BooleanSupplier enabled) {
+        var h = new NotifiableNotConsumableItemHandler(this, SHARE_SLOTS, IO.NONE) {
+
+            @Override
+            public boolean isActive() {
+                return super.isActive() && enabled.getAsBoolean();
+            }
+
+            @Override
+            public void addToSearchMap(@NotNull IntLongMap target, @NotNull GTRecipeType type) {
+                // GTM 的单仓缓存不区分配方类型，维度数据和数据光盘须按当前类型转换。
+                if (!storage.isEmpty()) fillSearchMap(type, target);
+            }
+        };
         h.setFilter(NOT_ENCODED_PATTERN);
         return h;
     }
 
-    NotifiableNotConsumableFluidHandler createShareTank() {
-        return new NotifiableNotConsumableFluidHandler(this, SHARE_SLOTS, SHARE_TANK_CAPACITY);
+    private NotifiableNotConsumableFluidHandler createShareTank(BooleanSupplier enabled) {
+        return new NotifiableNotConsumableFluidHandler(this, SHARE_SLOTS, SHARE_TANK_CAPACITY) {
+
+            @Override
+            public boolean isActive() {
+                return super.isActive() && enabled.getAsBoolean();
+            }
+
+            @Override
+            public void addToSearchMap(@NotNull IntLongMap target, @NotNull GTRecipeType type) {
+                if (!storage.isEmpty()) fillSearchMap(type, target);
+            }
+        };
+    }
+
+    private CircuitHandler createCircuit(BooleanSupplier enabled) {
+        return new CircuitHandler(this) {
+
+            @Override
+            public boolean isActive() {
+                return super.isActive() && enabled.getAsBoolean();
+            }
+
+            @Override
+            public void addToSearchMap(@NotNull IntLongMap target, @NotNull GTRecipeType type) {
+                fillSearchMap(type, target);
+            }
+        };
     }
 
     @Override
@@ -805,7 +850,6 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         private final InputSink inputSink;
         private final AEKeyLongMap<AEKey> pendingInputs = new AEKeyLongMap<>(18);
         private final IPatternDetails.PatternInputSink pendingSink = pendingInputs::addTo;
-        public final IntLongMap ingredientMap = new IntLongMap();
         @SaveToDisk
         public final KeyInventory<AEItemKey> itemInventory = KeyInventory.growable(AEKeyTypes.ITEMS, 1, Long.MAX_VALUE);
         @SaveToDisk
@@ -833,9 +877,10 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
         private InternalSlot(MEPatternBufferPartMachineV2 machine, int index) {
             this.machine = machine;
             this.index = index;
-            this.shareInventory = machine.createShareInventory();
-            this.shareTank = machine.createShareTank();
-            this.circuitInventory = CircuitHandler.create(machine);
+            BooleanSupplier enabled = this::isRecipeActive;
+            this.shareInventory = machine.createShareInventory(enabled);
+            this.shareTank = machine.createShareTank(enabled);
+            this.circuitInventory = machine.createCircuit(enabled);
             this.inputSink = new InputSink(this);
             this.lockableInventory = new MEVirtualInputState.LockableItems(new MenuItemAdapter(shareInventory.storage));
             Runnable onSlotShareChanged = () -> {
@@ -941,9 +986,15 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
             return recipeProcessingEnabled;
         }
 
+        public boolean isRecipeActive() {
+            return recipeProcessingEnabled && machine.isRecipeHandlingActive();
+        }
+
         @Override
         public void setRecipeProcessingEnabled(boolean enabled) {
             recipeProcessingEnabled = enabled;
+            markAsChanged();
+            markContentsChanged();
         }
 
         @Override
@@ -1045,6 +1096,9 @@ public class MEPatternBufferPartMachineV2 extends MEPatternPartMachine<MEPattern
                     return;
                 }
             }
+            // 存档省略空配方与默认开关，重读同一槽位时不能沿用旧值。
+            recipe = null;
+            recipeProcessingEnabled = true;
             fieldDataManager.get().readFromValue(data, ops);
         }
 

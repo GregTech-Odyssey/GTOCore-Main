@@ -7,16 +7,14 @@ import com.gtolib.api.machine.trait.ProxyRecipeHandler;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.trait.IRecipeHandlerTrait;
-import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 import com.gregtechceu.gtceu.api.recipe.handler.IRecipeHandler;
-import com.gregtechceu.gtceu.api.recipe.handler.PlanScratch;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 
 import com.gto.recipesearch.IntLongMap;
 
+import it.unimi.dsi.fastutil.objects.ReferenceLinkedOpenHashSet;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -25,7 +23,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.BiPredicate;
 
 public final class ProxySlotRecipeHandler {
 
@@ -74,15 +71,32 @@ public final class ProxySlotRecipeHandler {
         }
     }
 
-    private static final class BufferProxyHandler extends ProxyRecipeHandler implements InternalSlotRecipeHandler.ProxyTarget {
+    // 订阅留在代理上，合并输入时用本体引用去重，避免对同一库存重复预留。
+    public static IRecipeHandler[] mergedHandlers(Collection<IRecipeHandler> handlers) {
+        for (var member : handlers) {
+            if (!(member instanceof BufferProxyHandler)) continue;
+            var unique = new ReferenceLinkedOpenHashSet<IRecipeHandler>(handlers.size());
+            for (var handler : handlers) {
+                unique.add(handler instanceof BufferProxyHandler proxy ? proxy.target() : handler);
+            }
+            return unique.toArray(new IRecipeHandler[0]);
+        }
+        return handlers.toArray(new IRecipeHandler[0]);
+    }
+
+    private static final class BufferProxyHandler extends ProxyRecipeHandler {
 
         private BufferProxyHandler(MetaMachine machine, IRecipeHandlerTrait proxy, boolean canHandleItem, boolean canHandleFluid) {
             super(machine, proxy, canHandleItem, canHandleFluid);
         }
 
-        @Override
-        public IRecipeHandler target() {
+        private IRecipeHandler target() {
             return proxy;
+        }
+
+        @Override
+        public boolean isActive() {
+            return proxy.isActive();
         }
     }
 
@@ -112,13 +126,8 @@ public final class ProxySlotRecipeHandler {
         }
 
         @Override
-        public boolean findRecipe(GTRecipeType recipeType, BiPredicate<RecipeHandlerUnit, GTRecipeDefinition> canHandle) {
-            return !slot.machine.isRemoved() && super.findRecipe(recipeType, canHandle);
-        }
-
-        @Override
-        public boolean planInputs(GTRecipe recipe, PlanScratch p, long scale, boolean rolled) {
-            return !slot.machine.isRemoved() && super.planInputs(recipe, p, scale, rolled);
+        public <T> T @NotNull [] getCapabilities(Class<T> capability) {
+            return delegate != null ? delegate.getCapabilities(capability) : super.getCapabilities(capability);
         }
 
         @Override
@@ -128,7 +137,7 @@ public final class ProxySlotRecipeHandler {
 
         @Override
         public RecipeHandlerUnit wrapper(Collection<IRecipeHandler> handlers) {
-            return new PatternBufferProxyRHL(slot, handlers.toArray(new IRecipeHandler[0]));
+            return new PatternBufferProxyRHL(slot, mergedHandlers(handlers));
         }
     }
 }

@@ -17,7 +17,6 @@ public abstract class AbstractRecipeInternalSlot extends MEPatternPartMachine.Ab
     boolean writingEditorPattern;
 
     private Runnable onContentsChanged = () -> {};
-    private boolean isContentsChanged = true;
 
     public abstract boolean isEmpty();
 
@@ -49,16 +48,7 @@ public abstract class AbstractRecipeInternalSlot extends MEPatternPartMachine.Ab
     }
 
     public final void markContentsChanged() {
-        isContentsChanged = true;
         onContentsChanged.run();
-    }
-
-    public boolean isContentsChanged() {
-        if (isContentsChanged) {
-            isContentsChanged = false;
-            return true;
-        }
-        return false;
     }
 
     public final void setOnContentsChanged(final Runnable onContentsChanged) {
