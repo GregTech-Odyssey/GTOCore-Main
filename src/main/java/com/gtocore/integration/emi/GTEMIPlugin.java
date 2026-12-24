@@ -6,6 +6,7 @@ import com.gtocore.api.research.STCDataItemHelper;
 import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.common.CommonProxy;
 import com.gtocore.common.data.GTOItems;
+import com.gtocore.common.data.GTOMachines;
 import com.gtocore.common.data.GTORecipeTypes;
 import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV2;
 import com.gtocore.config.GTOConfig;
@@ -32,6 +33,7 @@ import com.gtocore.integration.emi.research.TechTreeEmiRecipe;
 import com.gtocore.integration.emi.space.SatelliteEmiCategory;
 import com.gtocore.integration.ftbquests.emi.QuestEmiPlugin;
 
+import com.gtolib.GTOCore;
 import com.gtolib.api.GTOApi;
 import com.gtolib.api.ae2.me2in1.ME2in1Helper;
 import com.gtolib.api.ae2.me2in1.Me2in1Menu;
@@ -42,7 +44,7 @@ import com.gtolib.api.emi.stack.EmiSearchTextStack;
 import com.gtolib.api.emi.stack.EmiSearchTextStackSerializer;
 import com.gtolib.api.emi.stack.EmiTagprefixStack;
 import com.gtolib.api.emi.stack.EmiTagprefixStackSerializer;
-import com.gtolib.api.machine.impl.CraftingStationMachine;
+import com.gtolib.emi.CraftingStationEmiHooks;
 import com.gtolib.gtm.recipe.editor.CraftAction;
 import com.gtolib.gtm.recipe.editor.GTEmiRecipeHandler;
 import com.gtolib.monitor.MonitorControlFactory;
@@ -98,13 +100,14 @@ import dev.emi.emi.VanillaPlugin;
 import dev.emi.emi.api.EmiDragDropHandler;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
-import dev.emi.emi.api.recipe.EmiCraftingRecipe;
+import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.stack.EmiStackInteraction;
 import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.registry.EmiPluginContainer;
+import dev.emi.emi.runtime.EmiReloadLog;
 import dev.emi.emi.screen.EmiScreenManager;
 import io.github.prismwork.emitrades.EMITradesPlugin;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
@@ -246,43 +249,21 @@ public final class GTEMIPlugin implements EmiPlugin {
         }
     }
 
-    @Override
-    public void register(EmiRegistry registry) {
-        if (!GTORules.FLUID_TIER.isExpert()) {
-            registry.removeEmiStacks(stack -> switch (stack.getKey()) {
-                case BucketItem bucket -> {
-                    var material = ChemicalHelper.getMaterial(bucket.getFluid());
-                    yield material != null && material.hasFlag(GTOMaterialFlags.FLUID_TIER_EXCLUSIVE);
-                }
-                case Item item -> {
-                    var entry = ChemicalHelper.getMaterialEntry(item);
-                    yield entry != null && entry.material().hasFlag(GTOMaterialFlags.FLUID_TIER_EXCLUSIVE);
-                }
-                case Fluid fluid -> {
-                    var material = ChemicalHelper.getMaterial(fluid);
-                    yield material != null && material.hasFlag(GTOMaterialFlags.FLUID_TIER_EXCLUSIVE);
-                }
-                default -> false;
-            });
+    private static void registerSection(String name, Runnable action) {
+        try {
+            action.run();
+        } catch (Throwable e) {
+            EmiReloadLog.warn("Exception loading gtceu EMI section " + name, e);
+            GTOCore.LOGGER.error("Exception loading gtceu EMI section {}", name, e);
         }
-        if (Mods.CHISEL.isLoaded()) ChiselRecipe.register(registry);
-        registry.addCategory(OreProcessingEmiCategory.CATEGORY);
-        registry.addCategory(GTOreVeinEmiCategory.CATEGORY);
-        registry.addCategory(GTBedrockFluidEmiCategory.CATEGORY);
-        registry.addCategory(GTBedrockOreEmiCategory.CATEGORY);
-        registry.addCategory(NanitesIntegratedProcessingEmiCategory.ORE_EXTRACTION_MODULE);
-        registry.addCategory(NanitesIntegratedProcessingEmiCategory.BIOENGINEERING_MODULE);
-        registry.addCategory(NanitesIntegratedProcessingEmiCategory.POLYMER_TWISTING_MODULE);
-        GTRegistries.RECIPE_CATEGORIES.forEachKeyValue((id, category) -> {
-            if (category.getRecipeType() == GTORecipeTypes.NANITES_INTEGRATED_PROCESSING_CENTER_RECIPES) return;
-            if (GTCEu.isDev() || category.isXEIVisible()) {
-                registry.addCategory(GTRecipeEMICategory.CATEGORIES.apply(category));
-            }
-        });
-        registry.addCategory(MultiblockInfoEmiRecipe.CATEGORY);
+    }
+
+    private static void registerRecipeHandlers(EmiRegistry registry) {
+        CraftAction.startReloadRegistration();
         registry.addScreenBoundsProvider(ModularUIGuiContainer.class, GTEMIPlugin::modularWindowBounds);
         registry.addExclusionArea(ModularUIGuiContainer.class, GTEMIPlugin::addModularWindowExclusionAreas);
         registry.addRecipeHandler(ModularUIContainer.MENUTYPE, new GTPatternEditorRecipeHandler());
+        registry.addRecipeHandler(ModularUIContainer.MENUTYPE, CraftingStationEmiHooks.createRecipeHandler());
         registry.addRecipeHandler(ModularUIContainer.MENUTYPE, new GTEmiRecipeHandler());
         registry.addRecipeHandler(Me2in1Menu.TYPE, ME2in1Helper.createEMI2in1());
         registry.addRecipeHandler(Wireless.TYPE, ME2in1Helper.createEMIWireless());
@@ -292,129 +273,6 @@ public final class GTEMIPlugin implements EmiPlugin {
         registry.addRecipeHandler(WCTMenu.TYPE, new EmiUseCraftingRecipeHandler<>(WCTMenu.class));
         registry.addRecipeHandler(WETMenu.TYPE, new EmiEncodePatternHandler<>(WETMenu.class));
         registry.addRecipeHandler(PatternEncodingTermMenu.TYPE, new EmiEncodePatternHandler<>(PatternEncodingTermMenu.class));
-        registry.addCategory(GTProgrammedCircuitCategory.CATEGORY);
-
-        OreProcessingEmiCategory.registerDisplays(registry);
-        GTOreVeinEmiCategory.registerDisplays(registry, PagedVeinEmiRecipe::new);
-        GTBedrockFluidEmiCategory.registerDisplays(registry, PagedVeinEmiRecipe::new);
-        GTBedrockOreEmiCategory.registerDisplays(registry, PagedVeinEmiRecipe::new);
-        GTProgrammedCircuitCategory.registerDisplays(registry);
-
-        PrimordialReconstructorDisassemblyEmiCategory.register(registry);
-        DataScanningEmiRecipe.register(registry);
-        TechTreeEmiRecipe.register(registry);
-        SatelliteEmiCategory.register(registry);
-
-        GTRecipeEMICategory.registerWorkStations(registry);
-        GTOreVeinEmiCategory.registerWorkStations(registry);
-        GTBedrockFluidEmiCategory.registerWorkStations(registry);
-        GTBedrockOreEmiCategory.registerWorkStations(registry);
-        NanitesIntegratedProcessingEmiCategory.registerWorkstations(registry);
-        registry.setDefaultComparison(GTItems.PROGRAMMED_CIRCUIT.asItem(), Comparison.COMPARE_STACK_KEY);
-        registry.setDefaultComparison(GTOItems.DIMENSION_DATA.asItem(), Comparison.COMPARE_STACK_KEY);
-        registerDimensionDataVariants(registry);
-        registerTechStcVariants(registry);
-
-        Comparison potionComparison = Comparison.compareData(stack -> PotionUtils.getPotion(stack.getNbt()));
-        PotionFluid potionFluid = GTFluids.POTION.get();
-        registry.setDefaultComparison(potionFluid.getSource(), potionComparison);
-        registry.setDefaultComparison(potionFluid.getFlowing(), potionComparison);
-
-        for (var material : GTRegistries.MATERIALS.values()) {
-            if (GTOUtils.isGeneration(TagPrefix.turbineBlade, material)) {
-                registry.setDefaultComparison(ChemicalHelper.get(TagPrefix.turbineRotorCoated, material), Comparison.COMPARE_STACK_KEY);
-            }
-        }
-
-        registry.addGenericDragDropHandler(new EmiDragDropHandler<>() {
-
-            @Override
-            public boolean dropStack(Screen screen, EmiIngredient stack, int x, int y) {
-                if (stack.isEmpty()) {
-                    return false;
-                }
-                var firstStack = stack.getEmiStacks().getFirst();
-                if (firstStack instanceof EmiSearchTextStack searchTextStack) {
-                    for (var widget : screen.renderables) {
-                        if (widget instanceof EditBox editBox && editBox.isMouseOver(x, y)) {
-                            editBox.setValue(ChatFormatting.stripFormatting(searchTextStack.getText()));
-                            return true;
-                        }
-                    }
-                }
-                if (EmiScreenManager.search.isMouseOver(x, y)) {
-                    EmiScreenManager.search.setValue(ChatFormatting.stripFormatting(firstStack.getName().getString()));
-                    return true;
-                }
-                return false;
-            }
-
-            @Override
-            public void render(Screen screen, EmiIngredient dragged, GuiGraphics draw, int mouseX, int mouseY, float delta) {
-                EmiDragDropHandler.super.render(screen, dragged, draw, mouseX, mouseY, delta);
-
-                if (!dragged.isEmpty() &&
-                        dragged.getEmiStacks().getFirst() instanceof EmiSearchTextStack) {
-                    for (var widget : screen.renderables) {
-                        if (widget instanceof EditBox editBox) {
-                            var area = editBox.getRectangle();
-                            draw.fill(
-                                    area.left(),
-                                    area.top(),
-                                    area.right(),
-                                    area.bottom(),
-                                    0x8822BB33);
-                        }
-                    }
-                }
-                var area = EmiScreenManager.search.getRectangle();
-                draw.fill(
-                        area.left(),
-                        area.top(),
-                        area.right(),
-                        area.bottom(),
-                        0x8822BB33);
-            }
-        });
-
-        registry.addIngredientSerializer(EmiSearchTextStack.class, new EmiSearchTextStackSerializer());
-        registry.addIngredientSerializer(EmiTagprefixStack.class, new EmiTagprefixStackSerializer());
-        registry.addIngredientSerializer(ResearchTagEmiStack.class, new ResearchTagEmiStackSerializer());
-        registry.addIngredientSerializer(TechNodeEmiStack.class, new TechNodeEmiStackSerializer());
-        registry.addIngredientSerializer(IonEmiStack.class, new IonEmiStackSerializer());
-        registry.addIngredientSerializer(FrontLitEmiStack.class, new FrontLitEmiStack.Serializer());
-        registry.addGenericStackProvider((Screen screen, int x, int y) -> {
-            for (var widget : screen.renderables) {
-                if (widget instanceof EditBox editBox && !editBox.isFocused() && editBox.isMouseOver(x, y)) {
-                    String text = editBox.getValue();
-                    if (!text.isEmpty()) {
-                        return new EmiStackInteraction(new EmiSearchTextStack(text), null, screen instanceof IStackInteractionScreen);
-                    }
-                }
-            }
-            if (EmiScreenManager.search.isMouseOver(x, y)) {
-                String text = EmiScreenManager.search.getValue();
-                if (!text.isEmpty()) {
-                    return new EmiStackInteraction(new EmiSearchTextStack(text), null, screen instanceof IStackInteractionScreen);
-                }
-            }
-            return EmiStackInteraction.EMPTY;
-        });
-
-        registry.addCategory(AlfheimEntryRequirements.CATEGORY);
-        registry.addRecipe(new AlfheimEntryRequirements());
-
-        CraftAction.startReloadRegistration();
-        CraftAction.registerSupportsRecipe(recipe -> recipe instanceof EmiCraftingRecipe);
-        CraftAction.registerCanCraftOverride(
-                (recipe, context, simulate) -> {
-                    if (!(context.getScreenHandler().getModularUI().holder instanceof CraftingStationMachine machine)) return false;
-                    if (recipe.getId() == null) return false;
-                    if (!(recipe instanceof EmiCraftingRecipe)) return false;
-                    if (simulate) return true;
-                    machine.requestImport(recipe.getId());
-                    return true;
-                });
         CraftAction.registerCanCraftOverride(
                 (recipe, context, simulate) -> {
                     if (context.getScreenHandler().getModularUI().holder instanceof MEPatternBufferPartMachineV2 patternBuffer) {
@@ -422,7 +280,6 @@ public final class GTEMIPlugin implements EmiPlugin {
                             return true;
                         }
                         if (recipe.getId() != null) {
-                            // 写进当前打开着单槽配置弹出面板的那个样板槽；没打开时不写
                             var window = MachineWindow.find(context.getScreenHandler().getModularUI());
                             int currentSlot = window == null ? -1 : window.getPopupArgument(MEPatternBufferPartMachineV2.SLOT_CONFIG_POPUP);
                             if (currentSlot < 0) return true;
@@ -437,5 +294,156 @@ public final class GTEMIPlugin implements EmiPlugin {
                     }
                     return false;
                 });
+    }
+
+    @Override
+    public void register(EmiRegistry registry) {
+        registerSection("fluid_tier_filter", () -> {
+            if (!GTORules.FLUID_TIER.isExpert()) {
+                registry.removeEmiStacks(stack -> switch (stack.getKey()) {
+                    case BucketItem bucket -> {
+                        var material = ChemicalHelper.getMaterial(bucket.getFluid());
+                        yield material != null && material.hasFlag(GTOMaterialFlags.FLUID_TIER_EXCLUSIVE);
+                    }
+                    case Item item -> {
+                        var entry = ChemicalHelper.getMaterialEntry(item);
+                        yield entry != null && entry.material().hasFlag(GTOMaterialFlags.FLUID_TIER_EXCLUSIVE);
+                    }
+                    case Fluid fluid -> {
+                        var material = ChemicalHelper.getMaterial(fluid);
+                        yield material != null && material.hasFlag(GTOMaterialFlags.FLUID_TIER_EXCLUSIVE);
+                    }
+                    default -> false;
+                });
+            }
+        });
+        registerSection("handlers", () -> registerRecipeHandlers(registry));
+        registerSection("categories", () -> {
+            registry.addCategory(OreProcessingEmiCategory.CATEGORY);
+            registry.addCategory(GTOreVeinEmiCategory.CATEGORY);
+            registry.addCategory(GTBedrockFluidEmiCategory.CATEGORY);
+            registry.addCategory(GTBedrockOreEmiCategory.CATEGORY);
+            registry.addCategory(NanitesIntegratedProcessingEmiCategory.ORE_EXTRACTION_MODULE);
+            registry.addCategory(NanitesIntegratedProcessingEmiCategory.BIOENGINEERING_MODULE);
+            registry.addCategory(NanitesIntegratedProcessingEmiCategory.POLYMER_TWISTING_MODULE);
+            GTRegistries.RECIPE_CATEGORIES.forEachKeyValue((id, category) -> {
+                if (category.getRecipeType() == GTORecipeTypes.NANITES_INTEGRATED_PROCESSING_CENTER_RECIPES) return;
+                if (GTCEu.isDev() || category.isXEIVisible()) {
+                    registry.addCategory(GTRecipeEMICategory.CATEGORIES.apply(category));
+                }
+            });
+            registry.addCategory(MultiblockInfoEmiRecipe.CATEGORY);
+            registry.addCategory(GTProgrammedCircuitCategory.CATEGORY);
+        });
+        registerSection("workstations", () -> {
+            GTRecipeEMICategory.registerWorkStations(registry);
+            registry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, new FrontLitEmiStack(GTOMachines.CRAFTING_STATION.asStack()));
+            GTOreVeinEmiCategory.registerWorkStations(registry);
+            GTBedrockFluidEmiCategory.registerWorkStations(registry);
+            GTBedrockOreEmiCategory.registerWorkStations(registry);
+            NanitesIntegratedProcessingEmiCategory.registerWorkstations(registry);
+        });
+        registerSection("serializers_and_interactions", () -> {
+            registry.setDefaultComparison(GTItems.PROGRAMMED_CIRCUIT.asItem(), Comparison.COMPARE_STACK_KEY);
+            registry.setDefaultComparison(GTOItems.DIMENSION_DATA.asItem(), Comparison.COMPARE_STACK_KEY);
+            Comparison potionComparison = Comparison.compareData(stack -> PotionUtils.getPotion(stack.getNbt()));
+            PotionFluid potionFluid = GTFluids.POTION.get();
+            registry.setDefaultComparison(potionFluid.getSource(), potionComparison);
+            registry.setDefaultComparison(potionFluid.getFlowing(), potionComparison);
+            for (var material : GTRegistries.MATERIALS.values()) {
+                if (GTOUtils.isGeneration(TagPrefix.turbineBlade, material)) {
+                    registry.setDefaultComparison(ChemicalHelper.get(TagPrefix.turbineRotorCoated, material), Comparison.COMPARE_STACK_KEY);
+                }
+            }
+            registry.addGenericDragDropHandler(new EmiDragDropHandler<>() {
+
+                @Override
+                public boolean dropStack(Screen screen, EmiIngredient stack, int x, int y) {
+                    if (stack.isEmpty()) {
+                        return false;
+                    }
+                    var firstStack = stack.getEmiStacks().getFirst();
+                    if (firstStack instanceof EmiSearchTextStack searchTextStack) {
+                        for (var widget : screen.renderables) {
+                            if (widget instanceof EditBox editBox && editBox.isMouseOver(x, y)) {
+                                editBox.setValue(ChatFormatting.stripFormatting(searchTextStack.getText()));
+                                return true;
+                            }
+                        }
+                    }
+                    if (EmiScreenManager.search.isMouseOver(x, y)) {
+                        EmiScreenManager.search.setValue(ChatFormatting.stripFormatting(firstStack.getName().getString()));
+                        return true;
+                    }
+                    return false;
+                }
+
+                @Override
+                public void render(Screen screen, EmiIngredient dragged, GuiGraphics draw, int mouseX, int mouseY, float delta) {
+                    EmiDragDropHandler.super.render(screen, dragged, draw, mouseX, mouseY, delta);
+
+                    if (!dragged.isEmpty() &&
+                            dragged.getEmiStacks().getFirst() instanceof EmiSearchTextStack) {
+                        for (var widget : screen.renderables) {
+                            if (widget instanceof EditBox editBox) {
+                                var area = editBox.getRectangle();
+                                draw.fill(
+                                        area.left(),
+                                        area.top(),
+                                        area.right(),
+                                        area.bottom(),
+                                        0x8822BB33);
+                            }
+                        }
+                    }
+                    var area = EmiScreenManager.search.getRectangle();
+                    draw.fill(
+                            area.left(),
+                            area.top(),
+                            area.right(),
+                            area.bottom(),
+                            0x8822BB33);
+                }
+            });
+            registry.addIngredientSerializer(EmiSearchTextStack.class, new EmiSearchTextStackSerializer());
+            registry.addIngredientSerializer(EmiTagprefixStack.class, new EmiTagprefixStackSerializer());
+            registry.addIngredientSerializer(ResearchTagEmiStack.class, new ResearchTagEmiStackSerializer());
+            registry.addIngredientSerializer(TechNodeEmiStack.class, new TechNodeEmiStackSerializer());
+            registry.addIngredientSerializer(IonEmiStack.class, new IonEmiStackSerializer());
+            registry.addIngredientSerializer(FrontLitEmiStack.class, new FrontLitEmiStack.Serializer());
+            registry.addGenericStackProvider((Screen screen, int x, int y) -> {
+                for (var widget : screen.renderables) {
+                    if (widget instanceof EditBox editBox && !editBox.isFocused() && editBox.isMouseOver(x, y)) {
+                        String text = editBox.getValue();
+                        if (!text.isEmpty()) {
+                            return new EmiStackInteraction(new EmiSearchTextStack(text), null, screen instanceof IStackInteractionScreen);
+                        }
+                    }
+                }
+                if (EmiScreenManager.search.isMouseOver(x, y)) {
+                    String text = EmiScreenManager.search.getValue();
+                    if (!text.isEmpty()) {
+                        return new EmiStackInteraction(new EmiSearchTextStack(text), null, screen instanceof IStackInteractionScreen);
+                    }
+                }
+                return EmiStackInteraction.EMPTY;
+            });
+        });
+        if (Mods.CHISEL.isLoaded()) registerSection("chisel", () -> ChiselRecipe.register(registry));
+        registerSection("ore_processing", () -> OreProcessingEmiCategory.registerDisplays(registry));
+        registerSection("ore_vein", () -> GTOreVeinEmiCategory.registerDisplays(registry, PagedVeinEmiRecipe::new));
+        registerSection("bedrock_fluid", () -> GTBedrockFluidEmiCategory.registerDisplays(registry, PagedVeinEmiRecipe::new));
+        registerSection("bedrock_ore", () -> GTBedrockOreEmiCategory.registerDisplays(registry, PagedVeinEmiRecipe::new));
+        registerSection("programmed_circuit", () -> GTProgrammedCircuitCategory.registerDisplays(registry));
+        registerSection("primordial_reconstructor", () -> PrimordialReconstructorDisassemblyEmiCategory.register(registry));
+        registerSection("data_scanning", () -> DataScanningEmiRecipe.register(registry));
+        registerSection("tech_tree", () -> TechTreeEmiRecipe.register(registry));
+        registerSection("satellite", () -> SatelliteEmiCategory.register(registry));
+        registerSection("dimension_data_variants", () -> registerDimensionDataVariants(registry));
+        registerSection("tech_stc_variants", () -> registerTechStcVariants(registry));
+        registerSection("alfheim_entry_requirements", () -> {
+            registry.addCategory(AlfheimEntryRequirements.CATEGORY);
+            registry.addRecipe(new AlfheimEntryRequirements());
+        });
     }
 }

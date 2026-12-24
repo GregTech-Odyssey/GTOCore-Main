@@ -10,6 +10,7 @@ import com.gtocore.common.data.GTOBlocks;
 import com.gtocore.common.data.GTORecipeDataKeys;
 import com.gtocore.common.wireless.energy.GridMapEntry;
 import com.gtocore.common.wireless.energy.GridReadouts;
+import com.gtocore.common.wireless.energy.map.GridFormat;
 import com.gtocore.common.wireless.energy.map.GridMapMode;
 import com.gtocore.common.wireless.energy.map.GridSummaryPanel;
 
@@ -21,14 +22,13 @@ import com.gtolib.api.machine.multiblock.NoRecipeLogicMultiblockMachine;
 import com.gtolib.api.machine.trait.TierCasingTrait;
 import com.gtolib.api.recipe.TierDataKey;
 import com.gtolib.api.scope.MachineScopeTrait;
-import com.gtolib.api.wireless.energy.EnergyAccount;
-import com.gtolib.api.wireless.energy.GridClock;
-import com.gtolib.api.wireless.energy.GridView;
-import com.gtolib.api.wireless.energy.IWirelessGridProvider;
-import com.gtolib.api.wireless.energy.Provider;
-import com.gtolib.api.wireless.energy.ProviderRegistry;
-import com.gtolib.api.wireless.energy.WirelessGrid;
-import com.gtolib.api.wireless.energy.WirelessText;
+import com.gtolib.api.wireless.energy.account.GridAccount;
+import com.gtolib.api.wireless.energy.account.GridRegistry;
+import com.gtolib.api.wireless.energy.provider.EnergyProvider;
+import com.gtolib.api.wireless.energy.provider.EnergyProviderRegistry;
+import com.gtolib.api.wireless.energy.provider.IWirelessGridProvider;
+import com.gtolib.api.wireless.energy.scheduling.GridClock;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -39,15 +39,15 @@ import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineLife;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineSubWindows;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Size;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSize;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.MultiblockState;
 import com.gregtechceu.gtceu.api.pattern.MultiblockWorldData;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
@@ -91,9 +91,9 @@ import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.suried.gtoutils.schedule.Cell;
-import com.suried.gtoutils.schedule.Schedulers;
-import com.suried.gtoutils.schedule.Scope;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
+import com.suried.gtoutils.scope.Cell;
+import com.suried.gtoutils.scope.Scope;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntComparators;
@@ -146,15 +146,15 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
     @RegisterLanguage(cn = "左右方向的格数，控制器位于正面底边正中，因此只能为奇数", en = "Blocks from side to side; the controller sits at the middle of the front bottom edge, so the width is always odd")
     private static final String WIDTH_DESC = "gtocore.multiblock.wireless_energy_substation.width.desc";
 
-    public static final ParamKey LEFT_EDGE = ParamKey.of(LEFT_NAME, LEFT_DESC);
-    public static final ParamKey RIGHT_EDGE = ParamKey.of(RIGHT_NAME, RIGHT_DESC);
-    public static final ParamKey UP_EDGE = ParamKey.of(UP_NAME, UP_DESC);
-    public static final ParamKey BACK_EDGE = ParamKey.of(BACK_NAME, BACK_DESC);
-    public static final ParamKey WIDTH = ParamKey.of(WIDTH_NAME, WIDTH_DESC);
+    public static final StructureParameterKey LEFT_EDGE = StructureParameterKey.of(LEFT_NAME, LEFT_DESC);
+    public static final StructureParameterKey RIGHT_EDGE = StructureParameterKey.of(RIGHT_NAME, RIGHT_DESC);
+    public static final StructureParameterKey UP_EDGE = StructureParameterKey.of(UP_NAME, UP_DESC);
+    public static final StructureParameterKey BACK_EDGE = StructureParameterKey.of(BACK_NAME, BACK_DESC);
+    public static final StructureParameterKey WIDTH = StructureParameterKey.of(WIDTH_NAME, WIDTH_DESC);
 
     @RegisterLanguage(cn = "电网总览", en = "Grid Overview")
     private static final String OVERVIEW = "gtocore.machine.wireless_energy_substation.overview";
-    @RegisterLanguage(cn = "本站", en = "This Tower")
+    @RegisterLanguage(cn = "本塔贡献", en = "Tower contribution")
     private static final String STATION = "gtocore.machine.wireless_energy_substation.station";
     @RegisterLanguage(cn = "提供电压", en = "Supplied voltage")
     private static final Component STATION_TIER = Component.translatable("gtocore.machine.wireless_energy_substation.tier");
@@ -174,11 +174,11 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
     private static final String UNIT_COUNT = "gtocore.machine.wireless_energy_substation.unit_count";
     @RegisterLanguage(cn = "超级 %s×%s", en = "Super %s×%s")
     private static final String SUPER_UNIT_COUNT = "gtocore.machine.wireless_energy_substation.super_unit_count";
-    @RegisterLanguage(cn = "本站容量", en = "Tower capacity")
+    @RegisterLanguage(cn = "储能容量", en = "Capacity")
     private static final Component STATION_CAPACITY = Component.translatable("gtocore.machine.wireless_energy_substation.capacity");
-    @RegisterLanguage(cn = "本站吞吐", en = "Tower throughput")
+    @RegisterLanguage(cn = "单向额度", en = "Each way")
     private static final Component STATION_THROUGHPUT = Component.translatable("gtocore.machine.wireless_energy_substation.throughput");
-    @RegisterLanguage(cn = "输入、输出各 %s", en = "%s each for input and output")
+    @RegisterLanguage(cn = "%s", en = "%s")
     private static final String STATION_THROUGHPUT_VALUE = "gtocore.machine.wireless_energy_substation.throughput.value";
     @RegisterLanguage(cn = "容量公式", en = "Capacity calculation")
     private static final String CAPACITY_CALCULATION = "gtocore.machine.wireless_energy_substation.capacity_calculation";
@@ -192,25 +192,24 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
     private static final String TRANSFER_FORMULA_CAPPED = "gtocore.machine.wireless_energy_substation.transfer_formula.capped";
     private static final Component CAPACITY_CALCULATION_TEXT = Component.translatable(CAPACITY_CALCULATION);
     private static final Component TRANSFER_CALCULATION_TEXT = Component.translatable(TRANSFER_CALCULATION);
-    @RegisterLanguage(cn = "本维度（同维度能源塔合并计算）", en = "This Dimension (towers here combine)")
+    @RegisterLanguage(cn = "本节点同档额度   已用 / 上限", en = "Node tier   Used / limit")
     private static final String DIMENSION = "gtocore.machine.wireless_energy_substation.dimension";
-    @RegisterLanguage(cn = "本档输出", en = "Tier output")
+    @RegisterLanguage(cn = "输出含预约", en = "Out + reserved")
     private static final Component BANK_OUTPUT = Component.translatable("gtocore.machine.wireless_energy_substation.bank_output");
-    @RegisterLanguage(cn = "本档输入", en = "Tier input")
+    @RegisterLanguage(cn = "输入", en = "Input")
     private static final Component BANK_INPUT = Component.translatable("gtocore.machine.wireless_energy_substation.bank_input");
-    @RegisterLanguage(cn = "本站提供电压所在档位在本维度的吞吐，按已用 / 额度显示，同档能源塔合并计算", en = "Throughput of this tower's tier (its supplied voltage) here: used / budget, pooled over the towers of that tier")
+    @RegisterLanguage(cn = "同一节点内相同供电等级的能源塔共享额度，输入与输出分别计算。输出已用量包含预约。", en = "Towers supplying the same tier on this node pool their budgets. Input and output are separate. Output includes reservations.")
     private static final String BANK_DETAIL = "gtocore.machine.wireless_energy_substation.bank_detail";
-    @RegisterLanguage(cn = "本维度储能", en = "Storage here")
+    @RegisterLanguage(cn = "节点总储能", en = "Node storage")
     private static final Component DIMENSION_STORAGE = Component.translatable("gtocore.machine.wireless_energy_substation.dimension_storage");
-    @RegisterLanguage(cn = "最高 %s · %s", en = "Up to %s · %s")
+    @RegisterLanguage(cn = "最高 %s   %s", en = "Up to %s   %s")
     private static final String DIMENSION_STORAGE_VALUE = "gtocore.machine.wireless_energy_substation.dimension_storage.value";
-    @RegisterLanguage(cn = "本维度所有能源塔的存量与容量；最高档决定本维度能供电的最高电压", en = "Stored energy and capacity of every tower here; the highest tier is the highest voltage this dimension can supply")
+    @RegisterLanguage(cn = "本节点所有档位的存量与容量，星球与其轨道共享节点。", en = "Storage across all tiers on this node, shared by a planet and its orbit.")
     private static final String DIMENSION_STORAGE_DETAIL = "gtocore.machine.wireless_energy_substation.dimension_storage.detail";
     private static final Component STATION_TIER_DETAIL_TEXT = Component.translatable(STATION_TIER_DETAIL);
     private static final Component STATION_LIMIT_DETAIL_TEXT = Component.translatable(STATION_LIMIT_DETAIL);
     private static final Component BANK_DETAIL_TEXT = Component.translatable(BANK_DETAIL);
     private static final Component DIMENSION_STORAGE_DETAIL_TEXT = Component.translatable(DIMENSION_STORAGE_DETAIL);
-    private static final Component NONE = Component.empty();
 
     private final TierCasingTrait tierCasingTrait;
     private final Multimap<Integer, BlockPos> storagePositions = Multimaps.newMultimap(new Int2ObjectOpenHashMap<>(), ObjectOpenHashSet::new);
@@ -251,11 +250,11 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
     private void apply(@Nullable Registration registration) {
         if (registration == null) return;
         if (registration.owner() == null) {
-            ProviderRegistry.unregister(this);
+            EnergyProviderRegistry.unregister(this);
             return;
         }
         var spec = registration.spec();
-        ProviderRegistry.registerTower(this, spec.units(), spec.tier(), spec.throughput());
+        EnergyProviderRegistry.registerTower(this, spec.units(), spec.tier(), spec.throughput());
         WirelessEnergyUnitBlockEntity.absorb(this, storagePositions, spec.glassTier());
     }
 
@@ -264,16 +263,16 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
         else retiring.set(Boolean.FALSE);
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
-        var symbols = Symbols.create()
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
+        var symbols = StructureConstraints.create()
                 .where('C', Predicates.controller(definition))
                 .where('F', Predicates.blocks(GTOBlocks.WIRELESS_ENERGY_TOWER_FRAME.get()))
                 .where('G', GTOPredicates.glass())
                 .where('U', Predicates.air().or(GTOPredicates.wirelessEnergyUnit()));
-        var sideEnd = new TraceabilityPredicate(WirelessEnergySubstationMachine::isSideEnd, null, null);
-        var backEnd = new TraceabilityPredicate(WirelessEnergySubstationMachine::isPastBack, null, null);
-        return Structure.root(Piece.sized(WirelessEnergySubstationMachine::box))
-                .symbols(symbols)
+        var sideEnd = new StructureCellPredicate(WirelessEnergySubstationMachine::isSideEnd, null, null);
+        var backEnd = new StructureCellPredicate(WirelessEnergySubstationMachine::isPastBack, null, null);
+        return StructureDefinition.root(StructureShape.sized(WirelessEnergySubstationMachine::box))
+                .constraints(symbols)
                 .measure(m -> m.param(LEFT_EDGE).toward(LEFT).until(sideEnd).range(1, MAX_WIDTH).preset(2))
                 .measure(m -> m.param(RIGHT_EDGE).toward(RIGHT).until(sideEnd).range(1, MAX_WIDTH).preset(2))
                 .measure(m -> m.param(UP_EDGE).toward(UP).until(sideEnd).range(MIN_SIZE, MAX_HEIGHT))
@@ -309,16 +308,16 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
         return !previous.equals(state.controllerPos) && state.world.isLoaded(previous) && isShell(state.world.getBlockState(previous));
     }
 
-    public static int[] dimensions(ToIntFunction<ParamKey> values) {
+    public static int[] dimensions(ToIntFunction<StructureParameterKey> values) {
         return new int[] { values.applyAsInt(LEFT_EDGE) - 1, values.applyAsInt(RIGHT_EDGE) - 1, values.applyAsInt(UP_EDGE) - 1, 0, values.applyAsInt(BACK_EDGE) };
     }
 
-    private static Piece box(Size size) {
+    private static StructureShape box(StructureSize size) {
         var dims = dimensions(size::get);
         int right = dims[1], down = dims[3], depth = dims[4];
         int width = dims[0] + right + 1;
         int height = dims[2] + down + 1;
-        var builder = Piece.start(LEFT, UP, FRONT);
+        var builder = StructureShape.start(LEFT, UP, FRONT);
         for (int z = 0; z < depth; z++) {
             var layer = new String[height];
             for (int y = 0; y < height; y++) {
@@ -368,11 +367,11 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
             }
             data.clear();
         }
-        var units = new ArrayList<Provider.Unit>();
+        var units = new ArrayList<EnergyProvider.Unit>();
         for (int t = 1; t <= GTValues.MAX; t++) {
             if (counts[t] == 0) continue;
             var unit = WirelessEnergyUnitBlock.get(t);
-            if (unit != null) units.add(new Provider.Unit(unit.isGridScaled() ? t : Provider.Unit.FIXED, counts[t], WirelessEnergyTowerUnit.boostCapacity(unit.getCapacity(), storageMultiplierHalf), unit.getLoss()));
+            if (unit != null) units.add(new EnergyProvider.Unit(unit.isGridScaled() ? t : EnergyProvider.Unit.FIXED, counts[t], WirelessEnergyTowerUnit.boostCapacity(unit.getCapacity(), storageMultiplierHalf), unit.getLoss()));
         }
         glassLimit = glassTier;
         towerTier = highestUnit < 0 ? -1 : Math.min(highestUnit + 1, GTValues.MAX);
@@ -386,6 +385,10 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
         unitsText = describe(storagePositions, superStoragePositions);
         transferText = describe(transferPositions, superTransferPositions);
         unitsOverTier = overTier(storagePositions, glassTier) || overTier(transferPositions, glassTier) || overTier(superStoragePositions, glassTier) || overTier(superTransferPositions, glassTier);
+        if (unitsOverTier) {
+            unitsText = unitsText.copy().append("\n").append(STATION_LIMIT_DETAIL_TEXT);
+            transferText = transferText.copy().append("\n").append(STATION_LIMIT_DETAIL_TEXT);
+        }
         tower.post(new TowerSpec(units, towerTier, throughput, glassTier, ++formations));
     }
 
@@ -449,7 +452,7 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
     private void releaseUnit(ServerLevel level, BlockPos pos) {
         if (!isFormed() || isRemoved() || !storagePositions.containsValue(pos)) return;
         WirelessEnergyUnitBlockEntity.release(this, WirelessEnergyUnitBlockEntity.Snapshot.of(storagePositions, glassLimit, storageMultiplierHalf), pos);
-        Schedulers.of(level).schedule(1, () -> {
+        SchedulerRegistry.of(level).schedule(1, () -> {
             if (!isRemoved() && isFormed()) requestCheck();
         });
     }
@@ -459,8 +462,8 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
         return isFormed() || pendingRelease != null;
     }
 
-    private EnergyAccount account() {
-        return WirelessGrid.accountIfPresent(isRemote() ? null : getOwnerUUID());
+    private GridAccount account() {
+        return GridRegistry.accountIfPresent(isRemote() ? null : getOwnerUUID());
     }
 
     @Override
@@ -494,14 +497,14 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
                 .bindDetail(() -> STATION_TIER_DETAIL_TEXT);
         panel.addLine(STATION_LIMIT, MultiblockPage.cached(() -> glassLimit, tier -> tier < 0 ? MultiblockPage.NO_VALUE : Component.translatable(STATION_LIMIT_VALUE, tierName(tier), tier)))
                 .bindDetail(() -> STATION_LIMIT_DETAIL_TEXT);
-        panel.addLine(STATION_UNITS, () -> unitsText)
+        panel.addLine(STATION_UNITS, MultiblockPage.cached(() -> storagePositions.size() + superStoragePositions.size(), value -> Component.literal(Long.toString(value))))
                 .bindLevel(() -> unitsOverTier ? Level.WARNING : Level.NORMAL)
-                .bindDetail(() -> unitsOverTier ? STATION_LIMIT_DETAIL_TEXT : NONE);
-        panel.addLine(STATION_TRANSFER_UNITS, () -> transferText)
+                .bindDetail(() -> unitsText);
+        panel.addLine(STATION_TRANSFER_UNITS, MultiblockPage.cached(() -> transferPositions.size() + superTransferPositions.size(), value -> Component.literal(Long.toString(value))))
                 .bindLevel(() -> unitsOverTier ? Level.WARNING : Level.NORMAL)
-                .bindDetail(() -> unitsOverTier ? STATION_LIMIT_DETAIL_TEXT : NONE);
-        panel.addLine(STATION_CAPACITY, MultiblockPage.cachedRef(() -> ProviderRegistry.towerCapacity(this), ElectricText::energyExact));
-        panel.addLine(STATION_THROUGHPUT, MultiblockPage.cached(() -> throughput, value -> Component.translatable(STATION_THROUGHPUT_VALUE, WirelessText.power(value, glassLimit, GTValues.VN))));
+                .bindDetail(() -> transferText);
+        panel.addLine(STATION_CAPACITY, MultiblockPage.cachedRef(() -> EnergyProviderRegistry.towerCapacity(this), ElectricText::energyExact));
+        panel.addLine(STATION_THROUGHPUT, MultiblockPage.cached(() -> throughput, value -> Component.translatable(STATION_THROUGHPUT_VALUE, GridFormat.power(value))));
         return section(STATION, panel).addChildren(calculationButton(CAPACITY_CALCULATION, CAPACITY_CALCULATION_TEXT), calculationButton(TRANSFER_CALCULATION, TRANSFER_CALCULATION_TEXT));
     }
 
@@ -528,7 +531,7 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
     }
 
     private Component capacityFormula() {
-        var capacity = ProviderRegistry.towerCapacity(this);
+        var capacity = EnergyProviderRegistry.towerCapacity(this);
         var baseCapacity = storageMultiplierHalf == 0 ? capacity : capacity.shiftLeft(1).divide(BigInteger.valueOf(storageMultiplierHalf));
         return Component.translatable(CAPACITY_FORMULA, ElectricText.energyExact(baseCapacity), storageMultiplierExpression, ElectricText.energyExact(capacity));
     }
@@ -575,17 +578,17 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
         if (level == null) return MultiblockPage.NO_VALUE;
         var node = account().node(level.dimension());
         if (node.tier() < 0) return MultiblockPage.NO_VALUE;
-        int unit = account().unitTier(level.dimension());
-        int tier = unit < 0 ? node.tier() : unit;
-        return Component.translatable(DIMENSION_STORAGE_VALUE, GTValues.VN[node.tier()], ElectricText.charge(node.storageDouble(), node.capacityDouble(), tier, GTValues.VN[tier]));
+        return Component.translatable(DIMENSION_STORAGE_VALUE, GTValues.VN[node.tier()], GridFormat.storage(node.storageDouble(), node.capacityDouble()));
     }
 
     private Component bankText(boolean output) {
         var level = getLevel();
         if (level == null || towerTier < 0) return MultiblockPage.NO_VALUE;
         var node = account().node(level.dimension());
-        return output ? WirelessText.powerUsage(node.outputUsed(towerTier), node.outputCapacity(towerTier), glassLimit, GTValues.VN) :
-                WirelessText.powerUsage(node.inputUsed(towerTier), node.inputCapacity(towerTier), glassLimit, GTValues.VN);
+        var quota = node.energy.quota;
+        long used = output ? quota.outputUsed(towerTier) : quota.inputUsed(towerTier);
+        long capacity = output ? quota.outputCapacity(towerTier) : quota.inputCapacity(towerTier);
+        return Component.literal(GridFormat.powerDigits(used) + " / " + GridFormat.powerDigits(capacity) + " EU/t");
     }
 
     @Override
@@ -628,9 +631,15 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
 
         @Override
         public Widget createMainPage(FancyMachineUIWidget widget) {
-            return ScrollerView.page("wireless_energy_substation.overview", UISizes.CONTENT_WIDTH).adaptiveWidth()
-                    .addScrollViewChild(Form.page().addChildren(GridSummaryPanel.of(UISizes.CONTENT_WIDTH, WirelessEnergySubstationMachine.this::getOwnerUUID,
-                            WirelessEnergySubstationMachine.this::getGridWindow, WirelessEnergySubstationMachine.this::setGridWindow)));
+            var scroller = ScrollerView.page("wireless_energy_substation.overview", UISizes.CONTENT_WIDTH).adaptiveWidth();
+            scroller.addScrollViewChild(Form.page().addChildren(GridSummaryPanel.of(UISizes.CONTENT_WIDTH, WirelessEnergySubstationMachine.this::getOwnerUUID,
+                    WirelessEnergySubstationMachine.this::getGridWindow, WirelessEnergySubstationMachine.this::setGridWindow)));
+            return UIElement.column(LayoutStyle.AUTO).addChild(scroller);
+        }
+
+        @Override
+        public boolean hasPlayerInventory() {
+            return false;
         }
 
         @Override
@@ -699,7 +708,7 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
         return stats == null ? 0 : (long) (stats.nowOut(GridClock.second()) * GridReadouts.TICKS_PER_SECOND);
     }
 
-    private record TowerSpec(List<Provider.Unit> units, int tier, long throughput, int glassTier, int formation) {}
+    private record TowerSpec(List<EnergyProvider.Unit> units, int tier, long throughput, int glassTier, int formation) {}
 
     private record Registration(@Nullable UUID owner, TowerSpec spec) {}
 
@@ -753,7 +762,7 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     public void onLoad() {
         super.onLoad();
-        if (getLevel() instanceof ServerLevel serverLevel) Schedulers.of(serverLevel).schedule(1, () -> convertLegacyTower(0));
+        if (getLevel() instanceof ServerLevel serverLevel) SchedulerRegistry.of(serverLevel).schedule(1, () -> convertLegacyTower(0));
     }
 
     @Deprecated(since = "0.6.0", forRemoval = true)
@@ -774,7 +783,7 @@ public final class WirelessEnergySubstationMachine extends NoRecipeLogicMultiblo
         for (int a = -LEGACY_RADIUS; a <= LEGACY_RADIUS; a += LEGACY_RADIUS * 2) {
             for (int b = 0; b <= LEGACY_DEPTH; b += LEGACY_DEPTH) {
                 if (!level.isLoaded(origin.relative(side, a).relative(back, b))) {
-                    if (attempt < LEGACY_RETRIES) Schedulers.of(level).schedule(40, () -> convertLegacyTower(attempt + 1));
+                    if (attempt < LEGACY_RETRIES) SchedulerRegistry.of(level).schedule(40, () -> convertLegacyTower(attempt + 1));
                     return;
                 }
             }

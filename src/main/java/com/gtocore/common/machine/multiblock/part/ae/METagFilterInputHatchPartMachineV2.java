@@ -17,6 +17,7 @@ import appeng.api.stacks.AEFluidKey;
 import com.gto.datasynclib.annotations.SaveToDisk;
 
 import com.glodblock.github.extendedae.common.me.taglist.TagPriorityList;
+import com.glodblock.github.extendedae.xmod.gregtech.TagEditor;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -84,16 +85,24 @@ public class METagFilterInputHatchPartMachineV2 extends MEInputHatchPartMachineV
     }
 
     @Override
-    public void setTagWhite(final String tagWhite) {
-        this.tagWhite = tagWhite;
-        filter = Caches.getTagPriorityList(tagWhite, tagBlack);
-        onChanged();
+    public TagEditor.Mode filterMode() {
+        return TagEditor.Mode.INPUT;
+    }
+
+    public void setTagWhite(String white) {
+        setTagFilters(white, tagBlack);
+    }
+
+    public void setTagBlack(String black) {
+        setTagFilters(tagWhite, black);
     }
 
     @Override
-    public void setTagBlack(final String tagBlack) {
-        this.tagBlack = tagBlack;
-        filter = Caches.getTagPriorityList(tagWhite, tagBlack);
+    public void setTagFilters(String white, String black) {
+        if (white.equals(tagWhite) && black.equals(tagBlack)) return;
+        tagWhite = white;
+        tagBlack = black;
+        filter = Caches.getTagPriorityList(white, black);
         onChanged();
     }
 

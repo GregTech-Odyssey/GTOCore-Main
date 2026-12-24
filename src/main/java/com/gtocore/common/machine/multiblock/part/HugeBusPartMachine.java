@@ -64,7 +64,7 @@ import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.util.ClickData;
 import com.lowdragmc.lowdraglib.gui.widget.*;
 import com.lowdragmc.lowdraglib.syncdata.ISubscription;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
@@ -110,7 +110,7 @@ public final class HugeBusPartMachine extends WorkableTieredIOPartMachine implem
     public void onLoad() {
         super.onLoad();
         if (getLevel() instanceof ServerLevel serverLevel) {
-            Schedulers.of(serverLevel).schedule(this::updateInventorySubscription);
+            SchedulerRegistry.of(serverLevel).schedule(this::updateInventorySubscription);
             getHandlerUnit().setColor(getPaintingColor());
         }
         inventorySubs = inventory.addChangedListener(this::updateInventorySubscription);

@@ -18,11 +18,11 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -74,8 +74,8 @@ public final class PCBFactoryMachine extends StorageMultiblockMachine {
     @RegisterLanguage(cn = "搭建后结构等级提升至 3", en = "Raises the structure tier to 3")
     private static final String TIER3_DESC = "gtocore.multiblock.pcb_factory.tier3.desc";
 
-    public static final ParamKey TIER2_MODULE = ParamKey.of(TIER2_NAME, TIER2_DESC);
-    public static final ParamKey TIER3_MODULE = ParamKey.of(TIER3_NAME, TIER3_DESC);
+    public static final StructureParameterKey TIER2_MODULE = StructureParameterKey.of(TIER2_NAME, TIER2_DESC);
+    public static final StructureParameterKey TIER3_MODULE = StructureParameterKey.of(TIER3_NAME, TIER3_DESC);
 
     @SaveToDisk(defaultValue = "1")
     @SyncToClient
@@ -120,9 +120,9 @@ public final class PCBFactoryMachine extends StorageMultiblockMachine {
         return Math.min(Math.max(machineTier, 1), structureTier);
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
-        return Structure.root(mainPiece())
-                .symbols(Symbols.create()
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
+        return StructureDefinition.root(mainPiece())
+                .constraints(StructureConstraints.create()
                         .where('@', any())
                         .where('$', any())
                         .where('A', blocks(GTOBlocks.BORON_CARBIDE_CERAMIC_RADIATION_RESISTANT_MECHANICAL_CUBE.get()))
@@ -153,13 +153,13 @@ public final class PCBFactoryMachine extends StorageMultiblockMachine {
                         .where('W', blocks(GTOBlocks.AMPROSIUM_ACTIVE_CASING.get()))
                         .where('X', blocks(GTOBlocks.CONTAINMENT_FIELD_GENERATOR.get()))
                         .where('Y', blocks(GTOBlocks.HIGH_ENERGY_ULTRAVIOLET_EMITTER_CASING.get())))
-                .atPort(StructureModuleKeys.MODULE_OUT, Slot.optional(tier2Piece(), StructureModuleKeys.MODULE_IN).count(TIER2_MODULE)
-                        .atPort(StructureModuleKeys.MODULE_OUT, Slot.optional(tier3Piece(), StructureModuleKeys.MODULE_IN).count(TIER3_MODULE)))
+                .atPort(StructureModuleKeys.MODULE_OUT, StructureSlot.optional(tier2Piece(), StructureModuleKeys.MODULE_IN).count(TIER2_MODULE)
+                        .atPort(StructureModuleKeys.MODULE_OUT, StructureSlot.optional(tier3Piece(), StructureModuleKeys.MODULE_IN).count(TIER3_MODULE)))
                 .build();
     }
 
-    private static Piece mainPiece() {
-        return Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    private static StructureShape mainPiece() {
+        return StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                 .aisle("    AAAAA    ", "             ", "             ", "      $      ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "    BBBBB    ", "      B      ")
                 .aisle("   AAAAAAA   ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "    CCACC    ", "   BAAAAAB   ", "      B      ")
                 .aisle("  AAAAAAAAA  ", "   C     C   ", "   C     C   ", "   C     C   ", "   C     C   ", "   C     C   ", "   C B B C   ", "   C  B  C   ", "   C B B C   ", "   C     C   ", "   C     C   ", "   C     C   ", "   C     C   ", "   C     C   ", "  BAAAAAAAB  ", "      B      ")
@@ -178,8 +178,8 @@ public final class PCBFactoryMachine extends StorageMultiblockMachine {
                 .build();
     }
 
-    private static Piece tier2Piece() {
-        return Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    private static StructureShape tier2Piece() {
+        return StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                 .aisle("       LLLLL       ", "        LLL        ", "         L         ", "         $         ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ")
                 .aisle("       LMNML       ", "       LLOLL       ", "        LLL        ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ")
                 .aisle("     LLOMNMOLL     ", "       LOOOL       ", "        LLL        ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ", "                   ")
@@ -205,8 +205,8 @@ public final class PCBFactoryMachine extends StorageMultiblockMachine {
                 .build();
     }
 
-    private static Piece tier3Piece() {
-        return Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    private static StructureShape tier3Piece() {
+        return StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                 .aisle("               LLLLLLLLLLLLLLLLL               ", "                   L   L   L                   ", "                   L   L   L                   ", "               MMMMMMMMMMMMMMMMM               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ")
                 .aisle("              LLQQQQQQQQQQQQQQQLL              ", "                ALLLLLLLLLLLLLA                ", "                ACCCCCCCCCCCCCA                ", "               MALLLLLLLLLLLLLAM               ", "                   O   O   O                   ", "                   O   O   O                   ", "                   O   O   O                   ", "                   O   O   O                   ", "                   O   O   O                   ", "                   O   O   O                   ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ")
                 .aisle("              LQQQQQQQQQQQQQQQQQL              ", "               MANOONOONOONOONAM               ", "               MAWWWWWWWWWWWWWAM               ", "               MANOONOONOONOONAM               ", "               MGGGGGGGGGGGGGGGM               ", "               MGGGGGGGGGGGGGGGM               ", "               MNNNNNNNNNNNNNNNM               ", "               MGGGGGGGGGGGGGGGM               ", "               MGGGGGGGGGGGGGGGM               ", "               M   O   O   O   M               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ", "                                               ")

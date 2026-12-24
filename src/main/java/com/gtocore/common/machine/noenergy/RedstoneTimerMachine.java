@@ -31,7 +31,7 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.Nullable;
 
@@ -160,7 +160,7 @@ public class RedstoneTimerMachine extends MetaMachine implements IFancyUIMachine
         super.onLoad();
         if (!isRemote()) {
             initialized = false;
-            if (getLevel() instanceof ServerLevel serverLevel) tickSubs = Schedulers.of(serverLevel).schedule(0, holder, this::tickUpdate);
+            if (getLevel() instanceof ServerLevel serverLevel) tickSubs = SchedulerRegistry.of(serverLevel).schedule(0, holder, this::tickUpdate);
         }
     }
 
@@ -240,7 +240,7 @@ public class RedstoneTimerMachine extends MetaMachine implements IFancyUIMachine
 
     private void schedule(int delay) {
         if (!(getLevel() instanceof ServerLevel serverLevel)) return;
-        var scheduler = Schedulers.of(serverLevel);
+        var scheduler = SchedulerRegistry.of(serverLevel);
         Task.cancel(tickSubs);
         tickSubs = scheduler.scheduleAt(scheduler.currentTick() + delay, holder, this::tickUpdate);
     }

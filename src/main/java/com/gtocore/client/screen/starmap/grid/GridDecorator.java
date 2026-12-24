@@ -7,7 +7,7 @@ import com.gtocore.common.wireless.energy.RelayTargets;
 import com.gtocore.common.wireless.energy.map.GridMapLang;
 import com.gtocore.common.wireless.energy.map.GridMapMode;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 

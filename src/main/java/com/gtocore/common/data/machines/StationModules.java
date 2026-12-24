@@ -9,7 +9,7 @@ import com.gtolib.api.registries.MultiblockBuilder;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
 
 import java.util.function.Function;
 
@@ -26,7 +26,7 @@ final class StationModules {
                 .workableInSpace();
     }
 
-    static Symbols ringSymbols(Symbols symbols) {
+    static StructureConstraints ringSymbols(StructureConstraints symbols) {
         return symbols
                 .where('A', blocks(GTOBlocks.TITANIUM_ALLOY_FRAME_INTERNAL.get()))
                 .where('C', blocks(GTOBlocks.ALUMINUM_ALLOY_7050_SUPPORT_MECHANICAL_BLOCK.get()))

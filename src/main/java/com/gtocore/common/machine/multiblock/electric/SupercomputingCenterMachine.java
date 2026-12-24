@@ -47,7 +47,7 @@ import appeng.api.stacks.AEItemKey;
 import com.gto.datasynclib.annotations.SaveToDisk;
 
 import com.google.common.collect.ImmutableMap;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import earth.terrarium.adastra.common.registry.ModItems;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
@@ -299,7 +299,7 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
     public void onLoad() {
         super.onLoad();
         if (getLevel() instanceof ServerLevel serverLevel) {
-            Schedulers.of(serverLevel).schedule(this::updateTickSubscription);
+            SchedulerRegistry.of(serverLevel).schedule(this::updateTickSubscription);
         }
     }
 

@@ -9,7 +9,7 @@ import com.gtolib.utils.FileUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
 import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.integration.emi.multipage.MultiblockEmiActions;
@@ -95,7 +95,7 @@ public final class MultiblockInfoEmiRecipe extends ModularEmiRecipe<Widget> impl
         return frame.card() ? new Card(frame, preview) : preview;
     }
 
-    private void openFull(Structure structure) {
+    private void openFull(StructureDefinition structure) {
         if (Minecraft.getInstance().screen instanceof RecipeScreen recipes && recipes.old != null &&
                 EmiRecipeFiller.performFill(this, recipes.old, EmiCraftContext.Type.FILL_BUTTON, EmiCraftContext.Destination.NONE, 1)) {
             return;

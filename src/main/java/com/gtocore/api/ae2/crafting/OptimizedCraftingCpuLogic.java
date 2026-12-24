@@ -13,7 +13,7 @@ import com.gtolib.api.ae2.PushBatch;
 import com.gtolib.api.ae2.machine.PatternTargetSource;
 import com.gtolib.api.ae2.pattern.IDetails;
 import com.gtolib.api.ae2.pattern.IParallelPatternDetails;
-import com.gtolib.api.wireless.energy.MachineMapCrafting;
+import com.gtolib.api.wireless.energy.equipment.MachineMapCrafting;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -275,6 +275,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     long remainingBeforePush = progress.value;
                     if (iCraftingProvider instanceof IPatternProviderLogic logic) {
                         var result = logic.gtolib$pushPattern(batch);
+                        if (this.job != job) {
+                            batch.halt(TaskBatch.STOP_ALL);
+                            break taskLoop;
+                        }
                         if (result != IPatternProviderLogic.PushResult.PATTERN_DOES_NOT_EXIST) {
                             this.pendingRequests.put(targetOutputKey, logic.gto$getPos());
                         }
@@ -290,6 +294,10 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                         this.craftingResults.put(targetOutputKey, result);
                         cluster.markDirty();
                     } else if (iCraftingProvider.pushPattern(details, inputs)) {
+                        if (this.job != job) {
+                            batch.halt(TaskBatch.STOP_ALL);
+                            break taskLoop;
+                        }
                         while (batch.next()) {
                             if (iCraftingProvider.isBusy()) break;
                             inputs = batch.inputs();
@@ -313,6 +321,14 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                                 }
                             }
                             if (!iCraftingProvider.pushPattern(details, inputs)) break;
+                            if (this.job != job) {
+                                batch.halt(TaskBatch.STOP_ALL);
+                                break taskLoop;
+                            }
+                        }
+                        if (this.job != job) {
+                            batch.halt(TaskBatch.STOP_ALL);
+                            break taskLoop;
                         }
                         this.craftingResults.removeAll(targetOutputKey);
                         this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.SUCCESS);
@@ -359,7 +375,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         if (host == null) return parallel;
         var blocking = logic.gtolib$getBlocking();
         var grid = ppLogic.getGrid();
-        var gridStorage = grid == null ? null : grid.getStorageService().getInventory();
         long minFit = Long.MAX_VALUE;
         boolean sawTarget = false;
         for (Direction dir : host.getTargets()) {
@@ -382,7 +397,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                     for (var pt : targets) {
                         if (pt == null) continue;
                         var storage = pt.storage();
-                        if (gridStorage != null && storage.storage() == gridStorage) continue;
                         if (blocking == BlockingType.ALL && storage.containsAny(null)) continue;
                         sawTarget = true;
                         long fit = targetFitParallel(storage, pattern, parallel);
@@ -392,7 +406,6 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 }
             }
             if (target == null) continue;
-            if (gridStorage != null && target.storage() == gridStorage) continue;
             if (blocking == BlockingType.ALL && target.containsAny(null)) continue;
             sawTarget = true;
             long fit = targetFitParallel(target, pattern, parallel);
@@ -608,6 +621,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 energy.extractAEPower(power, Actionable.MODULATE, PowerMultiplier.CONFIG);
             }
             pushed++;
+            if (OptimizedCraftingCpuLogic.this.job != job) return halt(STOP_ALL);
 
             for (var expectedOutput : job.expectedOutputs) {
                 job.waitingFor.insert(expectedOutput.getKey(), expectedOutput.getLongValue(), Actionable.MODULATE);

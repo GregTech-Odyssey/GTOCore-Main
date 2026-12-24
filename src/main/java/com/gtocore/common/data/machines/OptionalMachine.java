@@ -15,8 +15,8 @@ import com.gtolib.utils.MultiBlockFileReader;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -63,9 +63,9 @@ public final class OptionalMachine {
             .recipeTypes(DUMMY_RECIPES)
             .recipeModifier(GTORecipeModifiers.PARALLEL)
             .block(GTBlocks.CASING_STEEL_SOLID)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("carving_center").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTBlocks.CASING_STEEL_SOLID.get())
                                     .or(abilities(IMPORT_ITEMS).setMaxGlobalLimited(4))
                                     .or(abilities(EXPORT_ITEMS).setMaxGlobalLimited(1))

@@ -42,7 +42,7 @@ import com.gto.datasynclib.annotations.SyncToClient;
 import com.gto.datasynclib.blockentity.SaveToItem;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
@@ -116,7 +116,7 @@ public class MEMufflerHatchPartMachineV2 extends StatusTrackedMEPartMachine impl
 
     @Override
     public void gtolib$insertAsh(MultiblockControllerMachine controller, GTRecipe lastRecipe) {
-        Schedulers.of(getLevel()).schedule(() -> IGTOMufflerMachine.super.gtolib$insertAsh(controller, lastRecipe));
+        SchedulerRegistry.of(getLevel()).schedule(() -> IGTOMufflerMachine.super.gtolib$insertAsh(controller, lastRecipe));
     }
 
     @Override

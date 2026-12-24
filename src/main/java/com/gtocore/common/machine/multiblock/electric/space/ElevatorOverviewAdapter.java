@@ -13,10 +13,10 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.MachineProtocol;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PlayerSupply;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.connection.StructureConnection;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBuildSupply;
 import com.gregtechceu.gtceu.api.pattern.ControllerPredicate;
 
 import net.minecraft.core.BlockPos;
@@ -65,12 +65,12 @@ public final class ElevatorOverviewAdapter implements OverviewAdapter {
             existing.is(GTOBlocks.HIGH_STRENGTH_CONCRETE.get()) && wanted.is(GTOBlocks.MODULE_CONNECTOR.get());
 
     private final boolean road;
-    private final MachineProtocol[] protocols;
+    private final StructureConnection[] protocols;
 
     private ElevatorOverviewAdapter(boolean road) {
         this.road = road;
-        this.protocols = road ? new MachineProtocol[] { GTOMachineProtocols.SPACE_ELEVATOR_MODULE, GTOMachineProtocols.MEGA_SPACE_ELEVATOR_MODULE } :
-                new MachineProtocol[] { GTOMachineProtocols.SPACE_ELEVATOR_MODULE };
+        this.protocols = road ? new StructureConnection[] { GTOMachineProtocols.SPACE_ELEVATOR_MODULE, GTOMachineProtocols.MEGA_SPACE_ELEVATOR_MODULE } :
+                new StructureConnection[] { GTOMachineProtocols.SPACE_ELEVATOR_MODULE };
     }
 
     public static ElevatorOverviewAdapter of(SpaceElevatorMachine machine) {
@@ -131,7 +131,7 @@ public final class ElevatorOverviewAdapter implements OverviewAdapter {
     }
 
     @Override
-    public void anchors(MultiblockControllerMachine machine, Assembly assembly, Layout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out) {
+    public void anchors(MultiblockControllerMachine machine, StructureAssembly assembly, StructureLayout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out) {
         if (!(machine instanceof SpaceElevatorMachine)) return;
         for (int kind = 0; kind < protocols.length; kind++) {
             for (var port : assembly.ports(protocols[kind])) {
@@ -142,7 +142,7 @@ public final class ElevatorOverviewAdapter implements OverviewAdapter {
     }
 
     @Override
-    public void prepare(ServerPlayer player, @Nullable PlayerSupply supply, MultiblockMachineDefinition definition, Layout layout, Item[] choices,
+    public void prepare(ServerPlayer player, @Nullable StructureBuildSupply supply, MultiblockMachineDefinition definition, StructureLayout layout, Item[] choices,
                         OverviewDocking.DockPose pose, ServerLevel level) {
         var connector = GTOBlocks.MODULE_CONNECTOR.get();
         var connectorItem = connector.asItem();
@@ -167,7 +167,7 @@ public final class ElevatorOverviewAdapter implements OverviewAdapter {
     }
 
     @Override
-    public List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, Layout layout, Item[] items, OverviewSnapshot.Anchor anchor,
+    public List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, StructureLayout layout, Item[] items, OverviewSnapshot.Anchor anchor,
                                                        BlockGetter world) {
         return OverviewDocking.mount(definition, layout, items, anchor.cells(), OverviewDocking.ANY_HORIZONTAL, OverviewDocking.ups(definition), world, null, null,
                 RULE);

@@ -13,7 +13,7 @@ import com.gtocore.integration.Mods;
 import com.gtocore.integration.ae.AccelerationRates;
 
 import com.gtolib.api.item.IItem;
-import com.gtolib.api.wireless.energy.TimeTwisterEnergy;
+import com.gtolib.api.wireless.energy.integration.time.TimeTwisterEnergy;
 import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.GTCEu;

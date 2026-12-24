@@ -40,8 +40,8 @@ import com.gto.datasynclib.annotations.SyncToClient;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.suried.gtoutils.level.LoadedChunks;
 import com.suried.gtoutils.schedule.CoalescedTask;
-import com.suried.gtoutils.schedule.Schedulers;
-import com.suried.gtoutils.schedule.Scope;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
+import com.suried.gtoutils.scope.Scope;
 import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.ITooltip;
@@ -203,7 +203,7 @@ public class MEPatternBufferProxyPartMachineV2 extends WorkableTieredIOPartMachi
         proxySlotRecipeHandler.release();
         proxySlotRecipeHandler = ProxySlotRecipeHandler.DEFAULT;
         if (getLevel() instanceof ServerLevel level) {
-            Schedulers.of(level).schedule(this::recheckAfterBufferLost);
+            SchedulerRegistry.of(level).schedule(this::recheckAfterBufferLost);
         } else {
             bufferResolved = false;
         }
@@ -218,7 +218,7 @@ public class MEPatternBufferProxyPartMachineV2 extends WorkableTieredIOPartMachi
         if (!(getLevel() instanceof ServerLevel level)) return;
         var task = resolveTask;
         if (task == null) resolveTask = task = new CoalescedTask(this::resolveBuffer);
-        Schedulers.of(level).submit(task);
+        SchedulerRegistry.of(level).submit(task);
     }
 
     private void resolveBuffer() {

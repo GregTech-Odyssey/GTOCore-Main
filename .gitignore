@@ -40,7 +40,7 @@ build/gtolib/
 # Never commit private lib sources as normal files (must be submodule gitlink only)
 # If someone clones without submodule, empty GTOLib/ / GTOSeal/ is fine.
 
-# 旧 Runtime 文件名（已统一为 gto-seal-runtime-2.0.0.jar）
+# 旧 Runtime 文件名（已统一为 gto-seal-runtime-3.0.0.jar）
 libs/gtonativelib*.jar
 /.env
 

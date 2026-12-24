@@ -77,7 +77,7 @@ import com.google.common.collect.HashBiMap;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.mojang.logging.LogUtils;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import lombok.Getter;
 import lombok.Setter;
@@ -626,7 +626,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
             return;
         }
         if (!detailsInit && getLevel() instanceof ServerLevel level) {
-            Schedulers.of(level).schedule(10, () -> {
+            SchedulerRegistry.of(level).schedule(10, () -> {
                 if (isRemoved() || !isOnline()) return;
                 refreshPatterns();
                 detailsInit = true;

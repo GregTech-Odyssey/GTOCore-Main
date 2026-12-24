@@ -1,8 +1,8 @@
 package com.gtocore.api.gui.overview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureBlocks;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBlockPlacement;
 import com.gregtechceu.gtceu.uipro.ILayoutHost;
 import com.gregtechceu.gtceu.uipro.ILocalUI;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
@@ -70,7 +70,7 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
     private static final int DEFAULT_MIN_Y = -64;
     private static final float MARKER_MATCH = 0.01f;
 
-    private final Object2ObjectOpenHashMap<String, Layout> layouts = new Object2ObjectOpenHashMap<>();
+    private final Object2ObjectOpenHashMap<String, StructureLayout> layouts = new Object2ObjectOpenHashMap<>();
     private final OverviewWidget owner;
     private final OverviewAdapter adapter;
     private final UIElement frame;
@@ -88,6 +88,8 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
     private PopupCard builderPopup;
     @Nullable
     private String builderPopupKey;
+    @Nullable
+    private Supplier<Popup> builderPopupFactory;
     @Nullable
     private OverviewSnapshot snapshot;
     private final Long2ObjectOpenHashMap<BlockState> known = new Long2ObjectOpenHashMap<>();
@@ -335,7 +337,7 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
     }
 
     @Nullable
-    private Layout layoutOf(OverviewSnapshot.Module module) {
+    private StructureLayout layoutOf(OverviewSnapshot.Module module) {
         var key = module.id() + Arrays.toString(module.values());
         if (layouts.containsKey(key)) return layouts.get(key);
         var layout = module.layout();
@@ -343,12 +345,12 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
         return layout;
     }
 
-    private static void collectOutline(OverviewSnapshot.Module module, @Nullable Layout layout, Long2ObjectOpenHashMap<BlockState> into,
+    private static void collectOutline(OverviewSnapshot.Module module, @Nullable StructureLayout layout, Long2ObjectOpenHashMap<BlockState> into,
                                        Long2ObjectOpenHashMap<StructureScene.PartOwner> owners) {
         var definition = module.definition();
         if (definition == null || layout == null) return;
         var items = StructurePlans.preview(definition, layout).items();
-        var blocks = StructureBlocks.worldBlocks(layout, items, module.pos(), module.front(), module.up(), module.flip());
+        var blocks = StructureBlockPlacement.worldBlocks(layout, items, module.pos(), module.front(), module.up(), module.flip());
         var controller = OverviewDocking.controllerState(definition, module.front(), module.up());
         var owner = new StructureScene.PartOwner(module.pos().asLong(), controller);
         for (var it = blocks.long2ObjectEntrySet().fastIterator(); it.hasNext();) {
@@ -359,7 +361,7 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
         into.put(module.pos().asLong(), controller);
     }
 
-    private static void collectOwners(OverviewSnapshot.Module module, @Nullable Layout layout, Long2ObjectOpenHashMap<StructureScene.PartOwner> into) {
+    private static void collectOwners(OverviewSnapshot.Module module, @Nullable StructureLayout layout, Long2ObjectOpenHashMap<StructureScene.PartOwner> into) {
         if (layout == null || module.owners().isEmpty()) return;
         var cursor = new BlockPos.MutableBlockPos();
         int cells = layout.cells().size();
@@ -461,7 +463,9 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
             }
 
             @Override
-            public void rebuild() {}
+            public void rebuild() {
+                if (builderPopupKey != null && builderPopupFactory != null) openBuilderPopup(builderPopupKey, builderPopupFactory);
+            }
         });
         if (card != null) {
             removeWidget(card);
@@ -475,6 +479,7 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
     private void openBuilderPopup(String key, Supplier<Popup> factory) {
         closeBuilderPopup();
         builderPopupKey = key;
+        builderPopupFactory = factory;
         builderPopup = new PopupCard("overview.builder_popup", factory.get(), panelMaxHeight(), this::closeBuilderPopup);
         place();
         addChild(builderPopup);
@@ -484,6 +489,7 @@ public final class OverviewView extends UIElement implements ILayoutHost, ILocal
         if (builderPopup != null) removeWidget(builderPopup);
         builderPopup = null;
         builderPopupKey = null;
+        builderPopupFactory = null;
         place();
     }
 

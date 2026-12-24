@@ -297,8 +297,8 @@ dependencies {
     compileOnly("dev.vfyjxf:taffy:$taffy_version")
 
     // GTO Seal Runtime 只进开发 classpath，禁止打进 gtocore（ITransformationService SPI 会让 Forge 整包排除 gtocore）；
-    // 运行与发行时作为独立 gto-seal-runtime-2.0.0.jar 与 gtocore 并列放在 mods/。
-    implementation("dev:gto-seal-runtime:2.0.0")
+    // 运行与发行时作为独立 gto-seal-runtime-3.0.0.jar 与 gtocore 并列放在 mods/。
+    implementation("dev:gto-seal-runtime:3.0.0")
 
     // jarJar 内嵌依赖
     "org.apache.commons:commons-math3:3.6.1".let { implementation(it); jarJar(it) }
@@ -699,15 +699,15 @@ val signJar = tasks.register("signJar") {
         )
         sign(libsDir.resolve("$mod_id-forge-1.20.1-$version.jar"))
         // Seal Runtime 独立产物一并签名（与 gtocore 并列分发）
-        val sealJar = libsDir.resolve("gto-seal-runtime-2.0.0.jar")
+        val sealJar = libsDir.resolve("gto-seal-runtime-3.0.0.jar")
         if (!sealJar.isFile) {
-            file("libs/gto-seal-runtime-2.0.0.jar").takeIf { it.isFile }?.copyTo(sealJar)
+            file("libs/gto-seal-runtime-3.0.0.jar").takeIf { it.isFile }?.copyTo(sealJar)
         }
         if (sealJar.isFile && sealJar.length() > 0) {
             sign(sealJar)
             logger.lifecycle("GTO Seal: signed ${sealJar.name}")
         } else {
-            logger.warn("GTO Seal: build/libs/gto-seal-runtime-2.0.0.jar 不存在，跳过签名")
+            logger.warn("GTO Seal: build/libs/gto-seal-runtime-3.0.0.jar 不存在，跳过签名")
         }
     }
 }

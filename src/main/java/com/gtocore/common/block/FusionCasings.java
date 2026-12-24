@@ -6,7 +6,7 @@ import com.gtocore.common.data.GTOBlocks;
 import com.gtolib.GTOCore;
 
 import com.gregtechceu.gtceu.api.block.IFusionCasingType;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
 import com.gregtechceu.gtceu.common.block.FusionCasingBlock;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -38,7 +38,7 @@ public final class FusionCasings extends FusionCasingBlock {
         return tier == UHV ? GTOBlocks.ADVANCED_FUSION_COIL.get() : GTOBlocks.FUSION_COIL_MK2.get();
     }
 
-    public static TraceabilityPredicate getFrameState(int tier) {
+    public static StructureCellPredicate getFrameState(int tier) {
         return switch (tier) {
             case LuV -> GTOPredicates.frame(GTMaterials.NaquadahAlloy);
             case ZPM -> GTOPredicates.frame(GTMaterials.Duranium);

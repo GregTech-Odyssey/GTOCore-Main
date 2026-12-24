@@ -10,7 +10,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 
 import com.suried.gtoutils.level.LoadedChunks;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 
@@ -44,7 +44,7 @@ public interface IExplosionMachineMixin {
                         machine.executeExplosion(level, explosionPower);
                     } else if (GTValues.RNG.nextInt(10) == 0) {
                         machine.executeExplosion(level, explosionPower);
-                    } else Schedulers.of(level).schedule(() -> machine.setOnFire(additionalFireChance));
+                    } else SchedulerRegistry.of(level).schedule(() -> machine.setOnFire(additionalFireChance));
                 }
             }
         } catch (Exception ignored) {}

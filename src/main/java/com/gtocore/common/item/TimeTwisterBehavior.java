@@ -9,10 +9,10 @@ import com.gtolib.api.machine.IGTOMachineDefinition;
 import com.gtolib.api.machine.mana.feature.IManaContainerMachine;
 import com.gtolib.api.recipe.extension.MANATRecipeExtension;
 import com.gtolib.api.wireless.WirelessManaContainer;
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.PortKind;
-import com.gtolib.api.wireless.energy.TimeTwisterEnergy;
-import com.gtolib.api.wireless.energy.U126;
+import com.gtolib.api.wireless.energy.endpoint.EndpointKind;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
+import com.gtolib.api.wireless.energy.integration.time.TimeTwisterEnergy;
+import com.gtolib.api.wireless.energy.quantity.U126;
 import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.RegistriesUtils;
 
@@ -95,7 +95,7 @@ public final class TimeTwisterBehavior implements IInteractionItem {
         Player player = context.getPlayer();
         if (player == null) return InteractionResult.PASS;
         if (isBlackListed(context.getLevel().getBlockState(context.getClickedPos()).getBlock())) return InteractionResult.PASS;
-        var port = EnergyPort.forPlayer(PortKind.TIME_TWISTER, player);
+        var port = EnergyEndpoint.forPlayer(EndpointKind.TIME_TWISTER, player);
         WirelessManaContainer manaContainer = WirelessManaContainer.getOrCreateContainer(player.getUUID());
         int remainingPercent = TimeTwisterEnergy.remainingPercent(player);
         if (player.isShiftKeyDown() && payEnergy(port, TimeTwisterEnergy.cost(CONTINUOUS_COST, 1, remainingPercent))) {
@@ -123,7 +123,7 @@ public final class TimeTwisterBehavior implements IInteractionItem {
         var item = player.getMainHandItem();
         if (item.getItem() != GTOItems.TIME_TWISTER.asItem()) return;
         if (isBlackListed(blockAccessor.getBlock())) return;
-        var port = EnergyPort.forPlayer(PortKind.TIME_TWISTER, player);
+        var port = EnergyEndpoint.forPlayer(EndpointKind.TIME_TWISTER, player);
         WirelessManaContainer manaContainer = WirelessManaContainer.getOrCreateContainer(player.getUUID());
 
         var blockEntity = blockAccessor.getBlockEntity();
@@ -286,15 +286,15 @@ public final class TimeTwisterBehavior implements IInteractionItem {
         }
     }
 
-    private static long storageOf(EnergyPort port) {
+    private static long storageOf(EnergyEndpoint port) {
         return (long) Math.min(Long.MAX_VALUE, port.reachableStorage(0));
     }
 
-    private static boolean payEnergy(EnergyPort port, long cost) {
+    private static boolean payEnergy(EnergyEndpoint port, long cost) {
         return cost == 0 || port.settle(0, cost, 0, 0).ok();
     }
 
-    private static @Nullable Cost tickGT(EnergyPort port, WirelessManaContainer manaContainer, UseOnContext context, boolean simulate) {
+    private static @Nullable Cost tickGT(EnergyEndpoint port, WirelessManaContainer manaContainer, UseOnContext context, boolean simulate) {
         RecipeLogic recipeLogic = GTCapabilityHelper.getRecipeLogic(context.getLevel().getBlockEntity(context.getClickedPos()));
         if (recipeLogic == null || !recipeLogic.isWorking()) {
             return null;
@@ -352,7 +352,7 @@ public final class TimeTwisterBehavior implements IInteractionItem {
         return block instanceof EntityBlock && level.getBlockEntity(pos) != null;
     }
 
-    private static void tick(EnergyPort port, WirelessManaContainer manaContainer, TaskEntity entity, UseOnContext context, boolean gt) {
+    private static void tick(EnergyEndpoint port, WirelessManaContainer manaContainer, TaskEntity entity, UseOnContext context, boolean gt) {
         if (entity.tickCount > TASK_DURATION) {
             entity.discard();
             if (!gt) {

@@ -7,7 +7,7 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.machine.multiblock.CoilCrossRecipeMultiblockMachine;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 
 import com.gto.datasynclib.annotations.SyncToClient;
@@ -19,7 +19,7 @@ public final class MoltenCoreMachine extends CoilCrossRecipeMultiblockMachine {
     private static final String DISTILLERY_NAME = "gtocore.multiblock.molten_core.distillery";
     @RegisterLanguage(cn = "搭建后可运行蒸馏室配方", en = "When built, distillery recipes can be run")
     private static final String DISTILLERY_DESC = "gtocore.multiblock.molten_core.distillery.desc";
-    public static final ParamKey DISTILLERY = ParamKey.of(DISTILLERY_NAME, DISTILLERY_DESC);
+    public static final StructureParameterKey DISTILLERY = StructureParameterKey.of(DISTILLERY_NAME, DISTILLERY_DESC);
 
     @SyncToClient(listener = "onDistilleryChanged")
     private boolean distillery;

@@ -12,8 +12,8 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -86,7 +86,7 @@ public final class ExplorerOverviewAdapter implements OverviewAdapter {
     }
 
     @Override
-    public void anchors(MultiblockControllerMachine machine, Assembly assembly, Layout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out) {
+    public void anchors(MultiblockControllerMachine machine, StructureAssembly assembly, StructureLayout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out) {
         if (!(machine instanceof SimpleSpaceStationMachine)) return;
         var axis = machine.getFrontFacing().getAxis();
         for (var port : assembly.ports(GTOMachineProtocols.PHOTOVOLTAIC_SAIL)) {
@@ -100,7 +100,7 @@ public final class ExplorerOverviewAdapter implements OverviewAdapter {
     }
 
     @Override
-    public List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, Layout layout, Item[] items, OverviewSnapshot.Anchor anchor,
+    public List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, StructureLayout layout, Item[] items, OverviewSnapshot.Anchor anchor,
                                                        BlockGetter world) {
         return OverviewDocking.mount(definition, layout, items, anchor.cells(), OverviewDocking.ANY_HORIZONTAL, OverviewDocking.FIXED_UP, world, anchor.outward(),
                 null, OverviewDocking.FREE);

@@ -1,16 +1,16 @@
 package com.gtocore.common.data.machines;
 
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 
 final class Towers {
 
     private Towers() {}
 
-    static Slot.PieceSlot layers(Piece layer, Piece top, ParamKey count, int min, int max) {
-        return Slot.chain(layer, PortKey.IN, PortKey.OUT, PortKey.IN).count(count, min, max)
-                .atPort(PortKey.OUT, Slot.one(top, PortKey.IN));
+    static StructureSlot.PieceSlot layers(StructureShape layer, StructureShape top, StructureParameterKey count, int min, int max) {
+        return StructureSlot.chain(layer, StructurePortKey.IN, StructurePortKey.OUT, StructurePortKey.IN).count(count, min, max)
+                .atPort(StructurePortKey.OUT, StructureSlot.one(top, StructurePortKey.IN));
     }
 }

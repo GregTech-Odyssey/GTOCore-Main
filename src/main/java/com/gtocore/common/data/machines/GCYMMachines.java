@@ -21,13 +21,13 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
@@ -75,15 +75,15 @@ public final class GCYMMachines {
             .recipeTypes(MACERATOR_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_SECURE_MACERATION)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "XXXXX", "XXXXX", "XXXXX")
                             .aisle("XXXXX", "XGGGX", "XGGGX", "XAAAX")
                             .aisle("XXaXX", "XGGGX", "XGGGX", "XAAAX")
                             .aisle("XXXXX", "XGGGX", "XGGGX", "XAAAX")
                             .aisle("XXXXX", "XXXXX", "XXSXX", "XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_SECURE_MACERATION.get()).setMinGlobalLimited(55)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -106,8 +106,8 @@ public final class GCYMMachines {
             .recipeTypes(CHEMICAL_BATH_RECIPES, ORE_WASHER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_WATERTIGHT)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "XXXXX", "XXXXX")
                             .aisle("XXXXX", "XTTTX", "XrrrX")
                             .aisle("XXXXX", "X   X", "XrrrX")
@@ -116,7 +116,7 @@ public final class GCYMMachines {
                             .aisle("XXXXX", "XTTTX", "XrrrX")
                             .aisle("XXXXX", "XXSXX", "XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(55)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -140,15 +140,15 @@ public final class GCYMMachines {
             .recipeTypes(CENTRIFUGE_RECIPES, THERMAL_CENTRIFUGE_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_VIBRATION_SAFE)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("#XXX#", "XXXXX", "#XXX#")
                             .aisle("XXXXX", "XAPAX", "XXXXX")
                             .aisle("XXXXX", "XPaPX", "XXXXX")
                             .aisle("XXXXX", "XAPAX", "XXXXX")
                             .aisle("#XXX#", "XXSXX", "#XXX#")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_VIBRATION_SAFE.get()).setMinGlobalLimited(40)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -172,15 +172,15 @@ public final class GCYMMachines {
             .recipeTypes(MIXER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_REACTION_SAFE)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("#XXX#", "#XXX#", "#XXX#", "#XXX#", "#XXX#", "##F##")
                             .aisle("XXXXX", "XAPAX", "XAAAX", "XAPAX", "XrrrX", "##F##")
                             .aisle("XXaXX", "XPPPX", "XAPAX", "XPPPX", "XrGrX", "FFGFF")
                             .aisle("XXXXX", "XAPAX", "XAAAX", "XAPAX", "XrrrX", "##F##")
                             .aisle("#XXX#", "#XSX#", "#XXX#", "#XXX#", "#XXX#", "##F##")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_REACTION_SAFE.get()).setMinGlobalLimited(50)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -207,14 +207,14 @@ public final class GCYMMachines {
             .recipeTypes(ELECTROLYZER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_NONCONDUCTING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "XXXXX", "XXXXX")
                             .aisle("XXXXX", "XCCCX", "XCCCX")
                             .aisle("XXaXX", "XCCCX", "XCCCX")
                             .aisle("XXXXX", "XXSXX", "XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_NONCONDUCTING.get()).setMinGlobalLimited(30)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -236,14 +236,14 @@ public final class GCYMMachines {
             .recipeTypes(ELECTROMAGNETIC_SEPARATOR_RECIPES, POLARIZER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_NONCONDUCTING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "XXXXX", "XXXXX")
                             .aisle("XCXCX", "XCXCX", "XCXCX")
                             .aisle("XCaCX", "XCXCX", "XCXCX")
                             .aisle("XXXXX", "XXSXX", "XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_NONCONDUCTING.get()).setMinGlobalLimited(35)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -266,8 +266,8 @@ public final class GCYMMachines {
             .recipeTypes(GTORecipeTypes.UNPACKER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_TUNGSTENSTEEL_ROBUST)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXX", "XXX", "XXX")
                             .aisle("XXX", "XAX", "XXX")
                             .aisle("XXX", "XAX", "XXX")
@@ -275,7 +275,7 @@ public final class GCYMMachines {
                             .aisle("XXX", "XaX", "XXX")
                             .aisle("XXX", "XSX", "XXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_TUNGSTENSTEEL_ROBUST.get()).setMinGlobalLimited(30)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -297,13 +297,13 @@ public final class GCYMMachines {
             .recipeTypes(ASSEMBLER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_LARGE_SCALE_ASSEMBLING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXXXXXX", "XXXXXXXXX", "XXXXXXXXX")
                             .aisle("XXXXXXXXX", "XAAAXAaAX", "XGGGXXXXX")
                             .aisle("XXXXXXXXX", "XGGGXXSXX", "XGGGX###X")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_LARGE_SCALE_ASSEMBLING.get()).setMinGlobalLimited(40)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -327,15 +327,15 @@ public final class GCYMMachines {
             .recipeTypes(CIRCUIT_ASSEMBLER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_LARGE_SCALE_ASSEMBLING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXXXX", "XXXXXXX", "XXXXXXX")
                             .aisle("XXXXXXX", "XPPPPPX", "XGGGGGX")
                             .aisle("XXXXXXX", "XAAAaPX", "XGGGGGX")
                             .aisle("XXXXXXX", "XTTTTXX", "XXXXXXX")
                             .aisle("#####XX", "#####SX", "#####XX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_LARGE_SCALE_ASSEMBLING.get()).setMinGlobalLimited(55)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -361,15 +361,15 @@ public final class GCYMMachines {
             .recipeTypes(ARC_FURNACE_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_HIGH_TEMPERATURE_SMELTING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("#XXX#", "#XXX#", "#XXX#", "#XXX#")
                             .aisle("XXXXX", "XCaCX", "XCACX", "XXXXX")
                             .aisle("XXXXX", "XAAAX", "XAAAX", "XXMXX")
                             .aisle("XXXXX", "XACAX", "XACAX", "XXXXX")
                             .aisle("#XXX#", "#XSX#", "#XXX#", "#XXX#")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(45)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -393,15 +393,15 @@ public final class GCYMMachines {
             .recipeTypes(LASER_ENGRAVER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_LASER_SAFE_ENGRAVING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "XXGXX", "XXGXX", "XXXXX")
                             .aisle("XXXXX", "XAAAX", "XAAAX", "XKKKX")
                             .aisle("XXXXX", "GAaAG", "GACAG", "XKXKX")
                             .aisle("XXXXX", "XAAAX", "XAAAX", "XKKKX")
                             .aisle("XXSXX", "XXGXX", "XXGXX", "XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('C', blocks(CASING_TUNGSTENSTEEL_PIPE.get()))
                             .wherePart('X', blocks(CASING_LASER_SAFE_ENGRAVING.get()).setMinGlobalLimited(45)
@@ -426,15 +426,15 @@ public final class GCYMMachines {
             .recipeTypes(SIFTER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_VIBRATION_SAFE)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("#X#X#", "#X#X#", "#XXX#", "XXXXX", "#XXX#")
                             .aisle("XXXXX", "XAXAX", "XKKKX", "XKKKX", "X###X")
                             .aisle("#XXX#", "#XaX#", "XKKKX", "XKKKX", "X###X")
                             .aisle("XXXXX", "XAXAX", "XKKKX", "XKKKX", "X###X")
                             .aisle("#X#X#", "#X#X#", "#XSX#", "XXXXX", "#XXX#")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_VIBRATION_SAFE.get()).setMinGlobalLimited(50)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -484,8 +484,8 @@ public final class GCYMMachines {
                 return null;
             })
             .block(CASING_HIGH_TEMPERATURE_SMELTING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("#XXX#", "#CCC#", "#GGG#", "#CCC#", "#XXX#")
                             .aisle("XXXXX", "CAAAC", "GAAAG", "CAAAC", "XXXXX")
                             .aisle("XXXXX", "CAAAC", "GAAAG", "CAAAC", "XXMXX")
@@ -493,7 +493,7 @@ public final class GCYMMachines {
                             .aisle("#XSX#", "#CCC#", "#GGG#", "#CCC#", "#XXX#")
                             .port('S', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(30)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -513,7 +513,7 @@ public final class GCYMMachines {
                             .where('g', GTOPredicates.frame(GTMaterials.HSSS))
                             .where('h', blocks(GTBlocks.CASING_TUNGSTENSTEEL_PIPE.get()))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("bbb aaaaa", "bbb accca", "bbb accca", "    accca", "    aaaaa")
                             .aisle("ddd aaaaa", "fgf aeeea", "ddd aeeea", "    aeeea", "    aaaaa")
                             .aisle("ddd aaaaa", "fgf aaaaa", "ddd aaaaa", "    aaaaa", "    aaaaa")
@@ -540,15 +540,15 @@ public final class GCYMMachines {
             .recipeTypes(AUTOCLAVE_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_WATERTIGHT)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXX", "XXX", "XXX")
                             .aisle("XXX", "XTX", "XXX")
                             .aisle("XaX", "XTX", "XXX")
                             .aisle("XXX", "XTX", "XXX")
                             .aisle("XXX", "XSX", "XXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(30)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -572,13 +572,13 @@ public final class GCYMMachines {
             .recipeTypes(COMPRESSOR_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_STRESS_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXXXX", "XXXXXXX", "XXXXXXX")
                             .aisle("XXXXXXX", "XaXGGGX", "XXXXXXX")
                             .aisle("XXXXXXX", "XSXCCCX", "XXXXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_STRESS_PROOF.get()).setMinGlobalLimited(40)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -601,15 +601,15 @@ public final class GCYMMachines {
             .recipeTypes(BREWING_RECIPES, FERMENTING_RECIPES, FLUID_HEATER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_CORROSION_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("#XXX#", "#XXX#", "#XXX#", "#XXX#", "#####")
                             .aisle("XXXXX", "XCCCX", "XAAAX", "XXAXX", "##X##")
                             .aisle("XXXXX", "XCPCX", "XAPAX", "XAPAX", "#XMX#")
                             .aisle("XXXXX", "XCCCX", "XAAAX", "XXaXX", "##X##")
                             .aisle("#XXX#", "#XSX#", "#XXX#", "#XXX#", "#####")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_CORROSION_PROOF.get()).setMinGlobalLimited(50)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -635,14 +635,14 @@ public final class GCYMMachines {
             .recipeTypes(CUTTER_RECIPES, LATHE_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_SHOCK_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXXXX", "XXXXXXX", "XXXXXXX", "##XXXXX")
                             .aisle("XXXXXXX", "XAXCCCX", "XXXAAAX", "##XXXXX")
                             .aisle("XXXXXXX", "XaXCCCX", "XXXAAAX", "##XXXXX")
                             .aisle("XXXXXXX", "XSXGGGX", "XXXGGGX", "##XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_SHOCK_PROOF.get()).setMinGlobalLimited(65)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -668,12 +668,12 @@ public final class GCYMMachines {
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_WATERTIGHT)
             .structure(definition -> {
-                TraceabilityPredicate casingPredicate = blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(40);
-                TraceabilityPredicate itemOutputPredicate = GTOPredicates.abilityBlocks(GTOPartAbility.ITEMS_OUTPUT_BUS,
+                StructureCellPredicate casingPredicate = blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(40);
+                StructureCellPredicate itemOutputPredicate = GTOPredicates.abilityBlocks(GTOPartAbility.ITEMS_OUTPUT_BUS,
                         GTAEMachines.ITEM_EXPORT_BUS_ME.get(), GTAEMachines.LEGACY_ITEM_EXPORT_BUS_ME.get()).setMaxLayerLimited(1);
-                TraceabilityPredicate fluidOutputPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
+                StructureCellPredicate fluidOutputPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
                         GTAEMachines.FLUID_EXPORT_HATCH_ME.get(), GTAEMachines.LEGACY_FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
-                var symbols = Symbols.create()
+                var symbols = StructureConstraints.create()
                         .where('S', controller(definition))
                         .wherePart('Y', casingPredicate.or(abilities(IMPORT_ITEMS))
                                 .or(abilities(INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(8))
@@ -689,23 +689,23 @@ public final class GCYMMachines {
                         .where('A', air())
                         .where('#', any())
                         .where('a', GTOPredicates.integralFramework());
-                var base = Piece.start(RIGHT, BACK, UP)
+                var base = StructureShape.start(RIGHT, BACK, UP)
                         .aisle("#YYY#", "YYYYY", "YYYYY", "YYYYY", "#YYY#")
                         .aisle("#YSY#", "YAAAY", "YAaAY", "YAAAY", "#YYY#")
-                        .portAfter(PortKey.OUT)
+                        .portAfter(StructurePortKey.OUT)
                         .build();
-                var layer = Piece.start(RIGHT, BACK, UP)
+                var layer = StructureShape.start(RIGHT, BACK, UP)
                         .aisle("##X##", "#XAX#", "XAPAX", "#XAX#", "##X##")
-                        .portBefore(PortKey.IN)
-                        .portAfter(PortKey.OUT)
+                        .portBefore(StructurePortKey.IN)
+                        .portAfter(StructurePortKey.OUT)
                         .build();
-                var top = Piece.start(RIGHT, BACK, UP)
+                var top = StructureShape.start(RIGHT, BACK, UP)
                         .aisle("#####", "#ZZZ#", "#ZCZ#", "#ZZZ#", "#####")
-                        .portBefore(PortKey.IN)
+                        .portBefore(StructurePortKey.IN)
                         .build();
-                return Structure.root(base)
-                        .symbols(symbols)
-                        .atPort(PortKey.OUT, Towers.layers(layer, top, StructureModuleKeys.LARGE_DISTILLERY_LAYERS, 1, 12))
+                return StructureDefinition.root(base)
+                        .constraints(symbols)
+                        .atPort(StructurePortKey.OUT, Towers.layers(layer, top, StructureModuleKeys.LARGE_DISTILLERY_LAYERS, 1, 12))
                         .build();
             })
             .workableCasingRenderer(GTCEu.id("block/casings/gcym/watertight_casing"),
@@ -723,13 +723,13 @@ public final class GCYMMachines {
             .recipeTypes(EXTRACTOR_RECIPES, CANNER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_WATERTIGHT)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "XXXXX", "XXXXX")
                             .aisle("XXXXX", "XCaCX", "XXXXX")
                             .aisle("XXXXX", "XXSXX", "XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(25)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -751,8 +751,8 @@ public final class GCYMMachines {
             .recipeTypes(EXTRUDER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_STRESS_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("##XXX", "##XXX", "##XXX")
                             .aisle("##XXX", "##XPX", "##XGX")
                             .aisle("##XXX", "##XPX", "##XGX")
@@ -760,7 +760,7 @@ public final class GCYMMachines {
                             .aisle("XXXXX", "XaXPX", "XXXGX")
                             .aisle("XXXXX", "XSXXX", "XXXXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_STRESS_PROOF.get()).setMinGlobalLimited(40)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -784,15 +784,15 @@ public final class GCYMMachines {
             .recipeTypes(FLUID_SOLIDFICATION_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_WATERTIGHT)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("#XXX#", "#XXX#", "#XXX#", "#XXX#")
                             .aisle("XXXXX", "XCACX", "XCACX", "XXXXX")
                             .aisle("XXXXX", "XAAAX", "XAAAX", "XXXXX")
                             .aisle("XXXXX", "XCaCX", "XCACX", "XXXXX")
                             .aisle("#XXX#", "#XSX#", "#XXX#", "#XXX#")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(45)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -817,13 +817,13 @@ public final class GCYMMachines {
             .recipeTypes(GTORecipeTypes.LOOM_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_STRESS_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "XXXXX", "XXX##")
                             .aisle("XXXXX", "XaCCX", "XXXXX")
                             .aisle("XXXXX", "XSXXX", "XXX##")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_STRESS_PROOF.get()).setMinGlobalLimited(25)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -847,9 +847,9 @@ public final class GCYMMachines {
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_HIGH_TEMPERATURE_SMELTING)
             .structure(definition -> {
-                TraceabilityPredicate casing = blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(360);
-                return Structure
-                        .root(Piece.start(LEFT, UP, FRONT)
+                StructureCellPredicate casing = blocks(CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(360);
+                return StructureDefinition
+                        .root(StructureShape.start(LEFT, UP, FRONT)
                                 .aisle("##XXXXXXXXX##", "##XXXXXXXXX##", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############")
                                 .aisle("#XXXXXXXXXXX#", "#XXXXXXXXXXX#", "###F#####F###", "###F#####F###", "###FFFFFFF###", "#############", "#############", "#############", "#############", "#############", "####FFFFF####", "#############", "#############", "#############", "#############", "#############", "#############")
                                 .aisle("XXXXXXXXXXXXX", "XXXXVVVVVXXXX", "##F#######F##", "##F#######F##", "##FFFHHHFFF##", "##F#######F##", "##F#######F##", "##F#######F##", "##F#######F##", "##F#######F##", "##FFFHHHFFF##", "#############", "#############", "#############", "#############", "#############", "###TTTTTTT###")
@@ -864,7 +864,7 @@ public final class GCYMMachines {
                                 .aisle("#XXXXXXXXXXX#", "#XXXXXaXXXXX#", "###F#####F###", "###F#####F###", "###FFFFFFF###", "#############", "#############", "#############", "#############", "#############", "####FFFFF####", "#############", "#############", "#############", "#############", "#############", "#############")
                                 .aisle("##XXXXXXXXX##", "##XXXXSXXXX##", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############", "#############")
                                 .build())
-                        .symbols(Symbols.create()
+                        .constraints(StructureConstraints.create()
                                 .where('S', controller(definition))
                                 .wherePart('X', casing.or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
                                         .or(autoAbilities(true, false, true)))
@@ -897,8 +897,8 @@ public final class GCYMMachines {
             .recipeTypes(ATOMIZATION_CONDENSATION_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(CASING_ALUMINIUM_FROSTPROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXXXX#KKK", "XXXXXXX#KVK", "XXXXXXX#KVK", "XXXXXXX#KVK", "XXXXXXX#KKK", "XXXXXXX####", "XXXXXXX####")
                             .aisle("XXXXXXX#KVK", "XPPPPPPPPPV", "XPAPAPX#VPV", "XPPPPPPPPPV", "XPAPAPX#KVK", "XPPPPPX####", "XXXXXXX####")
                             .aisle("XXXaXXX#KVK", "XPAPAPXAVPV", "XAAAAAX#VPV", "XPAAAPX#VPV", "XAAAAAX#KVK", "XPAPAPX####", "XXXXXXX####")
@@ -906,7 +906,7 @@ public final class GCYMMachines {
                             .aisle("XXXXXXX#KKK", "XPPPPPX#KVK", "XPA#APX#KVK", "XPAAAPX#KVK", "XPAAAPX#KKK", "XPPPPPX####", "XXXXXXX####")
                             .aisle("#XXXXX#####", "#XXSXX#####", "#XGGGX#####", "#XGGGX#####", "#XGGGX#####", "#XXXXX#####", "###########")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(CASING_ALUMINIUM_FROSTPROOF.get()).setMinGlobalLimited(140)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -932,8 +932,8 @@ public final class GCYMMachines {
             .parallelizableTooltips()
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("   eeeee   ", "   cbbbc   ", "   cbbbc   ", "   cbbbc   ", "   eeeee   ", "   bbbbb   ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ")
                             .aisle("  ebbbbbe  ", "  c     c  ", "  c     c  ", "  c     c  ", "  efffffe  ", "  bbbbbbb  ", "   bbbbb   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   bbbbb   ", "           ")
                             .aisle(" ebbbbbbbe ", " cbeeeeebc ", " cbeeeeebc ", " cbeeeeebc ", " ebeeeeebe ", " bbbbbbbbb ", "  baaaaab  ", "  caaaaac  ", "  caaaaac  ", "  caaaaac  ", "  caaaaac  ", "  caaaaac  ", "  caaaaac  ", "  caaaaac  ", "  caaaaac  ", "  caaaaac  ", "  bbbbbbb  ", "   bbbbb   ")
@@ -946,7 +946,7 @@ public final class GCYMMachines {
                             .aisle("  ebbbbbe  ", "  c     c  ", "  c     c  ", "  c     c  ", "  efffffe  ", "  bbbbbbb  ", "   bbbbb   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   ccccc   ", "   bbbbb   ", "           ")
                             .aisle("   eeeee   ", "   cbbbc   ", "   cb~bc   ", "   cbbbc   ", "   eeeee   ", "   bbbbb   ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ", "           ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .wherePart('b', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()).setMinGlobalLimited(280)
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
@@ -975,15 +975,15 @@ public final class GCYMMachines {
             .parallelizableTooltips()
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_SECURE_MACERATION)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("AAAAA", "AAAAA", "AAAAA", "AAAAA")
                             .aisle("AAAAA", "ABBBA", "A   A", "A C A")
                             .aisle("AAAAA", "ABaBA", "A   A", "ACCCA")
                             .aisle("AAAAA", "ABBBA", "A   A", "A C A")
                             .aisle("AAAAA", "AA~AA", "AAAAA", "AAAAA")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .wherePart('A', blocks(GCYMBlocks.CASING_SECURE_MACERATION.get())
                                     .or(abilities(GTOPartAbility.ACCELERATE_HATCH).setMaxGlobalLimited(1))
@@ -1009,8 +1009,8 @@ public final class GCYMMachines {
             .recipeTypes(GTRecipeTypes.BENDER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_STRESS_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("AAAAA", "A   A", "AAAAA", " AAA ")
                             .aisle("AAAAA", "A   A", "ACCCA", "AAAAA")
                             .aisle("AAAAA", "ADDDA", "DDDDD", "AAAAA")
@@ -1019,7 +1019,7 @@ public final class GCYMMachines {
                             .aisle("AAAAA", "A   A", "ACCCA", "AAAAA")
                             .aisle("AA~AA", "A   A", "AAAAA", " AAA ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .wherePart('A', blocks(GCYMBlocks.CASING_STRESS_PROOF.get())
                                     .setMinGlobalLimited(80)
@@ -1042,8 +1042,8 @@ public final class GCYMMachines {
             .recipeTypes(GTORecipeTypes.CLUSTER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_STRESS_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(FRONT, UP, RIGHT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(FRONT, UP, RIGHT)
                             .aisle("AAAAA", "B   B", "CCCCC", "     ")
                             .aisle("ACCCA", "B   B", "CBBBC", "     ")
                             .aisle("ADDDA", "E   E", "CDDDC", "ACCCA")
@@ -1052,7 +1052,7 @@ public final class GCYMMachines {
                             .aisle("ACCCA", "B   B", "CBBBC", "     ")
                             .aisle("AAAAA", "B   B", "CCCCC", "     ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('B', GTOPredicates.frame(GTMaterials.Tungsten))
                             .where('C', blocks(GCYMBlocks.CASING_STRESS_PROOF.get()))
                             .where('D', blocks(GTBlocks.CASING_TUNGSTENSTEEL_GEARBOX.get()))
@@ -1076,15 +1076,15 @@ public final class GCYMMachines {
             .recipeTypes(GTRecipeTypes.FORMING_PRESS_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_STRESS_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("EEEEE", "AAAAA", "DDDDD", "DHHHD", "DDDDD", "DHHHD", "DDDDD", "     ")
                             .aisle("EEEEE", "AFFFA", "D   D", "     ", "DFFFD", "CGGGC", "DD DD", " DDD ")
                             .aisle("EEEEE", "AFFFA", "     ", "     ", "DFFFD", "CGGGC", "D   D", " DDD ")
                             .aisle("EEaEE", "AFFFA", "D   D", "     ", "DFFFD", "CGGGC", "DD DD", " DDD ")
                             .aisle("AABAA", "A   A", "A   A", "ACCCA", "DDDDD", "DCCCD", "DDDDD", "     ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('B', controller(definition))
                             .where('C', GTOPredicates.frame(GTMaterials.BlueSteel))
                             .where('D', blocks(GCYMBlocks.CASING_STRESS_PROOF.get()))
@@ -1108,8 +1108,8 @@ public final class GCYMMachines {
             .recipeTypes(GTORecipeTypes.ARC_GENERATOR_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_NONCONDUCTING)
-            .structure(definition -> Structure
-                    .root(Piece.start(FRONT, UP, RIGHT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(FRONT, UP, RIGHT)
                             .aisle("AaaaaaA", "AaaaaaA", "ABCCCBA", "A A A A", "       ", "       ", "       ", "       ", "       ", "       ", "       ", "       ", "       ", "       ")
                             .aisle("aBBBBBa", "aD E Da", "BD C DB", "ADDDDDA", " DADAD ", "       ", "  DDD  ", "       ", "  DDD  ", "       ", "  DDD  ", "       ", "  DDD  ", "       ")
                             .aisle("aBBBBBa", "a  E  a", "B  C  B", "ADDDDDA", " DADAD ", "  A A  ", " DA AD ", "  A A  ", " DA AD ", "  A A  ", " DA AD ", "  A A  ", " DA AD ", "  A A  ")
@@ -1118,7 +1118,7 @@ public final class GCYMMachines {
                             .aisle("aBBBBBa", "aD E Da", "BD C DB", "ADDDDDA", " DADAD ", "       ", "  DDD  ", "       ", "  DDD  ", "       ", "  DDD  ", "       ", "  DDD  ", "       ")
                             .aisle("AaaaaaA", "AaaaaaA", "ABCCCBA", "A A A A", "       ", "       ", "       ", "       ", "       ", "       ", "       ", "       ", "       ", "       ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTMaterials.StainlessSteel))
                             .where('B', blocks(GCYMBlocks.CASING_NONCONDUCTING.get()))
                             .where('C', blocks(GTBlocks.SUPERCONDUCTING_COIL.get()))
@@ -1142,8 +1142,8 @@ public final class GCYMMachines {
             .recipeTypes(GTORecipeTypes.LAMINATOR_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GTBlocks.CASING_PTFE_INERT)
-            .structure(definition -> Structure
-                    .root(Piece.start(BACK, UP, LEFT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(BACK, UP, LEFT)
                             .aisle("ABBBB", "ABCBB", "ABBBB")
                             .aisle("ABBBB", "ADCDB", "AEEEB")
                             .aisle("ABBBB", "AFCFB", "AEEEB")
@@ -1152,7 +1152,7 @@ public final class GCYMMachines {
                             .aisle("ABBBB", "ADCDB", "AEEEB")
                             .aisle("ABBBB", "ABCBB", "ABBBB")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTBlocks.CASING_PTFE_INERT.get())
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
                                     .or(autoAbilities(true, false, true)))
@@ -1175,8 +1175,8 @@ public final class GCYMMachines {
             .recipeTypes(GTORecipeTypes.LASER_WELDER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_LASER_SAFE_ENGRAVING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("AAA", "AAA", "AAA")
                             .aisle("ECE", "C C", "FFF")
                             .aisle("ECE", "CaC", "FFF")
@@ -1186,7 +1186,7 @@ public final class GCYMMachines {
                             .aisle("ACA", "CDC", "CCC")
                             .aisle("AAA", "ABA", "AAA")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GCYMBlocks.CASING_LASER_SAFE_ENGRAVING.get())
                                     .or(GTOPredicates.autoGCYMAbilities(definition.getRecipeTypes()))
                                     .or(autoAbilities(true, false, true)))
@@ -1208,15 +1208,15 @@ public final class GCYMMachines {
             .recipeTypes(GTORecipeTypes.CRUSHER_RECIPES)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
             .block(GCYMBlocks.CASING_SECURE_MACERATION)
-            .structure(definition -> Structure
-                    .root(Piece.start(FRONT, UP, RIGHT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(FRONT, UP, RIGHT)
                             .aisle("AAAAAAAAA", "XXXXXXXXX", "AAAAAAAAA", "AAAAAAAAA", "     AAA ")
                             .aisle("AAAAAAAAA", "  BCB CCX", "A BCBCBCA", "ADDAABCBA", "    A   A")
                             .aisle("AAAAAAAAA", "      Ca~", "A    CBCA", "ADDAABCBA", "    A   A")
                             .aisle("AAAAAAAAA", "  BCB CCX", "A BCBCBCA", "ADDAABCBA", "    A   A")
                             .aisle("AAAAAAAAA", "XXXXXXXXX", "AAAAAAAAA", "AAAAAAAAA", "     AAA ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GCYMBlocks.CASING_SECURE_MACERATION.get()))
                             .where('B', GTOPredicates.frame(GTMaterials.Ultimet))
