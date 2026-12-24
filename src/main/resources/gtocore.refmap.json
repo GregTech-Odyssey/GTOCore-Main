@@ -696,7 +696,9 @@
       "Lnet/minecraft/world/level/material/FluidState;isSource()Z": "Lnet/minecraft/world/level/material/FluidState;m_76170_()Z",
       "getNewLiquid": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
       "Lnet/minecraft/world/level/material/FlowingFluid;getNewLiquid(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
-      "spread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76010_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;)V"
+      "spread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76010_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;)V",
+      "Lnet/minecraft/world/level/material/FlowingFluid;getSpread(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Map;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76079_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Map;",
+      "spreadToSides": "Lnet/minecraft/world/level/material/FlowingFluid;m_76014_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/block/state/BlockState;)V"
     },
     "com/gtolib/mixin/mc/world/gen/NoiseInterpolatorAccessor": {
       "swapSlices": "m_188860_()V",
@@ -1436,7 +1438,9 @@
         "Lnet/minecraft/world/level/material/FluidState;isSource()Z": "Lnet/minecraft/world/level/material/FluidState;m_76170_()Z",
         "getNewLiquid": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
         "Lnet/minecraft/world/level/material/FlowingFluid;getNewLiquid(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76035_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Lnet/minecraft/world/level/material/FluidState;",
-        "spread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76010_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;)V"
+        "spread": "Lnet/minecraft/world/level/material/FlowingFluid;m_76010_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;)V",
+        "Lnet/minecraft/world/level/material/FlowingFluid;getSpread(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Map;": "Lnet/minecraft/world/level/material/FlowingFluid;m_76079_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Ljava/util/Map;",
+        "spreadToSides": "Lnet/minecraft/world/level/material/FlowingFluid;m_76014_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/material/FluidState;Lnet/minecraft/world/level/block/state/BlockState;)V"
       },
       "com/gtolib/mixin/mc/world/gen/NoiseInterpolatorAccessor": {
         "swapSlices": "m_188860_()V",
