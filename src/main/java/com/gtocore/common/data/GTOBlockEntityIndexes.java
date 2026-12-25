@@ -2,8 +2,6 @@ package com.gtocore.common.data;
 
 import com.gtocore.integration.ae.wireless.WirelessMachine;
 
-import com.gtolib.api.machine.trait.MEStorageCapacity;
-
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.WorkableTieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
@@ -19,8 +17,6 @@ public final class GTOBlockEntityIndexes {
 
     public static final BlockEntityIndex<MetaMachineBlockEntity> WIRELESS_MACHINES = BlockEntityIndex.create(MetaMachineBlockEntity.class,
             be -> be.getMetaMachine() instanceof WirelessMachine);
-    public static final BlockEntityIndex<MetaMachineBlockEntity> CAPACITY_MACHINES = BlockEntityIndex.create(MetaMachineBlockEntity.class,
-            be -> be.getMetaMachine().getTraits(MEStorageCapacity.class).length != 0);
     public static final BlockEntityIndex<MetaMachineBlockEntity> MULTIBLOCK_CONTROLLERS = BlockEntityIndex.create(MetaMachineBlockEntity.class,
             be -> !be.getLevel().isClientSide() && be.getMetaMachine() instanceof IMultiController);
     public static final BlockEntityIndex<MetaMachineBlockEntity> TIERED_WORKABLE_MACHINES = BlockEntityIndex.create(MetaMachineBlockEntity.class,

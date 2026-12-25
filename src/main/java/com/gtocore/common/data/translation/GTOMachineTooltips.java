@@ -29,9 +29,6 @@ import com.gtocore.config.GTORules;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.machine.multiblock.ThermalReactorSpec;
-import com.gtolib.api.machine.trait.MEStorageCapacity;
-import com.gtolib.api.rule.RuleManager;
-import com.gtolib.api.rule.RulePreset;
 import com.gtolib.utils.NumberUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -59,52 +56,9 @@ import java.util.function.Supplier;
 @DataGeneratorScanned
 public final class GTOMachineTooltips {
 
-    @RegisterLanguage(cn = "容量组件", en = "Capacity Component")
-    public static final String ME_CAPACITY_COMPONENT = "gtocore.machine.me.capacity_component";
-    @RegisterLanguage(cn = "缓冲容量", en = "Buffer Capacity")
-    private static final String ME_CAPACITY_HEADING = "gtocore.machine.me.capacity_heading";
-    @RegisterLanguage(cn = "每种物品默认1000个，每种流体默认1000桶", en = "Default capacity: 1,000 items or 1,000 buckets per type")
-    public static final String ME_CAPACITY_DEFAULT = "gtocore.machine.me.capacity_default";
-    @RegisterLanguage(cn = "基础容量为0。使用前请装入存储组件。", en = "Base capacity is zero. Install a storage component before use.")
-    private static final String ME_CAPACITY_EXPERT = "gtocore.machine.me.capacity_expert";
-    @RegisterLanguage(cn = "存储组件可增加容量：1k增加1024，4k增加4096。无限组件取消上限", en = "Storage components add capacity: +1,024 with 1k or +4,096 with 4k. An infinite component removes the limit")
-    public static final String ME_CAPACITY_UPGRADE = "gtocore.machine.me.capacity_upgrade";
-    @RegisterLanguage(cn = "装入组件后，容量为基础容量 + %s × 组件容量。无限组件取消上限。", en = "With a component installed, capacity is base capacity + %s × component capacity. An infinite component removes the limit.")
-    private static final String ME_CAPACITY_NORMAL_UPGRADE = "gtocore.machine.me.capacity_normal_upgrade";
-    @RegisterLanguage(cn = "各样板槽独立计算容量", en = "Each pattern slot has its own capacity")
-    public static final String ME_CAPACITY_PATTERN = "gtocore.machine.me.capacity_pattern";
-
-    private static final Component ME_CAPACITY_DEFAULT_TEXT = Component.translatable(ME_CAPACITY_DEFAULT);
-    private static final Component ME_CAPACITY_EXPERT_TEXT = Component.translatable(ME_CAPACITY_EXPERT);
-    private static final Component ME_CAPACITY_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_UPGRADE);
-    private static final Component ME_CAPACITY_NORMAL_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_NORMAL_UPGRADE, MEStorageCapacity.NORMAL_HATCH_MULTIPLIER);
-
     private GTOMachineTooltips() {}
 
-    private static Component meBaseCapacityTooltip() {
-        return RuleManager.current().base() == RulePreset.EXPERT ? ME_CAPACITY_EXPERT_TEXT : ME_CAPACITY_DEFAULT_TEXT;
-    }
-
-    private static Component meCapacityUpgradeTooltip() {
-        return RuleManager.current().base() == RulePreset.NORMAL ? ME_CAPACITY_NORMAL_UPGRADE_TEXT : ME_CAPACITY_UPGRADE_TEXT;
-    }
-
     public static final TipSpec deprecatedMachineTooltips = GTOTips.of(t -> t.attention(Component.translatable("gtocore.item.deprecated")));
-    public static final TipSpec meCapacityTooltips = GTOTips.of(t -> {
-        if (GTORules.ME_CAPACITY_LIMIT.get()) {
-            t.heading(Component.translatable(ME_CAPACITY_HEADING));
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
-        }
-    });
-    public static final TipSpec mePatternCapacityTooltips = GTOTips.of(t -> {
-        if (GTORules.ME_CAPACITY_LIMIT.get()) {
-            t.heading(Component.translatable(ME_CAPACITY_HEADING));
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
-            t.feature(Component.translatable(ME_CAPACITY_PATTERN));
-        }
-    });
 
     public static final TipSpec deprecatedStructureTooltips = GTOTips.of(t -> t.warning(Component.translatable("gtocore.structure.deprecated")));
 
@@ -583,6 +537,10 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("新建网络需使用ME无线连接机", "New networks can only be created with an ME Wireless Connection Machine"));
         t.control(t.tr("[Shift + 放置] 自动加入已收藏的网络", "[Shift + Place] Join the favorited network automatically"));
         t.feature(t.tr("在网络列表中点击星标收藏网络", "Click the star in the network list to favorite a network"));
+    });
+
+    public static final TipSpec MEBufferCapacityTooltips = GTOTips.of("me_buffer_capacity", t -> {
+        t.feature(t.tr("单种资源缓冲上限随团队科技树解锁逐步提升，按 H 键在「AE研究」分支查看扩容节点", "Per-resource buffer capacity scales with team tech tree unlocks; press H to view expansion nodes under AE Research"));
     });
 
     public static final TipSpec MeWirelessConnectionMachineTooltips = GTOTips.of("me_wireless_connection_machine", t -> {

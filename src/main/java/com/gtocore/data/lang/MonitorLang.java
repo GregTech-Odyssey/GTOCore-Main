@@ -385,6 +385,12 @@ final class MonitorLang {
         addCNEN("gtocore.monitor.channel.player.armor", "装备状态", "Equipment Status");
         addCNEN("gtocore.monitor.channel.player.armor.desc", "动力胸甲与喷气背包的电量、燃料与飞行模式", "Charge, fuel and flight modes of powered chestplates and jetpacks");
         addCNEN("gtocore.monitor.value.source_lost.no_powered_suit", "未装备动力胸甲或喷气背包", "No powered chestplate or jetpack equipped");
+        addCNEN("gtocore.monitor.channel.player.wing", "翅膀耐久", "Wing Durability");
+        addCNEN("gtocore.monitor.channel.player.wing.desc", "已装备翅膀的剩余飞行时间与耐久或电量比例", "Remaining flight time and durability or charge of equipped wings");
+        addCNEN("gtocore.monitor.value.source_lost.no_wing", "未装备翅膀", "no wing is equipped");
+        addCNEN("gtocore.monitor.value.wing.hours_minutes", "%s时%s分", "%sh %sm");
+        addCNEN("gtocore.monitor.value.wing.minutes_seconds", "%s分%s秒", "%sm %ss");
+        addCNEN("gtocore.monitor.value.wing.seconds", "%s秒", "%ss");
         addCNEN("gtocore.monitor.channel.player.oxygen.desc", "所穿宇航服的剩余氧气比例", "Remaining oxygen in the worn space suit");
         addCNEN("gtocore.monitor.channel.player.disease", "疾病", "Disease");
         addCNEN("gtocore.monitor.channel.player.disease.desc", "积累程度最高的疾病及其进度", "The disease with the highest accumulation and its progress");

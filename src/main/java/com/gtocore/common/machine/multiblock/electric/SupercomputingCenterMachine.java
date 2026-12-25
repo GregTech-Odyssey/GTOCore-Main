@@ -360,14 +360,13 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
         return definition.toRuntime();
     }
 
-    private long requestCWUt(boolean simulate, long cwu, @Nullable ComputationContext context) {
-        if (cwu <= 0) return 0;
+    private long requestCWUt(boolean simulate, long cwu, ComputationContext context) {
         var timer = getOffsetTimer();
         if (simulate) {
             long allocated = lastTimeStamp == timer ? allocatedCWUt : 0;
             long available = getAdjustedMaxCWU() - allocated;
             if (available <= 0) return 0;
-            return context != null ? context.simulateAllocate(this, available, cwu) : Math.min(cwu, available);
+            return context.simulateAllocate(this, available, cwu);
         }
         if (lastTimeStamp != timer) {
             lastTimeStamp = timer;
@@ -388,22 +387,19 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
 
     @Override
     public long requestCWU(long cwu, boolean simulate, ComputationContext context) {
-        if (cwu <= 0 || incompatible) return 0;
-        if (runRecipe != null && isFormed) {
-            if (simulate) {
-                if (!getRecipeLogic().isWorking() && getRecipeLogic().isSuspend()) return 0;
-                return requestCWUt(true, cwu, context);
-            }
-            if (getRecipeLogic().isWorking()) {
-                return requestCWUt(false, cwu, context);
-            } else if (!getRecipeLogic().isSuspend()) {
+        if (cwu <= 0) return 0;
+        if (!incompatible && runRecipe != null && isFormed) {
+            var logic = getRecipeLogic();
+            if (!logic.isSuspend()) {
+                if (simulate || logic.isWorking()) return requestCWUt(simulate, cwu, context);
                 for (var u : getInputUnits()) {
-                    if (getRecipeLogic().checkMatchedRecipeAvailable(u, runRecipe) && getRecipeLogic().isWorking()) {
+                    if (logic.checkMatchedRecipeAvailable(u, runRecipe) && logic.isWorking()) {
                         return requestCWUt(false, cwu, context);
                     }
                 }
             }
         }
+        context.markUnavailable();
         return 0;
     }
 

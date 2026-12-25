@@ -1,7 +1,6 @@
 package com.gtocore.api.ae2.crafting;
 
 import com.gtocore.common.data.GTOItems;
-import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV2;
 import com.gtocore.integration.ae.CraftingCpuHelperExtended;
 import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
 
@@ -232,10 +231,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
                 if (iCraftingProvider.isBusy()) continue;
 
                 long parallel = maxParallel;
-                if (iCraftingProvider instanceof MEPatternBufferPartMachineV2 buffer && pattern instanceof ParallelAEProcessingPattern processing) {
-                    parallel = buffer.limitInputParallel(processing, parallel);
-                    if (parallel == 0) continue;
-                } else if (canDownscale && iCraftingProvider instanceof PatternProviderLogic ppLogic && iCraftingProvider instanceof IPatternProviderLogic logic) {
+                if (canDownscale && iCraftingProvider instanceof PatternProviderLogic ppLogic && iCraftingProvider instanceof IPatternProviderLogic logic) {
                     parallel = limitPatternProviderParallel(ppLogic, logic, pattern, parallel, level);
                     if (parallel == 0) {
                         this.craftingResults.put(targetOutputKey, IPatternProviderLogic.PushResult.NOWHERE_TO_PUSH);

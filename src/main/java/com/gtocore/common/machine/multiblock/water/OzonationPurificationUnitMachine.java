@@ -15,6 +15,8 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static com.gtocore.common.machine.multiblock.water.ClarifierPurificationUnitMachine.tryAddBonusWater;
+
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public final class OzonationPurificationUnitMachine extends WaterPurificationUnitMachine implements IExplosionMachine {
@@ -39,15 +41,20 @@ public final class OzonationPurificationUnitMachine extends WaterPurificationUni
         long[] a = unit.getFluidAmount(true, WaterPurificationPlantMachine.GradePurifiedWater1, Ozone);
         long ozoneCount = a[1];
         if (ozoneCount > 1024000) {
-            inputFluid(Ozone, ozoneCount);
-            doExplosion(10);
+            var excess = getRecipeBuilder().inputFluids(Ozone, ozoneCount).buildRawRecipe();
+            if (handleRecipeInput(unit, excess)) doExplosion(10);
         } else {
             long inputCount = Math.min(parallel(), Math.min(a[0], ozoneCount * 10000));
             if (inputCount > 0) {
                 long outputCount = inputCount * 9 / 10;
                 RecipeBuilder builder = getRecipeBuilder();
-                builder.duration(WaterPurificationPlantMachine.DURATION).inputFluids(Ozone, inputCount / 10000).inputFluids(WaterPurificationPlantMachine.GradePurifiedWater1, inputCount);
-                chance = getChance(outputCount / 10, ozoneCount);
+                builder.duration(WaterPurificationPlantMachine.DURATION)
+                        .inputFluids(Ozone, Math.ceilDiv(inputCount, 10000))
+                        .inputFluids(WaterPurificationPlantMachine.GradePurifiedWater1, inputCount);
+                long bonusWater = outputCount / 10;
+                chance = (int) (80 * Math.log(1 + ozoneCount / 10000.0) / Math.log(103.0));
+                if (tryAddBonusWater(unit, builder, WaterPurificationPlantMachine.GradePurifiedWater3, bonusWater / 4)) chance += 20;
+                else if (tryAddBonusWater(unit, builder, WaterPurificationPlantMachine.GradePurifiedWater2, bonusWater)) chance += 15;
                 if (Math.random() * 100 <= chance) {
                     builder.outputFluids(WaterPurificationPlantMachine.GradePurifiedWater2, outputCount);
                 } else {
@@ -60,15 +67,5 @@ public final class OzonationPurificationUnitMachine extends WaterPurificationUni
             }
         }
         return eut;
-    }
-
-    private int getChance(long count, long ozoneCount) {
-        int a = (int) (80 * Math.log(1 + ozoneCount / 10000.0) / Math.log(103.0));
-        if (inputFluid(WaterPurificationPlantMachine.GradePurifiedWater3, count / 4)) {
-            return a + 20;
-        } else if (inputFluid(WaterPurificationPlantMachine.GradePurifiedWater2, count)) {
-            return a + 15;
-        }
-        return a;
     }
 }

@@ -1,10 +1,10 @@
 package com.gtocore.common.machine.multiblock.electric.assembly;
 
 import com.gtocore.common.machine.multiblock.part.HugeBusPartMachine;
-import com.gtocore.common.machine.multiblock.part.ae.MEInputBusPartMachineV2;
-import com.gtocore.common.machine.multiblock.part.ae.MEInputHatchPartMachineV2;
-import com.gtocore.common.machine.multiblock.part.ae.MEStockingBusPartMachineV2;
-import com.gtocore.common.machine.multiblock.part.ae.MEStockingHatchPartMachineV2;
+import com.gtocore.common.machine.multiblock.part.ae.MEInputBusPartMachine;
+import com.gtocore.common.machine.multiblock.part.ae.MEInputHatchPartMachine;
+import com.gtocore.common.machine.multiblock.part.ae.MEStockingBusPartMachine;
+import com.gtocore.common.machine.multiblock.part.ae.MEStockingHatchPartMachine;
 import com.gtocore.common.machine.multiblock.part.ae.StatusTrackedMEPartMachine;
 import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEFluidList;
 import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEFluidSlot;
@@ -16,6 +16,7 @@ import com.gtocore.data.IdleReason;
 import com.gtolib.api.ae2.MEStockingRecovery;
 import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
 import com.gtolib.api.recipe.GTORecipeModifiers;
+import com.gtolib.api.recipe.extension.RunLimitRecipeExtension;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IAssemblyLine;
@@ -188,6 +189,7 @@ public final class AdvancedAssemblyLineMachine extends ElectricMultiblockMachine
             unitUsed = true;
         }
         if (unitUsed) unit.onCommitted(recipe);
+        RunLimitRecipeExtension.commitIfLimited(this, recipe.definition);
         return true;
     }
 
@@ -266,8 +268,8 @@ public final class AdvancedAssemblyLineMachine extends ElectricMultiblockMachine
                     fluidTankTransfers.add(new InventorySlice<>(fluidHatchPartMachine.tank.storage));
                 }
             }
-            case MEInputHatchPartMachineV2 meHatch -> {
-                KeyCounter pending = meHatch instanceof MEStockingHatchPartMachineV2 stocking ? stocking.getPendingStockReturns() : null;
+            case MEInputHatchPartMachine meHatch -> {
+                KeyCounter pending = meHatch instanceof MEStockingHatchPartMachine stocking ? stocking.getPendingStockReturns() : null;
                 for (var unit : meHatch.getRecipeHandlers()) {
                     for (var handler : unit.fluidHandlers) {
                         if (handler instanceof ExportOnlyAEFluidList list) {
@@ -277,8 +279,8 @@ public final class AdvancedAssemblyLineMachine extends ElectricMultiblockMachine
                     }
                 }
             }
-            case MEInputBusPartMachineV2 meBus -> {
-                KeyCounter pending = meBus instanceof MEStockingBusPartMachineV2 stocking ? stocking.getPendingStockReturns() : null;
+            case MEInputBusPartMachine meBus -> {
+                KeyCounter pending = meBus instanceof MEStockingBusPartMachine stocking ? stocking.getPendingStockReturns() : null;
                 for (var unit : meBus.getRecipeHandlers()) {
                     for (var handler : unit.itemHandlers) {
                         if (handler instanceof ExportOnlyAEItemList list) {
@@ -551,7 +553,7 @@ public final class AdvancedAssemblyLineMachine extends ElectricMultiblockMachine
 
         private final ExportOnlyAEFluidList list;
 
-        private AEFluidSlice(MEInputHatchPartMachineV2 part, ExportOnlyAEFluidList list, @Nullable KeyCounter pendingReturns) {
+        private AEFluidSlice(MEInputHatchPartMachine part, ExportOnlyAEFluidList list, @Nullable KeyCounter pendingReturns) {
             super(part, AEKeyTypes.FLUIDS, pendingReturns);
             this.list = list;
         }
@@ -591,7 +593,7 @@ public final class AdvancedAssemblyLineMachine extends ElectricMultiblockMachine
 
         private final ExportOnlyAEItemList list;
 
-        private AEItemSlice(MEInputBusPartMachineV2 part, ExportOnlyAEItemList list, @Nullable KeyCounter pendingReturns) {
+        private AEItemSlice(MEInputBusPartMachine part, ExportOnlyAEItemList list, @Nullable KeyCounter pendingReturns) {
             super(part, AEKeyTypes.ITEMS, pendingReturns);
             this.list = list;
         }

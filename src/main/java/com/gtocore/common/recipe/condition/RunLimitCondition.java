@@ -37,12 +37,6 @@ public final class RunLimitCondition extends RecipeCondition {
     public boolean testCondition(IRecipeHandlerHolder holder, RecipeHandlerUnit unit, GTRecipeDefinition recipe) {
         MetaMachine machine = holder.self();
         UUID owner = machine.getOwnerUUID();
-        if (owner == null) return false;
-        int runLimit = RecipeRunLimitSavaedData.get(owner, recipe.id);
-        if (runLimit < count) {
-            RecipeRunLimitSavaedData.set(owner, recipe.id, runLimit + 1);
-            return true;
-        }
-        return false;
+        return owner != null && RecipeRunLimitSavaedData.get(owner, recipe.id) < count;
     }
 }
