@@ -9,6 +9,7 @@ import com.gtolib.worldgen.CertusQuartzVeinGenerator;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.worldgen.BiomeWeightModifier;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.WeightedMaterial;
@@ -19,10 +20,13 @@ import com.gregtechceu.gtceu.api.data.worldgen.generator.veins.VeinedVeinGenerat
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTOres;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 
@@ -92,8 +96,10 @@ public final class GTOOres {
         }
     }
 
+    private static final TagKey<Biome> RICH_IN_BAUXITE = TagKey.create(Registries.BIOME, GTOCore.id("rich_in_bauxite"));
     private static final GTOreDefinition BAUXITE_VEIN = create("bauxite_vein", vein -> vein
             .clusterSize(UniformInt.of(32, 40)).density(0.3f).weight(40)
+            .biomeWeightModifier(new BiomeWeightModifier(() -> GTRegistries.builtinRegistry().lookupOrThrow(Registries.BIOME).getOrThrow(RICH_IN_BAUXITE), 20))
             .layer(ALL_LAYER)
             .dimensionFilter(dimensions(MOON, GANYMEDE, OTHERSIDE))
             .heightRangeUniform(10, 80)
@@ -162,8 +168,10 @@ public final class GTOOres {
                     .surfaceRock(Borax)
                     .placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE)));
 
+    private static final TagKey<Biome> RICH_IN_SCHEELITE = TagKey.create(Registries.BIOME, GTOCore.id("rich_in_scheelite"));
     private static final GTOreDefinition SCHEELITE_VEIN = create("scheelite_vein", vein -> vein
             .clusterSize(UniformInt.of(50, 64)).density(0.7f).weight(20)
+            .biomeWeightModifier(new BiomeWeightModifier(() -> GTRegistries.builtinRegistry().lookupOrThrow(Registries.BIOME).getOrThrow(RICH_IN_SCHEELITE), 10))
             .layer(ALL_LAYER)
             .dimensionFilter(dimensions(MARS, GLACIO, CERES, OTHERSIDE))
             .heightRangeUniform(20, 60)

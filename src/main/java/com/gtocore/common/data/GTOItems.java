@@ -445,6 +445,20 @@ public final class GTOItems {
     public static final ItemEntry<PlanetDataChipItem> PLANET_DATA_CHIP = item("planet_data_chip", "星球数据芯片", PlanetDataChipItem::new)
             .register();
 
+    public static final ItemEntry<Item> LUNAR_HIGHLAND_SAMPLE = fieldSample("lunar_highland_sample", "月球高地岩样", "Lunar Highlands Rock Sample", RLUtils.ad("block/moon_stone"));
+    public static final ItemEntry<Item> LUNAR_WASTELAND_SAMPLE = fieldSample("lunar_wasteland_sample", "月球荒原砂样", "Lunar Wastelands Sand Sample", RLUtils.ad("block/moon_sand"));
+    public static final ItemEntry<Item> LUNAR_DEEPSLATE_SAMPLE = fieldSample("lunar_deepslate_sample", "月球深板岩样本", "Lunar Deepslate Sample", RLUtils.ad("block/moon_deepslate"));
+    public static final ItemEntry<Item> MARTIAN_SAND_SAMPLE = fieldSample("martian_sand_sample", "火星荒原砂样", "Martian Wastelands Sand Sample", RLUtils.ad("block/mars_sand"));
+    public static final ItemEntry<Item> MARTIAN_ROCK_SAMPLE = fieldSample("martian_rock_sample", "火星河谷岩样", "Martian Canyon Rock Sample", RLUtils.ad("block/mars_stone"));
+    public static final ItemEntry<Item> MARTIAN_SNOW_SAMPLE = fieldSample("martian_snow_sample", "火星极冠雪样", "Martian Polar Snow Sample", RLUtils.mc("block/snow"));
+
+    private static ItemEntry<Item> fieldSample(String id, String cn, String en, ResourceLocation texture) {
+        return item(id, cn).lang(en)
+                .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), GTOCore.id("item/lunar_sample"))
+                        .texture("sample", texture))
+                .register();
+    }
+
     public static final ItemEntry<WeatherForecastItem> WEATHER_FORECASTER = item("weather_forecaster", "天气预报仪", WeatherForecastItem::new)
             .lang("Weather Forecaster")
             .properties(p -> p.stacksTo(1))

@@ -1,12 +1,9 @@
 package com.gtocore.client.screen.starmap.rocket;
 
-import com.gtocore.client.screen.starmap.base.BodyLayer;
-import com.gtocore.client.screen.starmap.base.PixelPen;
+import com.gtocore.client.screen.starmap.base.OrbitCanvas;
 import com.gtocore.client.screen.starmap.base.StarCatalog;
-import com.gtocore.client.screen.starmap.base.StarGeometry;
-import com.gtocore.client.screen.starmap.base.StarNavigator;
 import com.gtocore.client.screen.starmap.base.StarSky;
-import com.gtocore.client.screen.starmap.base.SystemLayer;
+import com.gtocore.common.data.CelestialOrbits;
 
 import com.gtolib.api.adastra.PlanetTravel;
 import com.gtolib.api.misc.PlanetManagement;
@@ -15,11 +12,12 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.uipro.ILayoutHost;
 import com.gregtechceu.gtceu.uipro.ILocalUI;
 import com.gregtechceu.gtceu.uipro.UIElement;
-import com.gregtechceu.gtceu.uipro.canvas.CanvasView;
+import com.gregtechceu.gtceu.uipro.elements.Button;
 import com.gregtechceu.gtceu.uipro.elements.Dock;
 import com.gregtechceu.gtceu.uipro.elements.InfoIcon;
 import com.gregtechceu.gtceu.uipro.elements.TextLine;
 import com.gregtechceu.gtceu.uipro.render.UIText;
+import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 import com.gregtechceu.gtceu.uipro.view.ZoomBar;
 import com.gregtechceu.gtceu.uipro.window.CardHost;
@@ -48,11 +46,9 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
 
     private final PlanetsMenu planets;
     private final StarCatalog catalog;
-    private final StarGeometry geometry;
     private final RocketDecorator decorator;
-    private final CanvasView canvas;
+    private final OrbitCanvas canvas;
     private final CardHost details;
-    private final StarNavigator navigator;
     private final StarSky sky = new StarSky();
     @Nullable
     private RocketMapScreen screen;
@@ -60,42 +56,34 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     RocketMapHost(PlanetsMenu planets, int width, int height) {
         this.planets = planets;
         StarCatalog.CatalogFilter disabled = dimension -> planets.disabledPlanets().contains(dimension.location());
-        this.catalog = StarCatalog.build(disabled.or(StarCatalog.CatalogFilter.UNREACHABLE));
-        this.geometry = new StarGeometry(catalog);
+        var filter = disabled.or(StarCatalog.CatalogFilter.UNREACHABLE);
+        this.catalog = CelestialOrbits.hasClientSeed() ? StarCatalog.rocket(filter, CelestialOrbits.clientSeed()) : StarCatalog.build(filter);
         setClientSideWidget();
         layout(l -> l.size(width, height));
         details = new CardHost("starmap.details", this::createDetails);
         decorator = new RocketDecorator(catalog, planets, details::getArgument);
-        canvas = new CanvasView("starmap", width, height);
-        canvas.setFrame(false, 0);
-        canvas.setResizable(false);
-        canvas.setRememberView(false);
-        canvas.setGrid(null);
-        canvas.setScaleRange(0.02f, 4f);
-        canvas.setMinScaleFits(true);
-        canvas.setLodThresholds(0, 0);
-        canvas.setFitPadding(StarNavigator.FIT_PADDING);
-        navigator = new StarNavigator(canvas, geometry);
-        var pen = new PixelPen();
-        var bodies = new BodyLayer(geometry, decorator, pen, canvas);
-        var systems = new SystemLayer(geometry, decorator, bodies, pen, canvas);
-        canvas.setScene(view -> view.addLayer(systems).addLayer(bodies));
-        canvas.setOnClientItemClick((item, button, worldX, worldY) -> {
-            if (button != 0) return;
-            int body = bodies.bodyOf(item);
-            if (body >= 0) select(body);
-            int anchor = bodies.anchorOf(item);
-            if (anchor >= 0) navigator.fitAnchor(anchor);
-        });
-        canvas.setOnClientBackgroundClick((worldX, worldY, button) -> {
-            if (button == 0) details.close();
-        });
-        canvas.setInitialView(navigator::initialView);
+        canvas = new OrbitCanvas(width, height, catalog, decorator, this::select, details::close);
+        var row = ZoomBar.dockRow();
+        row.addChild(Button.text(54, UISizes.DOCK_BUTTON_SIZE, RocketLang.GALAXY).setOnClientClick(() -> {
+            details.close();
+            canvas.galaxy();
+        }));
+        for (int s = 0; s < catalog.systemCount(); s++) {
+            int system = s;
+            var button = Button.text(64, UISizes.DOCK_BUTTON_SIZE, catalog.systemName(s)).setOnClientClick(() -> {
+                details.close();
+                canvas.system(system);
+            });
+            button.tooltips(decorator.systemSubtitle(s));
+            row.addChild(button);
+        }
         canvas.addFloatingCard(details);
         var rocketText = rocketText();
         var rocket = TextLine.constant(UIText.width(rocketText) + 2, rocketText).bindClientColor(UITheme::panelText);
-        canvas.addOverlay(new Dock().addGroup(navigator.systemButtons(decorator)).addGroup(ZoomBar.dock(canvas)).addGroup(rocket)
-                .addGroup(InfoIcon.info(RocketLang.HELP, RocketLang.HELP_KEYS, CanvasView.HELP_PAN, CanvasView.HELP_ZOOM)));
+        var dock = new Dock().addGroup(row).addGroup(ZoomBar.of(canvas, true).zoom(false).fit(RocketLang.UNIVERSE).build());
+        if (width >= 390 + rocket.getSizeWidth()) dock.addGroup(rocket);
+        dock.addGroup(InfoIcon.info(rocketText, RocketLang.HELP, RocketLang.ORBIT, RocketLang.HELP_KEYS));
+        canvas.addOverlay(dock);
         addChild(canvas);
     }
 
@@ -126,7 +114,7 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     }
 
     private void select(int body) {
-        if (details.toggle(body)) navigator.reveal(body);
+        if (details.toggle(body)) canvas.locate(body);
     }
 
     @Nullable
@@ -173,7 +161,6 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
 
     @Override
     public void drawInBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        navigator.pan(screen);
         sky.draw(graphics, getPositionX(), getPositionY(), getSizeWidth(), getSizeHeight(), canvas);
         super.drawInBackground(graphics, mouseX, mouseY, partialTicks);
     }

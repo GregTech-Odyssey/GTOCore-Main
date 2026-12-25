@@ -6,6 +6,11 @@ import com.gtocore.client.screen.starmap.base.StarEntries.SystemEntry;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
+import com.gtolib.api.galaxy.ExtrasolarChart;
+import com.gtolib.api.galaxy.UniversePosition;
+import com.gtolib.api.misc.PlanetManagement;
+
+import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -72,7 +77,9 @@ public final class StarCatalog {
             }
         }
         placeRealms();
-        for (var body : bodies) byDimension.putIfAbsent(body.key, body.index);
+        for (var body : bodies) {
+            if (body.key != null) byDimension.putIfAbsent(body.key, body.index);
+        }
         for (var body : bodies) {
             if (body.orbit != null) byDimension.putIfAbsent(body.orbit, body.index);
         }
@@ -83,6 +90,21 @@ public final class StarCatalog {
         var systems = StarLayout.systems();
         StarLayout.layoutPlanets(systems, filter);
         return new StarCatalog(systems);
+    }
+
+    public static StarCatalog rocket(CatalogFilter filter, long seed) {
+        var systems = StarLayout.systems();
+        StarLayout.layoutPlanets(systems, filter);
+        StarLayout.appendExtrasolar(systems, seed);
+        return new StarCatalog(systems);
+    }
+
+    @Nullable
+    public ExtrasolarChart.Surface observation(int body) {
+        if (body < 0 || body >= bodyCount) return null;
+        var entry = bodies.get(body);
+        var chart = systems.get(entry.system).extrasolar;
+        return chart == null ? null : chart.surface(entry.order + 1);
     }
 
     public static Component planetName(ResourceKey<Level> dimension) {
@@ -227,6 +249,20 @@ public final class StarCatalog {
 
     public int systemColor(int system) {
         return systems.get(system).color();
+    }
+
+    public UniversePosition systemPosition(int system) {
+        return systems.get(system).position;
+    }
+
+    public boolean isSystemUnlocked(int system) {
+        if (systems.get(system).extrasolar != null) return true;
+        var player = Minecraft.getInstance().player;
+        if (system == focus || GTCEu.isDev() || player != null && (player.isCreative() || player.isSpectator())) return true;
+        for (int k = 0; k < systemBodyCount(system); k++) {
+            if (PlanetManagement.isClientUnlocked(dimension(systemBody(system, k)))) return true;
+        }
+        return false;
     }
 
     public float systemX(int system) {

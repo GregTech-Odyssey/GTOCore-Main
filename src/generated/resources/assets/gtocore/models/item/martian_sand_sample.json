@@ -1,0 +1,6 @@
+{
+  "parent": "gtocore:item/lunar_sample",
+  "textures": {
+    "sample": "ad_astra:block/mars_sand"
+  }
+}

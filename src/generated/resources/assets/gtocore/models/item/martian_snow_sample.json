@@ -1,0 +1,6 @@
+{
+  "parent": "gtocore:item/lunar_sample",
+  "textures": {
+    "sample": "minecraft:block/snow"
+  }
+}

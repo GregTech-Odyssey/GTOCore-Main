@@ -32,6 +32,7 @@ import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.dimension.DimensionManager;
 import com.gtolib.api.dimension.DimensionSync;
 import com.gtolib.api.dimension.save.DimensionChunkEdits;
+import com.gtolib.api.galaxy.PlanetSampling;
 import com.gtolib.api.item.tool.VajraItem;
 import com.gtolib.api.machine.feature.IVacuumMachine;
 import com.gtolib.api.migration.botania.BotaniaDev36Migration;
@@ -225,6 +226,13 @@ public final class ForgeCommonEvent {
         InteractionHand hand = event.getHand();
         ItemStack itemStack = player.getItemInHand(hand);
         Item item = itemStack.getItem();
+
+        if (item == Items.GLASS_BOTTLE && hand == InteractionHand.MAIN_HAND && event.getUseItem() != Event.Result.DENY &&
+                event.getUseBlock() != Event.Result.DENY && PlanetSampling.interact(player, pos)) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
+            return;
+        }
 
         if (!level.isClientSide && player.isShiftKeyDown() && level instanceof ServerLevel serverLevel) {
             Direction clickedFace = event.getFace();
@@ -459,19 +467,14 @@ public final class ForgeCommonEvent {
 
     public static void install() {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerEvent.Clone.class, ForgeCommonEvent::keepVoidTimeHint);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, PlayerEvent.PlayerChangedDimensionEvent.class, ForgeCommonEvent::resyncTimeAfterTravel);
         GTOScopes.PRESENCE.install("void_time", (scope, player) -> {
             showVoidTimeHint(player);
-            syncPlayerTime(player);
+            DimensionSync.syncTime(player);
         });
         GTOScopes.PRESENCE.install("pattern_buffer_connections", (scope, player) -> {
             PartProxyConnections.PATTERN_BUFFERS.syncToPlayer(player);
             PartProxyConnections.MIRROR_HATCHES.syncToPlayer(player);
         });
-    }
-
-    private static void resyncTimeAfterTravel(PlayerEvent.PlayerChangedDimensionEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) syncPlayerTime(player);
     }
 
     private static void keepVoidTimeHint(PlayerEvent.Clone event) {
@@ -525,13 +528,8 @@ public final class ForgeCommonEvent {
 
     public static void syncVoidWorldTime(MinecraftServer server) {
         for (var player : server.getPlayerList().getPlayers()) {
-            if (GTODimensions.isVoid(player.serverLevel().dimension())) syncPlayerTime(player);
+            if (GTODimensions.isVoid(player.serverLevel().dimension())) DimensionSync.syncTime(player);
         }
-    }
-
-    @SuppressWarnings("resource")
-    private static void syncPlayerTime(ServerPlayer player) {
-        DimensionSync.syncTime(player);
     }
 
     @RegisterLanguage(valuePrefix = "gtocore.lang", en = "Channel mode command banned in expert", cn = "在专家模式下，频道模式命令被禁止")

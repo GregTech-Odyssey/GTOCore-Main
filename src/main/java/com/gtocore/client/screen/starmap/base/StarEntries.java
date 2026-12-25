@@ -2,6 +2,8 @@ package com.gtocore.client.screen.starmap.base;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.Galaxy;
+import com.gtolib.api.galaxy.ExtrasolarChart;
+import com.gtolib.api.galaxy.UniversePosition;
 import com.gtolib.utils.RLUtils;
 
 import net.minecraft.network.chat.Component;
@@ -32,7 +34,10 @@ final class StarEntries {
         final ResourceLocation id;
         @Nullable
         final Galaxy galaxy;
+        @Nullable
+        final ExtrasolarChart.System extrasolar;
         final Component name;
+        final UniversePosition position;
         final ResourceLocation star;
         final IntArrayList rings = new IntArrayList();
         final Int2FloatOpenHashMap ringRadii = new Int2FloatOpenHashMap();
@@ -47,12 +52,25 @@ final class StarEntries {
             this.index = index;
             this.id = id;
             this.galaxy = galaxy;
+            this.extrasolar = null;
             this.name = galaxy != null ? Component.translatable(galaxy.getTranslationKey()) :
                     Component.translatableWithFallback("solar_system." + id.getNamespace() + "." + id.getPath(), PlanetsScreen.title(id.getPath()));
+            this.position = galaxy == null ? UniversePosition.system(id) : galaxy.getMapPosition();
             this.star = galaxy != null ? galaxy.getStar() : RLUtils.ad("textures/environment/sun.png");
         }
 
+        SystemEntry(int index, ExtrasolarChart.System system) {
+            this.index = index;
+            this.id = system.id();
+            this.galaxy = null;
+            this.extrasolar = system;
+            this.name = Component.translatable(system.star().id.toLanguageKey().replace('/', '.'), system.number());
+            this.position = system.position();
+            this.star = RLUtils.ad(system.star() == ExtrasolarChart.Star.RED ? "textures/environment/sun.png" : "textures/environment/blue_sun.png");
+        }
+
         int color() {
+            if (extrasolar != null) return extrasolar.star().color;
             return galaxy != null ? galaxy.getColor() : FALLBACK_SYSTEM_COLOR;
         }
     }
@@ -60,6 +78,7 @@ final class StarEntries {
     static final class BodyEntry {
 
         int index = -1;
+        @Nullable
         final ResourceKey<Level> key;
         @Nullable
         final ResourceKey<Level> orbit;
@@ -76,7 +95,7 @@ final class StarEntries {
         @Nullable
         StarSprites.Sprite sprite, badge;
 
-        BodyEntry(ResourceKey<Level> key, @Nullable ResourceKey<Level> orbit, @Nullable Planet planet, @Nullable Dimension dimension,
+        BodyEntry(@Nullable ResourceKey<Level> key, @Nullable ResourceKey<Level> orbit, @Nullable Planet planet, @Nullable Dimension dimension,
                   ResourceLocation icon, Component name, boolean realm) {
             this.key = key;
             this.orbit = orbit;

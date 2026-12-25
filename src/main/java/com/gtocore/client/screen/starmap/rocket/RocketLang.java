@@ -22,7 +22,13 @@ public final class RocketLang {
     public static final Component LOCKED = Component.translatable("gtocore.starmap.locked");
     @RegisterLanguage(cn = "点击查看详情", en = "Click for details")
     public static final Component CLICK_FOR_DETAILS = Component.translatable("gtocore.starmap.click_for_details");
-    @RegisterLanguage(cn = "点击星球查看详情并前往", en = "Click a planet to see its details and travel there")
+    @RegisterLanguage(cn = "宇宙", en = "Universe")
+    public static final Component UNIVERSE = Component.translatable("gtocore.starmap.universe");
+    @RegisterLanguage(cn = "银河系", en = "Milky Way")
+    public static final Component GALAXY = Component.translatable("gtocore.starmap.galaxy");
+    @RegisterLanguage(cn = "左键拖动旋转，右键拖动平移，滚轮缩放", en = "Left-drag to orbit, right-drag to pan, scroll to zoom")
+    public static final Component ORBIT = Component.translatable("gtocore.starmap.orbit");
+    @RegisterLanguage(cn = "点击恒星进入星系，点击星球查看详情", en = "Click a star to enter its system or a planet for details")
     public static final Component HELP = Component.translatable("gtocore.starmap.help");
     @RegisterLanguage(cn = "前往", en = "Travel")
     public static final Component LAND = Component.translatable("gtocore.starmap.land");
@@ -46,6 +52,12 @@ public final class RocketLang {
     public static final Component LABEL_TEMPERATURE = Component.translatable("gtocore.starmap.label.temperature");
     @RegisterLanguage(cn = "太阳能", en = "Solar power")
     public static final Component LABEL_SOLAR = Component.translatable("gtocore.starmap.label.solar");
+    @RegisterLanguage(cn = "地表群系", en = "Surface biome")
+    public static final Component LABEL_SURFACE = Component.translatable("gtocore.starmap.label.surface");
+    @RegisterLanguage(cn = "地表群系：%s", en = "Surface biome: %s")
+    public static final String SURFACE_BIOME = "gtocore.starmap.surface_biome";
+    @RegisterLanguage(cn = "%s行星", en = "Planet in the %s")
+    public static final String PLANET_IN = "gtocore.starmap.planet_in";
     @RegisterLanguage(cn = "发射的戴森球总数", en = "Total Dyson spheres launched")
     public static final Component LABEL_DYSON_LAUNCHED = Component.translatable("gtocore.starmap.label.dyson_launched");
     @RegisterLanguage(cn = "%s/%s（%s%%）", en = "%s/%s (%s%%)")

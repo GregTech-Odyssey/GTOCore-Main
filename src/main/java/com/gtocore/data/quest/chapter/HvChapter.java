@@ -792,11 +792,37 @@ public final class HvChapter {
                     .line()
                     .line("其次把你的背包腾出一定的空间，记住{公司}派你去月球是去{挖矿}的，不是去{旅游}的", DARK_GREEN, YELLOW, YELLOW)
                     .line()
+                    .line("登月后记得领取{HV探矿仪}和{3个玻璃瓶}。", GOLD, GOLD)
+                    .line("想找铝土矿，先去{月球高地}试试。", YELLOW)
+                    .line()
                     .line("最后着陆前注意提前{打开助推器减速}，否则在有不幸的事情发生前就会有{更不幸的事情发生}", YELLOW, DARK_RED))
             .task(Task.dimension(Dimension.MOON).title("造访月球").icon(ModItems.MOON_GLOBE.get()))
-            .reward(Reward.stack(() -> QuestStacks.charged(GTItems.PROSPECTOR_HV, 1600000L), 1))
+            .reward(Reward.stack(() -> QuestStacks.charged(GTItems.PROSPECTOR_HV, 1600000L), 1), Reward.item(Items.GLASS_BOTTLE, 3))
             .dependsOn(UNLOCK_MOON, ROCKET_FUEL_BUCKET, BeyondTheStarsChapter.FLESH_IS_WEAK_MACHINERY_ASCENDS, BeyondTheStarsChapter.BASIC_SPACE_SUIT)
             .mainNode());
+
+    public static final Quest LUNAR_EXPEDITION = CHAPTER.quest("lunar_expedition", q -> q
+            .at(13.5, 3.5)
+            .title("月球地质考察")
+            .subtitle("带三瓶月球回家")
+            .icon(GTOItems.LUNAR_HIGHLAND_SAMPLE)
+            .desc(d -> d
+                    .line("主手拿{玻璃瓶}，右键月岩勘探。", GOLD)
+                    .line("先挖一块，把掉落物放在副手。")
+                    .line("对准另一块同类岩石，{潜行右键}取样。", YELLOW)
+                    .line()
+                    .line("{月球高地}：对准月石，副手拿月球圆石或月石。", GOLD)
+                    .line("{月球荒原}：采集月沙。", GOLD)
+                    .line("{Y 0 以下}：采集月球深板岩。", GOLD)
+                    .line()
+                    .line("留好样本，日后和样本晶片一起放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描岩样和砂样各得 1 点星际工程学识。")
+                    .line("深板岩样本首次扫描可得 2 点。"))
+            .task(Task.item(GTOItems.LUNAR_HIGHLAND_SAMPLE).consume(false),
+                    Task.item(GTOItems.LUNAR_WASTELAND_SAMPLE).consume(false),
+                    Task.item(GTOItems.LUNAR_DEEPSLATE_SAMPLE).consume(false))
+            .dependsOn(HEAD_TO_THE_MOON)
+            .optional());
 
     public static final Quest RAW_BAUXITE = CHAPTER.quest("raw_bauxite", q -> q
             .at(13.5, 0)

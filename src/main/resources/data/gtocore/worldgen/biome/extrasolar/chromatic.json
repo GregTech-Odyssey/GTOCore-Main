@@ -1,0 +1,15 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.1,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7499979,
+    "fog_color": 16757889,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": []
+}

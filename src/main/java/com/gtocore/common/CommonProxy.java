@@ -157,6 +157,7 @@ public class CommonProxy {
         GTOBlockEntityIndexes.init();
         IdleReason.init();
         GTOCodecs.init();
+        GTOGalaxyCatalog.init();
         GTOCreativeModeTabs.init();
         GTOEntityTypes.init();
         IPushResultsHandler.init();

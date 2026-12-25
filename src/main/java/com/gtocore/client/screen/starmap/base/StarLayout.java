@@ -9,6 +9,9 @@ import com.gtolib.api.data.CelestialBody;
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.data.Galaxy;
+import com.gtolib.api.galaxy.ExtrasolarChart;
+import com.gtolib.api.galaxy.UniversePosition;
+import com.gtolib.utils.RLUtils;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -88,6 +91,31 @@ final class StarLayout {
             pending.add(candidate);
         }
         for (var system : systems) layoutSystem(system, pending);
+    }
+
+    static void appendExtrasolar(ObjectArrayList<SystemEntry> systems, long seed) {
+        for (int n = 1; n <= ExtrasolarChart.SYSTEMS; n++) {
+            var chart = ExtrasolarChart.generate(seed, n);
+            var system = new SystemEntry(systems.size(), chart);
+            systems.add(system);
+            for (int orbit = 1; orbit <= ExtrasolarChart.ORBITS; orbit++) {
+                var surface = chart.surface(orbit);
+                float radius = (RING_BASE + (orbit - 1) * RING_STEP) * SPREAD;
+                system.rings.add(orbit);
+                system.ringRadii.put(orbit, radius);
+                system.orderRadii.add(radius);
+                system.radius = radius + SYSTEM_GAP / 4;
+                var icon = RLUtils.ad(switch (surface) {
+                    case ICE_WASTE -> "textures/environment/glacio.png";
+                    case CHROMATIC -> "textures/environment/venus.png";
+                    case PENUMBRA -> "textures/environment/mercury.png";
+                });
+                var name = Component.literal("X-" + n + " · " + orbit + " ").append(Component.translatable(surface.id.toLanguageKey("biome").replace('/', '.')));
+                var body = new BodyEntry(null, null, null, null, icon, name, false);
+                body.place(system.index, orbit - 1, UniversePosition.angle(system.id) + orbit * GOLDEN_ANGLE, -1, 0, radius);
+                system.bodies.add(body);
+            }
+        }
     }
 
     private static void layoutSystem(SystemEntry system, List<Candidate> pending) {
