@@ -17,6 +17,7 @@ import com.gtolib.api.recipe.RecipeBuilder;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
+import com.gregtechceu.gtceu.api.capability.ComputationContext;
 import com.gregtechceu.gtceu.api.capability.IOpticalComputationProvider;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
@@ -115,7 +116,7 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
     private int coolingAmountProvided;
     private int coolantAmount;
     private final Reference2IntOpenHashMap<IItem> componentsMap = new Reference2IntOpenHashMap<>();
-    private int lastTimeStamp;
+    private int lastTimeStamp = Integer.MIN_VALUE;
     private long allocatedCWUt;
     @Getter
     private long cacheCWUt;
@@ -136,6 +137,7 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
         canBridge = false;
         incompatible = false;
         runRecipe = null;
+        if (!scanOnly) lastTimeStamp = Integer.MIN_VALUE;
         allocatedCWUt = scanOnly ? allocatedCWUt : 0;
         cacheCWUt = scanOnly ? cacheCWUt : 0;
         maxCWUt = 0;
@@ -358,31 +360,46 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
         return definition.toRuntime();
     }
 
-    private long requestCWUt(boolean simulate, long cwu) {
+    private long requestCWUt(boolean simulate, long cwu, @Nullable ComputationContext context) {
+        if (cwu <= 0) return 0;
         var timer = getOffsetTimer();
+        if (simulate) {
+            long allocated = lastTimeStamp == timer ? allocatedCWUt : 0;
+            long available = getAdjustedMaxCWU() - allocated;
+            if (available <= 0) return 0;
+            return context != null ? context.simulateAllocate(this, available, cwu) : Math.min(cwu, available);
+        }
         if (lastTimeStamp != timer) {
             lastTimeStamp = timer;
             cacheCWUt = allocatedCWUt;
             allocatedCWUt = 0;
         }
-        long toAllocate = Math.min(cwu, getAdjustedMaxCWU() - allocatedCWUt);
-        if (!simulate) {
-            this.allocatedCWUt += toAllocate;
-        }
+        long available = getAdjustedMaxCWU() - allocatedCWUt;
+        if (available <= 0) return 0;
+        long toAllocate = Math.min(cwu, available);
+        this.allocatedCWUt += toAllocate;
         return toAllocate;
     }
 
     @Override
     public long requestCWU(long cwu, boolean simulate) {
-        if (incompatible) return 0;
+        return ComputationContext.request(this, cwu, simulate);
+    }
+
+    @Override
+    public long requestCWU(long cwu, boolean simulate, ComputationContext context) {
+        if (cwu <= 0 || incompatible) return 0;
         if (runRecipe != null && isFormed) {
-            if (simulate) return requestCWUt(true, cwu);
+            if (simulate) {
+                if (!getRecipeLogic().isWorking() && getRecipeLogic().isSuspend()) return 0;
+                return requestCWUt(true, cwu, context);
+            }
             if (getRecipeLogic().isWorking()) {
-                return requestCWUt(false, cwu);
+                return requestCWUt(false, cwu, context);
             } else if (!getRecipeLogic().isSuspend()) {
                 for (var u : getInputUnits()) {
                     if (getRecipeLogic().checkMatchedRecipeAvailable(u, runRecipe) && getRecipeLogic().isWorking()) {
-                        return requestCWUt(false, cwu);
+                        return requestCWUt(false, cwu, context);
                     }
                 }
             }
