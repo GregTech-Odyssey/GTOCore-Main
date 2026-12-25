@@ -1,6 +1,8 @@
 package com.gtocore.client;
 
+import com.gtocore.api.gui.GTOGuiTextures;
 import com.gtocore.api.research.techtree.ui.TechTreeStyle;
+import com.gtocore.client.forge.ClientMemoryLeakFixes;
 import com.gtocore.client.forge.DebugScreenInspector;
 import com.gtocore.client.forge.ForgeClientEvent;
 import com.gtocore.client.guide.ItemGuides;
@@ -22,7 +24,6 @@ import com.gtocore.common.block.LaurerilManaPools;
 import com.gtocore.common.block.WirelessEnergyUnitBlock;
 import com.gtocore.common.data.GTOAEParts;
 import com.gtocore.common.data.GTOFluids;
-import com.gtocore.common.forge.ClientForge;
 import com.gtocore.common.item.misc.WingTrails;
 import com.gtocore.common.quest.hot.QuestHotConfig;
 import com.gtocore.eio_travel.TravelEvents;
@@ -39,6 +40,9 @@ import com.gtocore.integration.ae.client.PatternEncoderStatsScreen;
 import com.gtocore.integration.ae.wtlib.WFTMenu;
 import com.gtocore.integration.ae.wtlib.WRTMenu;
 import com.gtocore.integration.emi.WildcardRecipeTooltip;
+import com.gtocore.integration.emi.jer.JerEmi;
+import com.gtocore.integration.ftbquests.emi.EmiQuestRecipeHelper;
+import com.gtocore.integration.jade.JadeRecipeKeys;
 import com.gtocore.integration.xaero.XaeroMinimapHud;
 
 import com.gtolib.GTOCore;
@@ -52,9 +56,12 @@ import com.gtolib.api.ae2.me2in1.emi.CategoryMappingSubScreen;
 import com.gtolib.api.ae2.stacks.TagPrefixKey;
 import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
 import com.gtolib.api.client.FluidNameOverlay;
+import com.gtolib.api.client.ResearchTagIcons;
 import com.gtolib.api.client.YLayeredModelLoader;
 import com.gtolib.api.emi.stack.TagPrefixRenderer;
 import com.gtolib.api.machine.storage.SuperStorageClient;
+import com.gtolib.api.player.OrganPenalties;
+import com.gtolib.api.wireless.energy.client.XaeroMachineMap;
 import com.gtolib.drone.client.DroneClient;
 import com.gtolib.drone.client.DroneHud;
 import com.gtolib.implant.client.ImplantClient;
@@ -70,11 +77,17 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.data.pack.GTDynamicResourcePack;
 import com.gregtechceu.gtceu.uiwidgets.icon.IdleReasonIcons;
 import com.gregtechceu.gtceu.uiwidgets.icon.WidgetIcons;
+import com.gregtechceu.gtceu.uiwidgets.recipe.RecipeDetailIcon;
 
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.models.model.DelegatedModel;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.PathPackResources;
+import net.minecraft.server.packs.repository.Pack;
+import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.world.item.BlockItem;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -85,7 +98,9 @@ import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterItemDecorationsEvent;
 import net.minecraftforge.client.event.RegisterShadersEvent;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -115,6 +130,7 @@ public final class ClientProxy extends CommonProxy {
         WebsiteConsent.init();
         WebsiteAccount.init();
         ItemGuides.init(eventBus);
+        eventBus.addListener(ClientProxy::registerAEIconPack);
         eventBus.addListener(ClientProxy::clientSetup);
         eventBus.addListener(ClientProxy::registerItemDeco);
         eventBus.addListener(ClientProxy::registerGuiOverlays);
@@ -133,14 +149,31 @@ public final class ClientProxy extends CommonProxy {
         SettingToggleButton.deferAppearanceRegistration(GTOButtonAppearance::registerButtons);
     }
 
+    private static void registerAEIconPack(AddPackFindersEvent event) {
+        if (event.getPackType() != PackType.CLIENT_RESOURCES) return;
+
+        var file = ModList.get().getModFileById(GTOCore.MOD_ID).getFile();
+        var root = file.findResource("resourcepacks", "ae2_icons");
+        event.addRepositorySource(packs -> {
+            // Keep the modpack's artwork above the dependency textures in Forge's mod_resources pack.
+            Pack pack = Pack.readMetaAndCreate("gtocore:ae2_icons", Component.literal("GTO AE2 Icons"), true,
+                    id -> new PathPackResources(id, root, true), PackType.CLIENT_RESOURCES, Pack.Position.TOP, PackSource.BUILT_IN);
+            if (pack != null) packs.accept(pack);
+        });
+    }
+
     private static void init() {
         GuiExPatternTerminal.setSortProviderGroups(false);
         GuiExPatternTerminal.setScreenInitializer(screen -> screen.addToLeftToolbar(new PatternEncoderStatsButton(button -> screen.switchToScreen(new PatternEncoderStatsScreen<>(screen, PatternEncoderStats.collect(screen.getPatternRecords().values()))))));
         SuperStorageClient.init();
         GTOKeyBind.init();
+        TechTreeKeyBind.init();
         QuestBookEntries.init();
         // Forge 总线监听显式注册（本包禁用 @SubscribeEvent，见 CODING_GUIDELINES「事件注册」）
         ForgeClientEvent.init();
+        ClientMemoryLeakFixes.init();
+        JadeRecipeKeys.init();
+        JerEmi.Client.init();
         MonitorClient.install();
         ImplantClient.install();
         ScreenRenderer.init();
@@ -153,11 +186,10 @@ public final class ClientProxy extends CommonProxy {
         TesseractClientHandler.init();
         TravelEvents.Client.init();
         WingTrails.Client.init();
+        OrganPenalties.Client.init();
         TravelParticleHandler.init();
         DroneClient.init();
         if (QuestHotConfig.enabled()) QuestHotReload.init();
-        ClientForge.init();
-        ClientForge.INSTANCE.getMESSAGE_DEFINITIONS().forEach(ClientForge.MessageDefinition::getContentHash);
         GTDynamicResourcePack.EVENT.addListener(ClientProxy.class, () -> {
             for (var tagPrefix : TagPrefix.values()) {
                 var iconType = tagPrefix.materialIconType();
@@ -176,6 +208,10 @@ public final class ClientProxy extends CommonProxy {
         ItemBlockRenderTypes.setRenderLayer(GTOFluids.GELID_CRYOTHEUM.get(), RenderType.translucent());
         ItemBlockRenderTypes.setRenderLayer(GTOFluids.FLOWING_GELID_CRYOTHEUM.get(), RenderType.translucent());
         registerIdleReasonIcons();
+        RecipeDetailIcon.HEATING_COILS.setTexture(GTOGuiTextures.RECIPE_HEATING_COILS);
+        RecipeDetailIcon.DIMENSION.setTexture(GTOGuiTextures.RECIPE_DIMENSION);
+        RecipeDetailIcon.ADJACENT_FLUID.setTexture(GTOGuiTextures.RECIPE_ADJACENT_FLUID);
+        if (Mods.FTBQUESTS.isLoaded()) event.enqueueWork(EmiQuestRecipeHelper::install);
     }
 
     private static void registerIdleReasonIcons() {
@@ -276,6 +312,9 @@ public final class ClientProxy extends CommonProxy {
         MonitorHudClient.registerPanel("info.clock", InfoReadouts.CLOCK);
         MonitorHudClient.registerPanel("info.rendered", InfoReadouts.RENDERED);
         if (Mods.XAERO_MINIMAP.isLoaded()) XaeroMinimapHud.install();
+        if (Mods.XAERO_WORLDMAP.isLoaded()) XaeroMachineMap.install();
+        // The map draws in its own overlay, so the shared HUD background goes below the overlays.
+        event.registerBelowAll("monitor_hud_background", (gui, graphics, partialTick, width, height) -> MonitorHudClient.renderGroupBackgrounds(graphics, width, height));
         event.registerAboveAll("eio_travel_anchor_hud", TravelAnchorHud.INSTANCE);
         event.registerAboveAll("monitor_hud", (gui, graphics, partialTick, width, height) -> MonitorHudClient.render(graphics, width, height, partialTick));
     }
@@ -320,6 +359,7 @@ public final class ClientProxy extends CommonProxy {
 
     private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(FluidNameOverlay.RELOAD_LISTENER);
+        event.registerReloadListener(ResearchTagIcons.RELOAD_LISTENER);
         event.registerReloadListener(TechTreeStyle.RELOAD_LISTENER);
         event.registerReloadListener(QuestBookStyle.RELOAD_LISTENER);
     }

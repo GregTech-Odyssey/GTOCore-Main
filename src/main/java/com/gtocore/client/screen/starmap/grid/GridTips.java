@@ -60,11 +60,11 @@ final class GridTips {
         } else {
             var info = model.info(node);
             lines.add(Component.translatable(GridMapLang.STATE_NODE, GridFormat.tierText(info.tier())).withStyle(ChatFormatting.GRAY));
-            lines.add(Component.translatable(GridMapLang.STORED_DETAIL, GridFormat.amount(model.storage(node)), GridFormat.amount(info.capacity()))
+            lines.add(GridFormat.storedDetail(model.storage(node), info.capacity()).copy()
                     .withStyle(ChatFormatting.GRAY));
             float delta = model.storageDelta(node);
             var trend = Math.abs(delta) < GridStyle.STEADY ? ChatFormatting.GRAY : delta > 0 ? ChatFormatting.GREEN : ChatFormatting.GOLD;
-            lines.add(Component.translatable(GridMapLang.TIP_DELTA, Component.literal(arrow(delta)).append(GridFormat.signedRate(delta, info.unitTier()))).withStyle(trend));
+            lines.add(Component.translatable(GridMapLang.TIP_DELTA, Component.literal(arrow(delta)).append(GridFormat.balance(delta))).withStyle(trend));
         }
         if (node >= 0) lines.add(Component.translatable(GridMapLang.LINES, model.degree(node)).withStyle(ChatFormatting.GRAY));
         moons(catalog, model, body, -1, lines);
@@ -117,14 +117,14 @@ final class GridTips {
         lines.add(Component.translatable(GridMapLang.TIP_LINE_ENDS, nameA, nameB).withStyle(ChatFormatting.WHITE));
         lines.add(Component.translatable(GridMapLang.TIP_LINE_CAPACITY, ElectricText.flow(amps, GridFormat.tierText(info.tier())))
                 .withStyle(ChatFormatting.GRAY));
-        lines.add(direction(nameA, nameB, model.flowAB(line), info.budget(), info.tier()));
-        lines.add(direction(nameB, nameA, model.flowBA(line), info.budget(), info.tier()));
+        lines.add(direction(nameA, nameB, model.flowAB(line), info.budget()));
+        lines.add(direction(nameB, nameA, model.flowBA(line), info.budget()));
         return Collections.unmodifiableList(lines);
     }
 
-    private static Component direction(Component from, Component to, float flow, long budget, int tier) {
-        long percent = budget > 0 ? Math.round(Math.min(1, flow / (double) budget) * 100) : 0;
+    private static Component direction(Component from, Component to, float flow, long budget) {
+        String percent = GridFormat.utilization(budget > 0 ? flow / (double) budget : 0);
         var style = flow >= GridStyle.STEADY ? ChatFormatting.AQUA : ChatFormatting.DARK_GRAY;
-        return Component.translatable(GridMapLang.TIP_LINE_DIRECTION, from, to, GridFormat.rate(flow, tier), percent).withStyle(style);
+        return Component.translatable(GridMapLang.TIP_LINE_DIRECTION, from, to, GridFormat.power(flow), percent).withStyle(style);
     }
 }

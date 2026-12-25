@@ -37,7 +37,7 @@
 
 `pull_request_target` 会执行 PR 侧的 `build.gradle.kts` 等代码并注入签名 secrets 与 GTOLib 只读凭据，因此只允许本仓分支触发；成员评论 `/build` 即表示已审阅并愿意签名。
 
-云端用 secret `GTOLIB_DEPLOY_KEY`（GTOLib 仓库只读 deploy key 的私钥）按主仓 gitlink 检出 GTOLib 源码，现场 ProGuard + Seal 加密后嵌入发行 jar。不检出 GTOSeal，Runtime 沿用 `libs/gto-seal-runtime-1.0.jar`。不得上传 `build/gtolib/` 下任何文件。
+云端用 secret `GTOLIB_DEPLOY_KEY`（GTOLib 仓库只读 deploy key 的私钥）按主仓 gitlink 检出 GTOLib 源码，现场 ProGuard + Seal 加密后嵌入发行 jar。不检出 GTOSeal，Runtime 沿用 `libs/gto-seal-runtime-3.0.0.jar`。不得上传 `build/gtolib/` 下任何文件。
 
 当用户正在调试构建产物，或某次 push 已触发云端构建时，用 `gh` CLI 找到对应 workflow run 并直接打开页面：
 

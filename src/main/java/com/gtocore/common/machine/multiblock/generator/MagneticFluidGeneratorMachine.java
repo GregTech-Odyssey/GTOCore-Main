@@ -14,7 +14,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
@@ -29,13 +29,11 @@ public final class MagneticFluidGeneratorMachine extends TierCasingMultiblockMac
 
     @RegisterLanguage(cn = "磁流体加速通道", en = "Magnetohydrodynamic Accelerator Channel")
     public static final String EXTENSION_NAME = "gtocore.multiblock.magnetic_fluid_generator.extension";
-    @RegisterLanguage(cn = "搭建后基础并行由 64 提高到 256，激光输出时每级并行倍率由 2 提高到 4，燃料效率翻倍", en = "When built, base parallel rises from 64 to 256, the per-tier parallel multiplier with laser output rises from 2 to 4, and fuel efficiency is doubled")
+    @RegisterLanguage(cn = "搭建后基础并行由 16 提高到 64，激光输出时每级并行倍率由 2 提高到 3，燃料效率翻倍", en = "When built, base parallel rises from 16 to 64, the per-tier parallel multiplier with laser output rises from 2 to 3, and fuel efficiency is doubled")
     public static final String EXTENSION_DESC = "gtocore.multiblock.magnetic_fluid_generator.extension.desc";
-    public static final ParamKey EXTENSION = ParamKey.of(EXTENSION_NAME, EXTENSION_DESC);
+    public static final StructureParameterKey EXTENSION = StructureParameterKey.of(EXTENSION_NAME, EXTENSION_DESC);
 
-    /** 燃料衰减超频：第 1 级的燃料消耗倍率，输出仍每级 ×4。 */
     public static final int BASE_FUEL_COST = 5;
-    /** 每过这么多级，燃料消耗倍率 +1。 */
     public static final int FUEL_COST_STEP = 2;
 
     private int outputTier = 0;
@@ -87,10 +85,11 @@ public final class MagneticFluidGeneratorMachine extends TierCasingMultiblockMac
             return null;
         }
         boolean extension = getAssembly().has(EXTENSION);
-        long parallel = (extension ? 256 : 64) * (laser ? (long) Math.pow(extension ? 4 : 2, outputTier - 1) : 1);
+        long parallel = (extension ? 64 : 16) * (laser ? (long) Math.pow(extension ? 3 : 2, outputTier - 1) : 1);
         recipe = ParallelLogic.accurateParallel(this, unit, recipe, parallel);
         if (recipe == null) return null;
         recipe.durationMultiplier(efficiency);
-        return GTORecipeModifiers.fuelDecayGeneratorOverclocking(this, unit, recipe, BASE_FUEL_COST, FUEL_COST_STEP);
+        return GTORecipeModifiers.fuelDecayGeneratorOverclocking(
+                this, unit, recipe, BASE_FUEL_COST, FUEL_COST_STEP);
     }
 }

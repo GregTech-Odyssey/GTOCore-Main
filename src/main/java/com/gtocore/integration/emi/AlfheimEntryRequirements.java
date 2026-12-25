@@ -19,10 +19,10 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import dev.emi.emi.runtime.EmiDrawContext;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
-import mythicbotany.register.ModBlocks;
-import mythicbotany.register.ModItems;
+import vazkii.botania.common.block.MythicBotanyBlocks;
 import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
+import vazkii.botania.common.item.MythicBotanyItems;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -34,7 +34,7 @@ public class AlfheimEntryRequirements implements EmiRecipe {
     private static final Minecraft CLIENT = Minecraft.getInstance();
     private final List<FormattedCharSequence> text;
 
-    public static final EmiRecipeCategory CATEGORY = new EmiRecipeCategory(GTOCore.id("alfheim_entry_requirements"), EmiStack.of(ModItems.kvasirMead));
+    public static final EmiRecipeCategory CATEGORY = new EmiRecipeCategory(GTOCore.id("alfheim_entry_requirements"), EmiStack.of(MythicBotanyItems.kvasirMead));
 
     private static final EmiStack[] AlfheimNeed = {
             EmiStack.of(BotaniaItems.kingKey),
@@ -43,7 +43,7 @@ public class AlfheimEntryRequirements implements EmiRecipe {
             EmiStack.of(BotaniaItems.thorRing),
             EmiStack.of(BotaniaItems.odinRing),
             EmiStack.of(BotaniaItems.lokiRing),
-            EmiStack.of(ModBlocks.mjoellnir.asItem()),
+            EmiStack.of(MythicBotanyBlocks.mjoellnir.asItem()),
             EmiStack.of(ExtraBotanyItems.excalibur),
             EmiStack.of(ExtraBotanyItems.failnaught),
             EmiStack.of(ExtraBotanyItems.rheinHammer),
@@ -67,14 +67,14 @@ public class AlfheimEntryRequirements implements EmiRecipe {
     @Override
     public List<EmiIngredient> getInputs() {
         return List.of(
-                EmiStack.of(ModItems.kvasirMead),
+                EmiStack.of(MythicBotanyItems.kvasirMead),
                 EmiStack.of(BotaniaItems.kingKey),
                 EmiStack.of(BotaniaItems.flugelEye),
                 EmiStack.of(BotaniaItems.infiniteFruit),
                 EmiStack.of(BotaniaItems.thorRing),
                 EmiStack.of(BotaniaItems.odinRing),
                 EmiStack.of(BotaniaItems.lokiRing),
-                EmiStack.of(ModBlocks.mjoellnir.asItem()),
+                EmiStack.of(MythicBotanyBlocks.mjoellnir.asItem()),
                 EmiStack.of(ExtraBotanyItems.excalibur),
                 EmiStack.of(ExtraBotanyItems.failnaught),
                 EmiStack.of(ExtraBotanyItems.rheinHammer),
@@ -102,7 +102,7 @@ public class AlfheimEntryRequirements implements EmiRecipe {
         var player = CLIENT.player;
         Objects.requireNonNull(player);
         boolean fullmet = AlfheimHelper.clientCanPlayerUsePortal(player);
-        widgets.add(new Slot(EmiStack.of(ModItems.kvasirMead), 8, 18,
+        widgets.add(new Slot(EmiStack.of(MythicBotanyItems.kvasirMead), 8, 18,
                 Component.translatable("gtocore.entry_alfheim.1.c"), Component.translatable("gtocore.entry_alfheim.1"),
                 metStatus(fullmet, AlfheimHelper.clientPlayerHasKnowledge(player)))).recipeContext(this);
 

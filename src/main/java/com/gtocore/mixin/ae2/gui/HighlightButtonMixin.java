@@ -50,6 +50,7 @@ public abstract class HighlightButtonMixin extends EPPButton implements INoMouse
                     buf.writeOptional(Optional.ofNullable(face).map(Direction::get3DDataValue), FriendlyByteBuf::writeByte);
                 });
             }
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }

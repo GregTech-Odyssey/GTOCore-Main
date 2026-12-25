@@ -21,14 +21,24 @@ import net.minecraftforge.fluids.FluidStack;
 import earth.terrarium.adastra.common.registry.ModFluids;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 
-import java.util.Set;
-
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gtocore.common.data.GTOMaterials.*;
 import static com.gtocore.common.data.GTORecipeTypes.*;
 
 public final class FuelRecipe {
+
+    public static void init() {
+        registerBoilerFuels();
+        registerCombustionGeneratorFuels();
+        registerSteamTurbineFuels();
+        registerGasTurbineFuels();
+        registerPlasmaGeneratorFuels();
+        registerSemiFluidGeneratorFuels();
+        registerRocketEngineFuels();
+        registerReactorFuels();
+        registerDysonSphereRecipe();
+    }
 
     private static void addSolidFuel(String id, Object input, long burnTime) {
         STEAM_BOILER_RECIPES.recipeBuilder(id)
@@ -43,8 +53,8 @@ public final class FuelRecipe {
                 .save();
     }
 
-    public static void init() {
-        Set<Item> addedItems = new ReferenceOpenHashSet<>();
+    private static void registerBoilerFuels() {
+        var addedItems = new ReferenceOpenHashSet<Item>();
 
         for (var fuel : FurnaceFuels.captureTagFuels()) {
             var tag = fuel.tag().location();
@@ -124,8 +134,9 @@ public final class FuelRecipe {
                 .temperature(1000)
                 .priority(1)
                 .save();
+    }
 
-        // diesel generator fuels
+    private static void registerCombustionGeneratorFuels() {
         COMBUSTION_GENERATOR_FUELS.recipeBuilder("naphtha")
                 .inputFluids(Naphtha, 2)
                 .inputFluids(Air, 20)
@@ -209,8 +220,9 @@ public final class FuelRecipe {
                 .duration(20)
                 .EUt(-V[LV])
                 .save();
+    }
 
-        // steam generator fuels
+    private static void registerSteamTurbineFuels() {
         STEAM_TURBINE_FUELS.recipeBuilder("steam")
                 .inputFluids(Steam, 1280)
                 .outputFluids(DistilledWater.getFluid(8))
@@ -231,8 +243,9 @@ public final class FuelRecipe {
                 .duration(30)
                 .EUt(-V[MV])
                 .save();
+    }
 
-        // gas turbine fuels
+    private static void registerGasTurbineFuels() {
         GAS_TURBINE_FUELS.recipeBuilder("natural_gas")
                 .inputFluids(NaturalGas, 32)
                 .inputFluids(Air, 20)
@@ -358,7 +371,9 @@ public final class FuelRecipe {
                 .duration(40)
                 .EUt(-V[LV])
                 .save();
+    }
 
+    private static void registerPlasmaGeneratorFuels() {
         // plasma turbine：按"时长"给等离子配方分级——所有配方时长压到 100 tick 以内，每抬一挡电压（x4）就把时长 ÷4，
         // 单份燃料的总能量（EUt × 时长）保持不变，只是高级燃料天生跑在更高电压上、磁流体发电机要补的超频更少
         // IV 挡（x4，8,192 EU/t）：氦 38、硼 47、氧 53、氩 59、钙 61、硫 62、氮 64
@@ -512,7 +527,9 @@ public final class FuelRecipe {
                 .duration(62)
                 .EUt(-V[LuV])
                 .save();
+    }
 
+    private static void registerSemiFluidGeneratorFuels() {
         SEMI_FLUID_GENERATOR_FUELS.recipeBuilder("seed_oil")
                 .inputFluids(SeedOil, 24)
                 .inputFluids(Air, 6)
@@ -596,7 +613,9 @@ public final class FuelRecipe {
                 .duration(80)
                 .EUt(-V[ULV])
                 .save();
+    }
 
+    private static void registerRocketEngineFuels() {
         ROCKET_ENGINE_FUELS.recipeBuilder("rocket_engine_fuel_1")
                 .inputFluids(RocketFuel, 10)
                 .duration(20)
@@ -644,7 +663,9 @@ public final class FuelRecipe {
                 .duration(960)
                 .EUt(-512)
                 .save();
+    }
 
+    private static void registerReactorFuels() {
         NAQUADAH_REACTOR.recipeBuilder("naquadah")
                 .inputFluids(Naquadah, 1)
                 .duration(240)
@@ -684,17 +705,17 @@ public final class FuelRecipe {
                 .save();
 
         LARGE_NAQUADAH_REACTOR_RECIPES.recipeBuilder("naquadah_fuel1")
-                .inputFluids(GTOMaterials.NaquadahFuel, 160)
-                .inputFluids(Oxygen.getFluid(FluidStorageKeys.PLASMA, 40))
-                .duration(16 * 875 * 2)
-                .EUt(-524288)
+                .inputFluids(GTOMaterials.NaquadahFuel, 16)
+                .inputFluids(Oxygen.getFluid(FluidStorageKeys.PLASMA, 4))
+                .duration(700)
+                .EUt(-524288 * 4)
                 .save();
 
         LARGE_NAQUADAH_REACTOR_RECIPES.recipeBuilder("enriched_naquadah_fuel1")
-                .inputFluids(GTOMaterials.EnrichedNaquadahFuel, 160)
-                .inputFluids(Nitrogen.getFluid(FluidStorageKeys.PLASMA, 40))
-                .duration(16 * 1250 * 2)
-                .EUt(-524288)
+                .inputFluids(GTOMaterials.EnrichedNaquadahFuel, 16)
+                .inputFluids(Nitrogen.getFluid(FluidStorageKeys.PLASMA, 4))
+                .duration(1000)
+                .EUt(-524288 * 4)
                 .save();
 
         HYPER_REACTOR_RECIPES.recipeBuilder("hyper_fuel_1")
@@ -736,7 +757,9 @@ public final class FuelRecipe {
                 .duration(200)
                 .EUt(-64 * V[MAX])
                 .save();
+    }
 
+    private static void registerDysonSphereRecipe() {
         DYSON_SPHERE_RECIPES.recipeBuilder("a")
                 .inputItems(GTOItems.DYSON_SWARM_MODULE, 64)
                 .CWUt(512)

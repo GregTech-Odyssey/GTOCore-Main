@@ -19,7 +19,6 @@ import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyConfiguratorButton;
 import com.gregtechceu.gtceu.api.machine.feature.IDropSaveMachine;
-import com.gregtechceu.gtceu.api.machine.feature.IInteractedMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -38,20 +37,15 @@ import com.gregtechceu.gtceu.uipro.window.Popup;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.ByteArrayTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 
 import appeng.api.config.Actionable;
 import appeng.api.crafting.IPatternDetails;
@@ -60,7 +54,9 @@ import appeng.api.implementations.blockentities.PatternContainerGroup;
 import appeng.api.inventories.InternalInventory;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNodeListener;
+import appeng.api.networking.IStackWatcher;
 import appeng.api.networking.crafting.ICraftingProvider;
+import appeng.api.networking.storage.IStorageWatcherNode;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.GenericStack;
@@ -70,22 +66,27 @@ import appeng.crafting.pattern.AEProcessingPattern;
 import appeng.crafting.pattern.ProcessingPatternItem;
 
 import com.gto.datasynclib.AbstractDataSerializable;
+import com.gto.datasynclib.LogicalSide;
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 import com.gto.datasynclib.datastream.codec.JavaValueOps;
+import com.gto.datasynclib.datastream.codec.ValueOps;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.mojang.logging.LogUtils;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
+import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -103,7 +104,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @MethodsReturnNonnullByDefault
 @DataGeneratorScanned
 public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.AbstractInternalSlot> extends MEPartMachine
-                                          implements ICraftingProvider, WirelessMachine, IInteractedMachine, IExtendedPatternContainer, IDropSaveMachine {
+                                          implements ICraftingProvider, WirelessMachine, IExtendedPatternContainer, IDropSaveMachine {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
@@ -157,30 +158,40 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
 
     // ==================== 持久化 ====================
 
+    @Getter
     @SaveToDisk(key = PATTERN_INVENTORY)
     private final StackInventory patternInventory;
 
     @SaveToDisk(key = INTERNAL_INVENTORY)
     private final AbstractInternalSlot[] internalInventory;
 
+    @Getter
     @SyncToClient
     @SaveToDisk(key = "customName", defaultValue = "")
     private String customName = "";
 
     /// 默认不在旅行网络显示（见 {@link #defaultShowInTravel()}），等于默认值时不写盘
+    @Setter
     @SaveToDisk(key = "showInTravelNetwork", defaultValueGetter = "defaultShowInTravel")
     private boolean showInTravelNetwork;
 
     // ==================== 运行时 ====================
 
+    @Getter
     private final int maxPatternCount;
+    @Getter
     private final BiMap<IPatternDetails, T> detailsSlotMap;
+    @Getter
     private final PatternInventory internalPatternInventory = new PatternInventory(this);
     private boolean detailsInit;
+    @Getter
     private List<IPatternDetails> patterns = Collections.emptyList();
     private boolean needPatternSync;
     @Nullable
     private Task updateSubs;
+    @Nullable
+    private IStackWatcher virtualProviderWatcher;
+    private boolean virtualInputsStale;
 
     protected MEPatternPartMachine(MetaMachineBlockEntity holder, int maxPatternCount) {
         super(holder, IO.IN);
@@ -193,6 +204,30 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
             public int getSlotLimit(int slot) {
                 return 1;
             }
+
+            @Override
+            public void onContentsChanged(int slot) {
+                internalPatternInventory.updateOccupiedSlot(slot);
+                super.onContentsChanged(slot);
+            }
+
+            @Override
+            public void clear() {
+                internalPatternInventory.invalidateOccupiedSlots();
+                super.clear();
+            }
+
+            @Override
+            public void readBuffer(LogicalSide side, FriendlyByteBuf data) {
+                internalPatternInventory.invalidateOccupiedSlots();
+                super.readBuffer(side, data);
+            }
+
+            @Override
+            public void readValue(Object data, ValueOps ops) {
+                internalPatternInventory.invalidateOccupiedSlots();
+                super.readValue(data, ops);
+            }
         };
         this.patternInventory.setFilter(this::patternFilter);
         this.internalInventory = createInternalSlotArray();
@@ -201,6 +236,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
         this.showInTravelNetwork = defaultShowInTravel();
         getMainNode().addService(ICraftingProvider.class, this);
+        getMainNode().addService(IStorageWatcherNode.class, new VirtualProviderWatcher());
     }
 
     // ==================== 子类实现 ====================
@@ -242,6 +278,21 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         return (T[]) internalInventory;
     }
 
+    public void refreshPatterns() {
+        if (isRemote()) return;
+        var slots = getInternalInventory();
+        for (int i = 0; i < patternInventory.getSlots(); i++) {
+            var patternDetails = decodePattern(patternInventory.getStackInSlot(i), i);
+            if (patternDetails != null) {
+                detailsSlotMap.forcePut(patternDetails, slots[i]);
+            } else {
+                detailsSlotMap.inverse().remove(slots[i]);
+            }
+        }
+        updatePatterns();
+        onDetailsPostInit();
+    }
+
     public void onPatternChange(int index) {
         if (isRemote()) return;
         if (internalInventory[index] instanceof AbstractRecipeInternalSlot slot && !slot.writingEditorPattern) {
@@ -267,6 +318,62 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         var pattern = MyPatternDetailsHelper.decodePattern(stack, holder, getGrid());
         if (pattern == null) return null;
         return IParallelPatternDetails.of(convertPattern(pattern, index), getLevel(), 1);
+    }
+
+    @Nullable
+    MEVirtualInputAvailability virtualInputAvailability(int index) {
+        return null;
+    }
+
+    void refreshVirtualInputs(int index) {
+        var details = decodePattern(patternInventory.getStackInSlot(index), index);
+        if (details != null) detailsSlotMap.forcePut(details, getInternalInventory()[index]);
+    }
+
+    final void watchVirtualProviders() {
+        var watcher = virtualProviderWatcher;
+        if (watcher == null) return;
+        watcher.reset();
+        for (int i = 0; i < maxPatternCount; i++) {
+            var availability = virtualInputAvailability(i);
+            if (availability != null) availability.watch(watcher);
+        }
+    }
+
+    final void markVirtualInputsStale() {
+        if (isRemote()) return;
+        for (int i = 0; i < maxPatternCount; i++) {
+            var availability = virtualInputAvailability(i);
+            if (availability != null && availability.markStaleIfWatched()) virtualInputsStale = true;
+        }
+        if (virtualInputsStale) updateSubs = subscribeServerTick(updateSubs, this::update);
+    }
+
+    final void markVirtualInputStale(int index) {
+        if (isRemote()) return;
+        var availability = virtualInputAvailability(index);
+        if (availability != null && availability.markStaleIfWatched()) {
+            virtualInputsStale = true;
+            updateSubs = subscribeServerTick(updateSubs, this::update);
+        }
+    }
+
+    private final class VirtualProviderWatcher implements IStorageWatcherNode {
+
+        @Override
+        public void updateWatcher(IStackWatcher newWatcher) {
+            virtualProviderWatcher = newWatcher;
+            watchVirtualProviders();
+        }
+
+        @Override
+        public void onStackChange(AEKey what, long amount) {
+            for (int i = 0; i < maxPatternCount; i++) {
+                var availability = virtualInputAvailability(i);
+                if (availability != null && availability.markStale(what, amount)) virtualInputsStale = true;
+            }
+            if (virtualInputsStale) updateSubs = subscribeServerTick(updateSubs, MEPatternPartMachine.this::update);
+        }
     }
 
     // ==================== 处理样板编辑 ====================
@@ -439,6 +546,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         }
         patterns = list;
         needPatternSync = true;
+        watchVirtualProviders();
         if (getMainNode().isOnline()) {
             updateSubs = subscribeServerTick(updateSubs, this::update);
         } else if (updateSubs != null) {
@@ -448,6 +556,14 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     }
 
     private void update() {
+        if (virtualInputsStale) {
+            virtualInputsStale = false;
+            for (int i = 0; i < maxPatternCount; i++) {
+                var availability = virtualInputAvailability(i);
+                if (availability != null && availability.consumeStale()) refreshVirtualInputs(i);
+            }
+            updatePatterns();
+        }
         if (needPatternSync) {
             if (isOnline()) {
                 ICraftingProvider.requestUpdate(getMainNode());
@@ -474,11 +590,6 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     }
 
     // ==================== 生命周期 ====================
-
-    @Override
-    public InteractionResult onUse(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return IInteractedMachine.super.onUse(state, world, pos, player, hand, hit);
-    }
 
     @Override
     public void onLoad() {
@@ -515,14 +626,9 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
             return;
         }
         if (!detailsInit && getLevel() instanceof ServerLevel level) {
-            Schedulers.of(level).schedule(10, () -> {
-                var slots = getInternalInventory();
-                for (int i = 0; i < patternInventory.getSlots(); i++) {
-                    var patternDetails = decodePattern(patternInventory.getStackInSlot(i), i);
-                    if (patternDetails != null) detailsSlotMap.forcePut(patternDetails, slots[i]);
-                }
-                updatePatterns();
-                onDetailsPostInit();
+            SchedulerRegistry.of(level).schedule(10, () -> {
+                if (isRemoved() || !isOnline()) return;
+                refreshPatterns();
                 detailsInit = true;
             });
         }
@@ -573,7 +679,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     // ==================== PatternContainer ====================
 
     @Override
-    public InternalInventory getTerminalPatternInventory() {
+    public PatternInventory getTerminalPatternInventory() {
         return internalPatternInventory;
     }
 
@@ -707,13 +813,14 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
      * 覆写时先调用 super 保留父类的面板。
      */
     protected void registerPopups(MachineWindow window) {
-        if (supportsSlotConfig()) window.registerPopup(SLOT_CONFIG_POPUP, this::slotConfigPopup);
+        if (supportsSlotConfig()) window.registerPopup(SLOT_CONFIG_POPUP, index -> createSlotConfigPopup(index, null));
     }
 
     @Nullable
-    private Popup slotConfigPopup(int index) {
-        if (index < 0 || index >= maxPatternCount) return null;
+    public final Popup createSlotConfigPopup(int index, @Nullable BooleanSupplier disabled) {
+        if (!supportsSlotConfig() || index < 0 || index >= maxPatternCount) return null;
         return Popup.of(() -> Component.translatable(SLOT_CONFIG_TITLE, index + 1), column -> {
+            if (disabled != null) column.getState().setDisabled(disabled, null);
             if (supportsPatternEditor()) PatternEditor.buildSection(this, index, column);
             buildSlotConfig(column, index);
         });
@@ -743,7 +850,7 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     }
 
     /** 是否支持中键打开单槽配置弹出面板；支持时样板槽提示里会附上操作说明。 */
-    protected boolean supportsSlotConfig() {
+    public boolean supportsSlotConfig() {
         return false;
     }
 
@@ -800,7 +907,10 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     @Override
     public void loadFromItem(CompoundTag tag) {
         var patterns = tag.get(ITEM_PATTERNS);
-        if (patterns != null) patternInventory.deserializeNBT(patterns);
+        if (patterns != null) {
+            internalPatternInventory.invalidateOccupiedSlots();
+            patternInventory.deserializeNBT(patterns);
+        }
         customName = tag.getString(ITEM_NAME);
         if (!(tag.get(ITEM_SLOTS) instanceof ListTag list)) return;
         int dataVersion = tag.contains(ITEM_DATA_VERSION) ? tag.getInt(ITEM_DATA_VERSION) : GTDataFixer.VERSION;
@@ -820,30 +930,6 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
 
     // ==================== 访问器 ====================
 
-    public int getMaxPatternCount() {
-        return maxPatternCount;
-    }
-
-    public StackInventory getPatternInventory() {
-        return patternInventory;
-    }
-
-    public PatternInventory getInternalPatternInventory() {
-        return internalPatternInventory;
-    }
-
-    public BiMap<IPatternDetails, T> getDetailsSlotMap() {
-        return detailsSlotMap;
-    }
-
-    public List<IPatternDetails> getPatterns() {
-        return patterns;
-    }
-
-    public String getCustomName() {
-        return customName;
-    }
-
     public void setCustomName(String customName) {
         if (this.customName.equals(customName)) return;
         this.customName = customName;
@@ -852,10 +938,6 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
 
     public boolean getShowInTravelNetwork() {
         return showInTravelNetwork;
-    }
-
-    public void setShowInTravelNetwork(boolean showInTravelNetwork) {
-        this.showInTravelNetwork = showInTravelNetwork;
     }
 
     // ==================== 内部类 ====================
@@ -881,19 +963,52 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
     /** 给 AE 样板终端看的样板槽视图，写入时同时触发样板变化处理。 */
     public static final class PatternInventory implements InternalInventory {
 
+        @Getter
         private final MEPatternPartMachine<?> machine;
+        @Nullable
+        private BitSet occupiedSlots;
+        @Getter
+        private long revision;
 
         private PatternInventory(MEPatternPartMachine<?> machine) {
             this.machine = machine;
         }
 
-        public MEPatternPartMachine<?> getMachine() {
-            return machine;
-        }
-
         @Override
         public int size() {
             return machine.maxPatternCount;
+        }
+
+        /** Returns the next populated slot, or -1 if none remain. */
+        public int nextOccupiedSlot(int fromIndex) {
+            return occupiedSlots().nextSetBit(fromIndex);
+        }
+
+        /** Returns the next empty slot, or the inventory size if none remain. */
+        public int nextEmptySlot(int fromIndex) {
+            return Math.min(size(), occupiedSlots().nextClearBit(fromIndex));
+        }
+
+        private BitSet occupiedSlots() {
+            var occupied = occupiedSlots;
+            if (occupied == null) {
+                occupied = new BitSet(size());
+                for (int i = 0, size = size(); i < size; i++) {
+                    if (!getStackInSlot(i).isEmpty()) occupied.set(i);
+                }
+                occupiedSlots = occupied;
+            }
+            return occupied;
+        }
+
+        private void updateOccupiedSlot(int slot) {
+            revision++;
+            if (occupiedSlots != null) occupiedSlots.set(slot, !getStackInSlot(slot).isEmpty());
+        }
+
+        private void invalidateOccupiedSlots() {
+            revision++;
+            occupiedSlots = null;
         }
 
         @Override

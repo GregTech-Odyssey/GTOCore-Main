@@ -14,10 +14,10 @@ import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.kyanite.deeperdarker.content.DDItems;
 import earth.terrarium.adastra.common.registry.ModBlocks;
 import earth.terrarium.adastra.common.registry.ModItems;
-import io.github.lounode.extrabotany.common.block.ExtraBotanyBlocks;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
 import vazkii.botania.common.block.BotaniaBlocks;
+import vazkii.botania.common.block.ExtraBotanyBlocks;
 import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
 
 import static com.gregtechceu.gtceu.common.data.GTItems.CARBON_FIBERS;
 import static com.gregtechceu.gtceu.common.data.GTItems.CARBON_MESH;
@@ -25,9 +25,9 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gtocore.api.data.tag.GTOTagPrefix.*;
 import static com.gtocore.common.data.GTOItems.*;
 import static com.gtocore.common.data.GTOMaterials.*;
-import static mythicbotany.register.ModBlocks.alfsteelBlock;
-import static mythicbotany.register.ModItems.alfsteelIngot;
-import static mythicbotany.register.ModItems.alfsteelNugget;
+import static vazkii.botania.common.block.MythicBotanyBlocks.alfsteelBlock;
+import static vazkii.botania.common.item.MythicBotanyItems.alfsteelIngot;
+import static vazkii.botania.common.item.MythicBotanyItems.alfsteelNugget;
 
 public final class MaterialIgnored {
 

@@ -29,15 +29,19 @@ import com.gtocore.common.machine.noenergy.game.justGet10.JustGet10Machine;
 import com.gtocore.common.machine.noenergy.game.klotski.KlotskiMachine;
 import com.gtocore.common.machine.noenergy.game.minesweeper.MinesweeperCoreMachine;
 import com.gtocore.common.machine.noenergy.game.numberPuzzle.NumberPuzzleMachine;
+import com.gtocore.common.machine.noenergy.game.slidey.SlideyMachine;
 import com.gtocore.common.machine.noenergy.game.slotMachine.SlotMachine;
 import com.gtocore.common.machine.noenergy.game.slotMachine.SlotMachineRules;
+import com.gtocore.common.machine.noenergy.game.sokoban.SokobanMachine;
 import com.gtocore.common.machine.noenergy.game.sudoku.SudokuMachine;
+import com.gtocore.common.machine.noenergy.game.tetris.TetrisMachine;
 import com.gtocore.common.machine.noenergy.heat.*;
 import com.gtocore.common.machine.noenergy.tradingstation.TradingStationMachine;
 import com.gtocore.common.machine.steam.SteamVacuumPumpMachine;
 import com.gtocore.common.machine.tesseract.AdvancedTesseractMachine;
 import com.gtocore.common.machine.tesseract.TesseractMachine;
 import com.gtocore.config.GTORules;
+import com.gtocore.data.tag.Tags;
 import com.gtocore.integration.ae.wireless.MeWirelessConnectMachine;
 
 import com.gtolib.GTOCore;
@@ -47,13 +51,13 @@ import com.gtolib.api.lang.GTOAttributes;
 import com.gtolib.api.machine.SimpleNoEnergyMachine;
 import com.gtolib.api.machine.feature.multiblock.IParallelMachine;
 import com.gtolib.api.machine.impl.CraftingStationMachine;
+import com.gtolib.api.machine.impl.WorldAcceleratorMachine;
 import com.gtolib.api.machine.impl.part.*;
 import com.gtolib.api.machine.part.ItemPartMachine;
+import com.gtolib.api.machine.storage.TravelAnchorRenderer;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
-import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ICleanroomProvider;
@@ -76,7 +80,6 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -188,6 +191,23 @@ public final class GTOMachines {
                     .tips(GTMachineUtils.workableTiered(tier, V[tier], V[tier] << 6, GTORecipeTypes.VACUUM_PUMP_RECIPES, GTMachineUtils.defaultTankSizeFunction.apply(tier), true))
                     .register(),
             LV, MV, HV);
+    public static final MachineDefinition[] WORLD_ACCELERATOR = GTMachineUtils.registerTieredMachines("world_accelerator",
+            WorldAcceleratorMachine::new,
+            (tier, builder) -> builder
+                    .noneRotation()
+                    .langValue("%s World Accelerator%s".formatted(VLVH[tier], VLVT[tier]))
+                    .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+                    .renderer(() -> new WorldAcceleratorRenderer(tier))
+                    .tips(Tips.feature(Component.translatable("gtocore.machine.world_accelerator.description")),
+                            Tips.control(Component.translatable("gtocore.machine.world_accelerator.mode_control")),
+                            Tips.stat(Component.translatable("gtocore.machine.world_accelerator.random_range", (tier << 1) + 1)),
+                            Tips.stat(Component.translatable("gtocore.machine.world_accelerator.block_entity_range")),
+                            Tips.stat(Component.translatable("gtocore.machine.world_accelerator.block_entity_speed", WorldAcceleratorMachine.speedForTier(tier))),
+                            Tips.stat(Component.translatable("gtceu.universal.tooltip.voltage_in", ElectricText.voltage(V[tier], tier))),
+                            Tips.energy(StatKind.ENERGY_CAPACITY, V[tier] * 256L, tier))
+                    .register(),
+            LV, MV, HV, EV, IV, LuV, ZPM, UV);
+
     public static final MachineDefinition[] BEAM_GENERATOR = registerTieredMachines("raybeam_generator", tier -> "%s射线发生器%s".formatted(GTOValues.VLVHCN[tier], VLVT[tier]), BeamGeneratorMachine::new,
             (tier, builder) -> builder
                     .langValue("%s Beam Generator%s".formatted(VLVH[tier], VLVT[tier]))
@@ -385,7 +405,8 @@ public final class GTOMachines {
             .tips(Tips.stat(Component.translatable(HeatInterfaceCover.GENERATION_RATE, 1.6)))
             .renderer(() -> new HeaterRenderer(LV))
             .register();
-    public static final MachineDefinition DATA_EXPORT_MACHINE = machine("data_export_machine", "数据导出机", DataExportMachine::new)
+    public static final MachineDefinition DATA_EXPORT_MACHINE = machine("data_export_machine", "配方刻录机", DataExportMachine::new)
+            .langValue("Recipe Exporter")
             .tier(IV)
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
             .nonYAxisRotation()
@@ -930,7 +951,7 @@ public final class GTOMachines {
             .allowCoverOnFront(true)
             .register();
 
-    public static final MachineDefinition LENS_HOUSING = machine("lens_housing", "透镜仓", h -> new ItemPartMachine(h, 1, i -> ChemicalHelper.getPrefix(i.getItem()) == TagPrefix.lens))
+    public static final MachineDefinition LENS_HOUSING = machine("lens_housing", "透镜仓", h -> new ItemPartMachine(h, 1, i -> i.is(Tags.LENSES)))
             .tier(EV)
             .allRotation()
             .notAllowSharedTooltips()
@@ -1028,13 +1049,13 @@ public final class GTOMachines {
             .register();
 
     public static final MachineDefinition HUGE_ITEM_IMPORT_BUS = machine("huge_item_import_bus", "巨型输入总线", HugeBusPartMachine::new)
-            .tier(ZPM)
+            .tier(MV)
             .langValue("Huge Input Bus")
             .allRotation()
             .abilities(PartAbility.IMPORT_ITEMS, GTOPartAbility.ITEMS_INPUT_BUS)
             .tips(Tips.stat(Component.translatable("gtceu.part_sharing.enabled")))
             .tooltipBuilder(GTMachineUtils.CHEST_TOOLTIPS)
-            .renderer(() -> new OverlayTieredMachineRenderer(ZPM, GTCEu.id("block/machine/part/item_bus.import")))
+            .renderer(() -> new OverlayTieredMachineRenderer(MV, GTCEu.id("block/machine/part/item_bus.import")))
             .register();
 
     public static final MachineDefinition VOID_OUTPUT_BUS = machine("void_output_bus", "虚空输出总线", VoidOutputBusPartMachine::new)
@@ -1192,7 +1213,7 @@ public final class GTOMachines {
     public static final MachineDefinition TRAVEL_ANCHOR = machine("travel_anchor", "旅行锚", TravelAnchorMachine::new)
             .noneRotation()
             .tips(GTOMachineStories.travelAnchorTooltips)
-            .modelRenderer(() -> ResourceLocation.fromNamespaceAndPath("enderio", "block/travel_anchor"))
+            .renderer(TravelAnchorRenderer::new)
             .blockProp(BlockBehaviour.Properties::noOcclusion)
             .register();
 
@@ -1293,12 +1314,42 @@ public final class GTOMachines {
             .blockProp(BlockBehaviour.Properties::noOcclusion)
             .register();
 
+    public static final MachineDefinition TETRIS = machine("tetris_machine", "俄罗斯方块游戏机", TetrisMachine::new)
+            .langValue("Tetris Game Machine")
+            .tips(GTOMachineTooltips.TetrisTooltips)
+            .nonYAxisRotation()
+            .renderer(() -> new CompositeMachineRenderer(GTOCore.id("block/machine/game/base"),
+                    GTOCore.id("block/machine/game/tetris")))
+            .shape(SLOT_MACHINE_SHAPE)
+            .blockProp(BlockBehaviour.Properties::noOcclusion)
+            .register();
+
+    public static final MachineDefinition SLIDEY = machine("slidey_machine", "土耳其方块游戏机", SlideyMachine::new)
+            .langValue("Turkish Blocks Game Machine")
+            .tips(GTOMachineTooltips.SlideyTooltips)
+            .nonYAxisRotation()
+            .renderer(() -> new CompositeMachineRenderer(GTOCore.id("block/machine/game/base"),
+                    GTOCore.id("block/machine/game/slidey")))
+            .shape(SLOT_MACHINE_SHAPE)
+            .blockProp(BlockBehaviour.Properties::noOcclusion)
+            .register();
+
     public static final MachineDefinition SUDOKU = machine("sudoku_machine", "数独游戏机", SudokuMachine::new)
             .langValue("Sudoku Game Machine")
             .tips(GTOMachineTooltips.SudokuTooltips)
             .nonYAxisRotation()
             .renderer(() -> new CompositeMachineRenderer(GTOCore.id("block/machine/game/base"),
                     GTOCore.id("block/machine/game/sudoku")))
+            .shape(SLOT_MACHINE_SHAPE)
+            .blockProp(BlockBehaviour.Properties::noOcclusion)
+            .register();
+
+    public static final MachineDefinition SOKOBAN = machine("sokoban_machine", "推箱子游戏机", SokobanMachine::new)
+            .langValue("Sokoban Game Machine")
+            .tips(GTOMachineTooltips.SokobanTooltips)
+            .nonYAxisRotation()
+            .renderer(() -> new CompositeMachineRenderer(GTOCore.id("block/machine/game/base"),
+                    GTOCore.id("block/machine/game/sokoban")))
             .shape(SLOT_MACHINE_SHAPE)
             .blockProp(BlockBehaviour.Properties::noOcclusion)
             .register();

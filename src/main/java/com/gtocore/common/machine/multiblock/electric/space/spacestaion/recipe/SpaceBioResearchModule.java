@@ -52,13 +52,27 @@ public class SpaceBioResearchModule extends RecipeExtension implements IResearch
             return null;
         }
         if (recipe.definition.recipeType == GTORecipeTypes.BIO_RESEARCH_RECIPES) {
-            if (!isWorkspaceReady()) {
-                setIdleReason(this::getWorkspaceNotReadyReason);
-                return null;
-            }
             return RecipeModifier.OVERCLOCKING.applyModifier(this, unit, recipe);
         }
         return super.getRealRecipe(unit, recipe);
+    }
+
+    @Override
+    public int getThread() {
+        return getRecipeType() == GTORecipeTypes.BIO_RESEARCH_RECIPES ? 1 : super.getThread();
+    }
+
+    @Override
+    public boolean isIndependentThread() {
+        return getRecipeType() != GTORecipeTypes.BIO_RESEARCH_RECIPES && super.isIndependentThread();
+    }
+
+    @Override
+    public void setActiveRecipeType(int activeRecipeType) {
+        if (this.activeRecipeType != activeRecipeType) {
+            getRecipeLogic().unsubscribe();
+        }
+        super.setActiveRecipeType(activeRecipeType);
     }
 
     @Override

@@ -14,6 +14,7 @@ import com.gtocore.common.machine.multiblock.electric.MoltenCoreMachine;
 import com.gtocore.common.machine.multiblock.electric.StellarForgeMachine;
 import com.gtocore.common.machine.multiblock.electric.assembly.PrecisionAssemblerMachine;
 import com.gtocore.common.machine.multiblock.electric.miner.DigitalMiner;
+import com.gtocore.common.machine.multiblock.electric.processing.IndustrialFlotationCellMachine;
 import com.gtocore.common.machine.multiblock.electric.processing.IntegratedOreProcessor;
 import com.gtocore.common.machine.multiblock.electric.voidseries.VoidFluidDrillingRigMachine;
 import com.gtocore.common.machine.multiblock.electric.voidseries.VoidMinerMachine;
@@ -39,11 +40,11 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.ICoilMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
@@ -79,9 +80,9 @@ public final class MultiBlockA {
             .tips(GTOMachineTooltips.DigitalMinerTooltips)
             .block(GTBlocks.CASING_STEEL_SOLID)
             .recipeTypes(DUMMY_RECIPES)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("digital_miner").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTBlocks.CASING_STEEL_SOLID.get())
                                     .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1))
                                     .or(abilities(EXPORT_FLUIDS))
@@ -103,8 +104,8 @@ public final class MultiBlockA {
             .parallelizableOverclock()
             .moduleTooltips(PARALLEL_HATCH, ACCELERATE_HATCH)
             .block(GTOBlocks.STAINLESS_EVAPORATION_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(RIGHT, BACK, UP)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(RIGHT, BACK, UP)
                             .aisle("FYF", "YYY", "FYF")
                             .aisle("YSY", "Y#Y", "YYY")
                             .aisle("XXX", "X#X", "XXX")
@@ -115,7 +116,7 @@ public final class MultiBlockA {
                             .aisle(" Z ", "ZZZ", " Z ")
                             .port('S', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('Y', blocks(GTOBlocks.STAINLESS_EVAPORATION_CASING.get())
                                     .or(abilities(INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(2))
@@ -136,7 +137,7 @@ public final class MultiBlockA {
                             .where('G', blocks(GTOBlocks.STAINLESS_EVAPORATION_CASING.get()))
                             .where('H', GTOPredicates.frame(Aluminium))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("HIH AAA", "III ACA", "III ACA", "III ACA", " G  AAA")
                             .aisle("IGGAAAA", "IDGDA A", "IDGDA A", "IDGAA A", " G  AEA")
                             .aisle("    AAA", "    A A", "    A A", "    A A", "    AAA")
@@ -150,16 +151,16 @@ public final class MultiBlockA {
 
     public static final MultiblockMachineDefinition PLASMA_CONDENSER = multiblock("plasma_condenser", "等离子冷凝器",
             TierCasingMultiblockMachine.createMachine(GTORecipeDataKeys.GLASS_TIER))
-            .recipeModifier((m, u, r) -> RecipeModifier.overclocking(m, u, r, false, 1, Math.pow(1 / 1.1d, ((ITierCasingMachine) m).getCasingTier(GTORecipeDataKeys.GLASS_TIER)), 0.25))
+            .recipeModifier((m, u, r) -> RecipeModifier.overclocking(m, u, r, 1, Math.pow(1 / 1.1d, ((ITierCasingMachine) m).getCasingTier(GTORecipeDataKeys.GLASS_TIER)), 0.25))
             .allRotation()
             .recipeTypes(GTORecipeTypes.PLASMA_CONDENSER_RECIPES)
             .tips(GTOMachineStories.PlasmaCondenserTooltips)
             .tips(GTOMachineTooltips.plasmaCondenserTooltips)
             .perfectOCTooltips()
             .block(GTOBlocks.ANTIFREEZE_HEATPROOF_MACHINE_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("plasma_condenser").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.COLD_ICE_CASING.get()))
                             .wherePart('B', blocks(GTOBlocks.ANTIFREEZE_HEATPROOF_MACHINE_CASING.get())
                                     .or(autoAbilities(definition.getRecipeTypes()))
@@ -186,9 +187,9 @@ public final class MultiBlockA {
             .parallelizableTooltips()
             .parallelizableOverclock()
             .block(GTBlocks.CASING_HSSE_STURDY)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("rare_earth_centrifugal").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .wherePart('b', blocks(GTBlocks.CASING_HSSE_STURDY.get())
                                     .setMinGlobalLimited(80)
@@ -211,9 +212,9 @@ public final class MultiBlockA {
             .glassParallelTooltips()
             .laserTooltips()
             .block(GTOBlocks.SPS_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("comprehensive_tombarthite_processing_facility").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.CASING_PTFE_INERT.get()))
                             .where('B', blocks(GTOBlocks.SPS_CASING.get()))
                             .where('C', blocks(GTBlocks.CASING_HSSE_STURDY.get()))
@@ -258,9 +259,9 @@ public final class MultiBlockA {
             .perfectOCTooltips()
             .perfectOverclock()
             .block(GTBlocks.FUSION_CASING_MK2)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("sps_crafting").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .where('b', blocks(GTOBlocks.SPS_CASING.get()))
                             .wherePart('c', blocks(GTBlocks.FUSION_CASING_MK2.get())
@@ -284,9 +285,9 @@ public final class MultiBlockA {
             .multipleRecipesTooltips()
             .laserTooltips()
             .block(GTOBlocks.SPS_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("advanced_sps_crafting").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .wherePart('A', blocks(GTOBlocks.SPS_CASING.get())
                                     .setMinGlobalLimited(800)
@@ -319,8 +320,8 @@ public final class MultiBlockA {
             .moduleTooltips(OVERCLOCK_HATCH)
             .parallelizableOverclock()
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle(" CCCCDDDDDCCCC ", "EFFFFDGGGDFFFFE", "EFFFFDHHHDFFFFE", "EFFFFDGGGDFFFFE", " CCCCDDDDDCCCC ")
                             .aisle("EFFFFDGGGDFFFFE", "F I IIIIIII I F", "F I I     I I F", "F I IIIIIII I F", "EFFFFDGGGDFFFFE")
                             .aisle("EFFFFDHHHDFFFFE", "F I I     I I F", "FJJJJJJJJJJJJJF", "F I I     I I F", "EFFFFDHHHDFFFFE")
@@ -329,7 +330,7 @@ public final class MultiBlockA {
                             .aisle("               ", "   AAA   AAA   ", "   ABA   AAA   ", "   AAA   AAA   ", "               ")
                             .port('B', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('B', controller(definition))
                             .where('C', GTOPredicates.frame(GTMaterials.Naquadria))
                             .where('D', blocks(GTBlocks.MACHINE_CASING_UHV.get()))
@@ -361,7 +362,7 @@ public final class MultiBlockA {
                             .where('n', blocks(GTOBlocks.DIMENSIONAL_BRIDGE_CASING.get()))
                             .where('o', blocks(GTOBlocks.HOLLOW_CASING.get()))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("               ", "   jjj   jjj   ", "   jjj   jjj   ", "   jjj   jjj   ", "               ", "               ", "               ", "               ")
                             .aisle(" eeeemmmmmeeee ", "abbbbmnnnmbbbba", "abbbbmooombbbba", "abbbbmnnnmbbbba", " eeeemmmmmeeee ", "               ", "               ", "               ")
                             .aisle("abbbbmooombbbba", "bggggb   bggggb", "b    b   b    b", "b    b   b    b", "abbbbmooombbbba", "cccklklklklkccc", "cic         cic", "ccc         ccc")
@@ -387,9 +388,9 @@ public final class MultiBlockA {
             .tips(GTOMachineTooltips.VoidFluidDrillTooltips)
             .recipeTypes(GTORecipeTypes.DUMMY_RECIPES)
             .block(GTBlocks.CASING_HSSE_STURDY)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("void_fluid_drilling_rig").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('B', blocks(GTOBlocks.COBALT_OXIDE_CERAMIC_STRONG_THERMALLY_CONDUCTIVE_MECHANICAL_BLOCK.get()))
                             .where('C', blocks(GTBlocks.CASING_HSSE_STURDY.get()))
                             .where('D', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
@@ -414,9 +415,9 @@ public final class MultiBlockA {
             .recipeTypes(GTORecipeTypes.DUMMY_RECIPES)
             .recipeModifier(RecipeModifier.accurateParallel(64))
             .block(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("void_miner").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.TITANIUM_NITRIDE_CERAMIC_IMPACT_RESISTANT_MECHANICAL_BLOCK.get()))
                             .where('C', blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get()))
                             .where('D', GTOPredicates.frame(GTMaterials.StainlessSteel))
@@ -447,9 +448,9 @@ public final class MultiBlockA {
                 return GTORecipeModifiers.UPGRADE_OVERCLOCK.applyModifier(m, u, r);
             })
             .block(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_void_miner").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .wherePart('b', blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get())
                                     .setMinGlobalLimited(110)
@@ -470,9 +471,9 @@ public final class MultiBlockA {
             .perfectOCTooltips()
             .recipeModifier(GTORecipeModifiers.coilReductionOverclock(0.25))
             .block(GTBlocks.CASING_PTFE_INERT)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("chemical_plant").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .wherePart('b', blocks(GTBlocks.CASING_PTFE_INERT.get())
                                     .setMinGlobalLimited(60)
@@ -496,9 +497,9 @@ public final class MultiBlockA {
             .parallelizableTooltips()
             .parallelizableOverclock()
             .block(GTOBlocks.HYPER_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("decay_hastener").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.FISSION_REACTOR_CASING.get()))
                             .where('C', controller(definition))
                             .where('D', blocks(GTBlocks.SUPERCONDUCTING_COIL.get()))
@@ -523,9 +524,9 @@ public final class MultiBlockA {
             .tips(Tips.detail(GTOTips.global("公式：max(1, 4^(tier-4))", "Formula: max(1, 4^(tier-4))")))
             .parallelizableOverclock()
             .block(GTBlocks.STEEL_HULL)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("recycler").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.CASING_STEEL_SOLID.get()))
                             .where('B', blocks(GTBlocks.FIREBOX_STEEL.get()))
                             .where('C', GTOPredicates.frame(GTMaterials.StainlessSteel))
@@ -552,9 +553,9 @@ public final class MultiBlockA {
             .perfectOCTooltips()
             .parallelizablePerfectOverclock()
             .block(GTBlocks.MACHINE_CASING_UHV)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mass_fabricator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .wherePart('b', blocks(GTBlocks.MACHINE_CASING_UHV.get())
                                     .or(abilities(IMPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1))
@@ -579,9 +580,9 @@ public final class MultiBlockA {
             .multipleRecipesTooltips()
             .laserTooltips()
             .block(GTBlocks.MACHINE_CASING_UXV)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("advanced_mass_fabricator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.MACHINE_CASING_UXV.get()))
                             .where('B', blocks(GTOBlocks.RHENIUM_REINFORCED_ENERGY_GLASS.get()))
                             .wherePart('C', blocks(GTBlocks.MACHINE_CASING_UXV.get())
@@ -607,9 +608,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .recipeModifiers(GTORecipeModifiers.POWER_AMPLIFIER, GTORecipeModifiers.PARALLEL, RecipeModifier::laserLossOverclocking)
             .block(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("precision_assembler").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .wherePart('b', blocks(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING.get())
                                     .setMinGlobalLimited(70)
@@ -632,9 +633,9 @@ public final class MultiBlockA {
             .parallelizableTooltips()
             .parallelizableOverclock()
             .block(GTOBlocks.ALUMINIUM_BRONZE_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("fishing_ground").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.ALUMINIUM_BRONZE_CASING.get())
                                     .or(autoAbilities(definition.getRecipeTypes()))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
@@ -655,9 +656,9 @@ public final class MultiBlockA {
             .tips(GTOMachineTooltips.LavaFurnaceTooltips)
             .overclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("lava_furnace").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', controller(definition))
                             .wherePart('D', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(autoAbilities(definition.getRecipeTypes())))
@@ -675,9 +676,9 @@ public final class MultiBlockA {
             .recipeTypes(GTORecipeTypes.LARGE_GAS_COLLECTOR_RECIPES)
             .parallelizableOverclock()
             .block(GTBlocks.CASING_STEEL_SOLID)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_gas_collector").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('d', controller(definition))
                             .wherePart('a', blocks(GTBlocks.CASING_STEEL_SOLID.get())
                                     .setMinGlobalLimited(40)
@@ -714,9 +715,9 @@ public final class MultiBlockA {
                 return r;
             }, RecipeModifier.PERFECT_OVERCLOCKING)
             .block(GTOBlocks.IRIDIUM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("engraving_laser_plant").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('B', blocks(GTBlocks.HIGH_POWER_CASING.get()))
@@ -750,9 +751,9 @@ public final class MultiBlockA {
             .multipleRecipesTooltips()
             .laserTooltips()
             .block(GTOBlocks.MOLECULAR_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("magnetic_confinement_dimensionality_shock_device").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.MOLECULAR_CASING.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
@@ -784,9 +785,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .parallelizableOverclock()
             .block(GTOBlocks.MANIPULATOR)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("quantum_force_transformer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.SPS_CASING.get()))
                             .where('B', blocks(GTOBlocks.FORCE_FIELD_GLASS.get()))
@@ -816,9 +817,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTBlocks.CASING_PTFE_INERT)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("chemical_complex").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.NAQUADAH_REINFORCED_PLANT_CASING.get()))
                             .wherePart('B', blocks(GTBlocks.CASING_PTFE_INERT.get())
                                     .or(abilities(GTOPartAbility.CATALYST_HATCH).setMaxGlobalLimited(2)
@@ -846,8 +847,8 @@ public final class MultiBlockA {
             .parallelizableTooltips()
             .moduleTooltips(new PartAbility[0])
             .block(GTBlocks.CASING_STAINLESS_CLEAN)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("aaaaaa     ", "abbbba     ", "abbbba     ", "abbbba     ", "abbbba     ", "aaaaaa     ", "           ", "           ", "           ", "           ", "           ", "           ")
                             .aisle("aaaaaaaaaaa", "bd  d accca", "bd  d accca", "bd  d accca", "bd  d accca", "aaaaaaaccca", "       ccc ", "       ccc ", "       ccc ", "       ccc ", "       ccc ", "           ")
                             .aisle("aaaaaaaaaaa", "b ee  c   c", "b ee  ffffc", "b ee  c   c", "b ee  ffffc", "aaaaaac   c", "      cfffc", "      c   c", "      cfffc", "      c   c", "      cfffc", "       gcc ")
@@ -856,7 +857,7 @@ public final class MultiBlockA {
                             .aisle("aaaaaa     ", "abbbba     ", "abbbba     ", "abbbba     ", "abbbba     ", "aaaaaa     ", "           ", "           ", "           ", "           ", "           ", "           ")
                             .port('~', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('a', blocks(GTBlocks.CASING_HSSE_STURDY.get()))
                             .wherePart('c', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
@@ -890,7 +891,7 @@ public final class MultiBlockA {
                             .where('T', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
                                     .or(autoIOAbilities(definition.getRecipeTypes())))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("    AAAAAA     ", "    AGGGGA     ", "    AGGGGA     ", "    AGGGGA     ", "    AGGGGA     ", "    AAAAAA     ", "               ", "               ", "               ", "               ", "               ", "               ")
                             .aisle("AAAAAAAAAAAAAAA", "ABBAGFFFFFAQQQA", "ABBAG     AQQQA", "ABBAG     AQQQA", "ABBAGFFFFFAQQQA", "ABBAAAAAAAAQQQA", " BB JJJJJJJQQQ ", "    JLLLLJJQQQ ", "    JJJJJJJQQQ ", "           QQQ ", "           QQQ ", "               ")
                             .aisle("AAAAAAAAAAAAAAA", "BBBBG     QQQQQ", "BDDBIMMMMMIEREQ", "B  BINNNNNIEREQ", "BDDBG     QEREQ", "B  BAAAAAAQEREQ", "BDDBJJJJJJQEREQ", " BB LOOOOOQEREQ", "    JLLLLJQEREQ", "          QEREQ", "          QEREQ", "           QQQ ")
@@ -917,9 +918,9 @@ public final class MultiBlockA {
             .perfectOCTooltips()
             .parallelizablePerfectOverclock()
             .block(GTOBlocks.DRAGON_STRENGTH_TRITANIUM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("dragon_egg_copier").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .wherePart('b', blocks(GTOBlocks.DRAGON_STRENGTH_TRITANIUM_CASING.get())
                                     .setMinGlobalLimited(10)
@@ -940,9 +941,9 @@ public final class MultiBlockA {
             .parallelizableTooltips()
             .recipeModifiers(GTORecipeModifiers.PARALLEL, RecipeModifier.CRACKER_OVERCLOCK)
             .block(GTBlocks.CASING_STAINLESS_CLEAN)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_cracker").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .wherePart('a', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
                                     .setMinGlobalLimited(200)
@@ -962,9 +963,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.FORGE_HAMMER_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("steam_piston_hammer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('A', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM_IMPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1))
@@ -985,9 +986,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.FORGE_HAMMER_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_forge_hammer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM).setExactLimit(1))
                                     .or(blocks(GTOMachines.STEAM_VENT_HATCH.get()).setExactLimit(1))
@@ -1010,9 +1011,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.COMPRESSOR_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("steam_pressor").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM_IMPORT_ITEMS).setMaxGlobalLimited(1).setPreviewCount(1))
@@ -1030,9 +1031,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.ALLOY_SMELTER_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("steam_foundry").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('F', blocks(GTBlocks.FIREBOX_BRONZE.get())
                                     .or(abilities(STEAM).setExactLimit(1)))
@@ -1051,9 +1052,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.MACERATOR_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_macerator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTMaterials.Bronze))
                             .where('B', blocks(GTBlocks.CASING_BRONZE_BRICKS.get()))
                             .wherePart('a', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
@@ -1080,9 +1081,9 @@ public final class MultiBlockA {
             .maxTier(2)
             .recipeTypes(GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES)
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_circuit_assembler").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('A', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM).setExactLimit(1))
@@ -1108,9 +1109,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.MIXER_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_mixer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('B', GTOPredicates.frame(GTMaterials.Bronze))
                             .where('C', blocks(GTBlocks.CASING_BRONZE_PIPE.get()))
@@ -1133,9 +1134,9 @@ public final class MultiBlockA {
             .tips(GTOMachineTooltips.SteamMixerTooltips)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("steam_mixer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('A', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM).setExactLimit(1))
@@ -1158,9 +1159,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.CENTRIFUGE_RECIPES)
             .steamOverclock(0)
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("steam_separator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTBlocks.BRONZE_BRICKS_HULL.get()))
                             .wherePart('B', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
@@ -1182,9 +1183,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.CENTRIFUGE_RECIPES)
             .steamOverclock(0)
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_centrifuge").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('B', GTOPredicates.frame(GTMaterials.Bronze))
                             .where('C', blocks(GTBlocks.CASING_BRONZE_PIPE.get()))
@@ -1211,9 +1212,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.THERMAL_CENTRIFUGE_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_thermal_centrifuge").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('C', GTOPredicates.frame(GTMaterials.Bronze))
                             .where('D', blocks(GTBlocks.CASING_BRONZE_PIPE.get()))
@@ -1236,9 +1237,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.CHEMICAL_BATH_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_bath").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('B', GTOPredicates.frame(GTMaterials.Bronze))
                             .where('C', blocks(Blocks.GLASS))
@@ -1263,9 +1264,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.CHEMICAL_BATH_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("steam_bath").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('A', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM).setExactLimit(1))
@@ -1288,9 +1289,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.ORE_WASHER_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_ore_washer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .where('B', blocks(GTBlocks.CASING_BRONZE_PIPE.get()))
                             .where('C', blocks(Blocks.GLASS))
@@ -1315,9 +1316,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.ORE_WASHER_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("steam_ore_washer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('A', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM).setExactLimit(1))
@@ -1339,9 +1340,9 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.FURNACE_RECIPES)
             .steamOverclock()
             .block(GTBlocks.CASING_BRONZE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_steam_furnace").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTMaterials.Bronze))
                             .wherePart('B', blocks(GTBlocks.CASING_BRONZE_BRICKS.get())
                                     .or(abilities(STEAM).setExactLimit(1))
@@ -1369,7 +1370,7 @@ public final class MultiBlockA {
             .recipeTypes(GTRecipeTypes.PRIMITIVE_BLAST_FURNACE_RECIPES)
             .block(GTBlocks.CASING_PRIMITIVE_BRICKS)
             .structure(definition -> {
-                var base = Piece.start(BACK, RIGHT, UP)
+                var base = StructureShape.start(BACK, RIGHT, UP)
                         .aisle("     AAAAA     ", "  DDDDDDDDDDD  ", " DDDDDDDDDDDDD ", " DDDDDDDDDDDDD ", " DDDDDDDDDDDDD ", "ADDDDDDDDDDDDDA", "ADDDDDDDDDDDDDA", "ADDDDDDDDDDDDDA", "ADDDDDDDDDDDDDA", "ADDDDDDDDDDDDDA", " DDDDDDDDDDDDD ", " DDDDDDDDDDDDD ", " DDDDDDDDDDDDD ", "  DDDDDDDDDDD  ", "     AAAAA     ")
                         .aisle("     AAAAA     ", "    DEEEEED    ", "   DEJJJJJED   ", "  DEJJJJJJJED  ", " DEJJJJJJJJJED ", "AEJJJJJJJJJJJEA", "AEJJJJJJJJJJJEA", "GEJJJJJJJJJJJEA", "AEJJJJJJJJJJJEA", "AEJJJJJJJJJJJEA", " DEJJJJJJJJJED ", "  DEJJJJJJJED  ", "   DEJJJJJED   ", "    DEEEEED    ", "     AAAAA     ")
                         .aisle("     BCCCB     ", "    DJJJJJD    ", "   DJJJJJJJD   ", "  DJJJJJJJJJD  ", " DJJJJJJJJJJJD ", "BJJJJJJJJJJJJJB", "CJJJJJJJJJJJJJC", "CJJJJJJJJJJJJJC", "CJJJJJJJJJJJJJC", "BJJJJJJJJJJJJJB", " DJJJJJJJJJJJD ", "  DJJJJJJJJJD  ", "   DJJJJJJJD   ", "    DJJJJJD    ", "     BCCCB     ")
@@ -1377,22 +1378,22 @@ public final class MultiBlockA {
                         .aisle("     DDDDD     ", "    DEEEEED    ", "   DEJJJJJED   ", "  DEJJJJJJJED  ", " DEJJJJJJJJJED ", "DEJJJJJJJJJJJED", "DEJJJJJJJJJJJED", "DEJJJJJJJJJJJED", "DEJJJJJJJJJJJED", "DEJJJJJJJJJJJED", " DEJJJJJJJJJED ", "  DEJJJJJJJED  ", "   DEJJJJJED   ", "    DEEEEED    ", "     DDDDD     ")
                         .aisle("               ", "     DDDDD     ", "    DDEEEDD    ", "   DEDFFFDED   ", "  DEEDFFFDEED  ", " DDDDDDDDDDDDDD", " DEFFDEJEDFFEDF", " DEFFDJJJDFFEDF", " DEFFDEJEDFFEDF", " DDDDDDDDDDDDDD", "  DEEDFFFDEED  ", "   DEDFFFDED   ", "    DDEEEDD    ", "     DDDDD     ", "               ")
                         .aisle("               ", "       D       ", "      EDE      ", "    EEJJJEE    ", "   EEJJJJJEE   ", "   EJJJJJJJE   ", "  EJJJJEJJJJE F", " DDJJJEJEJJJDD ", "  EJJJJEJJJJE F", "   EJJJJJJJE   ", "   EEJJJJJEE   ", "    EEJJJEE    ", "      EDE      ", "       D       ", "               ")
-                        .portAfter(PortKey.OUT)
+                        .portAfter(StructurePortKey.OUT)
                         .build();
-                var layer = Piece.start(BACK, RIGHT, UP)
+                var layer = StructureShape.start(BACK, RIGHT, UP)
                         .aisle("               ", "               ", "      EDE      ", "     EJJJE     ", "    EJJJJJE    ", "   EJJJJJJJE   ", "  EJJJJEJJJJE F", "  DJJJEJEJJJD  ", "  EJJJJEJJJJE H", "   EJJJJJJJE   ", "    EJJJJJE    ", "     EJJJE     ", "      EDE      ", "               ", "               ")
-                        .portBefore(PortKey.IN)
-                        .portAfter(PortKey.OUT)
+                        .portBefore(StructurePortKey.IN)
+                        .portAfter(StructurePortKey.OUT)
                         .build();
-                var top = Piece.start(BACK, RIGHT, UP)
+                var top = StructureShape.start(BACK, RIGHT, UP)
                         .aisle("               ", "               ", "      DDD      ", "     DEEED     ", "    DJJJJJD    ", "   DJJJJJJJD   ", "  DEJJJEJJJED F", "  DEJJEJEJJED  ", "  DEJJJEJJJED F", "   DJJJJJJJD   ", "    DJJJJJD    ", "     DEEED     ", "      DDD      ", "               ", "               ")
                         .aisle("               ", "               ", "     FFFFF     ", "    FDEDEDF    ", "   FDEEJEEDF   ", "  FDEEJJJEEDF  ", "  FEEJJEJJEEFFF", "  FDJJEJEJJDFJF", "  FEEJJEJJEEFFF", "  FDEEJJJEEDF  ", "   FDEEJEEDF   ", "    FDEDEDF    ", "     FFFFF     ", "               ", "               ")
                         .aisle("               ", "               ", "               ", "      EDE      ", "     EEEEE     ", "    EEEEEEE    ", "   EEEEEEEEE   ", "   DEEEJEEED   ", "   EEEEEEEEE   ", "    EEEEEEE    ", "     EEEEE     ", "      EDE      ", "               ", "               ", "               ")
                         .aisle("               ", "               ", "               ", "      EEE      ", "     E   E     ", "    E     E    ", "   E       E   ", "   E       E   ", "   E       E   ", "    E     E    ", "     E   E     ", "      EEE      ", "               ", "               ", "               ")
-                        .portBefore(PortKey.IN)
+                        .portBefore(StructurePortKey.IN)
                         .build();
-                return Structure.root(base)
-                        .symbols(Symbols.create()
+                return StructureDefinition.root(base)
+                        .constraints(StructureConstraints.create()
                                 .wherePart('A', blocks(GTBlocks.CASING_PRIMITIVE_BRICKS.get())
                                         .or(abilities(IMPORT_ITEMS).setMaxGlobalLimited(4, 1))
                                         .or(abilities(EXPORT_ITEMS).setMaxGlobalLimited(2, 1)))
@@ -1404,7 +1405,7 @@ public final class MultiBlockA {
                                 .where('G', controller(definition))
                                 .where('H', blocks(ChemicalHelper.getBlock(TagPrefix.frameGt, GTMaterials.Steel)))
                                 .where('J', GTOPredicates.recordPosition(GTOPredicates.DataKeys.BLAST_FURNACE_HEAT, air())))
-                        .atPort(PortKey.OUT, Towers.layers(layer, top, AdvancedPrimitiveBlastFurnaceMachine.LAYERS, 2, 32))
+                        .atPort(StructurePortKey.OUT, Towers.layers(layer, top, AdvancedPrimitiveBlastFurnaceMachine.LAYERS, 2, 32))
                         .build();
             })
             .workableCasingRenderer(GTCEu.id("block/casings/solid/machine_primitive_bricks"), GTCEu.id("block/multiblock/primitive_blast_furnace"))
@@ -1418,9 +1419,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .moduleTooltips(OVERCLOCK_HATCH, THREAD_HATCH)
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("petrochemical_plant").port('U', StructureModuleKeys.EXT_OUT, BACK).build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GCYMBlocks.CASING_STRESS_PROOF.get()))
                             .where('B', blocks(GTOBlocks.SUPERCRITICAL_TURBINE_CASING.get()))
                             .where('C', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
@@ -1473,7 +1474,7 @@ public final class MultiBlockA {
                             .where('q', blocks(GTOBlocks.HOLLOW_CASING.get()))
                             .where('s', blocks(GTOBlocks.INDUSTRIAL_FRAMELESS_GLASS.get()))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(MultiBlockFileReader
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(MultiBlockFileReader
                             .piece("petrochem_crossrecipe", a -> MultiBlockFileReader.replace("ABCDEFGHIJKLMNOPQR", " bcdefghijklmnopqs")
                                     .apply(MultiBlockFileReader.portBehind('A').apply(a)))
                             .port('@', StructureModuleKeys.EXT_IN, FRONT)
@@ -1488,9 +1489,9 @@ public final class MultiBlockA {
             .parallelizableTooltips()
             .recipeModifiers(GTORecipeModifiers.PARALLEL, RecipeModifier.PYROLYSE_OVEN_OVERCLOCK)
             .block(GTBlocks.CASING_STAINLESS_CLEAN)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_pyrolyse_oven").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', frames(GTMaterials.Ruridit))
                             .where('B', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
                             .wherePart('C', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get())
@@ -1519,9 +1520,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTBlocks.CASING_INVAR_HEATPROOF)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mega_wiremill").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.HIGH_STRENGTH_SUPPORT_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTBlocks.CASING_INVAR_HEATPROOF.get()))
@@ -1549,9 +1550,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTOBlocks.IRIDIUM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("superconducting_magnetic_presser").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('B', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('C', blocks(GTOBlocks.DIMENSION_INJECTION_CASING.get()))
@@ -1588,9 +1589,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("heavy_rolling").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get()))
                             .where('B', frames(GTMaterials.NaquadahAlloy))
@@ -1624,9 +1625,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("phase_change_cube").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.MOLECULAR_CASING.get()))
                             .where('B', frames(GTMaterials.HastelloyC276))
                             .where('C', blocks(GTOBlocks.NAQUADAH_REINFORCED_PLANT_CASING.get()))
@@ -1650,9 +1651,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTOBlocks.LAFIUM_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("particle_stream_matrix_filling_machine").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.LAFIUM_MECHANICAL_CASING.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
                                     .or(abilities(MAINTENANCE).setExactLimit(1)))
@@ -1682,9 +1683,9 @@ public final class MultiBlockA {
             .tips(GTOMachineTooltips.DisassemblyTooltips)
             .overclock()
             .block(GTOBlocks.PROCESS_MACHINE_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("disassembly").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.CASING_GRATE.get()))
                             .where('C', blocks(GTOBlocks.PROCESS_MACHINE_CASING.get()))
                             .where('D', blocks(GTBlocks.CASING_TUNGSTENSTEEL_GEARBOX.get()))
@@ -1711,9 +1712,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTOBlocks.MOLECULAR_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("element_copying").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .wherePart('A', blocks(GTOBlocks.MOLECULAR_CASING.get())
                                     .or(abilities(IMPORT_ITEMS).setMaxGlobalLimited(4).setPreviewCount(1))
@@ -1741,9 +1742,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .parallelizableOverclock()
             .block(GTOBlocks.DIMENSIONALLY_TRANSCENDENT_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("atomic_energy_excitation_plant").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.DIMENSIONALLY_TRANSCENDENT_CASING.get())
                                     .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1))
                                     .or(abilities(INPUT_LASER).setMaxGlobalLimited(1))
@@ -1772,32 +1773,60 @@ public final class MultiBlockA {
             .workableCasingRenderer(GTOCore.id("block/casings/dimensionally_transcendent_casing"), GTOCore.id("block/multiblock/atomic_energy_excitation_plant"))
             .register();
 
-    public static final MultiblockMachineDefinition INDUSTRIAL_FLOTATION_CELL = multiblock("industrial_flotation_cell", "工业浮选机", ElectricMultiblockMachine::new)
+    public static final MultiblockMachineDefinition INDUSTRIAL_FLOTATION_CELL = multiblock("industrial_flotation_cell", "工业浮选机", IndustrialFlotationCellMachine::new)
             .nonYAxisRotation()
             .recipeTypes(GTORecipeTypes.FLOTATING_BENEFICIATION_RECIPES)
             .tips(GTOMachineStories.IndustrialFlotationCellTooltips)
             .tips(GTOMachineTooltips.IndustrialFlotationCellTooltips)
             .parallelizableTooltips()
             .perfectOCTooltips()
+            .moduleTooltips(INPUT_LASER, ACCELERATE_HATCH)
             .fromSourceTooltips("GregTech: New Horizon")
-            .parallelizablePerfectOverclock()
             .block(GTOBlocks.HASTELLOY_N_75_CASING)
-            .structure(definition -> Structure
-                    .root(MultiBlockFileReader.piece("industrial_flotation_cell").build())
-                    .symbols(Symbols.create()
+            .structure(definition -> StructureDefinition
+                    .root(MultiBlockFileReader.piece("industrial_flotation_cell")
+                            .port('~', StructureModuleKeys.EXT_OUT, BACK)
+                            .build())
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('D', blocks(GTOBlocks.HASTELLOY_N_75_GEARBOX.get()))
                             .where('B', blocks(GTOBlocks.FLOTATION_CELL.get()))
                             .wherePart('A', blocks(GTOBlocks.HASTELLOY_N_75_CASING.get())
                                     .or(abilities(INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1))
-                                    .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(1).setPreviewCount(1))
-                                    .or(abilities(IMPORT_ITEMS).setMaxGlobalLimited(2).setPreviewCount(1))
-                                    .or(abilities(EXPORT_FLUIDS).setMaxGlobalLimited(1).setPreviewCount(1))
+                                    .or(autoIOAbilities(definition.getRecipeTypes()))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
                                     .or(abilities(MAINTENANCE).setExactLimit(1)))
                             .where('C', blocks(GTOBlocks.HASTELLOY_N_75_PIPE.get()))
                             .where('E', blocks(GTOBlocks.HASTELLOY_N_75_CASING.get()))
-                            .where('#', air()))
+                            .where('#', air())
+                            .where('a', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
+                            .where('b', blocks(GTOBlocks.OPTICAL_DYNAMIC_COATING_INSTRUMENT_PROTECTIVE_SHIELD_GLASS.get()))
+                            .where('c', blocks(GTOBlocks.STABLE_BASE_CASING.get()))
+                            .where('d', GTOPredicates.frame(GTOMaterials.CarbonFiberEpoxyComposite))
+                            .where('e', blocks(GTOBlocks.FLOTATION_CELL.get()))
+                            .where('f', blocks(GTOBlocks.HASTELLOY_N_75_CASING.get()))
+                            .where('g', blocks(GTOBlocks.HIGH_PRESSURE_PIPE_CASING.get()))
+                            .where('h', blocks(GTOBlocks.CHEMICAL_CORROSION_RESISTANT_PIPE_CASING.get()))
+                            .where('i', blocks(GTOBlocks.HASTELLOY_N_75_PIPE.get()))
+                            .where('j', blocks(GTOBlocks.HIGH_STRENGTH_SUPPORT_SPINDLE.get()))
+                            .where('k', blocks(GTOBlocks.HASTELLOY_N_75_GEARBOX.get()))
+                            .where('m', blocks(GTOBlocks.HIGH_STRENGTH_SUPPORT_MECHANICAL_CASING.get())
+                                    .or(abilities(INPUT_LASER).setMaxGlobalLimited(2))
+                                    .or(abilities(ACCELERATE_HATCH).setMaxGlobalLimited(1))
+                                    .or(autoIOAbilities(definition.getRecipeTypes())))
+                            .where('@', any()))
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
+                            .aisle("aaa         ", " b          ", " b          ", " b          ", " b          ", " b          ", "aaa         ", "            ")
+                            .aisle("aaa  cc   cc", "beb  d     d", "b b  d     d", "b b  d     d", "b b  d     d", "b b  d     d", "aaa  d     d", " ggggfffffff")
+                            .aisle("aaa  c     c", "hih         ", " b          ", " b          ", " b          ", "hi          ", "aaa         ", "     f     f")
+                            .aisle("            ", "hihff       ", " j          ", "            ", " j          ", "hifffff     ", " h          ", "     f     f")
+                            .aisle(" hhhh       ", "hikkk       ", " jeeee      ", "            ", " jeeee      ", "hikkkk      ", " hhhhh      ", "     f     f")
+                            .aisle("            ", "hihff       ", " j  g g     ", "            ", " j          ", "hifffff     ", " h          ", "     f     f")
+                            .aisle("aaa  c     c", "hih     @   ", " b  g g     ", " b          ", " b          ", "hi          ", "aaa         ", "     f     f")
+                            .aisle("aaa  cc   cc", "beb  d     d", "b b gdg    d", "b b  d     d", "b b  d     d", "b b  d     d", "aaa  d     d", " ggggfffffff")
+                            .aisle("aaa mmm     ", " b  mmm     ", " b  mmm     ", " b          ", " b          ", " b          ", "aaa         ", "            ")
+                            .port('@', StructureModuleKeys.EXT_IN, FRONT)
+                            .build(), StructureModuleKeys.EXT_IN).count(IndustrialFlotationCellMachine.EXTENSION))
                     .build())
             .workableCasingRenderer(GTOCore.id("block/casings/hastelloy_n_75_casing"), GTCEu.id("block/multiblock/gcym/large_chemical_bath"))
             .register();
@@ -1827,9 +1856,9 @@ public final class MultiBlockA {
                 }
             })
             .block(GTOBlocks.RED_STEEL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("vacuum_drying_furnace").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('C', abilities(MUFFLER).setExactLimit(1))
                             .wherePart('A', blocks(GTOBlocks.RED_STEEL_CASING.get())
@@ -1859,8 +1888,8 @@ public final class MultiBlockA {
             .multipleRecipesTooltips()
             .moduleTooltips(GTORecipeTypes.DISTILLERY_RECIPES)
             .block(GTOBlocks.IRIDIUM_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("       AAA       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "                 ")
                             .aisle("      AABAA      ", "       ABA       ", "       ABA       ", "       ABA       ", "       ABA       ", "       ABA       ", "       ABA       ", "       ABA       ", "       ABA       ", "       ABA       ")
                             .aisle("    AACCCCCAA    ", "      CCCCC      ", "      CCCCC      ", "      DDDDD      ", "                 ", "      DDDDD      ", "      CCCCC      ", "      CCCCC      ", "       A A       ", "       ABA       ")
@@ -1880,7 +1909,7 @@ public final class MultiBlockA {
                             .aisle("       AAA       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "       A A       ", "                 ")
                             .port('K', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('B', frames(GTOMaterials.Inconel792))
                             .where('C', blocks(GTOBlocks.IRIDIUM_CASING.get()))
@@ -1904,7 +1933,7 @@ public final class MultiBlockA {
                             .where('h', blocks(GTOBlocks.IRIDIUM_CASING.get())
                                     .or(autoIOAbilities(definition.getRecipeTypes())))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("aaaaaahhhhhaaaaaa", "a  a  hhhhh  a  a", "a  a  hhhhh  a  a", "aaaa         aaaa", "                 ", "                 ", "                 ", "                 ", "                 ", "                 ", "                 ", "                 ")
                             .aisle("a  aaaaaaaaaaa  a", " bb   ddddd   bb ", " bb   aaaaa   bb ", "a  a         a  a", "                 ", "                 ", "                 ", "                 ", "                 ", "                 ", "      aaaaa      ", "                 ")
                             .aisle("a  aaaaaaaaaaa  a", " bb  daeeead  bb ", "abb  aaeeeaa  bba", "a  a  fegef  a  a", "      fegef      ", "      fegef      ", "      fegef      ", "      fegef      ", "      fegef      ", "      fegef      ", "     aaeeeaa     ", "                 ")
@@ -1939,8 +1968,8 @@ public final class MultiBlockA {
             .recipeTypes(GTORecipeTypes.ELECTRIC_IMPLOSION_COMPRESSOR_RECIPES)
             .parallelizableOverclock()
             .block(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXXXX", "F###F", "F###F", "F###F", "F###F", "F###F", "F###F", "XXXXX")
                             .aisle("XXXXX", "#PGP#", "#PGP#", "#PGP#", "#PGP#", "#PGP#", "#PGP#", "XXXXX")
                             .aisle("XXXXX", "#GAG#", "#GAG#", "#GAG#", "#GAG#", "#GAG#", "#GAG#", "XXMXX")
@@ -1948,7 +1977,7 @@ public final class MultiBlockA {
                             .aisle("XXSXX", "F###F", "F###F", "F###F", "F###F", "F###F", "F###F", "XXXXX")
                             .port('S', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X',
                                     blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get()).setMinGlobalLimited(40)
@@ -1975,7 +2004,7 @@ public final class MultiBlockA {
                             .where('j', GTOPredicates.frame(GTOMaterials.TungstenAlloyYG10))
                             .where('k', blocks(GTOBlocks.AMPROSIUM_PIPE_CASING.get()))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(MultiBlockFileReader
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(MultiBlockFileReader
                             .piece("implosion_sub", a -> MultiBlockFileReader.replace("ABCDEFGHIJKL", "abcdefghijk ")
                                     .apply(MultiBlockFileReader.portBehind('L').apply(a)))
                             .port('@', StructureModuleKeys.EXT_IN, FRONT)
@@ -1993,9 +2022,9 @@ public final class MultiBlockA {
             .lossyOCTooltips()
             .laserTooltips()
             .block(GCYMBlocks.CASING_ATOMIC)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("stellar_forge").port('Q', StructureModuleKeys.EXT_OUT, BACK).build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.HIGH_POWER_CASING.get()))
                             .where('B', blocks(GCYMBlocks.CASING_ATOMIC.get()))
                             .wherePart('C', blocks(GCYMBlocks.CASING_ATOMIC.get())
@@ -2025,7 +2054,7 @@ public final class MultiBlockA {
                                     .or(autoIOAbilities(definition.getRecipeTypes()))
                                     .or(abilities(OUTPUT_MANA)))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(MultiBlockFileReader
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(MultiBlockFileReader
                             .piece("stellar_forge_magic", a -> MultiBlockFileReader.replace("ABCDEFG", " bcdef ")
                                     .apply(MultiBlockFileReader.portBehind('G').apply(a)))
                             .port('@', StructureModuleKeys.EXT_IN, FRONT)
@@ -2044,9 +2073,9 @@ public final class MultiBlockA {
             .multipleRecipesTooltips()
             .parallelizableOverclock()
             .block(GTOBlocks.IRIDIUM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("component_assembly_line").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('B', blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
                             .where('C', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
@@ -2090,9 +2119,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTOBlocks.DIMENSION_INJECTION_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("advanced_integrated_ore_processor").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.NAQUADAH_REINFORCED_PLANT_CASING.get()))
                             .where('B', blocks(GTBlocks.CASING_HSSE_STURDY.get()))
                             .wherePart('C', blocks(GTOBlocks.DIMENSION_INJECTION_CASING.get())
@@ -2125,9 +2154,9 @@ public final class MultiBlockA {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTOBlocks.IRIDIUM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("integrated_assembler").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .wherePart('B', blocks(GTOBlocks.IRIDIUM_CASING.get())

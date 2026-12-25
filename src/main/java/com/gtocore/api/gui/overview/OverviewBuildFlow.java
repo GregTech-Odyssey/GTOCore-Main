@@ -1,9 +1,9 @@
 package com.gtocore.api.gui.overview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.BuildUpload;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureBuild;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBuildUpload;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBuilder;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.Level;
 import com.gregtechceu.gtceu.uipro.UIElement;
@@ -61,9 +61,9 @@ final class OverviewBuildFlow {
         @Nullable
         PatternBuilderModel model;
         @Nullable
-        Layout modelLayout;
+        StructureLayout modelLayout;
         @Nullable
-        Layout modelBase;
+        StructureLayout modelBase;
         int modelVersion = -1;
 
         Choice(MultiblockMachineDefinition definition, int[] values, StructureConfigView config) {
@@ -77,7 +77,7 @@ final class OverviewBuildFlow {
             return poses.isEmpty() ? null : poses.get(Math.floorMod(pose, poses.size()));
         }
 
-        Item[] items(Layout layout) {
+        Item[] items(StructureLayout layout) {
             var items = StructurePlans.preview(definition, layout).items();
             if (model != null && modelLayout != null) items = StructurePlans.merge(StructurePlans.assign(model, modelLayout), items);
             return items;
@@ -253,8 +253,8 @@ final class OverviewBuildFlow {
         int anchorIndex = view.anchorIndex();
         var values = current.values.clone();
         var panel = new PatternBuilderPanel(model, icon, icon.getHoverName(), Integer.MAX_VALUE, view.panelMaxHeight(), () -> {
-            int upload = BuildUpload.send(current.definition, values, StructurePlans.assign(model, listed));
-            if (upload < 0) player.sendSystemMessage(StructureBuild.INVALID);
+            int upload = StructureBuildUpload.send(current.definition, values, StructurePlans.assign(model, listed));
+            if (upload < 0) player.sendSystemMessage(StructureBuilder.INVALID);
             else owner.requestBuild(anchorIndex, current.definition, values, pose, upload, TerminalModes.isNetwork());
             view.clearSelection();
         }, view::closeBuilder, new PatternBuilderPanel.Footer(title -> Component.translatable(StructureBuildFlow.BUILD_TITLE, title), StructureBuildFlow.BUILD, StructureBuildFlow.INCLUDE,

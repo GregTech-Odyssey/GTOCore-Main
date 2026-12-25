@@ -31,10 +31,10 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gtocore.common.data.GTOLoots.addToot;
 import static com.gtocore.common.data.GTOMaterials.RedstoneAlloy;
 import static com.gtocore.data.lootTables.tool.LootRegistrationTool.getLootItem;
-import static mythicbotany.register.ModItems.*;
 import static net.minecraft.world.level.storage.loot.providers.number.ConstantValue.exactly;
 import static net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between;
 import static vazkii.botania.common.item.BotaniaItems.*;
+import static vazkii.botania.common.item.MythicBotanyItems.*;
 
 public final class RewardBagLoot {
 

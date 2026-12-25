@@ -1,11 +1,11 @@
 package com.gtocore.data.transaction.manager;
 
 import com.gtolib.api.wireless.WirelessManaContainer;
-import com.gtolib.api.wireless.energy.EnergyAccount;
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.GridNode;
-import com.gtolib.api.wireless.energy.PortKind;
-import com.gtolib.api.wireless.energy.WirelessGrid;
+import com.gtolib.api.wireless.energy.account.GridAccount;
+import com.gtolib.api.wireless.energy.account.GridRegistry;
+import com.gtolib.api.wireless.energy.endpoint.EndpointKind;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
+import com.gtolib.api.wireless.energy.topology.NetworkNode;
 import com.gtolib.utils.WalletUtils;
 
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
@@ -173,12 +173,12 @@ public record TradeEntry(
     /**
      * 取队伍在交易站所在维度的电网节点；维度没有登记过能源塔时为 {@code null}，对应"没电可买卖"。
      */
-    private static GridNode localNode(TradeData data, ServerLevel level) {
-        EnergyAccount account = WirelessGrid.accountOf(data.teamUUID());
+    private static NetworkNode localNode(TradeData data, ServerLevel level) {
+        GridAccount account = GridRegistry.accountOf(data.teamUUID());
         if (account.isNone()) return null;
         ResourceKey<Level> dimension = level.dimension();
         var nodes = account.nodes();
-        for (GridNode node : nodes) {
+        for (NetworkNode node : nodes) {
             if (dimension.equals(node.dimension())) return node;
         }
         return null;
@@ -196,15 +196,15 @@ public record TradeEntry(
     /**
      * 交易站的电网端点。结算范围由能源包的端点种类决定，这里只负责按整笔交易的数额调它。
      */
-    private static EnergyPort energyPort(TradeData data, ServerLevel level) {
-        return EnergyPort.forTeam(PortKind.TRADE, data.teamUUID(), level);
+    private static EnergyEndpoint energyPort(TradeData data, ServerLevel level) {
+        return EnergyEndpoint.forTeam(EndpointKind.TRADE, data.teamUUID(), level);
     }
 
     /**
      * 校验按本次数额能否成交：买入要放得进本维度电池，卖出要从本维度电池扣得出。
      * 早于任何改动调用，失败时电网与电池都没有被动过。
      */
-    private boolean energyFits(EnergyPort port, int multiplier) {
+    private boolean energyFits(EnergyEndpoint port, int multiplier) {
         var k = BigInteger.valueOf(multiplier);
         if (inputGroup().energy().signum() > 0 && !port.checkSettle(inputGroup().energy().multiply(k), 0, 0).ok()) return false;
         return outputGroup().energy().signum() <= 0 || port.canDepositLump(outputGroup().energy().multiply(k), 0);
@@ -213,7 +213,7 @@ public record TradeEntry(
     /**
      * 扣输入、发输出。先校验后动手：校验不过时没有任何存量变化，入账放不下则退回已扣的电。
      */
-    private boolean settleEnergy(EnergyPort port, int multiplier) {
+    private boolean settleEnergy(EnergyEndpoint port, int multiplier) {
         if (!energyFits(port, multiplier)) return false;
         var k = BigInteger.valueOf(multiplier);
         boolean paid = inputGroup().energy().signum() > 0;

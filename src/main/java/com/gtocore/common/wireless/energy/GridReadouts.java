@@ -2,10 +2,10 @@ package com.gtocore.common.wireless.energy;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
-import com.gtolib.api.wireless.energy.EnergyAccount;
-import com.gtolib.api.wireless.energy.EnergyStats;
-import com.gtolib.api.wireless.energy.GridNode;
-import com.gtolib.api.wireless.energy.WirelessText;
+import com.gtolib.api.wireless.energy.account.GridAccount;
+import com.gtolib.api.wireless.energy.telemetry.EnergyStats;
+import com.gtolib.api.wireless.energy.topology.NetworkNode;
+import com.gtolib.api.wireless.energy.view.WirelessText;
 
 import com.gregtechceu.gtceu.common.machine.multiblock.electric.PowerSubstationMachine;
 
@@ -63,16 +63,16 @@ public final class GridReadouts {
 
     private GridReadouts() {}
 
-    public static Component storage(EnergyAccount account) {
+    public static Component storage(GridAccount account) {
         return FormatUtil.formatWithConstantWidth("gtmthings.machine.wireless_energy_monitor.tooltip.1", Component.literal(FormatUtil.formatBigIntegerNumberOrSic(account.totalStorage()))).withStyle(ChatFormatting.GOLD);
     }
 
-    public static Component throughput(GridNode node, boolean output, int tier) {
+    public static Component throughput(NetworkNode node, boolean output, int tier) {
         long used = 0, cap = 0;
-        for (int m = node.throughputBanks(); m != 0; m &= m - 1) {
+        for (int m = node.energy.quota.throughputBanks(); m != 0; m &= m - 1) {
             int t = Integer.numberOfTrailingZeros(m);
-            used = saturatedAdd(used, output ? node.outputUsed(t) : node.inputUsed(t));
-            cap = saturatedAdd(cap, output ? node.outputCapacity(t) : node.inputCapacity(t));
+            used = saturatedAdd(used, output ? node.energy.quota.outputUsed(t) : node.energy.quota.inputUsed(t));
+            cap = saturatedAdd(cap, output ? node.energy.quota.outputCapacity(t) : node.energy.quota.inputCapacity(t));
         }
         return Component.translatable(output ? OUTPUT_THROUGHPUT : INPUT_THROUGHPUT, WirelessText.powerUsage(used, cap, tier)).withStyle(ChatFormatting.GRAY);
     }
@@ -94,7 +94,7 @@ public final class GridReadouts {
         return WirelessText.signedPower(Flow.NET.value(stats, null, second), tier);
     }
 
-    public static Component fillOrDrain(EnergyAccount account, @Nullable EnergyStats stats, int second) {
+    public static Component fillOrDrain(GridAccount account, @Nullable EnergyStats stats, int second) {
         double net = Flow.NET.value(stats, null, second);
         if (net > 0) {
             double seconds = Math.max(0, account.totalCapacityDouble() - account.totalStorageDouble()) / (net * TICKS_PER_SECOND);

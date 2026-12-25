@@ -2,6 +2,8 @@ package com.gtocore.common.machine.electric;
 
 import com.gtocore.api.research.ui.RecipeExportTab;
 
+import com.gtolib.api.capability.IWirelessChargerInteraction;
+import com.gtolib.api.machine.impl.WirelessChargerMachine;
 import com.gtolib.api.recipe.RecipeBuilder;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -22,16 +24,53 @@ import net.minecraft.world.item.ItemStack;
 import appeng.api.stacks.AEItemKey;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import com.suried.gtoutils.schedule.Task;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.UUID;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 
-public class DataExportMachine extends WorkableTieredMachine implements ICustomRecipeLogicHolder, RecipeExportTab.DataItemHolder {
+public class DataExportMachine extends WorkableTieredMachine implements ICustomRecipeLogicHolder, RecipeExportTab.DataItemHolder, IWirelessChargerInteraction {
 
     private ItemStack in;
     private ItemStack out;
+    private NetCache<WirelessChargerMachine> netCache;
+    private Task tickSubs;
 
     public DataExportMachine(MetaMachineBlockEntity holder) {
         super(holder, IV, t -> 8000);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!isRemote()) {
+            tickSubs = subscribeServerTick(tickSubs, () -> charge(tickSubs), 20);
+        }
+    }
+
+    @Override
+    public void onUnload() {
+        super.onUnload();
+        if (tickSubs != null) {
+            tickSubs.cancel();
+            tickSubs = null;
+        }
+        removeNetMachineCache();
+    }
+
+    @Override
+    @Nullable
+    public UUID getUUID() {
+        return getOwnerUUID();
+    }
+
+    @Override
+    public NetCache<WirelessChargerMachine> getNetCache() {
+        var cache = netCache;
+        if (cache == null) netCache = cache = new NetCache<>();
+        return cache;
     }
 
     @Override
@@ -72,7 +111,7 @@ public class DataExportMachine extends WorkableTieredMachine implements ICustomR
     }
 
     @Override
-    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe) {
+    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player) {
         in = dataStack.copy();
         ResearchManager.writeResearchToNBT(dataStack.getOrCreateTag(), recipe.id.toString(), recipe.recipeType);
         out = dataStack;

@@ -1,7 +1,10 @@
 package com.gtocore.common.data;
 
 import com.gtolib.GTOCore;
+import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.StringIndex;
+import com.gtolib.utils.TagUtils;
+import com.gtolib.worldgen.CertusQuartzVeinGenerator;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -20,10 +23,15 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
+
+import appeng.core.definitions.AEBlocks;
 
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
+import earth.terrarium.adastra.common.registry.ModBlocks;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
@@ -222,7 +230,7 @@ public final class GTOOres {
             .layer(ALL_LAYER)
             .dimensionFilter(dimensions(ANCIENT_WORLD, PLUTO, THE_NETHER, OTHERSIDE))
             .heightRangeUniform(20, 120)
-            .layeredVeinGenerator(generator -> generator
+            .veinGenerator(new CertusQuartzVeinGenerator(vein)
                     .buildLayerPattern(config -> config
                             .layer(l -> l.weight(3).mat(Quartzite).size(2, 4))
                             .layer(l -> l.weight(2).mat(CertusQuartz).size(1, 1))
@@ -231,6 +239,31 @@ public final class GTOOres {
             .surfaceIndicatorGenerator(indicator -> indicator
                     .surfaceRock(CertusQuartz)
                     .placement(SurfaceIndicatorGenerator.IndicatorPlacement.BELOW)));
+
+    private static final GTOreDefinition SKY_STONE_VEIN = create("sky_stone_vein", vein -> vein
+            .clusterSize(UniformInt.of(32, 40)).density(0.8f).weight(20)
+            .layer(ALL_LAYER)
+            .dimensionFilter(dimensions(ANCIENT_WORLD))
+            .heightRangeUniform(20, 120)
+            .standardVeinGenerator(generator -> generator
+                    .withBlock(() -> AEBlocks.SKY_STONE_BLOCK.block())
+                    .withNetherBlock(() -> AEBlocks.SKY_STONE_BLOCK.block())
+                    .build()));
+
+    private static final GTOreDefinition MOON_CHEESE_VEIN = create("moon_cheese_vein", vein -> {
+        int minY = 84;
+        int maxY = 94;
+        var moonStone = new TagMatchTest(TagUtils.createBlockTag(RLUtils.ad("moon_stone_replaceables")));
+        var cheeseOre = OreConfiguration.target(moonStone, ModBlocks.MOON_CHEESE_ORE.get().defaultBlockState());
+        var cheeseBlock = OreConfiguration.target(moonStone, ModBlocks.CHEESE_BLOCK.get().defaultBlockState());
+        vein.clusterSize(40).density(0.8f).weight(20)
+                .layer(ALL_LAYER)
+                .dimensionFilter(dimensions(MOON))
+                .heightRangeUniform(minY, maxY)
+                .dikeVeinGenerator(generator -> generator
+                        .withBlock(new DikeVeinGenerator.DikeBlockDefinition(List.of(cheeseOre), 4, minY, maxY))
+                        .withBlock(new DikeVeinGenerator.DikeBlockDefinition(List.of(cheeseBlock), 1, minY, maxY)));
+    });
 
     private static final GTOreDefinition MANGANESE_VEIN = create("manganese_vein", vein -> vein
             .clusterSize(UniformInt.of(50, 64)).density(0.75f).weight(20)
@@ -915,7 +948,9 @@ public final class GTOOres {
             materialMap.forEach((material, amount) -> materialIntegerMap.mergeInt(material, amount, Math::max));
             ALL_ORES.put(dimension, materialIntegerMap);
         }
-        BedrockOreDefinition.builder(id).nameKey("gtceu.jei.ore_vein." + name).size(9).dimensions(definition.dimensionFilter()).weight(definition.weight()).materials(materials).yield(2, 8).depletedYield(1).depletionAmount(1).depletionChance(100).register();
+        if (!materials.isEmpty()) {
+            BedrockOreDefinition.builder(id).nameKey("gtceu.jei.ore_vein." + name).size(9).dimensions(definition.dimensionFilter()).weight(definition.weight()).materials(materials).yield(2, 8).depletedYield(1).depletionAmount(1).depletionChance(100).register();
+        }
         definition.register(GTOCore.id("ores/" + name));
         return definition;
     }

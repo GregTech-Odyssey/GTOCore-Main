@@ -16,6 +16,7 @@ import com.gregtechceu.gtceu.uipro.elements.Form;
 import com.gregtechceu.gtceu.uipro.elements.NumberField;
 import com.gregtechceu.gtceu.uipro.elements.Stepper;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
+import com.gregtechceu.gtceu.utils.GTMath;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
 import net.minecraft.network.chat.Component;
@@ -46,7 +47,7 @@ public class CreativeLaserHatchPartMachine extends WorkableTieredIOPartMachine i
 
     /** tick 耗时监控（只有被 Jade 查看时才计时）。 */
     private TickTimeMonitor energyMonitor = holder.monitorTick(GTTickTimeMonitors.ENERGY_TRANSFER, this::addEng);
-    private Long maxEnergy;
+    private long maxEnergy;
     @SaveToDisk
     private long voltage = 0;
     @SaveToDisk
@@ -58,7 +59,7 @@ public class CreativeLaserHatchPartMachine extends WorkableTieredIOPartMachine i
     public CreativeLaserHatchPartMachine(MetaMachineBlockEntity holder) {
         super(holder, GTValues.MAX, IO.IN);
         this.voltage = GTValues.VEX[setTier];
-        this.maxEnergy = voltage * 64L * amps;
+        this.maxEnergy = computeMaxEnergy();
         this.buffer = NotifiableLaserContainer.receiverContainer(this, this.maxEnergy, voltage, amps);
     }
 
@@ -85,7 +86,7 @@ public class CreativeLaserHatchPartMachine extends WorkableTieredIOPartMachine i
 
     protected void addEng() {
         if (buffer.getInputVoltage() != voltage || buffer.getInputAmperage() != amps) {
-            maxEnergy = voltage * 64L * amps;
+            maxEnergy = computeMaxEnergy();
             buffer.resetBasicInfo(maxEnergy, voltage, amps, 0, 0);
             buffer.setEnergyStored(0);
         }
@@ -116,19 +117,24 @@ public class CreativeLaserHatchPartMachine extends WorkableTieredIOPartMachine i
                         NumberField.ofInt(UISizes.CONTENT_WIDTH, () -> amps, this::setAmps, 256, 67108864)));
     }
 
+    private long computeMaxEnergy() {
+        return GTMath.saturatedMul(GTMath.saturatedMul(voltage, 64L), amps);
+    }
+
     private void setVoltage(long voltage) {
         this.voltage = voltage;
-        this.maxEnergy = this.voltage * 64L * this.amps;
+        this.maxEnergy = computeMaxEnergy();
         updateMachine();
     }
 
     private void setAmps(int amps) {
         this.amps = amps;
-        this.maxEnergy = this.voltage * 64L * this.amps;
+        this.maxEnergy = computeMaxEnergy();
         updateMachine();
     }
 
     private void updateLaserContainer() {
+        this.maxEnergy = computeMaxEnergy();
         this.buffer.resetBasicInfo(this.maxEnergy, this.voltage, this.amps, 0, 0);
         this.buffer.setEnergyStored(this.maxEnergy);
     }

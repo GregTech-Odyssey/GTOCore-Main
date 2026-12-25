@@ -3,6 +3,7 @@ package com.gtocore.data.recipe.classified;
 import com.gtocore.api.data.tag.GTOTagPrefix;
 import com.gtocore.common.data.GTOMaterials;
 
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -11,121 +12,64 @@ import static com.gtocore.common.data.GTORecipeTypes.FLOTATING_BENEFICIATION_REC
 final class FlotatingBeneficiation {
 
     public static void init() {
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("pyrope_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.SodiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Pyrope, 64)
-                .inputFluids(GTOMaterials.Turpentine, 8000)
-                .outputFluids(GTOMaterials.PyropeFront, 1000)
-                .EUt(7680)
-                .duration(4800)
+        register("pyrope_front", GTOTagPrefix.MILLED, GTMaterials.Pyrope, GTOMaterials.PyropeFront,
+                GTOMaterials.SodiumEthylxanthate, 32, 8000, 7680, 4800);
+        register("redstone_front", GTOTagPrefix.MILLED, GTMaterials.Redstone, GTOMaterials.RedstoneFront,
+                GTOMaterials.SodiumEthylxanthate, 32, 13000, 7680, 4800);
+        register("chalcopyrite_front", GTOTagPrefix.MILLED, GTMaterials.Chalcopyrite, GTOMaterials.ChalcopyriteFront,
+                GTOMaterials.PotassiumEthylxanthate, 32, 12000, 7680, 4800);
+        register("metal_compound_particle_front", GTOTagPrefix.dust, GTOMaterials.MetalCompoundParticles, GTOMaterials.MetalCompoundParticleFront,
+                GTOMaterials.SodiumEthylxanthate, 32, 12000, 7680, 4800);
+        register("monazite_front", GTOTagPrefix.MILLED, GTMaterials.Monazite, GTOMaterials.MonaziteFront,
+                GTOMaterials.SodiumEthylxanthate, 32, 30000, 30720, 4800);
+        register("enriched_naquadah_front", GTOTagPrefix.MILLED, GTMaterials.NaquadahEnriched, GTOMaterials.EnrichedNaquadahFront,
+                GTOMaterials.PotassiumEthylxanthate, 64, 280000, 491520, 2400);
+        register("grossular_front", GTOTagPrefix.MILLED, GTMaterials.Grossular, GTOMaterials.GrossularFront,
+                GTOMaterials.PotassiumEthylxanthate, 32, 28000, 30720, 4800);
+        register("nickel_front", GTOTagPrefix.MILLED, GTMaterials.Nickel, GTOMaterials.NickelFront,
+                GTOMaterials.PotassiumEthylxanthate, 32, 25000, 7680, 4800);
+        register("almandine_front", GTOTagPrefix.MILLED, GTMaterials.Almandine, GTOMaterials.AlmandineFront,
+                GTOMaterials.SodiumEthylxanthate, 32, 18000, 7680, 4800);
+        register("platinum_front", GTOTagPrefix.MILLED, GTMaterials.Platinum, GTOMaterials.PlatinumFront,
+                GTOMaterials.SodiumEthylxanthate, 32, 35000, 30720, 4800);
+        register("pentlandite_front", GTOTagPrefix.MILLED, GTMaterials.Pentlandite, GTOMaterials.PentlanditeFront,
+                GTOMaterials.PotassiumEthylxanthate, 32, 14000, 30720, 4800);
+        register("spessartine_front", GTOTagPrefix.MILLED, GTMaterials.Spessartine, GTOMaterials.SpessartineFront,
+                GTOMaterials.PotassiumEthylxanthate, 32, 35000, 30720, 4800);
+        register("sphalerite_front", GTOTagPrefix.MILLED, GTMaterials.Sphalerite, GTOMaterials.SphaleriteFront,
+                GTOMaterials.SodiumEthylxanthate, 32, 14000, 30720, 4800);
+    }
+
+    private static void register(String id, TagPrefix feedForm, Material feed, Material flotationFluid,
+                                 Material xanthate, int xanthateAmount, int turpentineAmount, int eut, int duration) {
+        int ppgAmount = turpentineAmount * 3 / 5;
+        int collectorAmount = xanthateAmount * 1000 / 32;
+
+        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder(id)
+                .inputItems(TagPrefix.dust, xanthate, xanthateAmount)
+                .inputItems(feedForm, feed, 64)
+                .inputFluids(GTOMaterials.Turpentine, turpentineAmount)
+                .outputFluids(flotationFluid, 1000)
+                .EUt(eut)
+                .duration(duration)
                 .save();
 
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("redstone_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.SodiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Redstone, 64)
-                .inputFluids(GTOMaterials.Turpentine, 13000)
-                .outputFluids(GTOMaterials.RedstoneFront, 1000)
-                .EUt(7680)
-                .duration(4800)
+        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder(id + "_with_ppg")
+                .inputItems(TagPrefix.dust, xanthate, xanthateAmount)
+                .inputItems(feedForm, feed, 64)
+                .inputFluids(GTOMaterials.PolypropyleneGlycol425, ppgAmount)
+                .outputFluids(flotationFluid, 1000)
+                .EUt(eut)
+                .duration(duration)
                 .save();
 
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("chalcopyrite_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.PotassiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Chalcopyrite, 64)
-                .inputFluids(GTOMaterials.Turpentine, 12000)
-                .outputFluids(GTOMaterials.ChalcopyriteFront, 1000)
-                .EUt(7680)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.builder("metal_compound_particle_front")
-                .inputItems(GTOTagPrefix.dust, GTOMaterials.SodiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.dust, GTOMaterials.MetalCompoundParticles, 64)
-                .inputFluids(GTOMaterials.Turpentine, 12000)
-                .outputFluids(GTOMaterials.MetalCompoundParticleFront, 1000)
-                .EUt(7680)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("monazite_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.SodiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Monazite, 64)
-                .inputFluids(GTOMaterials.Turpentine, 30000)
-                .outputFluids(GTOMaterials.MonaziteFront, 1000)
-                .EUt(30720)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("enriched_naquadah_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.PotassiumEthylxanthate, 64)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.NaquadahEnriched, 64)
-                .inputFluids(GTOMaterials.Turpentine, 280000)
-                .outputFluids(GTOMaterials.EnrichedNaquadahFront, 1000)
-                .EUt(491520)
-                .duration(2400)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("grossular_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.PotassiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Grossular, 64)
-                .inputFluids(GTOMaterials.Turpentine, 28000)
-                .outputFluids(GTOMaterials.GrossularFront, 1000)
-                .EUt(30720)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("nickel_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.PotassiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Nickel, 64)
-                .inputFluids(GTOMaterials.Turpentine, 25000)
-                .outputFluids(GTOMaterials.NickelFront, 1000)
-                .EUt(7680)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("almandine_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.SodiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Almandine, 64)
-                .inputFluids(GTOMaterials.Turpentine, 18000)
-                .outputFluids(GTOMaterials.AlmandineFront, 1000)
-                .EUt(7680)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("platinum_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.SodiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Platinum, 64)
-                .inputFluids(GTOMaterials.Turpentine, 35000)
-                .outputFluids(GTOMaterials.PlatinumFront, 1000)
-                .EUt(30720)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("pentlandite_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.PotassiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Pentlandite, 64)
-                .inputFluids(GTOMaterials.Turpentine, 14000)
-                .outputFluids(GTOMaterials.PentlanditeFront, 1000)
-                .EUt(30720)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("spessartine_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.PotassiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Spessartine, 64)
-                .inputFluids(GTOMaterials.Turpentine, 35000)
-                .outputFluids(GTOMaterials.SpessartineFront, 1000)
-                .EUt(30720)
-                .duration(4800)
-                .save();
-
-        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder("sphalerite_front")
-                .inputItems(TagPrefix.dust, GTOMaterials.SodiumEthylxanthate, 32)
-                .inputItems(GTOTagPrefix.MILLED, GTMaterials.Sphalerite, 64)
-                .inputFluids(GTOMaterials.Turpentine, 14000)
-                .outputFluids(GTOMaterials.SphaleriteFront, 1000)
-                .EUt(30720)
-                .duration(4800)
+        FLOTATING_BENEFICIATION_RECIPES.recipeBuilder(id + "_with_dithiophosphinate")
+                .inputItems(feedForm, feed, 64)
+                .inputFluids(GTOMaterials.PolypropyleneGlycol425, ppgAmount)
+                .inputFluids(GTOMaterials.SodiumDiisobutylDithiophosphinateSolution, collectorAmount)
+                .outputFluids(flotationFluid, 1750)
+                .EUt(eut)
+                .duration(duration)
                 .save();
     }
 }

@@ -4,6 +4,7 @@ import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
 
 import com.gtolib.api.ae2.crafting.OptimizedCalculation;
 import com.gtolib.api.machine.impl.part.CraftingInterfacePartMachine;
+import com.gtolib.api.wireless.energy.equipment.MachineMapCrafting;
 import com.gtolib.utils.GTOUtils;
 
 import net.minecraft.nbt.CompoundTag;
@@ -23,6 +24,9 @@ import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.service.CraftingService;
 import appeng.me.service.helpers.NetworkCraftingProviders;
 
+import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
+
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
@@ -31,13 +35,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collection;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Future;
 
 @Mixin(CraftingService.class)
-public abstract class CraftingServiceMixin implements ITemporaryCraftableService {
+public abstract class CraftingServiceMixin implements ITemporaryCraftableService, MachineMapCrafting.Updates {
 
     @Shadow(remap = false)
     @Final
@@ -46,12 +49,12 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
     @Mutable
     @Shadow(remap = false)
     @Final
-    public Set<CraftingCPUCluster> craftingCPUClusters;
+    public ReferenceOpenHashSet<CraftingCPUCluster> craftingCPUClusters;
 
     @Mutable
     @Shadow(remap = false)
     @Final
-    private Map<UUID, CraftingLinkNexus> craftingLinks;
+    private O2OOpenCacheHashMap<UUID, CraftingLinkNexus> craftingLinks;
 
     @Shadow(remap = false)
     private boolean updateList;
@@ -61,8 +64,20 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
     private NetworkCraftingProviders craftingProviders;
     @Unique
     private IPatternDetails gto$tempPatternDetails = null;
+    @Unique
+    private long gto$mapCraftingRevision;
 
-    @Inject(method = "onServerEndTick", at = @At(value = "INVOKE", target = "Ljava/util/Map;values()Ljava/util/Collection;"), remap = false, cancellable = true)
+    @Override
+    public long gto$getMapCraftingRevision() {
+        return gto$mapCraftingRevision;
+    }
+
+    @Override
+    public void gto$markMapCraftingChanged() {
+        gto$mapCraftingRevision++;
+    }
+
+    @Inject(method = "onServerEndTick", at = @At(value = "INVOKE", target = "Lcom/gto/fastcollection/fastutil/O2OOpenCacheHashMap;values()Lit/unimi/dsi/fastutil/objects/ObjectCollection;"), remap = false, cancellable = true)
     private void onServerEndTick(CallbackInfo ci) {
         if ((TickHandler.instance().getCurrentTick() & 1) == 0) {
             ci.cancel();
@@ -71,6 +86,13 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
 
     @Inject(method = "addNode", at = @At("TAIL"), remap = false)
     private void addNode(IGridNode gridNode, CompoundTag savedData, CallbackInfo ci) {
+        if (gridNode.getOwner() instanceof CraftingInterfacePartMachine) {
+            updateList = true;
+        }
+    }
+
+    @Inject(method = "removeNode", at = @At("TAIL"), remap = false)
+    private void gto$removeNode(IGridNode gridNode, CallbackInfo ci) {
         if (gridNode.getOwner() instanceof CraftingInterfacePartMachine) {
             updateList = true;
         }
@@ -102,19 +124,11 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
                 }
             }
         }
+        gto$markMapCraftingChanged();
     }
 
-    /**
-     * @author .
-     * @reason .
-     */
-    @Overwrite(remap = false)
-    public void addLink(CraftingLink link) {
-        if (link.isStandalone()) {
-            return;
-        }
-        link.setNexus(craftingLinks.computeIfAbsent(link.getCraftingID(), id -> new CraftingLinkNexus(link.getCraftingID())));
-    }
+    @Shadow(remap = false)
+    public abstract void addLink(CraftingLink link);
 
     /**
      * @author .
@@ -146,14 +160,51 @@ public abstract class CraftingServiceMixin implements ITemporaryCraftableService
     @Inject(method = "findSuitableCraftingCPU", at = @At("RETURN"), remap = false, cancellable = true)
     private void findSuitableCraftingCPU(ICraftingPlan job, boolean prioritizePower, IActionSource src, MutableObject<UnsuitableCpus> unsuitableCpus, CallbackInfoReturnable<CraftingCPUCluster> cir) {
         if (cir.getReturnValue() == null) {
+            CraftingCPUCluster best = null;
+            boolean bestPreferred = false;
             for (var machine : this.grid.getMachines(CraftingInterfacePartMachine.class)) {
-                var cpu = machine.findSuitableCraftingCPU(job);
-                if (cpu != null) {
-                    cir.setReturnValue(cpu);
-                    break;
+                var cpu = machine.findSuitableCraftingCPU(job, src);
+                if (cpu == null) continue;
+                boolean preferred = cpu.isPreferredFor(src);
+                if (best == null || gto$isBetterCpu(cpu, preferred, best, bestPreferred, prioritizePower)) {
+                    best = cpu;
+                    bestPreferred = preferred;
                 }
             }
+            if (best != null) {
+                cir.setReturnValue(best);
+            }
         }
+    }
+
+    @Inject(method = "submitJob", at = @At("RETURN"), remap = false)
+    private void gto$afterSubmitJob(ICraftingPlan job, ICraftingRequester requestingMachine, ICraftingCPU target,
+                                    boolean prioritizePower, IActionSource src,
+                                    CallbackInfoReturnable<ICraftingSubmitResult> cir) {
+        if (!cir.getReturnValue().successful()) return;
+        boolean changed = false;
+        for (var machine : this.grid.getMachines(CraftingInterfacePartMachine.class)) {
+            if (machine.refreshExposedClusters()) {
+                changed = true;
+            }
+        }
+        if (changed) {
+            updateCPUClusters();
+        }
+    }
+
+    @Unique
+    private static boolean gto$isBetterCpu(CraftingCPUCluster candidate, boolean candidatePreferred,
+                                           CraftingCPUCluster current, boolean currentPreferred,
+                                           boolean prioritizePower) {
+        if (candidatePreferred != currentPreferred) {
+            return candidatePreferred;
+        }
+        int coCmp = Integer.compare(candidate.getCoProcessors(), current.getCoProcessors());
+        if (coCmp != 0) {
+            return prioritizePower ? coCmp > 0 : coCmp < 0;
+        }
+        return candidate.getAvailableStorage() < current.getAvailableStorage();
     }
 
     @Override

@@ -31,10 +31,10 @@ import net.minecraftforge.fluids.FluidStack;
 import com.hollingsworth.arsnouveau.common.datagen.RecipeDatagen;
 import com.hollingsworth.arsnouveau.setup.registry.BlockRegistry;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
 import vectorwing.farmersdelight.common.tag.CommonTags;
 
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;

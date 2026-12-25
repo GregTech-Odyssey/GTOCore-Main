@@ -3,7 +3,7 @@
   "includes": ["../common/common.json", "../common/player_inventory.json"],
   "background": {
     "texture": "guis/tag_storage_bus.png",
-    "srcRect": [0, 0, 176, 207]
+    "srcRect": [0, 0, 176, 209]
   },
   "text": {
     "dialog_title": {
@@ -17,71 +17,53 @@
     },
     "whitelist": {
       "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.whitelist"
+        "translate": "gui.expatternprovider.tag_editor.white"
       },
       "position": {
         "left": 8,
-        "top": 54
+        "top": 26
       },
       "align": "LEFT"
     },
     "blacklist": {
       "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.blacklist"
-      },
-      "position": {
-        "right": 34,
-        "top": 56
-      },
-      "align": "RIGHT"
-    },
-    "tooltip_01": {
-      "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.desc.01"
+        "translate": "gui.expatternprovider.tag_editor.black"
       },
       "position": {
         "left": 8,
-        "top": 94
+        "top": 60
       },
       "align": "LEFT"
     },
-    "tooltip_02": {
-      "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.desc.02"
-      },
-      "position": {
-        "right": 8,
-        "top": 94
-      },
-      "align": "RIGHT"
+    "tooltip_01": {
+      "text": { "translate": "gui.expatternprovider.tag_editor.guide" },
+      "position": { "left": 8, "top": 94 },
+      "align": "LEFT"
     },
-    "tooltip_03": {
-      "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.desc.03"
-      },
-      "position": {
-        "left": 8,
-        "top": 104
-      },
+    "tooltip_02": {
+      "text": { "translate": "gui.expatternprovider.tag_editor.priority" },
+      "position": { "left": 8, "top": 104 },
       "align": "LEFT"
     }
   },
   "widgets": {
     "filter_input": {
       "left": 8,
-      "top": 26,
-      "width": 134,
-      "height": 26
+      "top": 36,
+      "width": 160,
+      "height": 20
     },
     "filter_input_2": {
       "left": 8,
-      "top": 66,
-      "width": 134,
-      "height": 26
+      "top": 70,
+      "width": 160,
+      "height": 20
     },
     "openPriority": {
-      "left": 154,
-      "top": 0
+      "left": 152,
+      "top": -5,
+      "width": 20,
+      "height": 20
     }
   }
 }

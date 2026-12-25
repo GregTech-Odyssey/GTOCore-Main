@@ -8,28 +8,36 @@ import com.gtocore.client.ClientWorldLeakFixes;
 import com.gtocore.client.GTOClientCommands;
 import com.gtocore.client.GTOKeyBind;
 import com.gtocore.client.MaterialTypeTooltips;
+import com.gtocore.client.Message;
 import com.gtocore.client.QuestBookEntries;
 import com.gtocore.client.SpaceResourceTooltips;
+import com.gtocore.client.TechTreeKeyBind;
 import com.gtocore.client.Tooltips;
+import com.gtocore.client.model.ProjectedItemMaskProvider;
 import com.gtocore.client.overlay.ReceiverTransmitterClientHandler;
 import com.gtocore.client.overlay.WirelessAEClientHandler;
 import com.gtocore.client.renderer.RenderHelper;
+import com.gtocore.client.renderer.entity.FrostCoatLayer;
 import com.gtocore.client.renderer.fx.FXManager;
 import com.gtocore.client.screen.GTOTitleScreen;
 import com.gtocore.client.screen.starmap.rocket.RocketMapScreen;
 import com.gtocore.common.data.translation.GTOItemTooltips;
 import com.gtocore.common.item.ICoordinateHolder;
 import com.gtocore.common.item.StructureWriteBehavior;
+import com.gtocore.common.machine.tesseract.AdvancedTesseractMachine;
+import com.gtocore.eio_travel.logic.TravelSavedData;
 import com.gtocore.integration.ae.wireless.WirelessClientCache;
 import com.gtocore.integration.emi.HiddenItems;
 
 import com.gtolib.GTOCore;
+import com.gtolib.api.client.MEStorageCapacityOverlay;
 import com.gtolib.api.item.IItem;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.PlayerData;
 import com.gtolib.api.rule.RuleManager;
 import com.gtolib.api.wireless.PartProxyConnections;
 import com.gtolib.api.wireless.ReceiverTransmitterHandler;
+import com.gtolib.emi.CraftingStationEmiHooks;
 import com.gtolib.monitor.MonitorHud;
 import com.gtolib.monitor.client.MonitorHudScreen;
 import com.gtolib.quest.client.ClientQuestData;
@@ -117,11 +125,13 @@ public final class ForgeClientEvent {
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onTooltipEvent);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onRenderWorldLast);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, MEStorageCapacityOverlay::onUseKey);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::autoConfirmExperimentalWarning);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::replacePlanetsScreen);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::replaceTitleScreen);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeClientEvent::styleStarMapTooltip);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::registerCommands);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeClientEvent::onClientLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onClientDisconnect);
     }
 
@@ -170,7 +180,7 @@ public final class ForgeClientEvent {
             if (tooltips != null) event.getToolTip().addAll(tooltips);
         }
         var key = AEItemKey.of(stack);
-        if (key != null && !TeamResearchSavedData.getOrCreateContext(player).hasScanned(key) && DataScanningManager.canScanUnscanned(key)) {
+        if (key != null && !DataScanningManager.hasScanned(key, player.getUUID()) && DataScanningManager.canScanUnscanned(key)) {
             event.getToolTip().add(Component.translatable("gtocore.research.scanning_selection_tab.unscanned").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         if (HiddenItems.isItemDeprecated(item)) {
@@ -190,6 +200,7 @@ public final class ForgeClientEvent {
         Minecraft mc = Minecraft.getInstance();
         updateHudScreen(mc);
         QuestBookEntries.tick(mc);
+        TechTreeKeyBind.tick(mc);
         if (mc.player instanceof IEnhancedPlayer) {
             boolean isShiftDown = Screen.hasShiftDown();
             if (isShiftDown != lastShiftState) {
@@ -223,6 +234,7 @@ public final class ForgeClientEvent {
             if (WirelessAEClientHandler.shouldHighlight()) {
                 WirelessAEClientHandler.highlightMachines(camera, poseStack, event.getLevelRenderer().renderBuffers.bufferSource());
             }
+            MEStorageCapacityOverlay.render(mc, camera, poseStack);
             if (item != Items.AIR && itemStack.hasTag()) {
                 if (GTCEu.isDev() && StructureWriteBehavior.isItem(itemStack)) {
                     poses = StructureWriteBehavior.getPos(itemStack);
@@ -274,6 +286,7 @@ public final class ForgeClientEvent {
                 // 必须推迟到下一帧：Forge 弹出确认框后才关闭存档的文件锁，当场确认会重新载入同一存档而撞上文件锁
                 var mc = Minecraft.getInstance();
                 mc.tell(() -> {
+                    autoConfirmedScreen = null;
                     if (mc.screen != screen) return;
                     GTOCore.LOGGER.info("[dev] auto-confirmed experimental settings warning");
                     button.onPress();
@@ -304,6 +317,11 @@ public final class ForgeClientEvent {
         GTOClientCommands.init(evt.getDispatcher());
     }
 
+    public static void onClientLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        String langCode = Minecraft.getInstance().getLanguageManager().getSelected();
+        Message.serverLangSync.send(buf -> buf.writeUtf(langCode));
+    }
+
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         TeamResearchSavedData.clearClientInstance();
         TechTreeSavedData.clearClientInstance();
@@ -316,6 +334,18 @@ public final class ForgeClientEvent {
         ClientQuestData.clear();
         QuestBookScreen.releaseCaches();
         QuestBookSession.clear();
+        FrostCoatLayer.clearCache();
+        CraftingStationEmiHooks.clear();
+        ProjectedItemMaskProvider.release();
+        CUstomHighlightNeeds.clear();
+        blockHighlightPos = null;
+        blockHighlightSeconds = 0;
+        highlightingPos = null;
+        highlightingTime = 0;
+        autoConfirmedScreen = null;
+        AdvancedTesseractMachine.HIGHLIGHTS.clear();
+        TravelSavedData.clearClientInstance();
+        GTORenderManager.INSTANCE.getTasks().clear();
     }
 
     /**

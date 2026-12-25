@@ -2,7 +2,7 @@ package com.gtocore.client.screen.starmap.grid;
 
 import com.gtocore.client.screen.starmap.base.PixelPen;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.animation.UIClock;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasItem;

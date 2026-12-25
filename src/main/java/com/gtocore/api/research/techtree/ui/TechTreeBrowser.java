@@ -28,11 +28,19 @@ public final class TechTreeBrowser extends UIFactory<TechTreeBrowser.Target> {
         UIFactory.register(FACTORY);
     }
 
+    public static void requestOpen() {
+        Message.OPEN_TECH_TREE_C2S.send(buf -> buf.writeVarInt(-1));
+    }
+
     public static void request(TechNode node) {
         Message.OPEN_TECH_TREE_C2S.send(buf -> buf.writeVarInt(TechTreeView.encodeNode(node)));
     }
 
     public static void open(ServerPlayer player, int code) {
+        if (code < 0) {
+            FACTORY.openUI(new Target(null), player);
+            return;
+        }
         var node = TechTreeView.decodeNode(code);
         if (node != null) FACTORY.openUI(new Target(node), player);
     }
@@ -44,27 +52,32 @@ public final class TechTreeBrowser extends UIFactory<TechTreeBrowser.Target> {
 
     @Override
     protected @Nullable Target readHolderFromSyncData(FriendlyByteBuf syncData) {
-        var node = TechTreeView.decodeNode(syncData.readVarInt());
+        int code = syncData.readVarInt();
+        if (code < 0) return new Target(null);
+        var node = TechTreeView.decodeNode(code);
         return node == null ? null : new Target(node);
     }
 
     @Override
     protected void writeHolderToSyncData(FriendlyByteBuf syncData, Target holder) {
-        syncData.writeVarInt(TechTreeView.encodeNode(holder.node));
+        syncData.writeVarInt(holder.node == null ? -1 : TechTreeView.encodeNode(holder.node));
     }
 
     public static final class Target implements IUIHolder {
 
+        @Nullable
         private final TechNode node;
 
-        private Target(TechNode node) {
+        private Target(@Nullable TechNode node) {
             this.node = node;
         }
 
         @Override
         public ModularUI createUI(Player player) {
+            var options = new TechTreePage.Options().teamQueue(player, null);
+            if (node != null) options.initialFocus(() -> node);
             return new ModularUI(176, 166, this, player)
-                    .widget(TechTreePage.window(new TechTreePage.Options().initialFocus(() -> node)));
+                    .widget(TechTreePage.window(options));
         }
 
         @Override

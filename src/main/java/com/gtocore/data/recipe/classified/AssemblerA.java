@@ -22,8 +22,10 @@ import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.block.Blocks;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
@@ -34,6 +36,7 @@ import java.util.Locale;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
+import static com.gregtechceu.gtceu.common.data.GTItems.COVER_RECIPE_HANDLER_CONTROL;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gtocore.common.data.GTORecipeTypes.ASSEMBLER_RECIPES;
 import static com.gtocore.common.data.GTORecipeTypes.CHEMICAL_BATH_RECIPES;
@@ -165,6 +168,7 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.DISPLAY_PANEL.asStack(4))
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_me_panel")
@@ -174,16 +178,17 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.ME_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_machine_panel")
                 .inputItems(TagPrefix.plate, GTMaterials.Steel)
                 .inputItems(GTItems.SENSOR_LV)
                 .inputItems(CustomTags.LV_CIRCUITS)
-                .circuitMeta(1)
                 .outputItems(MonitorRegistries.MACHINE_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_redstone_panel")
@@ -193,6 +198,7 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.REDSTONE_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_share_panel")
@@ -202,16 +208,17 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.SHARE_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_download_panel")
                 .inputItems(TagPrefix.plate, GTMaterials.Steel)
                 .inputItems(GTItems.SENSOR_LV)
                 .inputItems(CustomTags.LV_CIRCUITS)
-                .circuitMeta(2)
                 .outputItems(MonitorRegistries.DOWNLOAD_PANEL.asStack())
                 .EUt(VA[LV])
                 .duration(100)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("monitor_cable")
@@ -220,6 +227,7 @@ final class AssemblerA {
                 .outputItems(MonitorRegistries.CABLE_ITEM.asStack(8))
                 .EUt(VA[LV])
                 .duration(60)
+                .circuitMeta(6)
                 .save();
 
         var dyes = DyeColor.values();
@@ -238,14 +246,15 @@ final class AssemblerA {
                 .category(GTRecipeCategories.CHEM_DYES)
                 .EUt(2)
                 .duration(400)
+                .circuitMeta(6)
                 .save();
 
         ASSEMBLER_RECIPES.builder("wood_frame_fix")
                 .inputItems(Items.STICK, 4)
-                .circuitMeta(8)
                 .outputItems(frameGt, Wood, 1)
                 .EUt(7)
                 .duration(64)
+                .circuitMeta(8)
                 .save();
 
         ASSEMBLER_RECIPES.builder("advanced_tesseract_generator")
@@ -300,6 +309,17 @@ final class AssemblerA {
                 .outputItems(MultiBlockG.ME_CPU.asItem())
                 .EUt(1920)
                 .duration(800)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("cover_recipe_handler_control")
+                .inputItems(new ItemStack(Blocks.LEVER))
+                .inputItems(plate, Iron)
+                .inputItems(CustomTags.LV_CIRCUITS)
+                .inputFluids(SolderingAlloy, L / 2)
+                .outputItems(COVER_RECIPE_HANDLER_CONTROL)
+                .EUt(16).duration(100)
+                .addMaterialInfo(true, true)
+                .circuitMeta(16)
                 .save();
 
         ASSEMBLER_RECIPES.builder("t1_crafting_storage_core")

@@ -53,6 +53,18 @@ public final class VoidFluidDrillingRigMachine extends StorageMultiblockMachine 
     }
 
     @Override
+    public void onStructureInvalid() {
+        super.onStructureInvalid();
+        removeNetMachineCache();
+    }
+
+    @Override
+    public void onUnload() {
+        super.onUnload();
+        removeNetMachineCache();
+    }
+
+    @Override
     public void addDisplayText(@NotNull List<Component> textList) {
         super.addDisplayText(textList);
         if (fluidStacks != null && isFormed() && !getStorageStack().isEmpty()) {

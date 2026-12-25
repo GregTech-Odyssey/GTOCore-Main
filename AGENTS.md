@@ -23,6 +23,7 @@
 | 搭建开发环境、IDE 导入、分支与 PR 要求，或修改 README | [团队开发说明](docs/development.md) |
 | 新写或修改任务章节（`data/quest`）、任务书热加载/热修改/编辑模式 | [任务书热加载与热修改](docs/quest-hot-edit.md)；章节写法不合规时开发环境启动直接崩溃 |
 | 生成任务文本清单、导入官网下载的任务文本数据集（译文与原文修改）、`assets/gtocore_quest` 下的语言文件 | [任务文本：清单、译文与官网修改的导入](docs/quest-text.md) |
+| 本地开发交接、启动/更新开发客户端、整仓回滚云端 | [本地开发交接](HANDOFF.md) |
 
 纯文档、提示词或其他不涉及代码语义的修改不要求读取编码规范，也不要求运行 Gradle。
 
@@ -77,7 +78,7 @@ if (-not (Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Valid 
 - `src/test/` 下的 `com.gtolib.*` 测试需要明文 GTOLib 字节码，只在 `-PgtolibUnprotected=true` 下运行，加密构建会自动跳过。
 - GameTest 类放在 `com.gtocore.gametest.*`，不要与独立 GTOLib 模组共用 `com.gtolib.*` 包；保护模式的包冲突会连 `runData` 一起阻断，见 [Agent 常见坑与协作约定](docs/agent-pitfalls.md)。
 - 验证应与改动范围相称。通常只需 `compileJava`、`compileKotlin`、相关测试或专题文档要求的 `runData` / `buildGtolibProtected`，不要为纯说明修改运行 Gradle。
-- 任务报「另一个程序正在使用此文件」（如 `libs/gto-seal-runtime-1.0.jar`）时先 `.\gradlew.bat --stop`，再单独跑目标任务；`runData` 至少 1~3 分钟且可能因 datagen 崩溃偶发失败，先重试再排查。详见 [Agent 常见坑与协作约定](docs/agent-pitfalls.md)。
+- 任务报「另一个程序正在使用此文件」（如 `libs/gto-seal-runtime-3.0.0.jar`）时先 `.\gradlew.bat --stop`，再单独跑目标任务；`runData` 至少 1~3 分钟且可能因 datagen 崩溃偶发失败，先重试再排查。详见 [Agent 常见坑与协作约定](docs/agent-pitfalls.md)。
 - 用 PowerShell 管道接 `gradlew` 输出会让 `$LASTEXITCODE` 失真（可能拿到 -1）：先把输出存进变量，再读退出码。
 
 ## 游戏内文案
@@ -85,6 +86,7 @@ if (-not (Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Valid 
 - 新增或修改游戏内文案时，避免过多限定定语和繁琐的说明，约定俗成的规则无需解释。
 - 不能出现长句、多层嵌套的从句、过多的括号或破折号、过多的逗号或分号。
 - 生成的文案须展示给用户检查。
+- 除 `runData` 生成的中文、官方英文与繁中外，其他语言以及任务书译文统一由官网翻译平台同步主分支 `zh_cn.json` / `en_us.json` 后维护，并推送至整合包仓库的 `config/openloader/resources/gto_i18n/` 分发，本仓不再内置这些译文。
 
 ## 生成资源
 
@@ -98,7 +100,7 @@ if (-not (Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Valid 
 - 修改昼夜或天气推进时，维度卸载后仍须继续模拟；用有效 tick 锚点补算昼夜、沿原随机状态补齐天气，不加载地形或遍历动态历史。改变时间的道具、睡眠和快捷命令仅影响所在维度，第三方原版时间包也须保留该维度的速率与余量。
 
 - 动态维度存盘改动须保持单文件原子提交、pending 仅修复索引尾记录，以及强加载候选在 `chunks.dat` 提交后才能移除的顺序；崩溃边界与隔离探针见 [动态维度系统](GTOLib/docs/dimension/dimensions.md)。
-- 非主世界保存玩家修改过、取得强加载资格、含有效自然结构的区块及末地中央岛 17×17 区块；调整保存入口时须同时检查地形、实体、POI 筛选、结构跨区块引用、票据恢复与保存索引先于内容提交的顺序，详见 [动态维度系统](GTOLib/docs/dimension/dimensions.md)。
+- 全部维度继承已有存盘区块，保存玩家修改过、取得强加载资格、含有效自然结构的区块及主世界出生点周围 23×23、末地中央岛 17×17 区块；调整保存入口时须同时检查地形、实体、POI 筛选、结构跨区块引用、票据恢复与索引恢复。保存资格索引随世界保存批量写盘，重启后首次访问时扫描地形、实体和 POI 区域文件的位置表，补齐保存资格，详见 [动态维度系统](GTOLib/docs/dimension/dimensions.md)。
 
 - `GTOLib/` 与 `GTOSeal/` 都是私有子模块，只有具备对应仓库权限的人员或执行环境才能初始化、拉取和更新。无权限时子模块不可用是预期状态；不要反复重试、绕过权限或要求提供凭据。构建 gtocore 必须有 GTOLib 源码（缺失时配置阶段直接报错），公开仓不带任何 GTOLib 预构建。
 - `GTOLib/` 与 `GTOSeal/` 是独立 Git 仓库；主仓记录的是 gitlink。修改、切换或恢复它们前读取 [GTOLib 子模块与构建](docs/gtolib.md)。
@@ -118,5 +120,6 @@ if (-not (Test-Path -LiteralPath "$env:JAVA_HOME\bin\java.exe")) { throw 'Valid 
 - 保留用户已有和无关改动，只处理当前任务范围内的文件。
 - 提交只带自己的路径（`git commit --only <paths>` 或 `git commit -F msg -- <paths>`）：同一工作区里可能有别人并行 `git add`，不带路径的 `git commit` 与 `git commit --amend` 会把对方的暂存一起提交。误提交后用 `git reset --mixed <上一个好提交>` 重做，再把对方原本暂存的文件原样 `git add` 回去。
 - 推送前先 `git fetch` 并用 `git rev-list --left-right --count origin/<branch>...HEAD` 看差距：远端可能已有内容等价的提交，这种情况不要 force，reset 到远端后只补真正的增量。详细流程与其它坑见 [Agent 常见坑与协作约定](docs/agent-pitfalls.md)。
+- **PR、issue、评论不靠提交仓库文件配图**：`gh` CLI 不能上传到 `user-attachments`，禁止为了配图把截图提交进仓库（如 `docs/images/`、`.github/assets/`），再用 `raw.githubusercontent.com` 或 `blob/...?raw=true` 链接引用。截图交给用户在网页上拖进 PR 或评论，或改用文字说明。
 - 报告实际执行的验证；若某项必要检查不可运行，说明具体原因，不用无关检查代替。
 - 若本次修改新增了可长期复用的仓库约束，将简短触发条件放在本文件，将详细流程放进 `docs/`，避免再次把全部背景塞回常驻上下文。

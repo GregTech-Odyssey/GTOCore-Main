@@ -1,6 +1,7 @@
 package com.gtocore.common.forge;
 
 import com.gtocore.api.electrochemistry.ElectrochemistryMigration;
+import com.gtocore.api.research.TeamDataCenterSavedData;
 import com.gtocore.api.research.TeamResearchSavedData;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
 import com.gtocore.common.block.ChargeBomb;
@@ -10,7 +11,7 @@ import com.gtocore.common.item.armor.HeatInsulationArmorItem;
 import com.gtocore.common.item.misc.OverseerCoke;
 import com.gtocore.common.machine.multiblock.electric.voidseries.VoidTransporterMachine;
 import com.gtocore.common.saved.*;
-import com.gtocore.common.wireless.energy.WirelessGridEvents;
+import com.gtocore.common.wireless.energy.GridRegistryEvents;
 import com.gtocore.config.GTOConfig;
 import com.gtocore.data.techtree.BaseNodes;
 import com.gtocore.integration.Mods;
@@ -20,6 +21,7 @@ import com.gtocore.integration.ae.wireless.WirelessEvents;
 import com.gtocore.integration.ae.wireless.WirelessNetworks;
 import com.gtocore.integration.ae.wireless.WirelessSync;
 import com.gtocore.integration.ftbquests.AdditionalTeamData;
+import com.gtocore.utils.GTOWebsite;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.annotation.DataGeneratorScanned;
@@ -29,8 +31,10 @@ import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.dimension.DimensionManager;
 import com.gtolib.api.dimension.DimensionSync;
+import com.gtolib.api.dimension.save.DimensionChunkEdits;
 import com.gtolib.api.item.tool.VajraItem;
 import com.gtolib.api.machine.feature.IVacuumMachine;
+import com.gtolib.api.migration.botania.BotaniaDev36Migration;
 import com.gtolib.api.misc.FastSavedData;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.OrganEffects;
@@ -63,6 +67,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -110,7 +115,7 @@ import com.glodblock.github.extendedae.common.parts.PartExPatternProvider;
 import com.glodblock.github.extendedae.common.tileentities.TileExPatternProvider;
 import com.google.common.collect.ImmutableMap;
 import com.hepdd.gtmthings.data.CustomItems;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import earth.terrarium.adastra.common.entities.mob.GlacianRam;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.jetbrains.annotations.ApiStatus;
@@ -145,11 +150,14 @@ public final class ForgeCommonEvent {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, ForgeCommonEvent::onLivingDamage);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, HeatInsulationArmorItem::onLivingAttack);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, HeatInsulationArmorItem::onLivingHurt);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeCommonEvent::onBlockPlace);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeCommonEvent::onBlockBreak);
         AnimalsRevengeEvent.init();
         WirelessEvents.init();
-        WirelessGridEvents.init();
+        GridRegistryEvents.init();
         PartProxyConnections.init();
         QuestServer.init();
+        BotaniaDev36Migration.init();
     }
 
     public static void onDropsEvent(LivingDropsEvent e) {
@@ -158,6 +166,24 @@ public final class ForgeCommonEvent {
 
     public static void onPortalSpawnEvent(BlockEvent.PortalSpawnEvent event) {
         event.setCanceled(true);
+    }
+
+    public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel serverLevel)) return;
+        var entity = event.getEntity();
+        if (entity != null && !(entity instanceof Player)) return;
+        if (event instanceof BlockEvent.EntityMultiPlaceEvent multi) {
+            for (var snapshot : multi.getReplacedBlockSnapshots()) {
+                DimensionChunkEdits.includeEditedChunk(serverLevel, snapshot.getPos());
+            }
+        } else {
+            DimensionChunkEdits.includeEditedChunk(serverLevel, event.getPos());
+        }
+    }
+
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel serverLevel)) return;
+        DimensionChunkEdits.includeEditedChunk(serverLevel, event.getPos());
     }
 
     public static void onEntityTravelToDimension(EntityTravelToDimensionEvent event) {
@@ -203,10 +229,10 @@ public final class ForgeCommonEvent {
         if (!level.isClientSide && player.isShiftKeyDown() && level instanceof ServerLevel serverLevel) {
             Direction clickedFace = event.getFace();
             if (isPatternProviderItem(item) && MetaMachine.getMachine(level, pos) instanceof SimpleTieredMachine) {
-                Schedulers.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, pos, clickedFace));
+                SchedulerRegistry.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, pos, clickedFace));
             } else if (item instanceof MetaMachineItem && isPatternProviderAt(level, pos, clickedFace)) {
                 BlockPos machinePos = pos.relative(clickedFace);
-                Schedulers.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, machinePos, clickedFace.getOpposite()));
+                SchedulerRegistry.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, machinePos, clickedFace.getOpposite()));
             }
         }
 
@@ -214,8 +240,8 @@ public final class ForgeCommonEvent {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide));
             if (!level.isClientSide) {
-                player.setItemInHand(hand, itemStack.copyWithCount(itemStack.getCount() - 1));
-                level.addFreshEntity(new ItemEntity(level, pos.getX(), pos.getY() + 1, pos.getZ(), GTItems.VACUUM_TUBE.asStack()));
+                player.setItemInHand(hand, itemStack.getCount() <= 1 ? ItemStack.EMPTY : itemStack.copyWithCount(itemStack.getCount() - 1));
+                level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, GTItems.VACUUM_TUBE.asStack()));
             }
             return;
         }
@@ -347,9 +373,7 @@ public final class ForgeCommonEvent {
     public static void onPlayerLoggedInEvent(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             if (!GTCEu.isDev()) {
-                player.displayClientMessage(Component.translatable("gtocore.gtm", Component.literal("GitHub").withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/GregTech-Odyssey/GregTech-Odyssey/issues")))), false);
-                player.displayClientMessage(Component.translatable("gtocore.dev", Component.literal("GitHub").withStyle(Style.EMPTY.withColor(ChatFormatting.GREEN).withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, "https://github.com/GregTech-Odyssey/GregTech-Odyssey/issues")))), false);
-                player.displayClientMessage(Component.translatable("gtocore.lang." + COMMON_HOTKEY_HINT).withStyle(ChatFormatting.GREEN), false);
+                player.displayClientMessage(buildLoginMessage(), false);
                 Configurator.setRootLevel(org.apache.logging.log4j.Level.INFO);
             }
             WirelessSync.pushTo(player);
@@ -357,6 +381,73 @@ public final class ForgeCommonEvent {
             TechTreeSavedData.sync(player);
             CelestialSavedData.sync(player);
         }
+    }
+
+    private static Component buildLoginMessage() {
+        Component divider = Component.literal("───────────────────────────────────────").withStyle(ChatFormatting.DARK_GRAY);
+        Component slash = Component.literal(" / ").withStyle(ChatFormatting.DARK_GRAY);
+        Component keySep = Component.literal("  /  ").withStyle(ChatFormatting.DARK_GRAY);
+        Component githubLink = clickableLink("gtocore.login.link.github",
+                "https://github.com/GregTech-Odyssey/GregTech-Odyssey/issues",
+                ChatFormatting.AQUA, false);
+        Component websiteLink = clickableLink("gtocore.login.link.website",
+                GTOWebsite.SITE,
+                ChatFormatting.AQUA, false);
+        Component afdianLink = sponsorLink("gtocore.login.link.afdian", "gtocore.login.link.afdian_region",
+                "https://afdian.com/a/suried");
+        Component kofiLink = sponsorLink("gtocore.login.link.kofi", "gtocore.login.link.kofi_region",
+                "https://ko-fi.com/suried");
+
+        return Component.empty()
+                .append(divider)
+                .append("\n")
+                .append(Component.literal("GregTech Odyssey").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
+                .append(Component.literal("  "))
+                .append(Component.translatable("gtocore.login.dev_tag").withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.unofficial_label").withStyle(ChatFormatting.GRAY))
+                .append(Component.translatable("gtocore.login.unofficial_mods").withStyle(ChatFormatting.WHITE))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.feedback", githubLink, slash, websiteLink).withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.hotkeys",
+                        keycap("~"), keySep, keycap("Tab"), keySep, keycap("M")).withStyle(ChatFormatting.GRAY))
+                .append("\n\n")
+                .append(Component.translatable("gtocore.login.sponsor_line1").withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(Component.translatable("gtocore.login.sponsor_line2").withStyle(ChatFormatting.GRAY))
+                .append("\n")
+                .append(afdianLink)
+                .append(Component.literal("     "))
+                .append(kofiLink)
+                .append("\n")
+                .append(divider);
+    }
+
+    private static Component clickableLink(String labelKey, String url, ChatFormatting color, boolean bold) {
+        Style style = Style.EMPTY
+                .withColor(color)
+                .withBold(bold)
+                .withUnderlined(true)
+                .withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, url))
+                .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                        Component.translatable("gtocore.login.link.hover", url).withStyle(ChatFormatting.GRAY)));
+        return Component.translatable(labelKey).withStyle(style);
+    }
+
+    private static Component sponsorLink(String nameKey, String regionKey, String url) {
+        ClickEvent click = new ClickEvent(ClickEvent.Action.OPEN_URL, url);
+        HoverEvent hover = new HoverEvent(HoverEvent.Action.SHOW_TEXT,
+                Component.translatable("gtocore.login.link.hover", url).withStyle(ChatFormatting.GRAY));
+        return Component.empty()
+                .append(Component.literal("→ ").withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withClickEvent(click).withHoverEvent(hover)))
+                .append(Component.translatable(nameKey).withStyle(Style.EMPTY.withColor(ChatFormatting.GOLD).withBold(true).withUnderlined(true).withClickEvent(click).withHoverEvent(hover)))
+                .append(Component.literal(" "))
+                .append(Component.translatable(regionKey).withStyle(Style.EMPTY.withColor(ChatFormatting.GRAY).withClickEvent(click).withHoverEvent(hover)));
+    }
+
+    private static Component keycap(String key) {
+        return Component.literal(key).withStyle(ChatFormatting.WHITE);
     }
 
     public static void onServerTickEvent(TickEvent.ServerTickEvent event) {
@@ -394,6 +485,7 @@ public final class ForgeCommonEvent {
             var dataStorage = serverLevel.getDataStorage();
             TechTreeSavedData.INSTANCE = FastSavedData.getFromFile(TechTreeSavedData.DATA_NAME, dataStorage, TechTreeSavedData::load, TechTreeSavedData::loadLegacy);
             TeamResearchSavedData.INSTANCE = FastSavedData.getFromFile(TeamResearchSavedData.DATA_NAME, dataStorage, TeamResearchSavedData::load, TeamResearchSavedData::loadLegacy);
+            TeamDataCenterSavedData.INSTANCE = FastSavedData.getFromFile(TeamDataCenterSavedData.DATA_NAME, dataStorage, TeamDataCenterSavedData::load, null);
             if (TechTreeSavedData.INSTANCE == null) {
                 TechTreeSavedData.INSTANCE = new TechTreeSavedData();
                 dataStorage.cache.put(TechTreeSavedData.DATA_NAME, TechTreeSavedData.INSTANCE);
@@ -401,6 +493,10 @@ public final class ForgeCommonEvent {
             if (TeamResearchSavedData.INSTANCE == null) {
                 TeamResearchSavedData.INSTANCE = new TeamResearchSavedData();
                 dataStorage.cache.put(TeamResearchSavedData.DATA_NAME, TeamResearchSavedData.INSTANCE);
+            }
+            if (TeamDataCenterSavedData.INSTANCE == null) {
+                TeamDataCenterSavedData.reset();
+                dataStorage.cache.put(TeamDataCenterSavedData.DATA_NAME, TeamDataCenterSavedData.INSTANCE);
             }
             DysonSphereSavaedData.INSTANCE = serverLevel.getDataStorage().computeIfAbsent(DysonSphereSavaedData::new, DysonSphereSavaedData::new, "dyson_sphere_data");
             RecipeRunLimitSavaedData.INSTANCE = serverLevel.getDataStorage().computeIfAbsent(RecipeRunLimitSavaedData::new, RecipeRunLimitSavaedData::new, "recipe_run_limit_data");
@@ -415,10 +511,13 @@ public final class ForgeCommonEvent {
 
     public static void onServerStoppedEvent(ServerStoppedEvent event) {
         TechTreeSavedData.INSTANCE = new TechTreeSavedData();
+        TeamResearchSavedData.INSTANCE = new TeamResearchSavedData();
+        TeamDataCenterSavedData.reset();
         DysonSphereSavaedData.INSTANCE = new DysonSphereSavaedData();
         RecipeRunLimitSavaedData.INSTANCE = new RecipeRunLimitSavaedData();
         VoidWorldTimeSavedData.INSTANCE = new VoidWorldTimeSavedData();
         VirtualCoinSavedData.INSTANCE = new VirtualCoinSavedData();
+        com.gtocore.common.website.BugReportServer.clearCooldowns();
         if (Mods.FTBQUESTS.isLoaded()) {
             AdditionalTeamData.instance = new AdditionalTeamData();
         }
@@ -437,9 +536,6 @@ public final class ForgeCommonEvent {
 
     @RegisterLanguage(valuePrefix = "gtocore.lang", en = "Channel mode command banned in expert", cn = "在专家模式下，频道模式命令被禁止")
     private static final String CHANNEL_MODE_COMMAND_BANNED = "banned";
-
-    @RegisterLanguage(valuePrefix = "gtocore.lang", en = "Common default hotkeys: [~] Ultimine, [Tab] Quest Book, [M] Map.", cn = "常用默认快捷键：[~] 连锁挖掘，[Tab] 打开任务书，[M] 打开地图。")
-    public static final String COMMON_HOTKEY_HINT = "common_hotkey_hint";
 
     @RegisterLanguage(valuePrefix = "gtocore.lang", en = "Use /gtocore void time to toggle whether the void world stays fixed at 1000.", cn = "使用 /gtocore void time 切换虚空世界是否固定在 1000。")
     public static final String VOID_WORLD_TIME_HINT = "void_world_time_hint";
@@ -506,6 +602,7 @@ public final class ForgeCommonEvent {
 
     public static void remapIds(MissingMappingsEvent event) {
         SuperStorageMigration.remap(event);
+        BotaniaDev36Migration.remap(event);
         ElectrochemistryMigration.remap(event);
         SpeedCards.remap(event);
         TieredInterfaces.remap(event);

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -67,7 +67,7 @@ public class HeatValveMachine extends SimpleNoEnergyMachine implements IHeatCont
     public void onLoad() {
         super.onLoad();
         if (getLevel() instanceof ServerLevel serverLevel) {
-            Schedulers.of(serverLevel).schedule(this::updateValveState);
+            SchedulerRegistry.of(serverLevel).schedule(this::updateValveState);
         }
     }
 

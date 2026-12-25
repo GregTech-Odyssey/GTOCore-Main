@@ -35,19 +35,19 @@ import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import com.kyanite.deeperdarker.content.DDBlocks;
 import dev.shadowsoffire.apotheosis.adventure.Adventure;
 import earth.terrarium.adastra.common.registry.ModBlocks;
-import io.github.lounode.extrabotany.common.block.ExtraBotanyBlocks;
-import io.github.lounode.extrabotany.common.block.flower.ExtrabotanyFlowerBlocks;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
-import io.github.lounode.extrabotany.common.lib.ExtraBotanyTags;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
-import mythicbotany.register.ModItems;
 import vazkii.botania.api.recipe.StateIngredient;
 import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.block.BotaniaFlowerBlocks;
+import vazkii.botania.common.block.ExtraBotanyBlocks;
+import vazkii.botania.common.block.ExtrabotanyFlowerBlocks;
 import vazkii.botania.common.brew.BotaniaBrews;
 import vazkii.botania.common.crafting.StateIngredientHelper;
 import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
+import vazkii.botania.common.item.MythicBotanyItems;
 import vazkii.botania.common.lib.BotaniaTags;
+import vazkii.botania.extrabotany.common.lib.ExtraBotanyTags;
 import vectorwing.farmersdelight.common.tag.CommonTags;
 
 import java.util.List;
@@ -135,9 +135,9 @@ public final class BotaniaRecipes {
                             Ingredient.of(BotaniaItems.runeMana), Ingredient.of(BotaniaItems.runeLust), Ingredient.of(BotaniaItems.runeGluttony), Ingredient.of(BotaniaItems.runeGreed),
                             Ingredient.of(BotaniaItems.runeSloth), Ingredient.of(BotaniaItems.runeWrath), Ingredient.of(BotaniaItems.runeEnvy), Ingredient.of(BotaniaItems.runePride) });
             RunicAltarRecipe("runerock_block_plas", 1000000, new ItemStack(ChemicalHelper.getItem(block, Runerock), 16), false,
-                    new Ingredient[] { Ingredient.of(ModItems.asgardRune), Ingredient.of(ModItems.vanaheimRune), Ingredient.of(ModItems.alfheimRune), Ingredient.of(ModItems.midgardRune),
-                            Ingredient.of(ModItems.joetunheimRune), Ingredient.of(ModItems.muspelheimRune), Ingredient.of(ModItems.niflheimRune), Ingredient.of(ModItems.nidavellirRune),
-                            Ingredient.of(ModItems.helheimRune) });
+                    new Ingredient[] { Ingredient.of(MythicBotanyItems.asgardRune), Ingredient.of(MythicBotanyItems.vanaheimRune), Ingredient.of(MythicBotanyItems.alfheimRune), Ingredient.of(MythicBotanyItems.midgardRune),
+                            Ingredient.of(MythicBotanyItems.joetunheimRune), Ingredient.of(MythicBotanyItems.muspelheimRune), Ingredient.of(MythicBotanyItems.niflheimRune), Ingredient.of(MythicBotanyItems.nidavellirRune),
+                            Ingredient.of(MythicBotanyItems.helheimRune) });
             RunicAltarRecipe("transmutation_catalyst", 10000000, new ItemStack(GTOBlocks.TRANSMUTATION_CATALYST), false,
                     new Ingredient[] { Ingredient.of(GTOItems.PHILOSOPHERS_STONE), Ingredient.of(GTOItems.PHILOSOPHERS_STONE), Ingredient.of(GTOItems.PHILOSOPHERS_STONE),
                             Ingredient.of(GTOItems.PHILOSOPHERS_STONE), Ingredient.of(GTOItems.PHILOSOPHERS_STONE), Ingredient.of(GTOItems.PHILOSOPHERS_STONE) });
@@ -148,13 +148,13 @@ public final class BotaniaRecipes {
             TAgglomerationRecipe("thaumium_ingot", 500000, new ItemStack(ChemicalHelper.getItem(ingot, Thaumium)),
                     new Ingredient[] { Ingredient.of(ChemicalHelper.getItem(ingot, Livingsteel)), Ingredient.of(ItemsRegistry.SOURCE_GEM), Ingredient.of(ChemicalHelper.getItem(ingot, OriginalBronze)), Ingredient.of(ItemsRegistry.MANIPULATION_ESSENCE) });
             TAgglomerationRecipe("gaiasteel_ingot", 2500000, new ItemStack(ChemicalHelper.getItem(ingot, Gaiasteel), 3),
-                    new Ingredient[] { Ingredient.of(ModItems.asgardRune), Ingredient.of(ModItems.vanaheimRune),
-                            Ingredient.of(ModItems.alfheimRune), Ingredient.of(ChemicalHelper.getItem(ingot, Alfsteel)),
-                            Ingredient.of(ChemicalHelper.getItem(ingot, Runerock)), Ingredient.of(ModItems.midgardRune),
-                            Ingredient.of(ModItems.joetunheimRune), Ingredient.of(ModItems.muspelheimRune),
+                    new Ingredient[] { Ingredient.of(MythicBotanyItems.asgardRune), Ingredient.of(MythicBotanyItems.vanaheimRune),
+                            Ingredient.of(MythicBotanyItems.alfheimRune), Ingredient.of(ChemicalHelper.getItem(ingot, Alfsteel)),
+                            Ingredient.of(ChemicalHelper.getItem(ingot, Runerock)), Ingredient.of(MythicBotanyItems.midgardRune),
+                            Ingredient.of(MythicBotanyItems.joetunheimRune), Ingredient.of(MythicBotanyItems.muspelheimRune),
                             Ingredient.of(ChemicalHelper.getItem(ingot, Alfsteel)), Ingredient.of(ChemicalHelper.getItem(ingot, Runerock)),
-                            Ingredient.of(ModItems.niflheimRune), Ingredient.of(ModItems.nidavellirRune),
-                            Ingredient.of(ModItems.helheimRune), Ingredient.of(ChemicalHelper.getItem(ingot, Alfsteel)),
+                            Ingredient.of(MythicBotanyItems.niflheimRune), Ingredient.of(MythicBotanyItems.nidavellirRune),
+                            Ingredient.of(MythicBotanyItems.helheimRune), Ingredient.of(ChemicalHelper.getItem(ingot, Alfsteel)),
                             Ingredient.of(ChemicalHelper.getItem(ingot, Runerock)) });
             TAgglomerationRecipe("gaia_ingot", 5000000, new ItemStack(ChemicalHelper.getItem(ingot, Gaia), 2),
                     new Ingredient[] { Ingredient.of(ChemicalHelper.getItem(ingot, Gaiasteel)), Ingredient.of(BotaniaItems.lifeEssence), Ingredient.of(ChemicalHelper.getItem(ingot, Gaiasteel)), Ingredient.of(BotaniaItems.lifeEssence) });
@@ -321,7 +321,7 @@ public final class BotaniaRecipes {
             // 诗之蜜酒
             {
                 RuneRitualRecipeBuilder makeKvasirMead = RuneRitualRecipeBuilder.builder("mana_kvasir_mead")
-                        .centerRune(ModItems.kvasirBlood);
+                        .centerRune(MythicBotanyItems.kvasirBlood);
 
                 for (int i : new int[] { -3, -1, 1 })
                     makeKvasirMead.addOuterRune(Adventure.Items.ANCIENT_MATERIAL.get(), i, 3, true)
@@ -349,9 +349,9 @@ public final class BotaniaRecipes {
                         BotaniaItems.runeMana, BotaniaItems.runeLust, BotaniaItems.runeGluttony, BotaniaItems.runeGreed,
                         BotaniaItems.runeSloth, BotaniaItems.runeWrath, BotaniaItems.runeEnvy, BotaniaItems.runePride, };
                 Item[] runeItem2 = {
-                        ModItems.asgardRune, ModItems.vanaheimRune, ModItems.alfheimRune,
-                        ModItems.joetunheimRune, ModItems.muspelheimRune, ModItems.niflheimRune,
-                        ModItems.nidavellirRune, ModItems.helheimRune, ModItems.midgardRune, };
+                        MythicBotanyItems.asgardRune, MythicBotanyItems.vanaheimRune, MythicBotanyItems.alfheimRune,
+                        MythicBotanyItems.joetunheimRune, MythicBotanyItems.muspelheimRune, MythicBotanyItems.niflheimRune,
+                        MythicBotanyItems.nidavellirRune, MythicBotanyItems.helheimRune, MythicBotanyItems.midgardRune, };
                 int k = -4;
                 for (int i = 0; i < 8; i++) {
                     makeKvasirMead.addOuterRune(runeItem1[i], k, 5, true)
@@ -399,7 +399,7 @@ public final class BotaniaRecipes {
                         .addInput(GTOItems.PHILOSOPHERS_STONE)
                         .addInput(ChemicalHelper.getItem(gemFlawless, SoulJadeCrystal))
                         .addInput(ChemicalHelper.getItem(gemFlawless, RemnantSpiritStone))
-                        .addOutput(ModItems.kvasirMead)
+                        .addOutput(MythicBotanyItems.kvasirMead)
                         .save();
             }
 
@@ -586,7 +586,7 @@ public final class BotaniaRecipes {
             InfusionManaPoolRecipe("cherry_leaves_dupe", Items.CHERRY_LEAVES, new ItemStack(Blocks.CHERRY_LEAVES, 2), 2000, BotaniaBlocks.conjurationCatalyst.asItem(), null);
 
             // 神话植物学
-            InfusionManaPoolRecipe("gjallar_horn_empty", BotaniaItems.grassHorn, new ItemStack(ModItems.gjallarHornEmpty), 20000, null, null);
+            InfusionManaPoolRecipe("gjallar_horn_empty", BotaniaItems.grassHorn, new ItemStack(MythicBotanyItems.gjallarHornEmpty), 20000, null, null);
 
             // 额外植物学
             InfusionManaPoolRecipe("nightmare_fuel", Items.COAL, new ItemStack(ExtraBotanyItems.nightmareFuel), 2000, null, null);
@@ -615,7 +615,7 @@ public final class BotaniaRecipes {
 
             InfusionManaPoolRecipe("life_essence", GTOItems.UNSTABLE_GAIA_SOUL.asItem(), new ItemStack(BotaniaItems.lifeEssence), 500000, ChemicalHelper.getItem(block, Gaia), null);
 
-            InfusionManaPoolRecipe("mana_powder_dust", TagUtils.createTGItemTag("dusts"), new ItemStack(BotaniaItems.manaPowder), 20, null, null);
+            InfusionManaPoolRecipe("mana_powder_dust", TagUtils.createCItemTag("dusts"), new ItemStack(BotaniaItems.manaPowder), 20, null, null);
             InfusionManaPoolRecipe("mana_powder_dye", Tags.Items.DYES, new ItemStack(BotaniaItems.manaPowder), 20, null, null);
         }
 
@@ -657,15 +657,15 @@ public final class BotaniaRecipes {
             IndustrialAltarRecipe1("pride_rune", 12000, new ItemStack(BotaniaItems.runePride), new Item[] { BotaniaItems.runeSummer, BotaniaItems.runeFire, BotaniaItems.manaDiamond, BotaniaItems.manaDiamond });
 
             // 神话植物学
-            IndustrialAltarRecipe1("midgar_runed", 16000, new ItemStack(ModItems.midgardRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeSpring, BotaniaItems.runeGreed, Items.GRASS_BLOCK, BotaniaItems.manaSteel });
-            IndustrialAltarRecipe1("alfheim_rune", 16000, new ItemStack(ModItems.alfheimRune), new Item[] { BotaniaItems.runeAir, BotaniaItems.runeSummer, BotaniaItems.runeLust, Items.OAK_LEAVES, BotaniaItems.elementium });
-            IndustrialAltarRecipe1("muspelheim_rune", 16000, new ItemStack(ModItems.muspelheimRune), new Item[] { BotaniaItems.runeFire, BotaniaItems.runeSummer, BotaniaItems.runeWrath, Items.MAGMA_BLOCK, Items.NETHER_BRICK });
-            IndustrialAltarRecipe1("niflheim_rune", 16000, new ItemStack(ModItems.niflheimRune), new Item[] { BotaniaItems.runeWater, BotaniaItems.runeWinter, BotaniaItems.runeWrath, Items.BLUE_ICE, Items.IRON_INGOT });
-            IndustrialAltarRecipe1("asgard_rune", 16000, new ItemStack(ModItems.asgardRune), new Item[] { BotaniaItems.runeAir, BotaniaItems.runeAutumn, BotaniaItems.runePride, BotaniaItems.rainbowRod, Items.NETHERITE_INGOT });
-            IndustrialAltarRecipe1("vanaheim_rune", 16000, new ItemStack(ModItems.vanaheimRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeSpring, BotaniaItems.runePride, BotaniaBlocks.alfPortal.asItem(), BotaniaItems.terrasteel });
-            IndustrialAltarRecipe1("helheim_rune", 16000, new ItemStack(ModItems.helheimRune), new Item[] { BotaniaItems.runeFire, BotaniaItems.runeAutumn, BotaniaItems.runeEnvy, Items.SKELETON_SKULL, Items.GOLD_INGOT });
-            IndustrialAltarRecipe1("nidavellir_rune", 16000, new ItemStack(ModItems.nidavellirRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeWinter, BotaniaItems.runeSloth, Items.IRON_BLOCK, Items.COPPER_INGOT });
-            IndustrialAltarRecipe1("joetunheim_rune", 16000, new ItemStack(ModItems.joetunheimRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeAutumn, BotaniaItems.runeGluttony, Items.BLACKSTONE, Items.BLACKSTONE });
+            IndustrialAltarRecipe1("midgar_runed", 16000, new ItemStack(MythicBotanyItems.midgardRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeSpring, BotaniaItems.runeGreed, Items.GRASS_BLOCK, BotaniaItems.manaSteel });
+            IndustrialAltarRecipe1("alfheim_rune", 16000, new ItemStack(MythicBotanyItems.alfheimRune), new Item[] { BotaniaItems.runeAir, BotaniaItems.runeSummer, BotaniaItems.runeLust, Items.OAK_LEAVES, BotaniaItems.elementium });
+            IndustrialAltarRecipe1("muspelheim_rune", 16000, new ItemStack(MythicBotanyItems.muspelheimRune), new Item[] { BotaniaItems.runeFire, BotaniaItems.runeSummer, BotaniaItems.runeWrath, Items.MAGMA_BLOCK, Items.NETHER_BRICK });
+            IndustrialAltarRecipe1("niflheim_rune", 16000, new ItemStack(MythicBotanyItems.niflheimRune), new Item[] { BotaniaItems.runeWater, BotaniaItems.runeWinter, BotaniaItems.runeWrath, Items.BLUE_ICE, Items.IRON_INGOT });
+            IndustrialAltarRecipe1("asgard_rune", 16000, new ItemStack(MythicBotanyItems.asgardRune), new Item[] { BotaniaItems.runeAir, BotaniaItems.runeAutumn, BotaniaItems.runePride, BotaniaItems.rainbowRod, Items.NETHERITE_INGOT });
+            IndustrialAltarRecipe1("vanaheim_rune", 16000, new ItemStack(MythicBotanyItems.vanaheimRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeSpring, BotaniaItems.runePride, BotaniaBlocks.alfPortal.asItem(), BotaniaItems.terrasteel });
+            IndustrialAltarRecipe1("helheim_rune", 16000, new ItemStack(MythicBotanyItems.helheimRune), new Item[] { BotaniaItems.runeFire, BotaniaItems.runeAutumn, BotaniaItems.runeEnvy, Items.SKELETON_SKULL, Items.GOLD_INGOT });
+            IndustrialAltarRecipe1("nidavellir_rune", 16000, new ItemStack(MythicBotanyItems.nidavellirRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeWinter, BotaniaItems.runeSloth, Items.IRON_BLOCK, Items.COPPER_INGOT });
+            IndustrialAltarRecipe1("joetunheim_rune", 16000, new ItemStack(MythicBotanyItems.joetunheimRune), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeAutumn, BotaniaItems.runeGluttony, Items.BLACKSTONE, Items.BLACKSTONE });
 
             // 额外植物学
             IndustrialAltarRecipe2("zadkiel", 500000, new ItemStack(ExtraBotanyItems.zadkiel), new Item[] { Items.ICE, Items.BLUE_ICE, Items.PACKED_ICE, Items.SNOW_BLOCK, Items.POWDER_SNOW_BUCKET, Items.TOTEM_OF_UNDYING });
@@ -676,7 +676,7 @@ public final class BotaniaRecipes {
             IndustrialAltarRecipe2("orichalcos_hammer", 1000000, new ItemStack(ExtraBotanyItems.orichalcosHammer), new Item[] { ExtraBotanyItems.orichalcos, ExtraBotanyItems.gildedPotatoMashed, ExtraBotanyItems.theChaos, ExtraBotanyItems.theOrigin, ExtraBotanyItems.theEnd });
 
             IndustrialAltarRecipe2("runerock_block", 1000000, ChemicalHelper.get(block, Runerock, 8), new Item[] { BotaniaItems.runeEarth, BotaniaItems.runeAir, BotaniaItems.runeFire, BotaniaItems.runeWater, BotaniaItems.runeSpring, BotaniaItems.runeSummer, BotaniaItems.runeAutumn, BotaniaItems.runeWinter, BotaniaItems.runeMana, BotaniaItems.runeLust, BotaniaItems.runeGluttony, BotaniaItems.runeGreed, BotaniaItems.runeSloth, BotaniaItems.runeWrath, BotaniaItems.runeEnvy, BotaniaItems.runePride, });
-            IndustrialAltarRecipe2("runerock_block_plas", 1000000, ChemicalHelper.get(block, Runerock, 16), new Item[] { ModItems.asgardRune, ModItems.vanaheimRune, ModItems.alfheimRune, ModItems.midgardRune, ModItems.joetunheimRune, ModItems.muspelheimRune, ModItems.niflheimRune, ModItems.nidavellirRune, ModItems.helheimRune });
+            IndustrialAltarRecipe2("runerock_block_plas", 1000000, ChemicalHelper.get(block, Runerock, 16), new Item[] { MythicBotanyItems.asgardRune, MythicBotanyItems.vanaheimRune, MythicBotanyItems.alfheimRune, MythicBotanyItems.midgardRune, MythicBotanyItems.joetunheimRune, MythicBotanyItems.muspelheimRune, MythicBotanyItems.niflheimRune, MythicBotanyItems.nidavellirRune, MythicBotanyItems.helheimRune });
 
             IndustrialAltarRecipe2("transmutation_catalyst", 50000000, new ItemStack(GTOBlocks.TRANSMUTATION_CATALYST), new Item[] { GTOItems.PHILOSOPHERS_STONE.asItem(), GTOItems.PHILOSOPHERS_STONE.asItem(), GTOItems.PHILOSOPHERS_STONE.asItem(), GTOItems.PHILOSOPHERS_STONE.asItem(), GTOItems.PHILOSOPHERS_STONE.asItem(), GTOItems.PHILOSOPHERS_STONE.asItem() });
         }
@@ -729,12 +729,12 @@ public final class BotaniaRecipes {
             IndustrialAltarRecipe3(3, "motif_nightshade_flower", new ItemStack(BotaniaBlocks.motifNightshade), new Item[] { BotaniaItems.blackPetal, BotaniaItems.blackPetal, BotaniaItems.purplePetal, BotaniaItems.grayPetal });
 
             // 神话植物学
-            IndustrialAltarRecipe3(3, "exoblaze_flower", mythicbotany.register.ModBlocks.exoblaze.asItem().getDefaultInstance(), new Item[] { BotaniaItems.yellowPetal, BotaniaItems.yellowPetal, BotaniaItems.grayPetal, BotaniaItems.lightGrayPetal, BotaniaItems.runeFire, Items.BLAZE_POWDER });
-            IndustrialAltarRecipe3(3, "wither_aconite_flower", mythicbotany.register.ModBlocks.witherAconite.asItem().getDefaultInstance(), new Item[] { BotaniaItems.blackPetal, BotaniaItems.blackPetal, BotaniaItems.runePride, Blocks.WITHER_ROSE.asItem() });
-            IndustrialAltarRecipe3(4, "aquapanthus_flower", mythicbotany.register.ModBlocks.aquapanthus.asItem().getDefaultInstance(), new Item[] { BotaniaItems.bluePetal, BotaniaItems.bluePetal, BotaniaItems.lightBluePetal, BotaniaItems.greenPetal, BotaniaItems.cyanPetal });
-            IndustrialAltarRecipe3(3, "hellebore_flower", mythicbotany.register.ModBlocks.hellebore.asItem().getDefaultInstance(), new Item[] { BotaniaItems.redPetal, BotaniaItems.redPetal, BotaniaItems.purplePetal, BotaniaItems.cyanPetal, BotaniaItems.runeFire });
-            IndustrialAltarRecipe3(4, "raindeletia_flower", mythicbotany.register.ModBlocks.raindeletia.asItem().getDefaultInstance(), new Item[] { BotaniaItems.lightBluePetal, BotaniaItems.bluePetal, BotaniaItems.magentaPetal, BotaniaItems.whitePetal, BotaniaItems.runeWater });
-            IndustrialAltarRecipe3(3, "petrunia_flower", mythicbotany.register.ModBlocks.petrunia.asItem().getDefaultInstance(), new Item[] { BotaniaItems.redPetal, BotaniaItems.redPetal, BotaniaItems.orangePetal, BotaniaItems.brownPetal, ModItems.gjallarHornFull, BotaniaItems.phantomInk });
+            IndustrialAltarRecipe3(3, "exoblaze_flower", vazkii.botania.common.block.MythicBotanyBlocks.exoblaze.asItem().getDefaultInstance(), new Item[] { BotaniaItems.yellowPetal, BotaniaItems.yellowPetal, BotaniaItems.grayPetal, BotaniaItems.lightGrayPetal, BotaniaItems.runeFire, Items.BLAZE_POWDER });
+            IndustrialAltarRecipe3(3, "wither_aconite_flower", vazkii.botania.common.block.MythicBotanyBlocks.witherAconite.asItem().getDefaultInstance(), new Item[] { BotaniaItems.blackPetal, BotaniaItems.blackPetal, BotaniaItems.runePride, Blocks.WITHER_ROSE.asItem() });
+            IndustrialAltarRecipe3(4, "aquapanthus_flower", vazkii.botania.common.block.MythicBotanyBlocks.aquapanthus.asItem().getDefaultInstance(), new Item[] { BotaniaItems.bluePetal, BotaniaItems.bluePetal, BotaniaItems.lightBluePetal, BotaniaItems.greenPetal, BotaniaItems.cyanPetal });
+            IndustrialAltarRecipe3(3, "hellebore_flower", vazkii.botania.common.block.MythicBotanyBlocks.hellebore.asItem().getDefaultInstance(), new Item[] { BotaniaItems.redPetal, BotaniaItems.redPetal, BotaniaItems.purplePetal, BotaniaItems.cyanPetal, BotaniaItems.runeFire });
+            IndustrialAltarRecipe3(4, "raindeletia_flower", vazkii.botania.common.block.MythicBotanyBlocks.raindeletia.asItem().getDefaultInstance(), new Item[] { BotaniaItems.lightBluePetal, BotaniaItems.bluePetal, BotaniaItems.magentaPetal, BotaniaItems.whitePetal, BotaniaItems.runeWater });
+            IndustrialAltarRecipe3(3, "petrunia_flower", vazkii.botania.common.block.MythicBotanyBlocks.petrunia.asItem().getDefaultInstance(), new Item[] { BotaniaItems.redPetal, BotaniaItems.redPetal, BotaniaItems.orangePetal, BotaniaItems.brownPetal, MythicBotanyItems.gjallarHornFull, BotaniaItems.phantomInk });
 
             // 额外植物学
             IndustrialAltarRecipe3(3, "trade_orchid", new ItemStack(ExtrabotanyFlowerBlocks.tradeOrchid), new Item[] { BotaniaItems.limePetal, BotaniaItems.limePetal, BotaniaItems.greenPetal, BotaniaItems.brownPetal, BotaniaItems.runeGreed, BotaniaItems.runeLust, BotaniaItems.redstoneRoot });
@@ -799,15 +799,15 @@ public final class BotaniaRecipes {
                     .save();
 
             TERRA_PLATE_RECIPES.builder("gaiasteel_ingot")
-                    .inputItems(ModItems.asgardRune)
-                    .inputItems(ModItems.vanaheimRune)
-                    .inputItems(ModItems.alfheimRune)
-                    .inputItems(ModItems.midgardRune)
-                    .inputItems(ModItems.joetunheimRune)
-                    .inputItems(ModItems.muspelheimRune)
-                    .inputItems(ModItems.niflheimRune)
-                    .inputItems(ModItems.nidavellirRune)
-                    .inputItems(ModItems.helheimRune)
+                    .inputItems(MythicBotanyItems.asgardRune)
+                    .inputItems(MythicBotanyItems.vanaheimRune)
+                    .inputItems(MythicBotanyItems.alfheimRune)
+                    .inputItems(MythicBotanyItems.midgardRune)
+                    .inputItems(MythicBotanyItems.joetunheimRune)
+                    .inputItems(MythicBotanyItems.muspelheimRune)
+                    .inputItems(MythicBotanyItems.niflheimRune)
+                    .inputItems(MythicBotanyItems.nidavellirRune)
+                    .inputItems(MythicBotanyItems.helheimRune)
                     .inputItems(ingot, Alfsteel, 3)
                     .inputItems(ingot, Runerock, 3)
                     .outputItems(ingot, Gaiasteel, 3)
@@ -855,9 +855,9 @@ public final class BotaniaRecipes {
                     .save();
 
             MANA_INFUSER_RECIPES.builder("gjallar_horn_full")
-                    .notConsumable(mythicbotany.register.ModBlocks.yggdrasilBranch.asItem())
-                    .inputItems(ModItems.gjallarHornEmpty, 16)
-                    .outputItems(ModItems.gjallarHornFull, 16)
+                    .notConsumable(vazkii.botania.common.block.MythicBotanyBlocks.yggdrasilBranch.asItem())
+                    .inputItems(MythicBotanyItems.gjallarHornEmpty, 16)
+                    .outputItems(MythicBotanyItems.gjallarHornFull, 16)
                     .duration(400)
                     .MANAt(240)
                     .save();
@@ -902,7 +902,7 @@ public final class BotaniaRecipes {
                         .save();
 
                 MANA_CONDENSER_RECIPES.builder("nether_star")
-                        .chancedInput(ModItems.helheimRune, Chance.of(9500).dropPerOverclock(100))
+                        .chancedInput(MythicBotanyItems.helheimRune, Chance.of(9500).dropPerOverclock(100))
                         .inputItems(BotaniaItems.elfQuartz, 4)
                         .inputItems(dust, GTMaterials.Iridium)
                         .outputItems(gem, GTMaterials.NetherStar, 2)
@@ -943,15 +943,15 @@ public final class BotaniaRecipes {
                         .save();
 
                 MANA_CONDENSER_RECIPES.builder("gaiasteel_ingot")
-                        .inputItems(ModItems.asgardRune, 2)
-                        .inputItems(ModItems.vanaheimRune, 2)
-                        .inputItems(ModItems.alfheimRune, 2)
-                        .inputItems(ModItems.midgardRune, 2)
-                        .inputItems(ModItems.joetunheimRune, 2)
-                        .inputItems(ModItems.muspelheimRune, 2)
-                        .inputItems(ModItems.niflheimRune, 2)
-                        .inputItems(ModItems.nidavellirRune, 2)
-                        .inputItems(ModItems.helheimRune, 2)
+                        .inputItems(MythicBotanyItems.asgardRune, 2)
+                        .inputItems(MythicBotanyItems.vanaheimRune, 2)
+                        .inputItems(MythicBotanyItems.alfheimRune, 2)
+                        .inputItems(MythicBotanyItems.midgardRune, 2)
+                        .inputItems(MythicBotanyItems.joetunheimRune, 2)
+                        .inputItems(MythicBotanyItems.muspelheimRune, 2)
+                        .inputItems(MythicBotanyItems.niflheimRune, 2)
+                        .inputItems(MythicBotanyItems.nidavellirRune, 2)
+                        .inputItems(MythicBotanyItems.helheimRune, 2)
                         .inputItems(ingot, Alfsteel, 6)
                         .inputItems(ingot, Runerock, 6)
                         .outputItems(ingot, Gaiasteel, 9)
@@ -1183,9 +1183,9 @@ public final class BotaniaRecipes {
             BotaniaItems.runeSpring, BotaniaItems.runeSummer, BotaniaItems.runeAutumn, BotaniaItems.runeWinter,
             BotaniaItems.runeMana, BotaniaItems.runeLust, BotaniaItems.runeGluttony, BotaniaItems.runeGreed,
             BotaniaItems.runeSloth, BotaniaItems.runeWrath, BotaniaItems.runeEnvy, BotaniaItems.runePride,
-            ModItems.asgardRune, ModItems.vanaheimRune, ModItems.alfheimRune,
-            ModItems.joetunheimRune, ModItems.muspelheimRune, ModItems.niflheimRune,
-            ModItems.nidavellirRune, ModItems.helheimRune, ModItems.midgardRune);
+            MythicBotanyItems.asgardRune, MythicBotanyItems.vanaheimRune, MythicBotanyItems.alfheimRune,
+            MythicBotanyItems.joetunheimRune, MythicBotanyItems.muspelheimRune, MythicBotanyItems.niflheimRune,
+            MythicBotanyItems.nidavellirRune, MythicBotanyItems.helheimRune, MythicBotanyItems.midgardRune);
 
     private static void IndustrialAltarRecipe1(
                                                String id,

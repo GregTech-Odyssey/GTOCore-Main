@@ -13,11 +13,13 @@ import com.gtocore.integration.Mods;
 import com.gtocore.integration.ae.AccelerationRates;
 
 import com.gtolib.api.item.IItem;
+import com.gtolib.api.wireless.energy.integration.time.TimeTwisterEnergy;
 import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
+import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
@@ -113,6 +115,7 @@ public final class GTOItemTooltips {
         t.rightClick(t.tr("右键：传送到选中的收藏旅行锚", "Right click: teleport to the selected saved travel anchor"));
         t.leftClick(t.tr("左键：打开界面，收藏并选择旅行锚", "Left click: open the interface to save and select travel anchors"));
         t.feature(t.tr("收藏的锚不受瞄准角度与物品传送距离限制，可跨维度传送", "Saved anchors ignore aim angle and item range, and can be reached across dimensions"));
+        t.feature(t.tr("可从地图传送", "Teleportation is available from the map"));
     });
 
     public static final TipSpec MEWirelessMachineConfigurator = GTOTips.of("me_wireless_machine_configurator", t -> {
@@ -125,15 +128,18 @@ public final class GTOItemTooltips {
     public static final TipSpec TimeTwisterTooltips = GTOTips.of("time_twister", t -> {
         miraculousTools(t, t.tr("时间扭曲者", "Time Twister"));
         t.heading(t.tr("启动加速", "Acceleration for normal block entities"));
-        t.control(t.tr("普通点击：消耗8192 EU能量，加速一次", "Normal click: Consume 8192 EU energy, accelerate once"));
-        t.control(t.tr("Shift点击：消耗819200 EU能量，持续100刻内加速目标方块", "Shift click: Consume 819200 EU energy, accelerate the target block for 100 ticks"));
+        t.control(t.tr("普通点击：加速一次，基础消耗 8192 EU", "Normal click: Accelerate once for a base cost of 8192 EU"));
+        t.control(t.tr("Shift 点击：加速 100 刻，基础消耗 819200 EU", "Shift-click: Accelerate for 100 ticks for a base cost of 819200 EU"));
         t.heading(t.tr("加速方式", "Acceleration methods"));
         t.feature(t.tr("普通机器：不额外消耗EU能量，每次200tick", "For normal machines: No extra EU consumption, 200 ticks per acceleration"));
         t.bonus(t.tr("GT机器：每次使当前正在工作的机器进度立即增加最多50%", "For GT machines: immediately increase current progress by up to 50% per use"));
         t.heading(t.tr("能量消耗", "Energy consumption:"));
         t.feature(t.tr("使用无线能量系统作为能量来源", "Use wireless energy system as energy source"));
         t.feature(t.tr("不同操作消耗不同数量的EU", "Different operations consume different amounts of EU"));
-        t.attention(t.tr("加速GT机器时，EU能量消耗会乘以难度模式对应的数值", "When accelerating GT machines, consume EU energy according to the difficulty mode"));
+        t.attention(t.tr("加速 GT 机器时，EU 消耗乘以 %s", "GT machine acceleration multiplies the EU cost by %s",
+                Tips.dynamic(() -> Component.literal(Integer.toString(TimeTwisterEnergy.recipeCostMultiplier())))));
+        t.feature(t.tr("「机械之神附身」每级降低 %s%% 的 EU 消耗", "Each level of Possession of the Machine God reduces EU cost by %s%%",
+                Tips.dynamic(() -> Component.literal(Integer.toString(TimeTwisterEnergy.discountPerLevel())))));
     });
 
     public static final TipSpec PalmSizedBankTooltips = GTOTips.of("item.palm_sized_bank", t -> {

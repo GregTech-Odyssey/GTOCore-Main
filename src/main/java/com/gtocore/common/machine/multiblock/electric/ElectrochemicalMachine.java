@@ -244,6 +244,8 @@ public class ElectrochemicalMachine extends ElectricMultiblockMachine {
         // Pairing needs all matching halves, not a pattern slot's single cached recipe.
         type.search(unit, map, (u, recipe) -> {
             if (!acceptHalf(recipe.data.getData(HalfReactionRecipeExtension.INSTANCE))) return false;
+            // The search map includes catalyst stock. The input planner excludes it from consumption.
+            if (!u.matchInputs(recipe.toRuntime())) return false;
             if (firstSide) leftCandidateFound = true;
             if (!checkTier(recipe) || !checkConditions(u, recipe)) {
                 recordRecipeFailure(1);

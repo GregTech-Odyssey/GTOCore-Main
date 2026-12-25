@@ -11,12 +11,12 @@ import com.gtolib.api.machine.feature.multiblock.ITierCasingMachine;
 import com.gtolib.api.machine.multiblock.NoRecipeLogicMultiblockMachine;
 import com.gtolib.api.machine.trait.TierCasingTrait;
 import com.gtolib.api.recipe.TierDataKey;
-import com.gtolib.api.scope.MachineScope;
-import com.gtolib.api.wireless.energy.GridBody;
-import com.gtolib.api.wireless.energy.IWirelessGridProvider;
-import com.gtolib.api.wireless.energy.Provider;
-import com.gtolib.api.wireless.energy.ProviderRegistry;
-import com.gtolib.api.wireless.energy.WirelessText;
+import com.gtolib.api.scope.MachineScopeTrait;
+import com.gtolib.api.wireless.energy.provider.EnergyProvider;
+import com.gtolib.api.wireless.energy.provider.EnergyProviderRegistry;
+import com.gtolib.api.wireless.energy.provider.IWirelessGridProvider;
+import com.gtolib.api.wireless.energy.topology.GridBody;
+import com.gtolib.api.wireless.energy.view.WirelessText;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -37,8 +37,8 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 import com.hepdd.gtmthings.api.capability.IBindable;
 import com.hepdd.gtmthings.utils.TeamUtil;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
-import com.suried.gtoutils.schedule.Cell;
-import com.suried.gtoutils.schedule.Scope;
+import com.suried.gtoutils.scope.Cell;
+import com.suried.gtoutils.scope.Scope;
 import it.unimi.dsi.fastutil.objects.ObjectList;
 import it.unimi.dsi.fastutil.objects.ObjectLists;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
@@ -73,14 +73,14 @@ public final class WirelessDimensionRepeaterMachine extends NoRecipeLogicMultibl
     private ObjectList<ResourceKey<Level>> targetOptions;
     private final Cell<Spec> relay = Cell.of(null);
     private final Cell<Boolean> retiring = Cell.of(Boolean.FALSE);
-    private final MachineScope<WirelessDimensionRepeaterMachine> scope = new MachineScope<>(this, this::mount);
+    private final MachineScopeTrait<WirelessDimensionRepeaterMachine> scope = new MachineScopeTrait<>(this, this::mount);
 
     public WirelessDimensionRepeaterMachine(MetaMachineBlockEntity holder) {
         super(holder);
         tierCasingTrait = new TierCasingTrait(this, GTORecipeDataKeys.INTEGRAL_FRAMEWORK_TIER);
     }
 
-    private void mount(Scope opened, MachineScope<WirelessDimensionRepeaterMachine> self) {
+    private void mount(Scope opened, MachineScopeTrait<WirelessDimensionRepeaterMachine> self) {
         opened.watch(() -> {
             var spec = relay.get();
             return spec == null ? null : new Registration(self.owner(), spec);
@@ -90,13 +90,13 @@ public final class WirelessDimensionRepeaterMachine extends NoRecipeLogicMultibl
 
     private void apply(@Nullable Registration registration) {
         if (registration == null) return;
-        if (registration.owner() == null) ProviderRegistry.unregister(this);
-        else ProviderRegistry.registerRelay(this, registration.spec().tier(), registration.spec().target());
+        if (registration.owner() == null) EnergyProviderRegistry.unregister(this);
+        else EnergyProviderRegistry.registerRelay(this, registration.spec().tier(), registration.spec().target());
     }
 
     private void retire() {
         retiring.set(Boolean.FALSE);
-        if (!isRemoved() && !isFormed()) ProviderRegistry.unregister(this);
+        if (!isRemoved() && !isFormed()) EnergyProviderRegistry.unregister(this);
     }
 
     @Nullable
@@ -166,7 +166,7 @@ public final class WirelessDimensionRepeaterMachine extends NoRecipeLogicMultibl
 
     @Override
     public void onMachineRemoved() {
-        ProviderRegistry.unregister(this);
+        EnergyProviderRegistry.unregister(this);
     }
 
     @Override
@@ -195,7 +195,7 @@ public final class WirelessDimensionRepeaterMachine extends NoRecipeLogicMultibl
         int tier = getCasingTier(GTORecipeDataKeys.INTEGRAL_FRAMEWORK_TIER);
         textList.add(Component.translatable(LINE, WirelessText.dimension(level.dimension()), WirelessText.dimension(targetKey())).withStyle(ChatFormatting.GRAY));
         if (tier >= 0 && tier <= GTValues.MAX) {
-            textList.add(Component.translatable(CAPACITY, ElectricText.flow(Provider.Relay.AMPERAGE, tier)).withStyle(ChatFormatting.GRAY));
+            textList.add(Component.translatable(CAPACITY, ElectricText.flow(EnergyProvider.Relay.AMPERAGE, tier)).withStyle(ChatFormatting.GRAY));
         }
     }
 

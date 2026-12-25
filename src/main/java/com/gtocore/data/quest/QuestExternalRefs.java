@@ -31,6 +31,7 @@ import com.hollingsworth.arsnouveau.common.ritual.RitualBreed;
 import com.hollingsworth.arsnouveau.common.ritual.RitualCloudshaper;
 import com.hollingsworth.arsnouveau.common.ritual.RitualDig;
 import com.hollingsworth.arsnouveau.common.ritual.RitualDisintegration;
+import com.hollingsworth.arsnouveau.common.ritual.RitualFlight;
 import com.hollingsworth.arsnouveau.common.ritual.RitualHealing;
 import com.hollingsworth.arsnouveau.common.ritual.RitualMoonfall;
 import com.hollingsworth.arsnouveau.common.ritual.RitualOvergrowth;
@@ -42,8 +43,8 @@ import com.hollingsworth.arsnouveau.common.ritual.RitualWildenSummoning;
 import de.maxhenkel.pipez.blocks.ModBlocks;
 import dev.gigaherz.toolbelt.ToolBelt;
 import dev.shadowsoffire.apotheosis.adventure.Adventure;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
 import umpaz.farmersrespite.common.registry.FRItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
 import vazkii.patchouli.common.item.PatchouliItems;
 import vectorwing.farmersdelight.common.registry.ModItems;
 
@@ -61,6 +62,7 @@ public final class QuestExternalRefs {
     public static final ItemLike RITUAL_CONJURE_METEORITES = () -> ritualTablet(ConjureMeteoritesRitual.class);
     public static final ItemLike RITUAL_DISINTEGRATION = () -> ritualTablet(RitualDisintegration.class);
     public static final ItemLike RITUAL_FERTILITY = () -> ritualTablet(RitualBreed.class);
+    public static final ItemLike RITUAL_FLIGHT = () -> ritualTablet(RitualFlight.class);
     public static final ItemLike RITUAL_MOONFALL = () -> ritualTablet(RitualMoonfall.class);
     public static final ItemLike RITUAL_OVERGROWTH = () -> ritualTablet(RitualOvergrowth.class);
     public static final ItemLike RITUAL_RESTORATION = () -> ritualTablet(RitualHealing.class);
@@ -333,24 +335,24 @@ public final class QuestExternalRefs {
 
     public static final class MythicBotanyItems {
 
-        public static final OptionalItem ALFSTEEL_INGOT = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModItems.alfsteelIngot);
-        public static final OptionalItem ALFSTEEL_PYLON = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.alfsteelPylon);
-        public static final OptionalItem AQUAPANTHUS = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.aquapanthus);
-        public static final OptionalItem ASGARD_RUNE = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModItems.asgardRune);
-        public static final OptionalItem CENTRAL_RUNE_HOLDER = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.centralRuneHolder);
-        public static final OptionalItem EXOBLAZE = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.exoblaze);
-        public static final OptionalItem FEYSYTHIA = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.feysythia);
-        public static final OptionalItem FIMBULTYR_TABLET = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModItems.fimbultyrTablet);
-        public static final OptionalItem GJALLAR_HORN_FULL = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModItems.gjallarHornFull);
-        public static final OptionalItem HELLEBORE = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.hellebore);
-        public static final OptionalItem KVASIR_MEAD = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModItems.kvasirMead);
-        public static final OptionalItem MANA_INFUSER = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.manaInfuser);
-        public static final OptionalItem MJOELLNIR = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.mjoellnir);
-        public static final OptionalItem PETRUNIA = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.petrunia);
-        public static final OptionalItem RAINDELETIA = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.raindeletia);
-        public static final OptionalItem RUNE_HOLDER = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.runeHolder);
-        public static final OptionalItem WITHER_ACONITE = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.witherAconite);
-        public static final OptionalItem YGGDRASIL_BRANCH = optional(Mods.MYTHICBOTANY, () -> mythicbotany.register.ModBlocks.yggdrasilBranch);
+        public static final OptionalItem ALFSTEEL_INGOT = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.item.MythicBotanyItems.alfsteelIngot);
+        public static final OptionalItem ALFSTEEL_PYLON = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.alfsteelPylon);
+        public static final OptionalItem AQUAPANTHUS = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.aquapanthus);
+        public static final OptionalItem ASGARD_RUNE = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.item.MythicBotanyItems.asgardRune);
+        public static final OptionalItem CENTRAL_RUNE_HOLDER = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.centralRuneHolder);
+        public static final OptionalItem EXOBLAZE = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.exoblaze);
+        public static final OptionalItem FEYSYTHIA = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.feysythia);
+        public static final OptionalItem FIMBULTYR_TABLET = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.item.MythicBotanyItems.fimbultyrTablet);
+        public static final OptionalItem GJALLAR_HORN_FULL = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.item.MythicBotanyItems.gjallarHornFull);
+        public static final OptionalItem HELLEBORE = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.hellebore);
+        public static final OptionalItem KVASIR_MEAD = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.item.MythicBotanyItems.kvasirMead);
+        public static final OptionalItem MANA_INFUSER = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.manaInfuser);
+        public static final OptionalItem MJOELLNIR = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.mjoellnir);
+        public static final OptionalItem PETRUNIA = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.petrunia);
+        public static final OptionalItem RAINDELETIA = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.raindeletia);
+        public static final OptionalItem RUNE_HOLDER = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.runeHolder);
+        public static final OptionalItem WITHER_ACONITE = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.witherAconite);
+        public static final OptionalItem YGGDRASIL_BRANCH = optional(Mods.MYTHICBOTANY, () -> vazkii.botania.common.block.MythicBotanyBlocks.yggdrasilBranch);
 
         private MythicBotanyItems() {}
     }

@@ -35,7 +35,7 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "ae2"
 mandatory = true
-versionRange = "[15.2610.29,)"
+versionRange = "[15.2612.5,)"
 ordering = "NONE"
 side = "BOTH"
 
@@ -84,6 +84,13 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "deeperdarker"
 mandatory = false
+versionRange = "[1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "merequester"
+mandatory = true
 versionRange = "[1,)"
 ordering = "AFTER"
 side = "BOTH"

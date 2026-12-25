@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LightEngine;
 
 import com.suried.gtoutils.schedule.Cadence;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import it.unimi.dsi.fastutil.chars.Char2ReferenceOpenHashMap;
 
@@ -67,7 +67,7 @@ final class PlatformStructurePlacer {
 
         // tickTask 是机器那边的耗时监控（监控的 task 必须固定，而每次部署都是一个新 placer，
         // 所以这里不能直接把 this::placeBatch 交给监控）。
-        this.subscription = Schedulers.of(serverLevel).repeat(Cadence.EVERY_TICK, tickTask);
+        this.subscription = SchedulerRegistry.of(serverLevel).repeat(Cadence.EVERY_TICK, tickTask);
     }
 
     /**

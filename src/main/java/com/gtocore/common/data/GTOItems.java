@@ -477,21 +477,21 @@ public final class GTOItems {
             .onRegister(attach(new DataItemBehavior(true)))
             .register();// OPV鸿蒙之眼后解锁,MAX初期开使用
 
-    public static final ItemEntry<ComponentItem> CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT = item("closed_timelike_curve_guidance_unit", "封闭类时曲线引导单元", ComponentItem::create)
+    public static final ItemEntry<ComponentItem> CLOSED_TIMELIKE_CURVE_GUIDANCE_UNIT = item("closed_timelike_curve_guidance_unit", "闭合类时曲线制导单元", ComponentItem::create)
             .onRegister(attach(new DataItemBehavior(true)))
             .register();
 
-    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK1 = registerLang("data_crystal_component_mk1", "Data Crystal Component MK I", "数据晶片组件 MK I");
-    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK2 = registerLang("data_crystal_component_mk2", "Data Crystal Component MK II", "数据晶片组件 MK II");
-    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK3 = registerLang("data_crystal_component_mk3", "Data Crystal Component MK III", "数据晶片组件 MK III");
-    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK4 = registerLang("data_crystal_component_mk4", "Data Crystal Component MK IV", "数据晶片组件 MK IV");
-    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK5 = registerLang("data_crystal_component_mk5", "Data Crystal Component MK V", "数据晶片组件 MK V");
+    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK1 = registerLang("data_crystal_component_mk1", "Sample Crystal Component MK I", "样本晶片组件 MK I");
+    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK2 = registerLang("data_crystal_component_mk2", "Sample Crystal Component MK II", "样本晶片组件 MK II");
+    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK3 = registerLang("data_crystal_component_mk3", "Sample Crystal Component MK III", "样本晶片组件 MK III");
+    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK4 = registerLang("data_crystal_component_mk4", "Sample Crystal Component MK IV", "样本晶片组件 MK IV");
+    public static final ItemEntry<Item> DATA_CRYSTAL_COMPONENT_MK5 = registerLang("data_crystal_component_mk5", "Sample Crystal Component MK V", "样本晶片组件 MK V");
 
-    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK1 = item("data_crystal_mk1", "数据晶片 MK I", p -> new DataCrystalItem(p, 1)).lang("Data Crystal MK I").register();
-    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK2 = item("data_crystal_mk2", "数据晶片 MK II", p -> new DataCrystalItem(p, 2)).lang("Data Crystal MK II").register();
-    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK3 = item("data_crystal_mk3", "数据晶片 MK III", p -> new DataCrystalItem(p, 3)).lang("Data Crystal MK III").register();
-    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK4 = item("data_crystal_mk4", "数据晶片 MK IV", p -> new DataCrystalItem(p, 4)).lang("Data Crystal MK IV").register();
-    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK5 = item("data_crystal_mk5", "数据晶片 MK V", p -> new DataCrystalItem(p, 5)).lang("Data Crystal MK V").register();
+    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK1 = item("data_crystal_mk1", "样本晶片 MK I", p -> new DataCrystalItem(p, 1)).lang("Sample Crystal MK I").register();
+    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK2 = item("data_crystal_mk2", "样本晶片 MK II", p -> new DataCrystalItem(p, 2)).lang("Sample Crystal MK II").register();
+    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK3 = item("data_crystal_mk3", "样本晶片 MK III", p -> new DataCrystalItem(p, 3)).lang("Sample Crystal MK III").register();
+    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK4 = item("data_crystal_mk4", "样本晶片 MK IV", p -> new DataCrystalItem(p, 4)).lang("Sample Crystal MK IV").register();
+    public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK5 = item("data_crystal_mk5", "样本晶片 MK V", p -> new DataCrystalItem(p, 5)).lang("Sample Crystal MK V").register();
 
     public static final ItemEntry<KineticRotorItem> WOOD_ROTOR = registerRotor("wood_kinetic_rotor", "木", 2400, 4, 10, 0);
     public static final ItemEntry<KineticRotorItem> IRON_ROTOR = registerRotor("iron_kinetic_rotor", "铁", 14000, 10, 20, 1);
@@ -978,7 +978,7 @@ public final class GTOItems {
     public static final ItemEntry<Item> HIGH_PURITY_SILICA_TUBE = register("high_purity_silica_tube", "高纯二氧化硅管");
     public static final ItemEntry<Item> SIMPLE_OPTICAL_FIBER_PREFORM = item("simple_optical_fiber_preform", "简易光纤预制棒")
             .properties(p -> p.stacksTo(1)).register();
-    public static final ItemEntry<Item> SIMPLE_FIBER_OPTIC_ROUGH = register("simple_fiber_optic_rough", "简易光纤粗胚");
+    public static final ItemEntry<Item> SIMPLE_FIBER_OPTIC_ROUGH = register("simple_fiber_optic_rough", "简易光纤粗坯");
     public static final ItemEntry<Item> SIMPLE_FIBER_OPTIC = register("simple_fiber_optic", "简易光纤");
 
     public static final ItemEntry<Item> NAFION = register("nafion", "Nafion膜");
@@ -1292,6 +1292,12 @@ public final class GTOItems {
     public static final ItemEntry<ComponentItem> COORDINATE_CARD = item("coordinate_card", "坐标信息卡", ComponentItem::create)
             .properties(p -> p.stacksTo(1))
             .onRegister(attach(new CoordinateCardBehavior()))
+            .register();
+    public static final ItemEntry<ComponentItem> COVER_INSPECTOR = item("cover_inspector", "覆盖板检查器", ComponentItem::create)
+            .lang("Cover Inspector")
+            .properties(p -> p.stacksTo(1))
+            .model((ctx, prov) -> prov.generated(ctx, GTCEu.id("item/terminal")))
+            .onRegister(attach(new CoverInspectorBehavior()))
             .register();
     // 微米级聚丙烯腈原丝
     // 预氧化微米级聚丙烯腈原丝

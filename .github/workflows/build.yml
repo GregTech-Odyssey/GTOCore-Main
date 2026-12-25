@@ -512,13 +512,53 @@ jobs:
       - name: Verify Seal runtime
         run: |
           set -euo pipefail
-          test -s libs/gto-seal-runtime-1.0.jar
+          test -s libs/gto-seal-runtime-3.0.0.jar
           # Seal 必须含 ITransformationService SPI，且不得打进 gtocore
-          jar tf libs/gto-seal-runtime-1.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
+          jar tf libs/gto-seal-runtime-3.0.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
           echo "OK: seal runtime has ITransformationService SPI"
           test -f GTOLib/protect/proguard-release-rules.pro
           test -s GTOLib/protect/gto-seal-packager.jar
           echo "OK: GTOLib protect toolchain present"
+
+      - name: Pre-warm GTO Maven artifacts
+        run: |
+          set -euo pipefail
+          prop() { awk -F= -v k="$1" '$1==k { sub(/^[^=]*=/, ""); gsub(/\r/, ""); print; exit }' gradle.properties; }
+          fetch_mod() {
+            local gpath="$1" art="$2" ver="$3"
+            [ -n "$ver" ] || return 0
+            local base="https://gtodyssey.com/maven/releases/${gpath}/${art}/${ver}/${art}-${ver}"
+            local dir="${HOME}/.m2/repository/${gpath}/${art}/${ver}"
+            mkdir -p "$dir"
+            curl -fsSL --retry 8 --retry-all-errors --retry-delay 2 "${base}.pom" -o "${dir}/${art}-${ver}.pom"
+            curl -fsSL --retry 4 --retry-delay 2 "${base}.module" -o "${dir}/${art}-${ver}.module" 2>/dev/null || rm -f "${dir}/${art}-${ver}.module"
+            local expected
+            expected=$(curl -fsSL --retry 8 --retry-all-errors --retry-delay 2 "${base}.jar.sha1" | tr -d '[:space:]' | tr '[:upper:]' '[:lower:]')
+            local jar="${dir}/${art}-${ver}.jar"
+            for attempt in $(seq 1 15); do
+              if [ -f "$jar" ] && [ "$(sha1sum "$jar" | awk '{print $1}')" = "$expected" ]; then
+                echo "OK ${art}-${ver}.jar (${expected})"
+                return 0
+              fi
+              curl -fSL -C - --connect-timeout 20 --max-time 90 "${base}.jar" -o "$jar" || true
+            done
+            if [ -f "$jar" ] && [ "$(sha1sum "$jar" | awk '{print $1}')" = "$expected" ]; then
+              echo "OK ${art}-${ver}.jar (${expected})"
+              return 0
+            fi
+            echo "::error::Failed to download/verify ${base}.jar (expected sha1 ${expected})"
+            rm -f "$jar"
+            return 1
+          }
+          fetch_mod "com/gregtechceu/gtceu" "gtceu-1.20.1-forge-1.20.1" "$(prop gtceu_version)"
+          fetch_mod "appeng" "appliedenergistics2-forge-1.20.1" "$(prop ae2_version)"
+          fetch_mod "com/glodblock/github/extendedae" "extendedae-forge-1.20.1" "$(prop extendedae_version)"
+          fetch_mod "dev/emi" "emi-forge-1.20.1" "$(prop emi_version)"
+          fetch_mod "vazkii/botania" "Botania-forge-1.20.1" "$(prop botania_version)"
+          fetch_mod "com/hollingsworth/ars_nouveau" "ars_nouveau-1.20.1-forge-1.20.1" "$(prop ars_nouveau_version)"
+          fetch_mod "com/gto" "gtoutils-forge-1.20.1" "$(prop gtoutils_version)"
+          fetch_mod "com/gto" "gtorenders-forge-1.20.1" "$(prop gtorenders_version)"
+          fetch_mod "com/gto" "datasynclib-forge-1.20.1" "$(prop datasynclib_version)"
 
       - name: Build and sign
         env:
@@ -554,8 +594,8 @@ jobs:
           TMP=$(mktemp -d)
           unzip -p "$GTO" gtolib.refmap.json > "$TMP/gtolib.refmap.json"
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); n=len(d.get("mappings") or {}); assert n>=10, n; print("OK: gtolib.refmap mappings=", n)' "$TMP/gtolib.refmap.json"
-          test -s build/libs/gto-seal-runtime-1.0.jar
-          jar tf build/libs/gto-seal-runtime-1.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
+          test -s build/libs/gto-seal-runtime-3.0.0.jar
+          jar tf build/libs/gto-seal-runtime-3.0.0.jar | grep -q 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
           echo "OK: gto-seal-runtime SPI present"
           # ResourceLocationMixn 必须已 reobf 成 SRG（与 maven gtolib-forge 一致）
           python3 -c "import zipfile,sys; d=zipfile.ZipFile(sys.argv[1]).read('com/gtolib/mixin/mc/ResourceLocationMixn.class').decode('latin-1'); assert 'f_135804_' in d and 'm_245413_' in d and 'assertValidNamespace' not in d; print('OK: ResourceLocationMixn SRG names present')" "$GTO"
@@ -649,7 +689,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: gto-seal-runtime
-          path: build/libs/gto-seal-runtime-1.0.jar
+          path: build/libs/gto-seal-runtime-3.0.0.jar
           if-no-files-found: error
           retention-days: 7
 

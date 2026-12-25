@@ -4,6 +4,7 @@ import com.gtocore.integration.ae.hooks.IAEKeyExtension;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import appeng.api.stacks.AEKey;
@@ -23,14 +24,19 @@ public abstract class AEKeyMixin implements IAEKeyExtension {
     public abstract Component getDisplayName();
 
     @Unique
-    private final Map<String, String> gtocore$translationCache = new ConcurrentHashMap<>();
+    private Map<String, String> gtocore$translationCache;
 
     @Override
     @Unique
     public String gtocore$getTranslatedLower(String langCode) {
-        return gtocore$translationCache.computeIfAbsent(langCode, (code) -> {
+        var cache = gtocore$translationCache;
+        if (cache == null) {
+            cache = new ConcurrentHashMap<>(2);
+            gtocore$translationCache = cache;
+        }
+        return cache.computeIfAbsent(langCode, (code) -> {
             Component base = this.getDisplayName();
-            return ComponentTranslator.translateComponent(base, code).getString().toLowerCase();
+            return ChatFormatting.stripFormatting(ComponentTranslator.translateComponent(base, code).getString()).toLowerCase();
         });
     }
 

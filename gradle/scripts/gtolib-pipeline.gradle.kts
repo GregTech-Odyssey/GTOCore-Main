@@ -17,6 +17,7 @@ import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.Remapper
 import org.objectweb.asm.tree.AnnotationNode
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.InvokeDynamicInsnNode
 import org.objectweb.asm.tree.MethodInsnNode
 import java.nio.file.Files
@@ -66,7 +67,7 @@ val resourcesMain: File = layout.buildDirectory.dir("resources/main").get().asFi
 
 val protectDir = file("GTOLib/protect")
 val sealPackagerJar = protectDir.resolve("gto-seal-packager.jar")
-val sealRuntimeLibsJar = file("libs/gto-seal-runtime-1.0.jar")
+val sealRuntimeLibsJar = file("libs/gto-seal-runtime-3.0.0.jar")
 val gtolibModStubClass = file("gradle/scripts/gtolib-mod-stub/GTOLibMod.class")
 val gtolibMixinConfig = file("GTOLib/src/main/resources/gtolib.mixins.json")
 val hasGtosealSources = file("GTOSeal/src/main/java/gto/native0").exists()
@@ -106,7 +107,7 @@ fun sha256(f: File): String {
 
 fun computeGtolibFingerprint(): String {
     val md = MessageDigest.getInstance("SHA-256")
-    listOf(file("GTOLib/src"), protectDir).filter { it.exists() }
+    listOf(file("GTOLib/src"), protectDir, file("gradle/scripts/gtolib-pipeline.gradle.kts")).filter { it.exists() }
         .flatMap { root -> root.walkTopDown().filter { it.isFile }.toList() }
         .filterNot { it.name.endsWith(".jks") || it.name.endsWith(".cert") || it.name.endsWith(".jar") && it.name.contains("seal") }
         .sortedBy { it.absolutePath }
@@ -119,50 +120,131 @@ fun computeGtolibFingerprint(): String {
             md.update(0)
         }
     // GTOLib 按这些依赖编译，版本变了也要重建
-    listOf("gtceu_version", "ae2_version").forEach { md.update("$it=${property(it)}".toByteArray()); md.update(0) }
+    listOf("gtceu_version", "ae2_version", "botania_version").forEach { md.update("$it=${property(it)}".toByteArray()); md.update(0) }
     return md.digest().joinToString("") { "%02x".format(it) }
 }
 
 val gtolibFingerprint = computeGtolibFingerprint()
 
-fun readStamp(): Map<String, String> =
-    if (!stampFile.isFile) emptyMap()
-    else stampFile.readLines().filter { it.indexOf('=') > 0 }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+val devOnlyTaskNames = setOf(
+    "runClient", "runServer", "runData", "runGameTestServer",
+    "prepareClientRun", "prepareServerRun", "prepareDataRun", "prepareGameTestServerRun",
+    "compileJava", "compileKotlin", "classes",
+    "test", "testCrafting", "testCraftingLimits",
+    "spotlessApply", "spotlessCheck", "spotlessJavaApply", "spotlessKotlinApply", "spotlessJsonApply",
+    "prepareGtolibModJar", "installGtolibIntoModOutput", "buildGtolibDev",
+)
+val requestedTasks = gradle.startParameter.taskNames
+val needReleaseTrack = requestedTasks.isEmpty() || requestedTasks.any { raw ->
+    val name = raw.substringAfterLast(':')
+    name !in devOnlyTaskNames && "devlaunch" !in name && "DevLaunch" !in name && "Main.main" !in name && !name.endsWith(".main()")
+}
+val sealPackagerSha = sha256(sealPackagerJar).take(16)
+val gtolibDevCacheKey = "${gtolibFingerprint}_${sealPackagerSha}"
+val gtolibDevCacheRoot: File = gradle.gradleUserHomeDir.resolve("caches/gto-gtolib-dev")
+val gtolibDevCacheDir: File = gtolibDevCacheRoot.resolve(gtolibDevCacheKey)
 
+fun readStampFile(file: File): Map<String, String> =
+    if (!file.isFile) emptyMap()
+    else file.readLines().filter { it.indexOf('=') > 0 }.associate { it.substringBefore('=').trim() to it.substringAfter('=').trim() }
+
+fun readStamp(): Map<String, String> = readStampFile(stampFile)
+
+fun tryRestoreDevCache(): Boolean {
+    if (isGtolibDebugMode || findProperty("gtolibRebuild") == "true") return false
+    if (requestedTasks.any { it == "clean" || it.endsWith(":clean") }) return false
+    val localStamp = readStamp()
+    if (localStamp["fingerprint"] == gtolibFingerprint && sha256(protectedJar) == localStamp["jarSha256"]) return false
+    val cachedJar = gtolibDevCacheDir.resolve("gtolib-protected.jar")
+    val cachedStamp = readStampFile(gtolibDevCacheDir.resolve("dev.stamp"))
+    val cachedSha = cachedStamp["jarSha256"].orEmpty()
+    if (cachedStamp["fingerprint"] != gtolibFingerprint || cachedStamp["packagerSha"] != sealPackagerSha || cachedSha.isEmpty() || !cachedJar.isFile || sha256(cachedJar) != cachedSha) return false
+    gtolibOut.mkdirs()
+    cachedJar.copyTo(protectedJar, overwrite = true)
+    listOf("gtolib.refmap.json", "gtolib.refmap.json.mappings.tsrg").forEach { name ->
+        val cached = gtolibDevCacheDir.resolve(name)
+        if (cached.isFile && cached.length() > 32) {
+            mixinOut.mkdirs()
+            cached.copyTo(mixinOut.resolve(name), overwrite = true)
+        }
+    }
+    val preservedReleaseSha = localStamp["releaseSha256"].orEmpty().takeIf { it.isNotEmpty() && localStamp["fingerprint"] == gtolibFingerprint && sha256(releaseJar) == it }.orEmpty()
+    stampFile.writeText("fingerprint=$gtolibFingerprint\njarSha256=$cachedSha\nreleaseSha256=$preservedReleaseSha\n")
+    logger.lifecycle("GTOLib: 命中本机指纹缓存 → 复用 gtolib-protected.jar（${gtolibFingerprint.take(12)}…）")
+    return true
+}
+
+fun saveDevCache(jarSha: String) {
+    if (isGtolibDebugMode || !protectedJar.isFile || jarSha.isEmpty()) return
+    runCatching {
+        gtolibDevCacheDir.mkdirs()
+        val tmpJar = gtolibDevCacheDir.resolve("gtolib-protected.jar.tmp.${ProcessHandle.current().pid()}")
+        protectedJar.copyTo(tmpJar, overwrite = true)
+        Files.move(tmpJar.toPath(), gtolibDevCacheDir.resolve("gtolib-protected.jar").toPath(), StandardCopyOption.REPLACE_EXISTING)
+        listOf("gtolib.refmap.json", "gtolib.refmap.json.mappings.tsrg").forEach { name ->
+            val src = mixinOut.resolve(name).takeIf { it.isFile && it.length() > 32 } ?: file("src/main/resources/$name").takeIf { it.isFile && it.length() > 32 }
+            if (src != null) src.copyTo(gtolibDevCacheDir.resolve(name), overwrite = true)
+        }
+        gtolibDevCacheDir.resolve("dev.stamp").writeText("fingerprint=$gtolibFingerprint\npackagerSha=$sealPackagerSha\njarSha256=$jarSha\n")
+        gtolibDevCacheRoot.listFiles { f -> f.isDirectory }
+            ?.sortedByDescending { it.lastModified() }
+            ?.drop(8)
+            ?.forEach { it.deleteRecursively() }
+    }
+}
+
+tryRestoreDevCache()
+
+val hasCleanTask = requestedTasks.any { it == "clean" || it.endsWith(":clean") }
+val isGtolibDevUpToDate: Boolean = run {
+    if (isGtolibDebugMode || findProperty("gtolibRebuild") == "true" || hasCleanTask) return@run false
+    val stamp = readStamp()
+    stamp["fingerprint"] == gtolibFingerprint && sha256(protectedJar) == stamp["jarSha256"]
+}
+val isGtolibReleaseUpToDate: Boolean = run {
+    if (!isGtolibDevUpToDate) return@run false
+    val stamp = readStamp()
+    sha256(releaseJar) == stamp["releaseSha256"] && proguardReleaseJar.isFile && forgeSrgLibraryJar.isFile && releaseMappingFile.isFile
+}
 val isGtolibJarUpToDate: Boolean = run {
     if (isGtolibDebugMode || findProperty("gtolibRebuild") == "true") return@run false
     val stamp = readStamp()
     val reason = when {
-        gradle.startParameter.taskNames.any { it == "clean" || it.endsWith(":clean") } -> "本次调用含 clean"
+        hasCleanTask -> "本次调用含 clean"
         stamp["fingerprint"] != gtolibFingerprint -> "stamp 源码指纹缺失或过期"
         sha256(protectedJar) != stamp["jarSha256"] -> "build/gtolib/gtolib-protected.jar 缺失或与 stamp 不一致"
-        sha256(releaseJar) != stamp["releaseSha256"] -> "build/gtolib/gtolib-release.jar 缺失或与 stamp 不一致"
-        !proguardReleaseJar.isFile || !forgeSrgLibraryJar.isFile -> "gtocore 代码保护所需的发行轨中间产物缺失"
+        needReleaseTrack && sha256(releaseJar) != stamp["releaseSha256"] -> "build/gtolib/gtolib-release.jar 缺失或与 stamp 不一致"
+        needReleaseTrack && (!proguardReleaseJar.isFile || !forgeSrgLibraryJar.isFile || !releaseMappingFile.isFile) -> "gtocore 代码保护所需的发行轨中间产物缺失"
         else -> null
     }
-    if (reason != null) logger.lifecycle("GTOLib: $reason -> 重建保护产物")
+    if (reason != null) logger.lifecycle("GTOLib: $reason -> 重建保护产物（track=${if (needReleaseTrack) "dev+release" else "dev"}）")
     reason == null
 }
-val rebuildGtolib = !isGtolibDebugMode && !isGtolibJarUpToDate
+val rebuildGtolibDev = !isGtolibDebugMode && !isGtolibDevUpToDate
+val rebuildGtolibRelease = !isGtolibDebugMode && needReleaseTrack && !isGtolibReleaseUpToDate
+val rebuildGtolib = rebuildGtolibDev || rebuildGtolibRelease
 // 只有明文调试或需要重建时，才把私有源码交给 main 编译
 val compileGtolibSources = isGtolibDebugMode || rebuildGtolib
 
 logger.lifecycle(
     "GTOLib pipeline: jarUpToDate=$isGtolibJarUpToDate, compileSources=$compileGtolibSources, " +
-        "debugMode=$isGtolibDebugMode, fingerprint=${gtolibFingerprint.take(12)}…, GTOSeal=$hasGtosealSources"
+        "debugMode=$isGtolibDebugMode, releaseTrack=$needReleaseTrack, fingerprint=${gtolibFingerprint.take(12)}…, GTOSeal=$hasGtosealSources"
 )
 
 if (compileGtolibSources) {
     mainSourceSet.java.srcDir("GTOLib/src/main/java")
     mainSourceSet.resources.srcDir("GTOLib/src/main/resources")
-    // 安装时会从 main 输出删掉 com/gtolib；Kotlin 增量缓存感知不到外部删除，缺类时强制重编
-    tasks.named("compileKotlin") { outputs.upToDateWhen { classesKotlin.resolve("com/gtolib").exists() } }
+    val hasGtolibKotlin = file("GTOLib/src/main").walkTopDown().any { it.isFile && it.extension == "kt" }
+    if (hasGtolibKotlin) {
+        tasks.named("compileKotlin") { outputs.upToDateWhen { classesKotlin.resolve("com/gtolib").exists() } }
+    }
     tasks.named("compileJava") { outputs.upToDateWhen { classesJava.resolve("com/gtolib").list()?.isNotEmpty() == true } }
-    logger.lifecycle(if (isGtolibDebugMode) "GTOLib: 显式明文调试 → 编译源码并保留 Java/Kotlin 输出，跳过 ProGuard/Seal" else "GTOLib: 源码有变更 → 将重新编译并走保护流水线")
+    logger.lifecycle(if (isGtolibDebugMode) "GTOLib: 显式明文调试 → 编译源码并保留 Java/Kotlin 输出，跳过 ProGuard/Seal" else "GTOLib: 源码有变更 → 将重新编译并走保护流水线（${if (needReleaseTrack) "双轨" else "dev 轨"}）")
 } else {
     logger.lifecycle("GTOLib: 指纹命中 → 编译复用 build/gtolib/gtolib-protected.jar")
 }
 extra["compileGtolibSources"] = compileGtolibSources
+extra["needReleaseTrack"] = needReleaseTrack
 // GTOLib 私有构建扩展
 protectDir.listFiles { f -> f.name.endsWith(".gradle.kts") }?.sortedBy { it.name }?.forEach { apply(from = it) }
 
@@ -556,14 +638,24 @@ fun JavaExec.art(vararg args: String) {
     setArgs(args.toList())
 }
 
-/** ART 继承库：Forge named + 运行时依赖的全部 jar（useOwnClasses 时含主工程自己的 class 输出）。按名字挑会漏掉改了坐标的模组。 */
+/** 在隔离的类加载器中直接调用 ART，避免 Windows 下大量 `--lib` 触发 CreateProcess error=206 命令行长度限制。 */
+fun runArtInProcess(args: List<String>) {
+    val urls = artTool.files.map { it.toURI().toURL() }.toTypedArray()
+    java.net.URLClassLoader(urls, ClassLoader.getPlatformClassLoader()).use { cl ->
+        val mainClass = Class.forName("net.neoforged.art.Main", true, cl)
+        val mainMethod = mainClass.getMethod("main", Array<String>::class.java)
+        mainMethod.invoke(null, args.toTypedArray())
+    }
+}
+
+/** ART 继承库：Forge named + 编译和运行时依赖的全部 jar（includeOwnClasses 时含主工程自己的 class 输出）。客户端专属依赖也必须参与。 */
 fun artInheritanceLibs(includeOwnClasses: Boolean): List<File> {
     val libs = mutableListOf(namedForgeJar)
     if (includeOwnClasses) {
         libs += classesJava
         libs += classesKotlin
     }
-    configurations["runtimeClasspath"].files
+    (configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
         .filter { it.name.lowercase().endsWith(".jar") }
         .sortedBy { it.name }
         .forEach { libs += it }
@@ -571,34 +663,50 @@ fun artInheritanceLibs(includeOwnClasses: Boolean): List<File> {
 }
 
 /**
- * ART 解析不到某个父类时，经该父类继承的 Minecraft 方法调用保持 named 名，生产环境 NoSuchMethodError。
- * 用完整 classpath 沿继承链解析本 jar 里每个调用：最先声明它的是 Minecraft 类且该方法有 SRG 名就是漏改；链上有类解析不到也报出。
+ * ART 解析不到某个父类时，经该父类继承的 Minecraft 字段/方法仍是 named 名，生产环境出现链接错误。
+ * 检查本 jar 对自身及第三方类的成员引用；首次声明在 Minecraft 且有 SRG 名就是漏改，继承链缺类也报出。
  */
-fun verifyInheritedMinecraftMethodsReobfed(jar: File) {
+fun verifyInheritedMinecraftMembersReobfed(jar: File) {
     val minecraftNamed = HashMap<String, MutableSet<String>>()
+    val namedMemberNames = HashSet<String>()
     var current: MutableSet<String>? = null
     namedToIntermediate.forEachLine { line ->
         if (!line.startsWith("\t")) {
             current = HashSet<String>().also { minecraftNamed[line.substringBefore(' ')] = it }
         } else if (!line.startsWith("\t\t")) {
             val p = line.substring(1).split(' ')
-            if (p.size == 3 && p[0] != p[2]) current?.add(p[0] + p[1])
+            if (p.size == 2 && p[0] != p[1]) {
+                current?.add(p[0] + ":")
+                namedMemberNames += p[0]
+            } else if (p.size == 3 && p[0] != p[2]) {
+                current?.add(p[0] + p[1])
+                namedMemberNames += p[0]
+            }
         }
     }
-    class Info(val superName: String?, val interfaces: List<String>, val methods: Set<String>)
-    fun info(bytes: ByteArray): Pair<String, Info> {
-        val node = ClassNode(Opcodes.ASM9).also { ClassReader(bytes).accept(it, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) }
-        return node.name to Info(node.superName, node.interfaces, node.methods.mapTo(HashSet()) { it.name + it.desc })
+    class Info(val superName: String?, val interfaces: List<String>, val members: Set<String>)
+    class Reference(val caller: String, val owner: String, val name: String, val desc: String, val field: Boolean) {
+        val key = name + (if (field) ":" else "") + desc
+        val mappingKey = if (field) "$name:" else key
     }
+    fun info(node: ClassNode) = Info(node.superName, node.interfaces, HashSet<String>().apply {
+        node.fields.forEach { add(it.name + ":" + it.desc) }
+        node.methods.forEach { add(it.name + it.desc) }
+    })
     val own = HashMap<String, Info>()
-    val calls = mutableListOf<Triple<String, String, String>>()
+    val references = mutableListOf<Reference>()
     ZipFile(jar).use { zf ->
         zf.entries().asSequence().filter { it.name.endsWith(".class") }.forEach { e ->
             val bytes = zf.getInputStream(e).readBytes()
-            own += info(bytes)
             val node = ClassNode(Opcodes.ASM9).also { ClassReader(bytes).accept(it, ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) }
+            own[node.name] = info(node)
             node.methods.forEach { m ->
-                m.instructions.forEach { insn -> if (insn is MethodInsnNode) calls += Triple(node.name, insn.owner, insn.name + insn.desc) }
+                m.instructions.forEach { insn ->
+                    when (insn) {
+                        is MethodInsnNode -> if (insn.name in namedMemberNames) references += Reference(node.name, insn.owner, insn.name, insn.desc, false)
+                        is FieldInsnNode -> if (insn.name in namedMemberNames) references += Reference(node.name, insn.owner, insn.name, insn.desc, true)
+                    }
+                }
             }
         }
     }
@@ -610,39 +718,33 @@ fun verifyInheritedMinecraftMethodsReobfed(jar: File) {
         zips.forEach { zf -> zf.entries().asSequence().filter { it.name.endsWith(".class") }.forEach { located.putIfAbsent(it.name.removeSuffix(".class"), zf) } }
         val libInfo = HashMap<String, Info?>()
         fun lookup(name: String): Info? = own[name] ?: libInfo.getOrPut(name) {
-            located[name]?.let { zf -> info(zf.getInputStream(zf.getEntry("$name.class")).readBytes()).second }
+            val bytes = listOf(classesJava, classesKotlin).firstNotNullOfOrNull { dir -> dir.resolve("$name.class").takeIf { it.isFile }?.readBytes() }
+                ?: located[name]?.let { zf -> zf.getInputStream(zf.getEntry("$name.class")).readBytes() }
+                ?: ClassLoader.getPlatformClassLoader().getResourceAsStream("$name.class")?.use { it.readBytes() }
+            bytes?.let {
+                info(ClassNode(Opcodes.ASM9).also { node -> ClassReader(it).accept(node, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) })
+            }
         }
         val unresolved = linkedSetOf<String>()
-        fun declaringClass(owner: String, key: String): String? {
-            val seen = HashSet<String>()
-            val interfaces = ArrayDeque<String>()
-            var c: String? = owner
-            while (c != null) {
-                if (!seen.add(c)) break
-                if (c.startsWith("java/") || c.startsWith("javax/") || c.startsWith("jdk/")) return null
-                val i = lookup(c) ?: run { unresolved += c!!; return null }
-                if (key in i.methods) return c
-                interfaces += i.interfaces
-                c = i.superName
-            }
-            while (interfaces.isNotEmpty()) {
-                val n = interfaces.removeFirst()
-                if (!seen.add(n) || n.startsWith("java/")) continue
-                val i = lookup(n) ?: run { unresolved += n; null } ?: continue
-                if (key in i.methods) return n
-                interfaces += i.interfaces
-            }
+        fun declaringClass(owner: String, key: String, field: Boolean, seen: MutableSet<String> = HashSet()): String? {
+            if (!seen.add(owner) || owner.startsWith("java/") || owner.startsWith("javax/") || owner.startsWith("jdk/") || owner.startsWith("[")) return null
+            val i = lookup(owner) ?: run { unresolved += owner; return null }
+            if (key in i.members) return owner
+            // JVM 字段先找接口再找父类；类方法先找父类再找接口。
+            if (!field) i.superName?.let { declaringClass(it, key, false, seen) }?.let { return it }
+            i.interfaces.forEach { declaringClass(it, key, field, seen)?.let { found -> return found } }
+            if (field) i.superName?.let { declaringClass(it, key, true, seen) }?.let { return it }
             return null
         }
-        val stale = calls.filter { (_, owner, key) -> owner in own && declaringClass(owner, key)?.let { minecraftNamed[it]?.contains(key) } == true }
-            .map { (cls, owner, key) -> "$cls → $owner.$key" }.distinct()
+        val stale = references.filter { ref -> declaringClass(ref.owner, ref.key, ref.field)?.let { minecraftNamed[it]?.contains(ref.mappingKey) } == true }
+            .map { ref -> "${ref.caller} → ${ref.owner}.${ref.key}" }.distinct()
         val problems = stale + unresolved.filterNot { it.startsWith("kotlin/") }.map { "继承链上解析不到 $it" }
         if (problems.isNotEmpty()) {
             val report = layout.buildDirectory.file("gtolib/logs/reobfGtolib-inherited-named.txt").get().asFile
             report.parentFile.mkdirs()
             report.writeText(problems.joinToString("\n"))
             throw GradleException(
-                "reobfGtolib: ${stale.size} 处经父类继承的 Minecraft 方法仍是 named 名、${problems.size - stale.size} 个父类解析不到（提供父类的 jar 没作为继承库传给 ART），完整清单 $report:\n" +
+                "reobfGtolib: ${stale.size} 处 Minecraft 字段/方法仍是 named 名、${problems.size - stale.size} 个引用类或父类解析不到，完整清单 $report:\n" +
                     problems.take(10).joinToString("\n") { "  - $it" }
             )
         }
@@ -652,17 +754,15 @@ fun verifyInheritedMinecraftMethodsReobfed(jar: File) {
 }
 
 /** ART 把 named 明文 reobf 成 SRG（发行轨 ProGuard/Seal 的输入） */
-val reobfGtolib = tasks.register<JavaExec>("reobfGtolib") {
+val reobfGtolib = tasks.register("reobfGtolib") {
     group = "gtolib"
     description = "ART 把 named 明文 reobf 成 SRG（发行轨 ProGuard/Seal 的输入）"
-    onlyIf { rebuildGtolib }
+    onlyIf { rebuildGtolibRelease }
     dependsOn(packageGtolibJar, "classes", "createMinecraftArtifacts")
+    inputs.files(artTool)
     outputs.file(srgJar)
     outputs.upToDateWhen { false }
-    classpath = artTool
-    mainClass = "net.neoforged.art.Main"
-    val toolOutput = captureToolOutput()
-    doFirst {
+    doLast {
         requireJar(namedToIntermediate, "reobfGtolib: named→SRG 映射（先运行 createMinecraftArtifacts）")
         val mixinTsrg = mixinOut.resolve("gtolib.refmap.json.mappings.tsrg")
         val repoTsrg = file("src/main/resources/gtolib.refmap.json.mappings.tsrg")
@@ -671,19 +771,16 @@ val reobfGtolib = tasks.register<JavaExec>("reobfGtolib") {
         srgJar.delete()
         // 必须带上继承库，否则 gtocore 里重写的 Minecraft 方法（如 getSerializedName → m_7912_）不会被改名
         val libs = artInheritanceLibs(includeOwnClasses = true)
-        setArgs(
+        runArtInProcess(
             listOf("--input", unprotectedJar.absolutePath, "--output", srgJar.absolutePath, "--names", namedToIntermediate.absolutePath, "--names", mixinTsrg.absolutePath) +
                 libs.flatMap { listOf("--lib", it.absolutePath) }
         )
-    }
-    doLast {
-        finishToolOutput(name, executionResult.get().exitValue, toolOutput)
         requireJar(srgJar, "reobfGtolib: ART 输出", 1024)
         val rlm = latin1(readJarEntry(srgJar, "$resourceLocationMixnKey.class") ?: throw GradleException("reobfGtolib: 缺 ResourceLocationMixn.class"))
         if ("f_135804_" !in rlm || "m_245413_" !in rlm || "assertValidNamespace" in rlm) {
             throw GradleException("reobfGtolib: ResourceLocationMixn 未正确 reobf 成 SRG")
         }
-        verifyInheritedMinecraftMethodsReobfed(srgJar)
+        verifyInheritedMinecraftMembersReobfed(srgJar)
         logger.lifecycle("GTOLib ART reobf OK → ${srgJar.name}")
     }
 }
@@ -692,6 +789,7 @@ val reobfGtolib = tasks.register<JavaExec>("reobfGtolib") {
 val prepareForgeSrgLibrary = tasks.register<JavaExec>("prepareForgeSrgLibrary") {
     group = "gtolib"
     description = "用 ModDevGradle named 产物生成项目内 SRG Forge library（供 GTOLib 发行 ProGuard）"
+    onlyIf { rebuildGtolibRelease || needReleaseTrack }
     dependsOn("createMinecraftArtifacts")
     inputs.files(namedForgeJar, namedToIntermediate)
     outputs.file(forgeSrgLibraryJar)
@@ -725,24 +823,19 @@ val prepareGtocoreNamedLibrary = tasks.register<Jar>("prepareGtocoreNamedLibrary
     from(classesKotlin) { exclude("com/gtolib/**") }
 }
 
-val prepareGtocoreSrgLibrary = tasks.register<JavaExec>("prepareGtocoreSrgLibrary") {
+val prepareGtocoreSrgLibrary = tasks.register("prepareGtocoreSrgLibrary") {
     group = "gtolib"
     description = "主工程库转成 SRG，供发行 ProGuard 使用"
-    onlyIf { rebuildGtolib }
+    onlyIf { rebuildGtolibRelease }
     dependsOn(prepareGtocoreNamedLibrary, packageGtolibJar, "createMinecraftArtifacts")
-    classpath = artTool
-    mainClass = "net.neoforged.art.Main"
-    val toolOutput = captureToolOutput()
-    doFirst {
+    inputs.files(artTool)
+    doLast {
         requireJar(gtocoreNamedLibraryJar, "prepareGtocoreSrgLibrary: 主工程 named 库", 1024)
         gtocoreSrgLibraryJar.delete()
-        setArgs(
+        runArtInProcess(
             listOf("--input", gtocoreNamedLibraryJar.absolutePath, "--output", gtocoreSrgLibraryJar.absolutePath, "--names", namedToIntermediate.absolutePath) +
                 (listOf(unprotectedJar) + artInheritanceLibs(includeOwnClasses = false)).flatMap { listOf("--lib", it.absolutePath) }
         )
-    }
-    doLast {
-        finishToolOutput(name, executionResult.get().exitValue, toolOutput)
         val converted = ZipFile(gtocoreSrgLibraryJar).use { zf ->
             zf.entries().asSequence().any { it.name.endsWith(".class") && Regex("m_\\d+_").containsMatchIn(latin1(zf.getInputStream(it).readBytes())) }
         }
@@ -897,35 +990,37 @@ fun verifyInterfaceMethodAccess(jar: File, label: String) {
     logger.lifecycle("$label: 接口方法访问标志合法（扫描 $scanned class）")
 }
 
-fun registerProguard(name: String, desc: String, input: File, output: File, srgInput: Boolean, mapping: File, rules: () -> List<File>, verify: () -> Unit) =
+fun registerProguard(name: String, desc: String, input: File, output: File, srgInput: Boolean, mapping: File, enabled: Boolean, rules: () -> List<File>, verify: (Collection<File>) -> Unit) =
     tasks.register<JavaExec>(name) {
         group = "gtolib"
         description = desc
-        onlyIf { rebuildGtolib }
+        onlyIf { enabled }
         outputs.file(output)
         outputs.upToDateWhen { false }
         classpath = proguardCp
         mainClass = "proguard.ProGuard"
         val toolOutput = captureToolOutput()
+        var libs: Collection<File> = emptyList()
         doFirst {
             requireJar(input, "$name 输入")
             output.delete()
             val gtocoreLib = (if (srgInput) gtocoreSrgLibraryJar else gtocoreNamedLibraryJar).also { requireJar(it, "GTOLib ProGuard: 主工程类库（gtocore）", 1024) }
-            val extra = writeProguardExtraFile(name, proguardLibraryJars(srgInput) + gtocoreLib, mapping)
+            libs = proguardLibraryJars(srgInput) + gtocoreLib
+            val extra = writeProguardExtraFile(name, libs, mapping)
             setArgs((rules() + extra).map { "@${it.absolutePath}" } + listOf("-injars", input.absolutePath, "-outjars", output.absolutePath))
         }
         doLast {
             finishToolOutput(name, executionResult.get().exitValue, toolOutput)
             requireJar(output, "$name 输出", 1024)
-            verify()
+            verify(libs)
         }
     }
 
 val proguardGtolibDev = registerProguard(
     "proguardGtolibDev", "dev 轨 ProGuard：named 输入，同样按发行规则改名，只做方法体内优化",
-    unprotectedJar, proguardDevJar, srgInput = false, mapping = out("gtolib-dev-mapping.txt"),
+    unprotectedJar, proguardDevJar, srgInput = false, mapping = out("gtolib-dev-mapping.txt"), enabled = rebuildGtolibDev,
     rules = { listOf(protectDir.resolve("proguard-rules.pro"), writeKeepNameRules(unprotectedJar, out("keepname-dev.pro"))) },
-) {
+) { _ ->
     verifyMixinNamespace(proguardDevJar, true, "GTOLib dev 轨 ProGuard")
     verifyNoStaleGtolibRefs(proguardDevJar, out("gtolib-dev-mapping.txt"), "GTOLib dev 轨 ProGuard")
     logger.lifecycle("GTOLib dev ProGuard OK → ${proguardDevJar.name}")
@@ -934,7 +1029,7 @@ proguardGtolibDev { dependsOn(packageGtolibJar, "classes", prepareGtocoreNamedLi
 
 val proguardGtolibRelease = registerProguard(
     "proguardGtolibRelease", "发行轨 ProGuard：SRG 输入，内部类名/包名改名",
-    srgJar, proguardReleaseJar, srgInput = true, mapping = releaseMappingFile,
+    srgJar, proguardReleaseJar, srgInput = true, mapping = releaseMappingFile, enabled = rebuildGtolibRelease,
     rules = {
         listOf(
             protectDir.resolve("proguard-release-rules.pro"),
@@ -942,7 +1037,7 @@ val proguardGtolibRelease = registerProguard(
             out("proguard-release-keep.pro").also(::writeReleaseKeepFromGtocoreRefs),
         )
     },
-) {
+) { libs ->
     // SRG 输入必须配 SRG libraryjars，否则 Minecraft override 会被当普通方法改名（运行时 AbstractMethodError）
     val srgMethod = Regex("""\b(m_\d+_)\([^)]*\)\s+->\s+(\S+)\s*$""")
     val srgLines = releaseMappingFile.readLines().mapNotNull { srgMethod.find(it) }
@@ -957,6 +1052,7 @@ val proguardGtolibRelease = registerProguard(
     if ((rel - dev).isEmpty() || hidden.isEmpty()) throw GradleException("proguardGtolibRelease: 类名改名未生效，检查 proguard-release-rules.pro 的 keep 面是否过宽")
     verifyNoStaleGtolibRefs(proguardReleaseJar, releaseMappingFile, "GTOLib 发行轨 ProGuard")
     verifyInterfaceMethodAccess(proguardReleaseJar, "GTOLib 发行轨 ProGuard")
+    verifyLibraryOverrides("GTOLib 发行轨 ProGuard", readClassNodes(srgJar), libs, parseGtolibReleaseMapping(releaseMappingFile))
     logger.lifecycle("GTOLib release ProGuard OK: ${rel.size} class，改名/隐藏 ${hidden.size}，保名 ${rel.size - (rel - dev).size}，SRG 方法 ${srgLines.size} 个保持原名")
 }
 proguardGtolibRelease { dependsOn(reobfGtolib, "classes", prepareForgeSrgLibrary, prepareGtocoreSrgLibrary) }
@@ -1461,10 +1557,10 @@ fun compactShell(bytes: ByteArray): ByteArray? {
 }
 
 /** Packager 约定 java -jar gto-seal-packager.jar <prod.jar> <dev.jar> <output.jar>；两条轨道都用同一份 ProGuard 产物作 prod 与 dev。 */
-fun registerSeal(name: String, desc: String, input: File, output: File, finish: () -> Unit) = tasks.register<Exec>(name) {
+fun registerSeal(name: String, desc: String, input: File, output: File, enabled: Boolean, finish: () -> Unit) = tasks.register<Exec>(name) {
     group = "gtolib"
     description = desc
-    onlyIf { rebuildGtolib }
+    onlyIf { enabled }
     outputs.file(output)
     outputs.upToDateWhen { false }
     val toolOutput = captureToolOutput()
@@ -1484,14 +1580,14 @@ fun registerSeal(name: String, desc: String, input: File, output: File, finish: 
     }
 }
 
-val sealGtolibDev = registerSeal("sealGtolibDev", "Seal 加密 dev 轨（named hollow、同样改名，只在本机使用）", proguardDevJar, protectedJar) {
+val sealGtolibDev = registerSeal("sealGtolibDev", "Seal 加密 dev 轨（named hollow、同样改名，只在本机使用）", proguardDevJar, protectedJar, enabled = rebuildGtolibDev) {
     verifySealShells(protectedJar, "GTO Seal(dev)")
     injectMixinResources(protectedJar, true)
     verifyMixinNamespace(protectedJar, true, "GTOLib dev 轨")
 }
 sealGtolibDev { dependsOn(proguardGtolibDev) }
 
-val sealGtolibRelease = registerSeal("sealGtolibRelease", "Seal 加密发行轨（类名改名），剥除 .dev.bin 并压缩空壳", proguardReleaseJar, releaseJar) {
+val sealGtolibRelease = registerSeal("sealGtolibRelease", "Seal 加密发行轨（类名改名），剥除 .dev.bin 并压缩空壳", proguardReleaseJar, releaseJar, enabled = rebuildGtolibRelease) {
     var stripped = 0
     var compacted = 0
     var before = 0L
@@ -1523,10 +1619,10 @@ sealGtolibRelease { dependsOn(proguardGtolibRelease) }
 
 tasks.register("buildGtolibProtected") {
     group = "gtolib"
-    description = "生成加密 gtolib（dev 轨 protected + 发行轨 release）到 build/gtolib；明文仅 -PgtolibUnprotected"
-    if (rebuildGtolib) dependsOn(sealGtolibDev, sealGtolibRelease)
+    description = "生成加密 gtolib（dev 轨 protected + 按需发行轨 release）到 build/gtolib；明文仅 -PgtolibUnprotected"
+    if (rebuildGtolibDev) dependsOn(sealGtolibDev)
+    if (rebuildGtolibRelease) dependsOn(sealGtolibRelease)
     dependsOn("syncSealRuntimeToLibs")
-    // 只声明自己写的 stamp：jar 由 Seal 任务生成，在这里声明会被 Gradle 当作来历不明的过期输出提前删掉
     outputs.file(stampFile)
     outputs.upToDateWhen { isGtolibJarUpToDate }
     doLast {
@@ -1537,17 +1633,35 @@ tasks.register("buildGtolibProtected") {
         if (isGtolibJarUpToDate) {
             logger.lifecycle("GTOLib: stamp 命中，跳过 ProGuard/Seal")
             verifyMixinNamespace(protectedJar, true, "GTOLib dev 轨（stamp 命中）")
-            verifyMixinNamespace(releaseJar, false, "GTOLib 发行单轨（stamp 命中）")
-            verifyGtocoreImportsCoveredByMapping(parseGtolibReleaseMapping(releaseMappingFile))
+            if (needReleaseTrack) {
+                verifyMixinNamespace(releaseJar, false, "GTOLib 发行单轨（stamp 命中）")
+                verifyGtocoreImportsCoveredByMapping(parseGtolibReleaseMapping(releaseMappingFile))
+            }
         }
         requireJar(protectedJar, "gtolib-protected.jar")
-        requireJar(releaseJar, "gtolib-release.jar")
         val jarSha = sha256(protectedJar)
-        stampFile.writeText("fingerprint=$gtolibFingerprint\njarSha256=$jarSha\nreleaseSha256=${sha256(releaseJar)}\n")
-        logger.lifecycle(
-            "GTOLib protected (ProGuard+Seal): ${protectedJar.name} ${protectedJar.length()} bytes, release ${releaseJar.name} ${releaseJar.length()} bytes; " +
-                "stamp fp=${gtolibFingerprint.take(16)}… jarSha=${jarSha.take(16)}…"
-        )
+        saveDevCache(jarSha)
+        val oldStamp = readStamp()
+        val releaseSha = if (needReleaseTrack) {
+            requireJar(releaseJar, "gtolib-release.jar")
+            sha256(releaseJar)
+        } else if (hasCleanTask || findProperty("gtolibRebuild") == "true") {
+            ""
+        } else {
+            oldStamp["releaseSha256"].orEmpty().takeIf { it.isNotEmpty() && oldStamp["fingerprint"] == gtolibFingerprint && sha256(releaseJar) == it }.orEmpty()
+        }
+        stampFile.writeText("fingerprint=$gtolibFingerprint\njarSha256=$jarSha\nreleaseSha256=$releaseSha\n")
+        if (needReleaseTrack) {
+            logger.lifecycle(
+                "GTOLib protected (ProGuard+Seal): ${protectedJar.name} ${protectedJar.length()} bytes, release ${releaseJar.name} ${releaseJar.length()} bytes; " +
+                    "stamp fp=${gtolibFingerprint.take(16)}… jarSha=${jarSha.take(16)}…"
+            )
+        } else {
+            logger.lifecycle(
+                "GTOLib protected (dev 轨 ProGuard+Seal): ${protectedJar.name} ${protectedJar.length()} bytes; " +
+                    "stamp fp=${gtolibFingerprint.take(16)}… jarSha=${jarSha.take(16)}…"
+            )
+        }
     }
 }
 
@@ -1579,8 +1693,8 @@ if (hasGtosealSources) {
     // 完整 Seal Runtime（含平台库）→ libs：改 gtolib 不必有 GTOSeal 源码，只在改了 Runtime 构建产物时从 GTOSeal/jni|dist 覆盖
     tasks.register("syncSealRuntimeToLibs") {
         group = "gtolib"
-        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-1.0.jar（目标被占用时自动跳过）"
-        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-1.0.jar"), file("GTOSeal/dist/gto-seal-runtime-1.0.jar"))
+        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-3.0.0.jar（目标被占用时自动跳过）"
+        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-3.0.0.jar"), file("GTOSeal/dist/gto-seal-runtime-3.0.0.jar"))
         // 本机已开着 runServer/runClient 时可手动跳过
         outputs.upToDateWhen { findProperty("skipSealSync") != "true" }
         doLast {
@@ -1613,8 +1727,8 @@ if (hasGtosealSources) {
                 return@doLast
             }
             throw GradleException(
-                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-1.0.jar（Main 公开预构建）\n" +
-                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-1.0.jar\n禁止用纯 Java stub 顶替。"
+                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-3.0.0.jar（Main 公开预构建）\n" +
+                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-3.0.0.jar\n禁止用纯 Java stub 顶替。"
             )
         }
     }
@@ -1624,7 +1738,7 @@ if (hasGtosealSources) {
         description = "确认 libs 中已有完整 Seal Runtime（无需 GTOSeal 权限）"
         doLast {
             if (sealRuntimeLibsJar.length() <= 100_000) {
-                throw GradleException("libs/gto-seal-runtime-1.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
+                throw GradleException("libs/gto-seal-runtime-3.0.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
             }
             logger.lifecycle("GTO Seal Runtime: 沿用 libs (${sealRuntimeLibsJar.length()} bytes) —— 改 gtolib 只需 GTOLib + Main libs Runtime")
         }
@@ -1690,22 +1804,44 @@ val installGtolibIntoModOutput = tasks.register("installGtolibIntoModOutput") {
     dependsOn("classes", "processResources")
     if (!isGtolibDebugMode) dependsOn(prepareGtolibModJar, "syncSealRuntimeToLibs")
     doLast {
-        runDirs.forEach { dir ->
-            dir.listFiles()?.filter { f -> f.name.endsWith(".jar") && listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) } }?.forEach { it.delete() }
+        val selectedNames = buildSet {
+            requestedTasks.forEach { raw ->
+                val n = raw.substringAfterLast(':')
+                if (n == "runClient" || n == "prepareClientRun" || "devlaunch" in n || "DevLaunch" in n || "Main.main" in n || n.endsWith(".main()")) add("client")
+                if (n == "runServer" || n == "prepareServerRun") add("server")
+                if (n == "runData" || n == "prepareDataRun") add("data")
+                if (n == "runGameTestServer" || n == "prepareGameTestServerRun") add("gametest")
+            }
         }
+        val targetDirs = if (selectedNames.isEmpty()) runDirs else runDirs.filter { it.parentFile.name in selectedNames }
         if (isGtolibDebugMode) {
+            targetDirs.forEach { dir ->
+                dir.listFiles()?.filter { f -> f.name.endsWith(".jar") && listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) } }?.forEach { it.delete() }
+            }
             logger.lifecycle("GTOLib: 【未加密】直接使用并保留 main Java/Kotlin 编译输出")
             return@doLast
         }
         listOf(classesJava, classesKotlin).forEach { delete(it.resolve("com/gtolib")) }
         requireJar(modJar, "gtolib-mod.jar")
         requireSealRuntime()
-        runDirs.forEach { dir ->
-            dir.mkdirs()
-            modJar.copyTo(dir.resolve("gtolib-protected.jar"), overwrite = true)
-            sealRuntimeLibsJar.copyTo(dir.resolve("gto-seal-runtime-1.0.jar"), overwrite = true)
+        val modSha = sha256(modJar)
+        val sealSha = sha256(sealRuntimeLibsJar)
+        fun syncJar(src: File, srcSha: String, dst: File) {
+            if (dst.isFile && dst.length() == src.length() && sha256(dst) == srcSha) return
+            src.copyTo(dst, overwrite = true)
         }
-        logger.lifecycle("GTOLib: 【加密】独立 gtolib 模组 + 独立 Seal Runtime → ${runDirs.joinToString { it.parentFile.name }}")
+        targetDirs.forEach { dir ->
+            dir.mkdirs()
+            dir.listFiles()?.filter { f ->
+                f.name.endsWith(".jar") &&
+                    f.name != "gtolib-protected.jar" &&
+                    f.name != "gto-seal-runtime-3.0.0.jar" &&
+                    listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) }
+            }?.forEach { it.delete() }
+            syncJar(modJar, modSha, dir.resolve("gtolib-protected.jar"))
+            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-3.0.0.jar"))
+        }
+        logger.lifecycle("GTOLib: 【加密】独立 gtolib 模组 + 独立 Seal Runtime → ${targetDirs.joinToString { it.parentFile.name }}")
     }
 }
 
@@ -2092,7 +2228,7 @@ fun verifyNoSubscribeEvent(program: Map<String, ClassNode>) {
     logger.lifecycle("gtocore 代码保护: 无 @SubscribeEvent 用法 OK（扫描 ${program.size} class）")
 }
 
-fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collection<File>, mapping: GtolibReleaseMapping) {
+fun verifyLibraryOverrides(label: String, program: Map<String, ClassNode>, libs: Collection<File>, mapping: GtolibReleaseMapping) {
     val location = HashMap<String, File>()
     libs.filter { it.isFile && it.name.endsWith(".jar") }.forEach { jar ->
         ZipFile(jar).use { zf -> zf.entries().asSequence().filter { it.name.endsWith(".class") }.forEach { location.putIfAbsent(it.name.removeSuffix(".class"), jar) } }
@@ -2105,6 +2241,7 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
         ClassNode(Opcodes.ASM9).also { ClassReader(zf.getInputStream(zf.getEntry("$name.class")).readBytes()).accept(it, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) }
     }
     val broken = linkedSetOf<String>()
+    val missingParents = linkedSetOf<String>()
     var checked = 0
     try {
         program.values.forEach { cls ->
@@ -2123,7 +2260,14 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
             while (queue.isNotEmpty()) {
                 val name = queue.removeFirst()
                 if (!seen.add(name)) continue
-                val node = program[name] ?: libraryNode(name) ?: continue
+                val node = program[name] ?: libraryNode(name)
+                if (node == null) {
+                    val isJdk = name.startsWith("java/") || name.startsWith("javax/") || name.startsWith("jdk/") ||
+                        name.startsWith("sun/") || name.startsWith("com/sun/") || name.startsWith("org/w3c/") ||
+                        name.startsWith("org/xml/") || name.startsWith("org/ietf/") || name.startsWith("kotlin/")
+                    if (!isJdk) missingParents += "${cls.name} 继承/实现了 library 中缺失的类型 $name"
+                    continue
+                }
                 if (name !in program) {
                     node.methods.forEach { m ->
                         if (m.access and (Opcodes.ACC_PRIVATE or Opcodes.ACC_STATIC) == 0 && (m.name + m.desc) in renamed) broken += "${cls.name}.${m.name}${m.desc} 覆盖 library $name 却被改名"
@@ -2136,10 +2280,13 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
     } finally {
         opened.values.forEach { it.close() }
     }
-    if (broken.isNotEmpty()) {
-        throw GradleException("gtocore 代码保护: ${broken.size} 个覆盖 library 的方法被改名（运行时会 AbstractMethodError）:\n" + broken.take(15).joinToString("\n") { "  - $it" })
+    if (missingParents.isNotEmpty()) {
+        throw GradleException("$label: ${missingParents.size} 处父类型不在 libraryjars 中（可能遗漏子模块依赖并导致运行时 AbstractMethodError）:\n" + missingParents.take(15).joinToString("\n") { "  - $it" })
     }
-    logger.lifecycle("gtocore 代码保护: library 覆盖校验 OK（改名方法 $checked 个，library 索引 ${location.size} class）")
+    if (broken.isNotEmpty()) {
+        throw GradleException("$label: ${broken.size} 个覆盖 library 的方法被改名（运行时会 AbstractMethodError）:\n" + broken.take(15).joinToString("\n") { "  - $it" })
+    }
+    logger.lifecycle("$label: library 覆盖校验 OK（改名方法 $checked 个，library 索引 ${location.size} class）")
 }
 
 fun internalPackage(name: String) = name.substringBeforeLast('/', "")
@@ -2309,7 +2456,7 @@ val obfuscateGtocoreRelease = tasks.register<JavaExec>("obfuscateGtocoreRelease"
         if (srgRenamed.isNotEmpty()) throw GradleException("gtocore 代码保护错误重命名了 Minecraft 成员:\n  " + srgRenamed.take(12).joinToString("\n  "))
         val keptBroken = keptClasses.filter { c -> mapping.classNames[c] != c || mapping.members[c].orEmpty().any { (key, obf) -> !memberKeptName(key, obf) } }
         if (keptBroken.isNotEmpty()) throw GradleException("gtocore 代码保护: GTOLib 引用的 gtocore 类被改名:\n  " + keptBroken.take(12).joinToString("\n  "))
-        verifyGtocoreLibraryOverrides(program, libs, mapping)
+        verifyLibraryOverrides("gtocore 代码保护", program, libs, mapping)
 
         val jar = gtocoreReleaseJar()
         val obfClasses = ZipFile(obfJar).use { zf -> zf.entries().asSequence().filter { it.name.endsWith(".class") }.associate { it.name to zf.getInputStream(it).readBytes() } }.toMutableMap()

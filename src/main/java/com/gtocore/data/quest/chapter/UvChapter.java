@@ -14,12 +14,14 @@ import com.gtocore.common.data.machines.MultiBlockC;
 import com.gtocore.common.data.machines.MultiBlockD;
 import com.gtocore.common.data.machines.MultiBlockF;
 import com.gtocore.common.data.machines.MultiBlockH;
+import com.gtocore.common.data.machines.SpaceMultiblock;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.quest.AutoClaim;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestLink;
+import com.gtolib.api.quest.QuestPreset;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
 
@@ -30,6 +32,8 @@ import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 
+import net.minecraft.world.item.Items;
+
 import static com.gtolib.api.quest.QuestStyle.*;
 
 public final class UvChapter {
@@ -37,8 +41,7 @@ public final class UvChapter {
     public static final QuestChapter CHAPTER = QuestChapter.of("uv", c -> c
             .title("11. 极限压(UV)")
             .subtitle("Tier8-UV")
-            .icon(MultiBlockD.SPACE_ELEVATOR)
-            .hideQuestsUntilDepsVisible());
+            .icon(MultiBlockD.SPACE_ELEVATOR));
 
     public static final Quest TELLURATE_CERAMICS_FLAKE = CHAPTER.quest("tellurate_ceramics_flake", q -> q
             .at(11, 14.5)
@@ -49,7 +52,7 @@ public final class UvChapter {
                     .line()
                     .line("如果你已经搭设了PCB工厂，这个陶瓷就不是必需品了"))
             .task(Task.item(GTOTagPrefix.FLAKES, GTOMaterials.TellurateCeramics))
-            .optional().invisible().hideDependentLines());
+            .optional().invisible());
 
     public static final Quest PH_NEUTRALIZATION_PURIFICATION_UNIT = CHAPTER.quest("ph_neutralization_purification_unit", q -> q
             .at(0, 9.5)
@@ -59,8 +62,7 @@ public final class UvChapter {
     public static final Quest EXTREME_TEMPERATURE_FLUCTUATION_PURIFICATION_UNIT = CHAPTER.quest("extreme_temperature_fluctuation_purification_unit", q -> q
             .at(2, 9.5)
             .task(Task.item(MultiBlockB.EXTREME_TEMPERATURE_FLUCTUATION_PURIFICATION_UNIT))
-            .dependsOn(PH_NEUTRALIZATION_PURIFICATION_UNIT)
-            .hideDependencyLines());
+            .hiddenDependsOn(PH_NEUTRALIZATION_PURIFICATION_UNIT));
 
     public static final Quest PH_NEUTRAL_WATER_BUCKET = CHAPTER.quest("ph_neutral_water_bucket", q -> q
             .at(1, 8.5)
@@ -91,8 +93,7 @@ public final class UvChapter {
                     .line()
                     .line("{前面几个必须用装配线，后面就可以换成纳米锻炉了}", ITALIC))
             .task(Task.item(GTOTagPrefix.NANITES, GTMaterials.Carbon))
-            .dependsOn(ZpmChapter.STEM_CELLS)
-            .hideDependencyLines());
+            .hiddenDependsOn(ZpmChapter.STEM_CELLS));
 
     public static final Quest NANO_FORGE = CHAPTER.quest("nano_forge", q -> q
             .at(-5, 10.5)
@@ -106,10 +107,12 @@ public final class UvChapter {
                     .line()
                     .line("机器每次{拿出或放入}蜂群都会重新触发结构检测", YELLOW))
             .task(Task.item(MultiBlockD.NANO_FORGE))
-            .dependsOn(CARBON_NANITES));
+            .dependsOn(CARBON_NANITES)
+            .mainNode());
 
     public static final Quest NANITES_INTEGRATED_PROCESSING_CENTER = CHAPTER.quest("nanites_integrated_processing_center", q -> q
             .at(-5, 13)
+            .preset(QuestPreset.IMPORTANT)
             .desc(d -> d
                     .line("{纳米蜂群}{的问世和量产推动了}{格雷科技有限公司}{的}{第一次技术革命}{。老旧复杂的生产线被彻底改造，取而代之的是一体化的蜂群生产车间——无数的纳米蜂群从原子层面上对物质进行拆分和组合，}{一步完成整个生产过程}", GOLD.italic(), ITALIC, DARK_AQUA.italic(), ITALIC, YELLOW.italic(), ITALIC, YELLOW.italic())
                     .line()
@@ -178,11 +181,14 @@ public final class UvChapter {
             .at(3, 10.5)
             .desc(d -> d.line("如果你还没有PCB工厂，手持{亚碲酸盐陶瓷薄片}也可以解锁这个任务", GOLD))
             .task(Task.item(GTOItems.BIOWARE_PRINTED_CIRCUIT_BOARD))
-            .dependsOn(PCB_FACTORY, TELLURATE_CERAMICS_FLAKE)
+            .dependsOn(PCB_FACTORY)
+            .hiddenDependsOn(TELLURATE_CERAMICS_FLAKE)
             .requireAny());
 
     public static final Quest WELCOME_TO_THE_EXTREME_PRESSURE_STAGE = CHAPTER.quest("welcome_to_the_extreme_pressure_stage", q -> q
             .at(-5, 1.5)
+            .nodeScale(2)
+            .preset(QuestPreset.END)
             .title("欢迎来到{极限压}阶段", DARK_AQUA)
             .subtitle("{你需要天马行空般的想象力}", DARK_AQUA)
             .desc(d -> d
@@ -194,8 +200,8 @@ public final class UvChapter {
             .task(Task.item(GTMachines.HULL[GTValues.UV]))
             .reward(
                     Reward.command("/playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1").elevated().silent().autoClaim(AutoClaim.INVISIBLE))
-            .dependsOn(ZpmChapter.DARMSTADTIUM_INGOT)
-            .hideDependencyLines(false));
+            .mainNode()
+            .dependsOn(ZpmChapter.DARMSTADTIUM_INGOT));
 
     public static final Quest UV_ENERGY_INPUT_HATCH = CHAPTER.quest("uv_energy_input_hatch", q -> q
             .at(-2, 1.5)
@@ -206,7 +212,8 @@ public final class UvChapter {
             .at(1, 1.5)
             .subtitle("芥末甜甜圈")
             .task(Task.item(GTMultiMachines.FUSION_REACTOR[GTValues.UV]))
-            .dependsOn(UV_ENERGY_INPUT_HATCH, ZpmChapter.WETWARE_PROCESSOR_MAINFRAME));
+            .dependsOn(UV_ENERGY_INPUT_HATCH, ZpmChapter.WETWARE_PROCESSOR_MAINFRAME)
+            .mainNode());
 
     public static final Quest AMPROSIUM_INGOT = CHAPTER.quest("amprosium_ingot", q -> q
             .at(5, 1.5)
@@ -245,8 +252,7 @@ public final class UvChapter {
             .icon(GTOMaterials.Polyimide.getBucket())
             .desc(d -> d.line("聚酰亚胺是一种特种工程材料，广泛应用在航空、航天、微电子、纳米、液晶、分离膜、激光等领域"))
             .task(Task.checkmark().title("聚酰亚胺"), Task.item(GTOMaterials.Polyimide.getBucket()).optional())
-            .dependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE));
 
     public static final Quest CIRCUIT_ASSEMBLY_LINE = CHAPTER.quest("circuit_assembly_line", q -> q
             .at(11, 10.5)
@@ -258,23 +264,20 @@ public final class UvChapter {
                     .line()
                     .line("往{主机}中塞入同配方的机器人可以提供并行（不可以替代配方中的机器人）", YELLOW))
             .task(Task.item(MultiBlockD.CIRCUIT_ASSEMBLY_LINE), Task.item(GTOItems.PRECISION_CIRCUIT_ASSEMBLY_ROBOT_MK1))
-            .dependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE));
 
     public static final Quest POLYETHERETHERKETONE_BUCKET = CHAPTER.quest("polyetheretherketone_bucket", q -> q
             .at(11, -0.5)
             .icon(GTOMaterials.Polyetheretherketone.getBucket())
             .desc(d -> d.line("特种工程塑料"))
             .task(Task.item(GTOMaterials.Polyetheretherketone.getBucket()).optional(), Task.checkmark())
-            .dependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE));
 
     public static final Quest MITHRIL_INGOT = CHAPTER.quest("mithril_ingot", q -> q
             .at(0, 0)
             .desc(d -> d.line("{等离子体}需要冷凝成{液体}之后才能固化成锭，目前推荐使用{热交换机}冷凝", GOLD, YELLOW, GOLD))
             .task(Task.item(TagPrefix.ingot, GTOMaterials.Mithril))
-            .dependsOn(UV_FUSION_REACTOR)
-            .hideDependentLines());
+            .dependsOn(UV_FUSION_REACTOR));
 
     public static final Quest INTEGRAL_FRAMEWORK_UV = CHAPTER.quest("integral_framework_uv", q -> q
             .at(-7, 1.5)
@@ -302,6 +305,7 @@ public final class UvChapter {
 
     public static final Quest BUFFERING_HATCH = CHAPTER.quest("buffering_hatch", q -> q
             .at(11, 3.5)
+            .nodeScale(1.25)
             .icon(GTOMachines.OVERCLOCK_HATCH[GTValues.UV])
             .title("增益仓")
             .subtitle("{产能至上！}", DARK_AQUA)
@@ -327,19 +331,19 @@ public final class UvChapter {
                     Task.item(GTOMachines.THREAD_HATCH[GTValues.UV]).optional(),
                     Task.item(GTOMachines.OVERCLOCK_HATCH[GTValues.UV]).optional(),
                     Task.checkmark())
-            .dependsOn(UV_FORCE_FIELD_GENERATOR_LAUNCHER_AND)
-            .hideDependencyLines());
+            .hiddenDependsOn(UV_FORCE_FIELD_GENERATOR_LAUNCHER_AND));
 
     public static final Quest WETWARE_SOC = CHAPTER.quest("wetware_soc", q -> q
             .at(1, 12.5)
             .subtitle("布满了脑细胞")
             .desc(d -> d.line("更便宜的制作{湿件处理器}的原材料", GOLD))
             .task(Task.item(GTOItems.WETWARE_SOC))
-            .dependsOn(HIGHLY_ADVANCED_SOC, CEREBRUM)
-            .hideDependencyLines());
+            .hiddenDependsOn(HIGHLY_ADVANCED_SOC)
+            .dependsOn(CEREBRUM));
 
     public static final Quest SUPERCOMPUTING_CENTER = CHAPTER.quest("supercomputing_center", q -> q
             .at(3, 12.5)
+            .nodeScale(1)
             .subtitle("天河一号")
             .desc(d -> d
                     .line("超级计算中心，可以放下足足{840}个组件。一台足够提供你整个基地的算力供应", AQUA)
@@ -360,8 +364,7 @@ public final class UvChapter {
             .at(-7, 8)
             .icon(GTOMaterials.Cycloparaphenylene.getBucket())
             .task(Task.item(GTOMaterials.Cycloparaphenylene.getBucket()).optional(), Task.checkmark())
-            .dependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_PRESSURE_STAGE));
 
     public static final Quest NANOTUBE_SPOOL = CHAPTER.quest("nanotube_spool", q -> q
             .at(-7, 6.5)
@@ -381,7 +384,8 @@ public final class UvChapter {
                     .line()
                     .line("{电梯的配方中有两组碳纳米蜂群的需求，如果还用装配线做显然太贵了，因此我将纳米锻炉设为了前置。}", GRAY.italic()))
             .task(Task.item(MultiBlockD.SPACE_ELEVATOR))
-            .dependsOn(ZpmChapter.WETWARE_PROCESSOR_MAINFRAME, NANO_FORGE, NANOTUBE_SPOOL));
+            .dependsOn(ZpmChapter.WETWARE_PROCESSOR_MAINFRAME, NANO_FORGE, NANOTUBE_SPOOL)
+            .mainNode());
 
     public static final Quest ASSEMBLER_MODULE = CHAPTER.quest("assembler_module", q -> q
             .at(-3, 6.5)
@@ -431,7 +435,9 @@ public final class UvChapter {
             .subtitle("天仓五 - 新的生命")
             .desc(d -> d.line("你需要使用重力控制仓达到强重力环境"))
             .task(Task.item(GTOItems.TCETIESEAWEEDEXTRACT))
-            .dependsOn(ALIEN_ALGAE_SLAG_ORE, SPACE_DRONE_MK1, UNKNOWWATER_BUCKET, MITHRIL_INGOT, GRAVITY_HATCH));
+            .dependsOn(ALIEN_ALGAE_SLAG_ORE, SPACE_DRONE_MK1, UNKNOWWATER_BUCKET, GRAVITY_HATCH)
+            .hiddenDependsOn(MITHRIL_INGOT)
+            .mainNode());
 
     public static final Quest ABYSSALALLOY_INGOT = CHAPTER.quest("abyssalalloy_ingot", q -> q
             .at(-3, 3.5)
@@ -453,8 +459,7 @@ public final class UvChapter {
                     .line()
                     .line("你可能要考虑设计处理循环产线"))
             .task(Task.item(GTOMaterials.BiohmediumSterilized.getBucket()).optional(), Task.checkmark())
-            .dependsOn(ZpmChapter.BIOCHEMICAL_REACTION, TCETIESEAWEEDEXTRACT)
-            .hideDependentLines());
+            .dependsOn(ZpmChapter.BIOCHEMICAL_REACTION, TCETIESEAWEEDEXTRACT));
 
     public static final Quest SMD_CAPACITOR_BIOWARE = CHAPTER.quest("smd_capacitor_bioware", q -> q
             .at(5, 12.5)
@@ -465,7 +470,8 @@ public final class UvChapter {
                     Task.item(GTOItems.SMD_RESISTOR_BIOWARE),
                     Task.item(GTOItems.SMD_TRANSISTOR_BIOWARE),
                     Task.item(GTOItems.SMD_INDUCTOR_BIOWARE))
-            .dependsOn(POLYIMIDE_BUCKET, BIOHMEDIUMSTERILIZED_BUCKET));
+            .dependsOn(POLYIMIDE_BUCKET)
+            .hiddenDependsOn(BIOHMEDIUMSTERILIZED_BUCKET));
 
     public static final Quest SPACE_ELEVATOR_POWER_MODULE_1 = CHAPTER.quest("space_elevator_power_module_1", q -> q
             .at(-5, 4.5)
@@ -481,7 +487,8 @@ public final class UvChapter {
             .icon(GTOItems.BIOLOGICAL_CELLS)
             .desc(d -> d.line("生化反应培养出后可使用培养缸繁殖"))
             .task(Task.item(GTOItems.BIOLOGICAL_CELLS))
-            .dependsOn(BIOHMEDIUMSTERILIZED_BUCKET, TCETIESEAWEEDEXTRACT));
+            .dependsOn(TCETIESEAWEEDEXTRACT)
+            .hiddenDependsOn(BIOHMEDIUMSTERILIZED_BUCKET));
 
     public static final Quest BIOWARE_BOULE = CHAPTER.quest("bioware_boule", q -> q
             .at(5, 6.5)
@@ -496,14 +503,15 @@ public final class UvChapter {
     public static final Quest BIOWARE_PROCESSING_CORE = CHAPTER.quest("bioware_processing_core", q -> q
             .at(5, 10.5)
             .task(Task.item(GTOItems.BIOWARE_PROCESSING_CORE))
-            .dependsOn(BIOWARE_PRINTED_CIRCUIT_BOARD, SMD_CAPACITOR_BIOWARE, BIOWARE_CHIP));
+            .dependsOn(BIOWARE_PRINTED_CIRCUIT_BOARD, SMD_CAPACITOR_BIOWARE, BIOWARE_CHIP)
+            .mainNode()
+            .hiddenDependsOn(UvChapter.SPACE_BIO_RESEARCH_MODULE));
 
     public static final Quest MUTATED_LIVING_SOLDER_BUCKET = CHAPTER.quest("mutated_living_solder_bucket", q -> q
             .at(7, 12.5)
             .icon(GTOMaterials.MutatedLivingSolder.getBucket())
             .task(Task.item(GTOMaterials.MutatedLivingSolder.getBucket()).optional(), Task.checkmark())
-            .dependsOn(BIOLOGICAL_CELLS)
-            .hideDependencyLines());
+            .hiddenDependsOn(BIOLOGICAL_CELLS));
 
     public static final Quest BIO_ACTIVITY_PROCESSOR = CHAPTER.quest("bio_activity_processor", q -> q
             .at(7, 10.5)
@@ -525,14 +533,20 @@ public final class UvChapter {
 
     public static final Quest BIOACTIVITY_PROCESSOR_CONTROLLER = CHAPTER.quest("bioactivity_processor_controller", q -> q
             .at(9, 6)
+            .preset(QuestPreset.END)
+            .nodeScale(2)
             .title("{生}{物}{活}{性}{处}{理}{器}{主}{机}", DARK_GREEN, GREEN, DARK_GREEN, GREEN, DARK_GREEN, GREEN, DARK_GREEN, GREEN, DARK_GREEN)
             .subtitle("你已掌握微生物的法则")
             .desc(d -> d.line("恭喜！生物线完成！看看你的培养缸，然后外出休息一下吧！"))
             .task(Task.item(GTOItems.BIOWARE_MAINFRAME))
-            .dependsOn(BIOACTIVITYPROCESSORSUPERCOMPUTER));
+            .dependsOn(BIOACTIVITYPROCESSORSUPERCOMPUTER)
+            .mainNode());
 
     public static final Quest SUPER_BLAST_SMELTER = CHAPTER.quest("super_blast_smelter", q -> q
             .at(9, 3.5)
+            .nodeFill(0xB4453F)
+            .preset(QuestPreset.IMPORTANT)
+            .nodeScale(1.6)
             .subtitle("超大杯")
             .desc(d -> d
                     .line("这台机器标志着你正式进入巨构时代，所有的{增益仓}都已经为你开放！", GOLD)
@@ -558,6 +572,7 @@ public final class UvChapter {
 
     public static final Quest CHEMICAL_COMPLEX = CHAPTER.quest("chemical_complex", q -> q
             .at(11, 7)
+            .nodeFill(0xB4453F)
             .task(Task.item(MultiBlockA.CHEMICAL_COMPLEX))
             .dependsOn(BIOACTIVITY_PROCESSOR_CONTROLLER));
 
@@ -566,14 +581,29 @@ public final class UvChapter {
             .task(Task.item(MultiBlockH.GEMINI_CONTAINMENT_SYSTEM))
             .dependsOn(BIOACTIVITY_PROCESSOR_CONTROLLER));
 
+    public static final Quest SPACE_BIO_RESEARCH_MODULE = CHAPTER.quest("space_bio_research_module", q -> q
+            .at(-5.5, 3.5)
+            .desc(d -> d
+                    .line("可以运行{培养缸}和{生化反应室}配方", GOLD, GOLD)
+                    .line()
+                    .line("你需要用它进行{生物研究}", YELLOW)
+                    .line()
+                    .line("生物研究配方需要指定的辐射量才能开始")
+                    .line()
+                    .line("并且必须以另一个指定的辐射量结束才能有产出")
+                    .line()
+                    .line("{也许可以手动控制}", DARK_GRAY.italic()))
+            .task(Task.item(SpaceMultiblock.SPACE_BIO_RESEARCH_MODULE))
+            .dependsOn(SpaceStationChapter.INDUSTRIAL_SPACE_STATION));
+
     static {
         CHAPTER.decorate(d -> d
                 .link(QuestLink.of(AeChapter.ME_CATALYST_PATTERN_BUFFER, 5, 5))
                 .link(QuestLink.of(AeChapter.ME_EXTEND_PATTERN_BUFFER, -5, -0.5))
                 .link(QuestLink.of(SpaceStationChapter.ORBITAL_FINE_MATERIALS_FACTORY, -6.5, 5))
-                .link(QuestLink.of(UhvChapter.WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE, 11, 1.5))
+                .link(QuestLink.of(UhvChapter.WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE, 11, 1.5).mainNode())
                 .link(QuestLink.of(BeyondTheStarsChapter.TRANSCEND_THE_FLESH_BIRTH_OF_A, -4, 4))
                 .link(QuestLink.of(SpaceStationChapter.SPACE_STATION_ENVIRONMENTAL_MAINTENANCE_MODULE, -7.5, 5))
-                .link(QuestLink.of(SpaceStationChapter.INDUSTRIAL_SPACE_STATION, -7, 3.5)));
+                .link(QuestLink.of(SpaceStationChapter.INDUSTRIAL_SPACE_STATION, -7, 3.5).mainNode()));
     }
 }

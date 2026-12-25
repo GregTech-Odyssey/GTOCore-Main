@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
-import io.github.lounode.extrabotany.common.crafting.PedestalsRecipe;
+import vazkii.botania.extrabotany.common.crafting.PedestalsRecipe;
 
 public final class PedestalRecipeBuilder {
 

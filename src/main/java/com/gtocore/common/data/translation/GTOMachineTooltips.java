@@ -2,18 +2,36 @@ package com.gtocore.common.data.translation;
 
 import com.gtocore.api.lang.GTOTips;
 import com.gtocore.api.lang.Tx;
+import com.gtocore.common.machine.mana.multiblock.ThePrimordialReconstructor;
 import com.gtocore.common.machine.multiblock.generator.TurbineMachine;
 import com.gtocore.common.machine.multiblock.storage.MEStorageMachine;
 import com.gtocore.common.machine.noenergy.game.game2048.Game2048Machine;
 import com.gtocore.common.machine.noenergy.game.game2048.Game2048Rules;
+import com.gtocore.common.machine.noenergy.game.game24.Game24Rules;
 import com.gtocore.common.machine.noenergy.game.justGet10.JustGet10Machine;
 import com.gtocore.common.machine.noenergy.game.justGet10.JustGet10Rules;
+import com.gtocore.common.machine.noenergy.game.klotski.KlotskiRules;
+import com.gtocore.common.machine.noenergy.game.minesweeper.MinesweeperBoardGenerator;
+import com.gtocore.common.machine.noenergy.game.numberPuzzle.NumberPuzzleRules;
+import com.gtocore.common.machine.noenergy.game.slidey.SlideyMachine;
+import com.gtocore.common.machine.noenergy.game.slidey.SlideyRules;
 import com.gtocore.common.machine.noenergy.game.slotMachine.SlotMachine;
+import com.gtocore.common.machine.noenergy.game.slotMachine.SlotMachineLayout;
 import com.gtocore.common.machine.noenergy.game.slotMachine.SlotMachineRules;
 import com.gtocore.common.machine.noenergy.game.slotMachine.SlotSymbol;
+import com.gtocore.common.machine.noenergy.game.sokoban.SokobanRules;
 import com.gtocore.common.machine.noenergy.game.sudoku.SudokuRules;
+import com.gtocore.common.machine.noenergy.game.sudoku.SudokuVariant;
+import com.gtocore.common.machine.noenergy.game.tetris.TetrisMachine;
+import com.gtocore.common.machine.noenergy.game.tetris.TetrisRules;
 import com.gtocore.config.GTORules;
 
+import com.gtolib.api.annotation.DataGeneratorScanned;
+import com.gtolib.api.annotation.language.RegisterLanguage;
+import com.gtolib.api.machine.multiblock.ThermalReactorSpec;
+import com.gtolib.api.machine.trait.MEStorageCapacity;
+import com.gtolib.api.rule.RuleManager;
+import com.gtolib.api.rule.RulePreset;
 import com.gtolib.utils.NumberUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -22,18 +40,71 @@ import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.TipSpec;
+import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.material.Fluid;
 
 import com.google.common.collect.ImmutableMap;
 import com.lowdragmc.lowdraglib.side.fluid.FluidHelper;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
+@DataGeneratorScanned
 public final class GTOMachineTooltips {
 
+    @RegisterLanguage(cn = "容量组件", en = "Capacity Component")
+    public static final String ME_CAPACITY_COMPONENT = "gtocore.machine.me.capacity_component";
+    @RegisterLanguage(cn = "缓冲容量", en = "Buffer Capacity")
+    private static final String ME_CAPACITY_HEADING = "gtocore.machine.me.capacity_heading";
+    @RegisterLanguage(cn = "每种物品默认1000个，每种流体默认1000桶", en = "Default capacity: 1,000 items or 1,000 buckets per type")
+    public static final String ME_CAPACITY_DEFAULT = "gtocore.machine.me.capacity_default";
+    @RegisterLanguage(cn = "基础容量为0。使用前请装入存储组件。", en = "Base capacity is zero. Install a storage component before use.")
+    private static final String ME_CAPACITY_EXPERT = "gtocore.machine.me.capacity_expert";
+    @RegisterLanguage(cn = "存储组件可增加容量：1k增加1024，4k增加4096。无限组件取消上限", en = "Storage components add capacity: +1,024 with 1k or +4,096 with 4k. An infinite component removes the limit")
+    public static final String ME_CAPACITY_UPGRADE = "gtocore.machine.me.capacity_upgrade";
+    @RegisterLanguage(cn = "装入组件后，容量为基础容量 + %s × 组件容量。无限组件取消上限。", en = "With a component installed, capacity is base capacity + %s × component capacity. An infinite component removes the limit.")
+    private static final String ME_CAPACITY_NORMAL_UPGRADE = "gtocore.machine.me.capacity_normal_upgrade";
+    @RegisterLanguage(cn = "各样板槽独立计算容量", en = "Each pattern slot has its own capacity")
+    public static final String ME_CAPACITY_PATTERN = "gtocore.machine.me.capacity_pattern";
+
+    private static final Component ME_CAPACITY_DEFAULT_TEXT = Component.translatable(ME_CAPACITY_DEFAULT);
+    private static final Component ME_CAPACITY_EXPERT_TEXT = Component.translatable(ME_CAPACITY_EXPERT);
+    private static final Component ME_CAPACITY_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_UPGRADE);
+    private static final Component ME_CAPACITY_NORMAL_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_NORMAL_UPGRADE, MEStorageCapacity.NORMAL_HATCH_MULTIPLIER);
+
     private GTOMachineTooltips() {}
+
+    private static Component meBaseCapacityTooltip() {
+        return RuleManager.current().base() == RulePreset.EXPERT ? ME_CAPACITY_EXPERT_TEXT : ME_CAPACITY_DEFAULT_TEXT;
+    }
+
+    private static Component meCapacityUpgradeTooltip() {
+        return RuleManager.current().base() == RulePreset.NORMAL ? ME_CAPACITY_NORMAL_UPGRADE_TEXT : ME_CAPACITY_UPGRADE_TEXT;
+    }
+
+    public static final TipSpec deprecatedMachineTooltips = GTOTips.of(t -> t.attention(Component.translatable("gtocore.item.deprecated")));
+    public static final TipSpec meCapacityTooltips = GTOTips.of(t -> {
+        if (GTORules.ME_CAPACITY_LIMIT.get()) {
+            t.heading(Component.translatable(ME_CAPACITY_HEADING));
+            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
+            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
+        }
+    });
+    public static final TipSpec mePatternCapacityTooltips = GTOTips.of(t -> {
+        if (GTORules.ME_CAPACITY_LIMIT.get()) {
+            t.heading(Component.translatable(ME_CAPACITY_HEADING));
+            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
+            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
+            t.feature(Component.translatable(ME_CAPACITY_PATTERN));
+        }
+    });
 
     public static final TipSpec deprecatedStructureTooltips = GTOTips.of(t -> t.warning(Component.translatable("gtocore.structure.deprecated")));
 
@@ -104,7 +175,9 @@ public final class GTOMachineTooltips {
         Component topName = GTCEu.isDataGen() ? Component.empty() : SlotSymbol.symbolName(SlotSymbol.SYMBOL7);
 
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("老虎机", "Slot Machine")));
-        t.heading(t.tr("三列卷轴，五条中奖线", "Three reels, five paylines"));
+        var classic = SlotMachineLayout.CLASSIC;
+        t.heading(t.tr("%s 列卷轴，%s 条中奖线", "%s reels, %s paylines",
+                classic.reelCount(), classic.paylineCount()));
 
         t.heading(t.tr("赔付表（单线倍率，×0 不赔）", "Pay table (per-line multipliers; ×0 pays nothing)"));
         for (SlotSymbol symbol : SlotSymbol.values()) {
@@ -119,8 +192,9 @@ public final class GTOMachineTooltips {
                 wildName, wildName, topName, SlotSymbol.SYMBOL7.threeMatchMultiplier()));
 
         t.heading(t.tr("中奖规则", "Winning Rules"));
-        t.feature(t.tr("五条中奖线：上、中、下三条横线与两条对角线（竖向三格不赔）；只认从最左列开始的连续匹配，右起两格不赔",
-                "Five paylines: the top, middle and bottom rows plus both diagonals (a vertical column does not pay). Matches must start at the leftmost reel; the two right reels alone pay nothing"));
+        t.feature(t.tr("%s 条中奖线：上、中、下三条横线与两条对角线（竖向三格不赔）；只认从最左列开始的连续匹配，右起两格不赔",
+                "%s paylines: the top, middle and bottom rows plus both diagonals (a vertical column does not pay). Matches must start at the leftmost reel; the two right reels alone pay nothing",
+                classic.paylineCount()));
         t.feature(t.tr("一条线只按最长的连中结算（三连不叠加它自己的二连）；不同线的奖励相加",
                 "A line pays its longest run only (a triple does not also pay its pair); payouts from different paylines add up"));
         t.formula(t.tr("总奖励 = 下注 × 各线倍率之和，本金不返还", "Total payout = bet × sum of line multipliers; the bet is not returned"));
@@ -133,7 +207,9 @@ public final class GTOMachineTooltips {
         Component topName = GTCEu.isDataGen() ? Component.empty() : SlotSymbol.symbolName(SlotSymbol.SYMBOL7);
 
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("宽幅老虎机", "Wide Slot Machine")));
-        t.heading(t.tr("五列卷轴，九条中奖线", "Five reels, nine paylines"));
+        var wide = SlotMachineLayout.WIDE;
+        t.heading(t.tr("%s 列卷轴，%s 条中奖线", "%s reels, %s paylines",
+                wide.reelCount(), wide.paylineCount()));
 
         t.heading(t.tr("赔付表（单线倍率，×0 不赔）", "Pay table (per-line multipliers; ×0 pays nothing)"));
         for (SlotSymbol symbol : SlotSymbol.values()) {
@@ -146,17 +222,23 @@ public final class GTOMachineTooltips {
         }
         t.feature(t.tr("%s：百搭，可替代任意符号；五格全为%s时按%s五连赔 ×%s",
                 "%s: wild, substitutes for any symbol; five %s pay as a %s five-of-a-kind, ×%s",
-                wildName, wildName, topName, SlotMachineRules.WIDE.multiplier(SlotSymbol.SYMBOL7, 5)));
+                wildName, wildName, topName, SlotMachineRules.WIDE.multiplier(SlotSymbol.SYMBOL7, wide.reelCount())));
 
         t.heading(t.tr("中奖规则", "Winning Rules"));
-        t.feature(t.tr("九条中奖线：三条横线、V 形与倒 V 形各一条、四条中间列或两端错位的折线（竖向不计奖）；只认从最左列开始的三连及以上",
-                "Nine paylines: three rows, one V and one inverted V, and four lines that step on the middle reel or at the ends (vertical columns do not pay). Matches must start at the leftmost reel; three or more pay"));
+        t.feature(t.tr("%s 条中奖线：三条横线、V 形与倒 V 形各一条、四条中间列或两端错位的折线（竖向不计奖）；只认从最左列开始的三连及以上",
+                "%s paylines: three rows, one V and one inverted V, and four lines that step on the middle reel or at the ends (vertical columns do not pay). Matches must start at the leftmost reel; three or more pay",
+                wide.paylineCount()));
         t.feature(t.tr("一条线只按最长的连中结算（不叠加它较短的连中）；不同线的奖励相加",
                 "A line pays its longest run only (shorter runs on it are not added on top); payouts from different paylines add up"));
         t.formula(t.tr("总奖励 = 下注 × 各线倍率之和，本金不返还", "Total payout = bet × sum of line multipliers; the bet is not returned"));
 
         slotBonusTips(t);
     });
+
+    /** 变体倍率：把百分比转成 ×1、×1.5 这样的文本。 */
+    private static String percentText(int percent) {
+        return FormattingUtil.formatNumber2Places(percent / 100.0);
+    }
 
     /** 两台老虎机共用：中奖附赠不在界面里，保留这一条核心说明。 */
     private static void slotBonusTips(GTOTips t) {
@@ -170,14 +252,16 @@ public final class GTOMachineTooltips {
     // 合成十 - 只保留规则与计分公式；盘面、分数、重开等以机器界面为准
     public static final TipSpec JustGet10MachineTooltips = GTOTips.of("just_get_10", t -> {
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("合成UHV", "Just Get UHV")));
-        t.feature(t.tr("点一格提起四向相连、数字相同的一整组（两格及以上），再点组内格合并成「该数字 + 1」",
-                "Click a cell to lift the whole four-way connected group of the same number (two or more), then click inside it to merge the group into that number plus 1"));
-        t.feature(t.tr("合并得分 = 新数字 × 组内格数；每个 10 及以上的数字首次合出时额外加分",
-                "A merge scores the merged number × group size; each number of 10 or more also pays a one-time bonus the first time it is made"));
+        t.feature(t.tr("点一格提起四向相连、数字相同的一整组（%s 格及以上），再点组内格合并成「该数字 + 1」",
+                "Click a cell to lift the whole four-way connected group of the same number (%s or more), then click inside it to merge the group into that number plus 1",
+                JustGet10Rules.MIN_GROUP));
+        t.feature(t.tr("合并得分 = 新数字 × 组内格数；每个 %s 及以上的数字首次合出时额外加分",
+                "A merge scores the merged number × group size; each number of %s or more also pays a one-time bonus the first time it is made",
+                FormattingUtil.formatNumbers(JustGet10Machine.SCORE_BONUS_MIN_VALUE)));
         t.feature(t.tr("一局超过 %s 分的部分，每 %s 分折 1 枚游戏币",
                 "Points above %s pay 1 Game Coin per %s points",
                 FormattingUtil.formatNumbers(JustGet10Machine.REDEMPTION_BASELINE),
-                JustGet10Rules.POINTS_PER_COIN));
+                FormattingUtil.formatNumbers(JustGet10Rules.POINTS_PER_COIN)));
     });
 
     // 2048 - 只保留规则与计分公式；盘面、分数、重开等以机器界面为准
@@ -185,19 +269,60 @@ public final class GTOMachineTooltips {
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("电路2048", "Circuit 2048")));
         t.feature(t.tr("WASD 或方向键推格：相邻同值两两合并（每块每步只并一次），空位补一个新数字",
                 "WASD or the arrow keys push the board: equal neighbours merge (once per tile per move) and a new tile appears"));
-        t.feature(t.tr("合并得分就是新数字；首次合出 1024 及以上额外加分",
-                "A merge scores the tile it creates; making 1024 or more for the first time pays a bonus"));
+        t.feature(t.tr("合并得分就是新数字；首次合出 %s 及以上额外加分",
+                "A merge scores the tile it creates; making %s or more for the first time pays a bonus",
+                FormattingUtil.formatNumbers(Game2048Machine.SCORE_BONUS_MIN_VALUE)));
         t.feature(t.tr("一局超过 %s 分的部分，每 %s 分折 1 枚游戏币",
                 "Points above %s pay 1 Game Coin per %s points",
                 FormattingUtil.formatNumbers(Game2048Machine.REDEMPTION_BASELINE),
                 FormattingUtil.formatNumbers(Game2048Rules.POINTS_PER_COIN)));
     });
 
+    // 俄罗斯方块 - 只保留盘面规则与计分公式；按钮与操作提示以机器界面为准
+    public static final TipSpec TetrisTooltips = GTOTips.of("tetris", t -> {
+        t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("俄罗斯方块", "Tetris")));
+        t.feature(t.tr("%s×%s 盘面：方向键左右移动、下软降，↑ 或 X 顺时针旋转、Z 逆时针旋转，空格直接落底",
+                "%s×%s board: Left/Right move, Down soft-drops, Up or X rotates clockwise, Z counter-clockwise, Space hard-drops",
+                TetrisRules.COLS, TetrisRules.ROWS));
+        t.feature(t.tr("一局超过 %s 分的部分，每 %s 分折 1 枚游戏币；最高分与消除行数记入排行榜",
+                "Points above %s pay 1 Game Coin per %s points; the best score and lines are recorded on the leaderboard",
+                FormattingUtil.formatNumbers(TetrisMachine.REDEMPTION_BASELINE),
+                FormattingUtil.formatNumbers(TetrisRules.POINTS_PER_COIN)));
+    });
+
+    // 土耳其方块 - 只保留玩法与计分规则；按钮与操作提示以机器界面为准
+    public static final TipSpec SlideyTooltips = GTOTips.of("slidey", t -> {
+        t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("土耳其方块", "Turkish Blocks")));
+        t.feature(t.tr("%s×%s 盘面：按住任意一块横条（1~%s 格）在本行内左右拖动，不能越过别的方块；颜色不影响消除",
+                "%s×%s board: press any horizontal bar (1-%s cells) and drag it along its row; it cannot pass other blocks, and colors do not matter",
+                SlideyRules.COLS, SlideyRules.ROWS, SlideyRules.MAX_BLOCK_LENGTH));
+        t.feature(t.tr("没有支撑的方块会掉落到下方；填满一整行即消除，上方方块继续下落",
+                "Unsupported blocks drop down; filling a whole row clears it and the blocks above fall again"));
+        t.feature(t.tr("一局超过 %s 分的部分，每 %s 分折 1 枚游戏币；最高分与消除行数记入排行榜",
+                "Points above %s pay 1 Game Coin per %s points; the best score and lines are recorded on the leaderboard",
+                FormattingUtil.formatNumbers(SlideyMachine.REDEMPTION_BASELINE),
+                FormattingUtil.formatNumbers(SlideyMachine.POINTS_PER_COIN)));
+    });
+
+    // 推箱子 - 只保留玩法与奖励规则；按钮与操作提示以机器界面为准
+    public static final TipSpec SokobanTooltips = GTOTips.of("sokoban", t -> {
+        t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("推箱子", "Sokoban")));
+        t.feature(t.tr("方向键或 WASD 移动小人；正前方的箱子会被推走一格，推不动的方向不计步数",
+                "Arrow keys or WASD move the player; a box directly ahead is pushed one cell, and blocked moves are not counted"));
+        t.feature(t.tr("把所有箱子推到目标点即通关；箱子推进角落会卡死，可以随时重开本关",
+                "Push every box onto a goal to clear the level; a box stuck in a corner means restarting the level"));
+        t.formula(t.tr("累计每 %s 星发一次奖励：%s 游戏币；总星数记入排行榜",
+                "Every %s total stars grants %s Game Coins; total stars are recorded on the leaderboard",
+                FormattingUtil.formatNumbers(SokobanRules.STARS_PER_REWARD),
+                FormattingUtil.formatNumbers(SokobanRules.REWARD_COINS)));
+    });
+
     // 24点 - 只保留表达式规则；按钮、牌范围、奖励进度以机器界面为准
     public static final TipSpec Game24MachineTooltips = GTOTips.of("game_24", t -> {
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("24点", "24 Game")));
-        t.feature(t.tr("用四张牌各一次，配合 +、-、×、÷ 与括号拼出 24；语法正确、结果正好 24 才通过，答错不扣钱",
-                "Use each of the four cards exactly once with +, -, ×, ÷ and brackets to make 24; the expression must be valid and equal 24, and a wrong answer costs nothing"));
+        t.feature(t.tr("用 %s 张牌各一次，配合 +、-、×、÷ 与括号拼出 %s；语法正确、结果正好 %s 才通过，答错不扣钱",
+                "Use each of the %s cards exactly once with +, -, ×, ÷ and brackets to make %s; the expression must be valid and equal %s, and a wrong answer costs nothing",
+                Game24Rules.NUMBER_COUNT, Game24Rules.TARGET, Game24Rules.TARGET));
         t.feature(t.tr("每题都有解", "Every puzzle is solvable"));
     });
 
@@ -206,45 +331,55 @@ public final class GTOMachineTooltips {
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("数字华容道", "Number Puzzle")));
         t.feature(t.tr("点击空格上下左右相邻的数字块滑动，把 1..N²-1 按行排好、空格留在右下",
                 "Click a tile next to the gap to slide it; order 1..N²-1 by row with the gap at the bottom-right"));
-        t.feature(t.tr("完成一局按尺寸发放 1/4/8/15/25/40 游戏币，并记录该尺寸的最快完成时间",
-                "Each clear pays 1/4/8/15/25/40 Game Coins by size and records the best time for that size"));
+        var rewards = new StringBuilder();
+        for (var difficulty : NumberPuzzleRules.Difficulty.ALL) {
+            if (!rewards.isEmpty()) rewards.append('/');
+            rewards.append(FormattingUtil.formatNumbers(difficulty.reward()));
+        }
+        t.feature(t.tr("完成一局按尺寸发放 " + rewards + " 游戏币，并记录该尺寸的最快完成时间",
+                "Each clear pays " + rewards + " Game Coins by size and records the best time for that size"));
     });
 
     // 经典华容道 - 盘面与关卡规则以机器界面为准
     public static final TipSpec KlotskiTooltips = GTOTips.of("klotski", t -> {
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("经典华容道", "Klotski")));
-        t.feature(t.tr("6×6 盘面：按住滑块沿它的长边拖动，把「车」滑到右侧出口",
-                "6×6 board: drag a block along its long edge and slide the Train to the exit on the right"));
-        t.feature(t.tr("分章节模式 1000 关，每 50 关一章；整章按累计星数解锁，章内完成前一关解锁下一关",
-                "Campaign has 1000 levels, 50 per chapter; a chapter unlocks by total stars, and levels inside unlock in order"));
-        t.feature(t.tr("挑战模式另有 1000 关，按顺序完成、完成前一关解锁下一关",
-                "Challenge offers another 1000 levels in order; clearing one unlocks the next"));
-        t.feature(t.tr("按最少步数评星：达到最少步数得 3 星，多出不到 5 步得 2 星，其余通关得 1 星",
-                "Stars: 3 at the minimum move count, 2 within 4 extra moves, otherwise 1 on completion"));
-        t.feature(t.tr("累计每 50 星发一次奖励：分章节模式 20 游戏币，挑战模式 10 游戏币",
-                "Every 50 total stars grants 20 Game Coins in Campaign or 10 in Challenge"));
-        t.feature(t.tr("两个排行榜分别按分章节与挑战的星星总数排序",
-                "Two leaderboards rank players by Campaign and Challenge total stars respectively"));
+        t.feature(t.tr("%s×%s 盘面：按住滑块沿它的长边拖动，把「车」滑到右侧出口",
+                "%s×%s board: drag a block along its long edge and slide the Train to the exit on the right",
+                KlotskiRules.BOARD_SIZE, KlotskiRules.BOARD_SIZE));
+        t.feature(t.tr("累计每 %s 星发一次奖励：分章节模式 %s 游戏币，挑战模式 %s 游戏币",
+                "Every %s total stars grants %s Game Coins in Campaign or %s in Challenge",
+                KlotskiRules.STARS_PER_REWARD, KlotskiRules.CAMPAIGN_REWARD, KlotskiRules.CHALLENGE_REWARD));
     });
 
     // 数独 - 只保留盘面规则与奖励概览
     public static final TipSpec SudokuTooltips = GTOTips.of("sudoku", t -> {
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("数独", "Sudoku")));
-        t.feature(t.tr("标准 9×9 数独：每行、每列、每个 3×3 宫都填 1~9 各一次，提示数字不能修改",
-                "Classic 9×9 Sudoku: fill 1 to 9 once in every row, column and 3×3 box; clue digits are fixed"));
-        t.feature(t.tr("点格子选中，点 1~9 填写；再点同一个数字可清除。点「标记」后点数字只会增删该格的候选数",
-                "Select a cell and press 1 to 9; press the same digit again to clear it. Turn on Mark to only toggle that cell's pencil notes"));
+        t.feature(t.tr("标准 %s×%s 数独：每行、每列、每个 %s×%s 宫都填 %s~%s 各一次，提示数字不能修改",
+                "Classic %s×%s Sudoku: every row, column and %s×%s box holds %s to %s exactly once; clue digits are fixed",
+                SudokuRules.SIZE, SudokuRules.SIZE, SudokuRules.BOX, SudokuRules.BOX, SudokuRules.VALUE_MIN,
+                SudokuRules.VALUE_MAX));
+        t.feature(t.tr("点格子选中，点 %s~%s 填写；再点同一个数字可清除。点「标记」后点数字只会增删该格的候选数",
+                "Select a cell and press %s to %s; press the same digit again to clear it. Turn on Mark to only toggle that cell's pencil notes",
+                SudokuRules.VALUE_MIN, SudokuRules.VALUE_MAX));
         t.feature(t.tr("在变体页选择一条附加规则：对角线、中心点、窗口、彩色、锯齿、连续或杀手",
                 "Choose one extra rule on the Variant tab: Diagonal X, Center Dots, Window, Color, Jigsaw, Consecutive or Killer"));
         var rewards = new StringBuilder();
         for (var difficulty : SudokuRules.Difficulty.ALL) {
-            if (rewards.length() > 0) rewards.append('/');
-            rewards.append(difficulty.reward());
+            if (!rewards.isEmpty()) rewards.append('/');
+            rewards.append(FormattingUtil.formatNumbers(difficulty.reward()));
         }
-        t.feature(t.tr("六档难度的基础奖励依次为 " + rewards + " 游戏币，最终奖励还会乘以变体倍率",
-                "The six difficulties award " + rewards + " Game Coins before the variant multiplier"));
-        t.feature(t.tr("变体倍率：标准 ×1，对角线/中心点 ×2，窗口 ×2.5，彩色 ×3，锯齿 ×4，连续 ×5，杀手 ×8",
-                "Variant multipliers: Standard ×1, Diagonal/Center Dots ×2, Window ×2.5, Color ×3, Jigsaw ×4, Consecutive ×5, Killer ×8"));
+        t.feature(t.tr("%s 档难度的基础奖励依次为 " + rewards + " 游戏币，最终奖励还会乘以变体倍率",
+                "The %s difficulties award " + rewards + " Game Coins before the variant multiplier",
+                SudokuRules.Difficulty.ALL.length));
+        t.feature(t.tr("变体倍率：标准 ×%s，对角线/中心点 ×%s，窗口 ×%s，彩色 ×%s，锯齿 ×%s，连续 ×%s，杀手 ×%s",
+                "Variant multipliers: Standard ×%s, Diagonal/Center Dots ×%s, Window ×%s, Color ×%s, Jigsaw ×%s, Consecutive ×%s, Killer ×%s",
+                percentText(SudokuVariant.STANDARD.rewardPercent()),
+                percentText(SudokuVariant.DIAGONAL_X.rewardPercent()),
+                percentText(SudokuVariant.WINDOW.rewardPercent()),
+                percentText(SudokuVariant.COLOR.rewardPercent()),
+                percentText(SudokuVariant.JIGSAW.rewardPercent()),
+                percentText(SudokuVariant.CONSECUTIVE.rewardPercent()),
+                percentText(SudokuVariant.KILLER.rewardPercent())));
         t.feature(t.tr("分别记录各难度和变体的最快完成时间", "Best completion times are recorded for each difficulty and variant"));
     });
 
@@ -253,8 +388,10 @@ public final class GTOMachineTooltips {
         t.attention(Tx.join(t.tr("妙妙工具: ", "Miraculous Tools: "), t.tr("扫雷", "Minesweeper")));
         t.feature(t.tr("右击方块翻开，潜行右击插旗；数字格周围旗数对上时一次掀开一圈",
                 "Right-click a block to open it, sneak-right-click to flag it; a numbered cell opens its neighbours once all its flags are placed"));
-        t.feature(t.tr("第一下翻开的格子连同周围 3×3 保证没有雷；翻开所有非雷格或插满所有雷即通关",
-                "The first opened cell and its 3×3 surroundings are always free of mines; open every safe cell or flag every mine to clear the board"));
+        int safeSide = 2 * MinesweeperBoardGenerator.FIRST_CLICK_RADIUS + 1;
+        t.feature(t.tr("第一下翻开的格子连同周围 %s×%s 保证没有雷；翻开所有非雷格或插满所有雷即通关",
+                "The first opened cell and its %s×%s surroundings are always free of mines; open every safe cell or flag every mine to clear the board",
+                safeSide, safeSide));
     });
 
     public static final TipSpec PatternContentAccessTerminalTooltips = GTOTips.of("pattern_content_access_terminal", t -> {
@@ -1403,6 +1540,9 @@ public final class GTOMachineTooltips {
 
     public static final TipSpec IndustrialFlotationCellTooltips = GTOTips.of("industrial_flotation_cell", t -> {
         t.feature(t.tr("工业级浮游选矿池", "Industrial Flotation Mining Pool"));
+        t.supported(t.tr(
+                "扩展浮选模块：线程数提升至 8，并可切换并行重复配方。还可安装最多 2 个激光仓、1 个加速仓和额外输入/输出仓。",
+                "Flotation Extension: raises threads to 8 and enables the parallel repeated recipes toggle. The extension can also host up to 2 Laser Hatches, 1 Accelerate Hatch, and additional input/output hatches."));
     });
 
     public static final TipSpec CompoundExtremeCoolingUnitTooltips = GTOTips.of("compound_extreme_cooling_unit", t -> {
@@ -1440,9 +1580,10 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("自动链接§e32§r个方块半径内的净化单元控制器", "Automatically link purification unit controllers within a §e32§r-blocks radius"));
         t.feature(t.tr("主机GUI中可查看链接范围", "The linking range can be viewed in the controller GUI"));
         t.feature(t.tr("为链接的单元控制器提供电力", "Provide power to linked unit controllers"));
-        t.formula(t.tr("默认耗能 = 输出水量 × 2^(净化水等级 - 2)", "Default energy = output water × 2^(purification tier - 2)"));
+        t.formula(t.tr("耗电 = 输入水量(mB) × 2^(净化等级 - 2) EU/t", "Power = input water (mB) × 2^(purification tier - 2) EU/t"));
         t.heading(t.tr("处理周期系统", "Processing Cycle System"));
         t.statText(t.tr("固定处理周期: 120 秒", "Fixed processing cycle: 120 seconds"));
+        t.feature(t.tr("净化单元1并行=每个周期处理1B水", "Purification units: 1 parallel = 1B of water per cycle"));
         t.formula(t.tr("所有控制器同步周期，净化水输出转化率 = 输入水量 × 90%", "All controllers sync cycle — purified output = input water × 90%"));
         t.warning(t.tr("前三道净化工序概率判定失败时，返还90%的输入水；其余工序判定失败时不返还净化水", "If the chance roll fails during the first three purification steps, 90% of the input water is returned; failed rolls in later steps return no purified water"));
     });
@@ -1569,7 +1710,17 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("15：底 + 顶", "15: Bottom + Top"));
     });
 
+    private static Component reconstructorLimit(IntSupplier limit) {
+        return Tips.dynamic(() -> {
+            int value = limit.getAsInt();
+            return value == -1 ? RECONSTRUCTOR_UNLIMITED : Component.literal(Integer.toString(value));
+        });
+    }
+
+    private static final Component RECONSTRUCTOR_UNLIMITED = GTOTips.global("不限", "Unlimited");
+
     public static final TipSpec ThePrimordialReconstructorTooltips = GTOTips.of("the_primordial_reconstructor", t -> {
+        Component levelLimit = reconstructorLimit(ThePrimordialReconstructor::getEnchantmentLevelLimit);
         t.heading(t.tr("通过电路选择工作模式", "Select the operating mode through the circuit"));
         t.feature(t.tr("电路 1：物品解构", "Circuit 1: Item Deconstruction"));
         t.requirement(t.tr("需要输入 书 铭刻之布 摘除符石", "Requires input Book  Affix Canvas  Sigil of Withdrawal"));
@@ -1580,25 +1731,28 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("电路 4：物品 + 附魔 + 刻印 解构", "Circuit 4: Item + Enchantments + Affixes Deconstruction"));
         t.requirement(t.tr("需要输入 摘除符石", "Requires input Sigil of Withdrawal"));
         t.feature(t.tr("电路 5：附魔精粹合成附魔书", "Circuit 5: Essence crafting Enchanted Book"));
-        t.requirement(t.tr("需要输入一本书，消耗附魔精粹和魔力合成", "Need to input a book, consume enchantment essence and magic to craft"));
+        t.requirement(t.tr("精粹最多合成 %s 级附魔书", "Essence crafts enchanted books up to level %s",
+                reconstructorLimit(ThePrimordialReconstructor::getEssenceLevelCap)));
         t.feature(t.tr("电路 6：附魔书合并", "Circuit 6: Enchantment Enchanted Book Merge"));
-        t.feature(t.tr("消耗魔力合成，会输出额外的书", "Consume magic power to synthesize, and output additional books"));
-        t.feature(t.tr("电路 7：刻印精粹合成铭刻之布", "Circuit 7: Affix Enchanted Book Merge"));
-        t.requirement(t.tr("消耗魔力合成，需要一个铭刻之布", "Consume magic power to synthesize, and requires an Affix Canvas"));
+        t.feature(t.tr("每次最多合并 16 本。附魔等级上限 %s", "Combines up to 16 books. Enchantment level cap %s", levelLimit));
+        t.feature(t.tr("电路 7：刻印精粹合成铭刻之布", "Circuit 7: Affix Essence crafting Affix Canvas"));
+        t.requirement(t.tr("每张铭刻之布最多合成 3 种刻印", "Each Affix Canvas can contain at most 3 affixes"));
         t.feature(t.tr("电路 8：宝石合并", "Circuit 8: Gem Merge"));
-        t.feature(t.tr("使用同级的珍宝材料和宝石粉合并宝石", "Use the same level of rarity materials and gem dust to merge gems"));
+        t.feature(t.tr("使用同级的珍宝材料和宝石粉合并宝石；每次最多产出 16 颗", "Use matching rarity materials and gem dust to merge gems; at most 16 output gems per operation"));
         t.feature(t.tr("电路 9：宝石粉碎", "Circuit 9: Gem Crushing"));
-        t.feature(t.tr("将宝石粉碎得到宝石粉", "Crushing gems to obtain gem dust"));
+        t.feature(t.tr("将宝石粉碎得到宝石粉；每次最多处理 64 颗", "Crush gems into gem dust; at most 64 gems per operation"));
         t.feature(t.tr("电路 10：强行附魔", "Circuit 10: Forced enchantment"));
-        t.feature(t.tr("消耗魔力强行将附魔书上的附魔添加到物品上", "Consume magic power to forcibly adds the enchantment from the enchanted book to the item"));
+        t.feature(t.tr("无视物品适用性和附魔冲突。每件种类上限 %s，等级上限 %s", "Ignores item restrictions and enchantment conflicts. Type cap %s. Level cap %s",
+                reconstructorLimit(ThePrimordialReconstructor::getEnchantmentTypeLimit), levelLimit));
         t.feature(t.tr("电路 11：强行刻印", "Circuit 11: Forced add affixes"));
-        t.feature(t.tr("消耗魔力强行将铭刻之布上的刻印添加到物品上", "Consume magic power to forcibly adds the affixes from the affix canvas to the item"));
+        t.feature(t.tr("每件物品最多 3 种刻印", "At most 3 affixes per item"));
         t.feature(t.tr("电路 12：强行修改物品稀有度", "Circuit 12: Forcefully modify item rarity"));
-        t.feature(t.tr("消耗魔力，珍宝材料和新生符文强行改变稀有度", "Consume magic power and enter rarity material and sigil of rebirth to forcibly change the rarity"));
-        t.feature(t.tr("电路 13：强行添加镶孔", "Circuit 13: Forced addition of sockets"));
-        t.feature(t.tr("消耗魔力，镶孔符文强行添加镶孔", "Consume magic power and enter sigil of socketing to forcibly addition of sockets"));
+        t.feature(t.tr("每次只能提升一个稀有度等级，不可降级或跳级", "Raises rarity by one tier per operation; downgrades and tier-skipping are disallowed"));
+        t.feature(t.tr("电路 13：添加镶孔", "Circuit 13: Add a socket"));
+        t.feature(t.tr("每次消耗 512 魔力和一个镶孔符文。每件最多 %s 个镶孔", "Each operation costs 512 mana and one Sigil of Socketing. Up to %s sockets per item",
+                reconstructorLimit(ThePrimordialReconstructor::getSocketLimit)));
         t.feature(t.tr("电路 14：强行镶嵌宝石", "Circuit 14: Forced gem inlay"));
-        t.feature(t.tr("消耗魔力，强行将宝石镶嵌到物品上", "Consume magic power to forcibly inserting gems into items"));
+        t.feature(t.tr("每次最多镶嵌 3 颗，且不能超过物品已有镶孔数", "Inserts at most 3 gems per operation and never exceeds the item's existing socket count"));
     });
 
     public static final TipSpec ResonanceFlowerTooltips = GTOTips.of("resonance_flower", t -> {
@@ -1790,8 +1944,7 @@ public final class GTOMachineTooltips {
         t.heading(t.tr("配方拓展舱室", "Recipe Extension Module"));
         t.feature(t.tr("§6被动耗能§r由§b核心舱§r提供，而§6配方耗能§r需由安装在§b此舱§r的§d能源仓§r提供", "§6Passive energy consumption§r is provided by the §bCore Module§r, while §6recipe energy consumption§r needs to be provided by the §dEnergy Input Hatch§r installed in the §bthis module§r"));
         t.requirement(t.tr("无核心舱连接时，无法运行配方", "Cannot run recipes without a linked core module"));
-        t.requirement(t.tr("如果解锁了[激光太空工程]科技节点", "If the [Laser Space Engineering] Node is unlocked"));
-        t.bonus(t.tr("则解锁§d超高安仓§r/§d超频仓§r/§d线程仓§r等高级舱体的使用权限", "The use of advanced modules such as §dHigh-Amp Hatches§r/§dOverclocking Hatches§r/§dThread Hatches§r will be unlocked"));
+        t.requirement(t.tr("使用§d激光靶仓§r、§d超频仓§r或§d线程仓§r需要解锁[激光太空工程]", "Laser Target Hatches, Overclock Hatches, and Thread Hatches require [Laser Space Engineering]."));
     });
 
     public static final TipSpec OrbitalSmeltingFacilityTooltips = GTOTips.of("orbital_smelting_facility", t -> {
@@ -1846,4 +1999,177 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("将流体从ME网络中提取出来，放入机器中进行加工", "Extract fluids from the ME network and insert them into machines for processing"));
         t.feature(t.tr("提取不出来则会自己下单请求", "If items cannot be extracted, it will place its own order request"));
     });
+
+    @RegisterLanguage(cn = "运行机制", en = "Operating Mechanics")
+    private static final String TR_MECH_HEADING = "gtocore.machine.thermal_reactor.tip.mech_heading";
+    @RegisterLanguage(cn = "额定发电倍率 = 1 / 漏失率", en = "Rated Output Multiplier = 1 / Loss Rate")
+    private static final String TR_FORMULA = "gtocore.machine.thermal_reactor.tip.formula";
+    @RegisterLanguage(cn = "堆芯温度在 %s%%-%s%% 区间获得效率加成，峰值效率 %s%%", en = "Core temperature within %s%%-%s%% grants an efficiency bonus up to %s%%")
+    private static final String TR_HEAT_PEAK = "gtocore.machine.thermal_reactor.tip.heat_peak";
+    @RegisterLanguage(cn = "堆芯温度在 %s%%-%s%% 区间获得效率加成，基础峰值效率 %s%%", en = "Core temperature within %s%%-%s%% grants an efficiency bonus, with a %s%% base peak")
+    private static final String TR_HEAT_BASE_PEAK = "gtocore.machine.thermal_reactor.tip.heat_base_peak";
+    @RegisterLanguage(cn = "冷却不足时实时降低输出功率，不会爆炸", en = "Insufficient cooling throttles output power in real time; the reactor will not explode")
+    private static final String TR_LOW_COOLANT = "gtocore.machine.thermal_reactor.tip.low_coolant";
+
+    @RegisterLanguage(cn = "冷却方案", en = "Cooling Options")
+    private static final String TR_COOLING_HEADING = "gtocore.machine.thermal_reactor.tip.cooling_heading";
+    @RegisterLanguage(cn = "自然散热", en = "Passive Cooling")
+    private static final String TR_PASSIVE_NAME = "gtocore.machine.thermal_reactor.tip.passive_name";
+    @RegisterLanguage(cn = "%s：%sx 倍率（漏失 %s）", en = "%s: %sx multiplier (%s loss)")
+    private static final String TR_PASSIVE_LINE = "gtocore.machine.thermal_reactor.tip.passive_line";
+    @RegisterLanguage(cn = "%s：%sx 倍率（漏失 %s，至多 %s mB/s，产出 %s）", en = "%s: %sx multiplier (%s loss, up to %s mB/s, outputs %s)")
+    private static final String TR_COOLANT_RETURN = "gtocore.machine.thermal_reactor.tip.coolant_return";
+    @RegisterLanguage(cn = "%s：%sx 倍率（漏失 %s，至多 %s mB/s）", en = "%s: %sx multiplier (%s loss, up to %s mB/s)")
+    private static final String TR_COOLANT_PLAIN = "gtocore.machine.thermal_reactor.tip.coolant_plain";
+
+    @RegisterLanguage(cn = "磁约束增幅", en = "Magnetic Confinement")
+    private static final String TR_CONFINEMENT_HEADING = "gtocore.machine.thermal_reactor.tip.confinement_heading";
+    @RegisterLanguage(cn = "通入对应燃料等级的等离子体：剩余漏失降低 %s%%（倍率 %sx），峰值效率升至 %s%%", en = "Supplying tier-matched plasma reduces remaining loss by %s%% (%sx multiplier) and raises peak efficiency to %s%%")
+    private static final String TR_MATCHED_BONUS = "gtocore.machine.thermal_reactor.tip.matched_bonus";
+    @RegisterLanguage(cn = "每周期每 %sx 实际倍率消耗 1 mB 对应等离子体（向上取整）", en = "Consumes 1 mB of matching plasma per %sx active multiplier per cycle (rounded up)")
+    private static final String TR_MATCHED_COST = "gtocore.machine.thermal_reactor.tip.matched_cost";
+    @RegisterLanguage(cn = "燃料对应：%s", en = "Fuel mapping: %s")
+    private static final String TR_MATCHED_MAP = "gtocore.machine.thermal_reactor.tip.matched_map";
+    @RegisterLanguage(cn = "%s：剩余漏失降低 %s%%（倍率 %sx），峰值效率升至 %s%%", en = "%s: -%s%% remaining loss (%sx multiplier), peak efficiency %s%%")
+    private static final String TR_UNIVERSAL_BONUS = "gtocore.machine.thermal_reactor.tip.universal_bonus";
+    @RegisterLanguage(cn = "%s：剩余漏失降低 %s%%（倍率 %sx），峰值效率升至 %s%%（每 %sx 耗 1 mB）", en = "%s: -%s%% remaining loss (%sx multiplier), peak efficiency %s%% (1 mB per %sx)")
+    private static final String TR_UNIVERSAL_BONUS_COST = "gtocore.machine.thermal_reactor.tip.universal_bonus_cost";
+    @RegisterLanguage(cn = "每周期每 %sx 实际倍率消耗 1 mB 等离子体（向上取整，优先选用高阶）", en = "Consumes 1 mB of plasma per %sx active multiplier per cycle (rounded up; highest available is preferred)")
+    private static final String TR_UNIVERSAL_COST = "gtocore.machine.thermal_reactor.tip.universal_cost";
+
+    @RegisterLanguage(cn = "温区效率曲线", en = "Thermal Efficiency Curve")
+    private static final String TR_SHIFT_HEAT_HEADING = "gtocore.machine.thermal_reactor.tip.shift.heat_heading";
+    @RegisterLanguage(cn = "0%%-%s%%（预热）：效率由 60%% 线性升至 100%%", en = "0%%-%s%% (Preheating): efficiency ramps linearly from 60%% to 100%%")
+    private static final String TR_SHIFT_PREHEAT = "gtocore.machine.thermal_reactor.tip.shift.preheat";
+    @RegisterLanguage(cn = "%s%%-%s%%（稳定）：维持 100%% 标准效率", en = "%s%%-%s%% (Stable): maintains 100%% base efficiency")
+    private static final String TR_SHIFT_STABLE = "gtocore.machine.thermal_reactor.tip.shift.stable";
+    @RegisterLanguage(cn = "%s%%-%s%%（最佳效率）：线性升至峰值效率，%s%%-%s%% 维持峰值", en = "%s%%-%s%% (Optimal): ramps linearly to peak efficiency, holding peak across %s%%-%s%%")
+    private static final String TR_SHIFT_OPTIMAL = "gtocore.machine.thermal_reactor.tip.shift.optimal";
+    @RegisterLanguage(cn = "%s%%-100%%（过热保护）：效率平滑回落至 100%%", en = "%s%%-100%% (Overheat Limit): efficiency smoothly tapers back to 100%%")
+    private static final String TR_SHIFT_PROTECT = "gtocore.machine.thermal_reactor.tip.shift.protect";
+
+    @RegisterLanguage(cn = "冷却与负载控制", en = "Cooling & Load Control")
+    private static final String TR_SHIFT_CTRL_HEADING = "gtocore.machine.thermal_reactor.tip.shift.ctrl_heading";
+    @RegisterLanguage(cn = "自动选用输入仓中效果最佳且存量不低于最大每秒用量的冷却液，运行时按实际热负荷消耗", en = "Automatically engages the strongest available coolant with at least its max per-second amount stocked; consumption scales with active heat load")
+    private static final String TR_SHIFT_COOLANT_PICK = "gtocore.machine.thermal_reactor.tip.shift.coolant_pick";
+    @RegisterLanguage(cn = "控制面板倍率上限设为 0 时按当前方案自动运行，稳态堆芯温度约 %s%%", en = "Setting Multiplier Cap to 0 runs automatically for the active tier, holding ~%s%% core temperature")
+    private static final String TR_SHIFT_CAP_AUTO = "gtocore.machine.thermal_reactor.tip.shift.cap_auto";
+    @RegisterLanguage(cn = "手动设为正数可限制倍率，未达整机上限时至多超载至额定倍率的 %s%%（过载会触发过热保护并令效率回落）", en = "A positive cap limits multiplier and, below the reactor ceiling, allows overdrive up to %s%% of rated multiplier (overdrive triggers Overheat Limit and lowers efficiency)")
+    private static final String TR_SHIFT_CAP_MANUAL = "gtocore.machine.thermal_reactor.tip.shift.cap_manual";
+    @RegisterLanguage(cn = "实际输出功率受能源输出仓或激光源仓的额定输出功率限制", en = "Actual output power is capped by the rated output power of the Energy Output Hatch or Laser Source Hatch")
+    private static final String TR_SHIFT_POWER_CAP = "gtocore.machine.thermal_reactor.tip.shift.power_cap";
+    @RegisterLanguage(cn = "磁约束等离子体在每周期开始时一次性预扣，存量不足则该周期不启用磁约束", en = "Confinement plasma is deducted upfront at cycle start; insufficient stock skips confinement for that cycle")
+    private static final String TR_SHIFT_PLASMA_PREPAY = "gtocore.machine.thermal_reactor.tip.shift.plasma_prepay";
+
+    public static TipSpec thermalReactorTooltips(String prefix, ThermalReactorSpec spec, String summaryCn, String summaryEn) {
+        return GTOTips.of(prefix, t -> {
+            t.include(TipSpec.builder().summary(t.tr(summaryCn, summaryEn)).build());
+            t.skip();
+
+            long basePeakPct = Math.round(spec.baseSweetSpotEfficiency() * 100.0);
+            int preheatPct = ThermalReactorSpec.PREHEAT_END * 100 / ThermalReactorSpec.MAX_HEAT;
+            int sweetStartPct = ThermalReactorSpec.SWEET_START * 100 / ThermalReactorSpec.MAX_HEAT;
+            int sweetPeakPct = ThermalReactorSpec.SWEET_PEAK_START * 100 / ThermalReactorSpec.MAX_HEAT;
+            int sweetEndPct = ThermalReactorSpec.SWEET_END * 100 / ThermalReactorSpec.MAX_HEAT;
+            int targetHeatPct = ThermalReactorSpec.TARGET_EQUILIBRIUM_HEAT * 100 / ThermalReactorSpec.MAX_HEAT;
+            long overdrivePct = Math.round(ThermalReactorSpec.OVERDRIVE_RATIO * 100.0);
+
+            t.heading(Component.translatable(TR_MECH_HEADING));
+            t.formula(Component.translatable(TR_FORMULA));
+            t.feature(Component.translatable(spec.hasBoosters() ? TR_HEAT_BASE_PEAK : TR_HEAT_PEAK,
+                    sweetStartPct, sweetEndPct, basePeakPct));
+            t.attention(Component.translatable(TR_LOW_COOLANT));
+
+            t.heading(Component.translatable(TR_COOLING_HEADING));
+            t.feature(Component.translatable(TR_PASSIVE_LINE,
+                    Tx.white(Component.translatable(TR_PASSIVE_NAME)),
+                    FormattingUtil.formatNumbers(spec.passiveRatedLoad()),
+                    ThermalReactorSpec.formatLossPercent(spec.passiveResidualLoss())));
+
+            ThermalReactorSpec.CoolantSpec[] coolants = spec.coolants();
+            for (int i = coolants.length - 1; i >= 0; i--) {
+                ThermalReactorSpec.CoolantSpec coolant = coolants[i];
+                Component coolantName = Tx.aqua(fluidName(coolant.fluid()));
+                String mult = FormattingUtil.formatNumbers(coolant.ratedLoad());
+                String loss = ThermalReactorSpec.formatLossPercent(coolant.clampedLoss());
+                String maxRate = FormattingUtil.formatNumbers(coolant.maxFluidPerSecond());
+                if (coolant.returnFluid() != null) {
+                    t.feature(Component.translatable(TR_COOLANT_RETURN,
+                            coolantName, mult, loss, maxRate, fluidName(coolant.returnFluid())));
+                } else {
+                    t.feature(Component.translatable(TR_COOLANT_PLAIN,
+                            coolantName, mult, loss, maxRate));
+                }
+            }
+
+            if (spec.hasBoosters()) {
+                t.heading(Component.translatable(TR_CONFINEMENT_HEADING));
+                ThermalReactorSpec.BoosterSpec[] boosters = spec.boosters();
+                boolean fuelMatched = boosters[0].matchOutputEUt() > 0L;
+                boolean uniformMatch = fuelMatched && Arrays.stream(boosters).mapToInt(ThermalReactorSpec.BoosterSpec::reductionPercent).distinct().count() == 1 && Arrays.stream(boosters).mapToLong(b -> Math.round(b.sweetSpotEfficiency() * 100.0)).distinct().count() == 1 && Arrays.stream(boosters).mapToInt(ThermalReactorSpec.BoosterSpec::loadPerFluidMb).distinct().count() == 1;
+
+                if (uniformMatch) {
+                    ThermalReactorSpec.BoosterSpec sample = boosters[0];
+                    long gain = Math.max(1L, Math.round(1.0 / sample.retentionFactor()));
+                    long peakPct = Math.round(sample.sweetSpotEfficiency() * 100.0);
+                    t.bonus(Component.translatable(TR_MATCHED_BONUS, sample.reductionPercent(), gain, peakPct));
+                    t.requirement(Component.translatable(TR_MATCHED_COST, sample.loadPerFluidMb()));
+
+                    List<ThermalReactorSpec.BoosterSpec> ordered = Arrays.stream(boosters)
+                            .sorted(Comparator.comparingLong(ThermalReactorSpec.BoosterSpec::matchOutputEUt))
+                            .toList();
+                    Component sep = GTOTips.global("、", ", ");
+                    Component mapping = Tips.dynamic(() -> {
+                        MutableComponent joined = Component.empty();
+                        for (int i = 0; i < ordered.size(); i++) {
+                            if (i > 0) joined.append(sep);
+                            ThermalReactorSpec.BoosterSpec b = ordered.get(i);
+                            joined.append(ElectricText.tier(ElectricText.tierOf(b.matchOutputEUt())))
+                                    .append(Component.literal(" "))
+                                    .append(Tx.aqua(b.getPlasma().getFluidType().getDescription()));
+                        }
+                        return joined;
+                    });
+                    t.detail(Component.translatable(TR_MATCHED_MAP, mapping));
+                } else {
+                    boolean sameCost = Arrays.stream(boosters).mapToInt(ThermalReactorSpec.BoosterSpec::loadPerFluidMb).distinct().count() == 1;
+                    for (int i = boosters.length - 1; i >= 0; i--) {
+                        ThermalReactorSpec.BoosterSpec booster = boosters[i];
+                        long gain = Math.max(1L, Math.round(1.0 / booster.retentionFactor()));
+                        long peakPct = Math.round(booster.sweetSpotEfficiency() * 100.0);
+                        Component plasmaName = Tx.aqua(fluidName(booster.plasma()));
+                        if (sameCost) {
+                            t.bonus(Component.translatable(TR_UNIVERSAL_BONUS,
+                                    plasmaName, booster.reductionPercent(), gain, peakPct));
+                        } else {
+                            t.bonus(Component.translatable(TR_UNIVERSAL_BONUS_COST,
+                                    plasmaName, booster.reductionPercent(), gain, peakPct, booster.loadPerFluidMb()));
+                        }
+                    }
+                    if (sameCost) {
+                        t.requirement(Component.translatable(TR_UNIVERSAL_COST, boosters[0].loadPerFluidMb()));
+                    }
+                }
+            }
+
+            t.details(Component.translatable(TR_SHIFT_HEAT_HEADING));
+            t.detail(Component.translatable(TR_SHIFT_PREHEAT, preheatPct));
+            t.detail(Component.translatable(TR_SHIFT_STABLE, preheatPct, sweetStartPct));
+            t.detail(Component.translatable(TR_SHIFT_OPTIMAL, sweetStartPct, sweetEndPct, sweetPeakPct, sweetEndPct));
+            t.detail(Component.translatable(TR_SHIFT_PROTECT, sweetEndPct));
+
+            t.details(Component.translatable(TR_SHIFT_CTRL_HEADING));
+            t.detail(Component.translatable(TR_SHIFT_COOLANT_PICK));
+            t.detail(Component.translatable(TR_SHIFT_CAP_AUTO, targetHeatPct));
+            t.detail(Component.translatable(TR_SHIFT_CAP_MANUAL, overdrivePct));
+            t.detail(Component.translatable(TR_SHIFT_POWER_CAP));
+            if (spec.hasBoosters()) {
+                t.detail(Component.translatable(TR_SHIFT_PLASMA_PREPAY));
+            }
+        });
+    }
+
+    private static Component fluidName(Supplier<Fluid> fluid) {
+        return Tips.dynamic(() -> fluid.get().getFluidType().getDescription());
+    }
 }

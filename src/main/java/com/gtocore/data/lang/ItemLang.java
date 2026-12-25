@@ -58,7 +58,7 @@ final class ItemLang {
         addCNEN("tagprefix.catalyst", "%s催化剂", "%s Catalyst");
         addCNEN("tagprefix.artificial_gem", "人造%s", "Artificial %s");
         addCNEN("tagprefix.crystal_seed", "%s晶种", "%s Crystal Seed");
-        addCNEN("tagprefix.superconductor_base", "%s超导粗胚", "%s Superconductor Base");
+        addCNEN("tagprefix.superconductor_base", "%s超导粗坯", "%s Superconductor Base");
         addCNEN("tagprefix.coin", "%s币", "%s Coin");
         addCNEN("tagprefix.particle_source", "%s粒子源", "%s Particle Source");
         addCNEN("tagprefix.target_base", "%s靶基底", "%s Target Base");
@@ -111,6 +111,7 @@ final class ItemLang {
         addCNEN("gtocore.any.turbine_rotor_coated", "任何镀膜涡轮转子", "Any Coated Turbine Rotor");
         addCNEN("gtocore.any.artificial_gem", "任何人造宝石", "Any Artificial Gem");
         addCNEN("item.gtocore.astrium_dust", "晶质宇尘", "Astrium Dust");
+        addCNEN("item.gtocore.oleflex_catalyst_catalyst", "装载的催化脱氢专用催化剂", "Loaded Oleflex Dehydrogenation Catalyst");
         addCNEN("fluid.gtocore.liquid_glacio_air", "液态霜原星空气", "Liquid Glacio Air");
         addCNEN("fluid.gtocore.liquid_jupiter_air", "液态木星空气", "Liquid Jupiter Air");
         addCNEN("fluid.gtocore.liquid_aether", "液态以太", "Liquid Aether");

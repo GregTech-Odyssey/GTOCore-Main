@@ -66,7 +66,7 @@ fun prepareSmokeInstance(pack: File, acceptEula: Boolean) {
     val modsDir = smokeServerDir.resolve("mods").also { it.mkdirs() }
     val libs = layout.buildDirectory.dir("libs").get().asFile
     val gtocoreJar = findProperty("gtoSmokeJar")?.let { file(it.toString()) } ?: libs.resolve("$smokeModId-forge-$smokeMcVersion-${project.version}.jar")
-    val sealJar = findProperty("gtoSmokeSealRuntime")?.let { file(it.toString()) } ?: libs.resolve("gto-seal-runtime-1.0.jar")
+    val sealJar = findProperty("gtoSmokeSealRuntime")?.let { file(it.toString()) } ?: libs.resolve("gto-seal-runtime-3.0.0.jar")
     listOf(gtocoreJar, sealJar).forEach { if (!it.isFile) throw GradleException("发行包冒烟: 缺少发行产物 ${it.relativeTo(projectDir)}") }
     (mods + gtocoreJar + sealJar).forEach { it.copyTo(modsDir.resolve(it.name), overwrite = true) }
     logger.lifecycle("发行包冒烟: 依赖模组 ${mods.size} 个 ← $pack；待测 ${gtocoreJar.name}（${gtocoreJar.parentFile}）")

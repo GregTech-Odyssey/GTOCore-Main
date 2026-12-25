@@ -156,7 +156,7 @@ public final class StructureWriteBehavior implements IItemUIFactory {
     private static String buildGeneratedPatternCode(ExportContext context, String piece) {
         StringBuilder builder = new StringBuilder();
         builder.append("\n.block(").append(convertBlockToString(context.partBlock(), context.partId(), StringUtils.decompose(context.partId()), true)).append(")\n");
-        builder.append(".structure(definition -> Structure.root(").append(piece).append(".build()).symbols(Symbols.create()\n");
+        builder.append(".structure(definition -> StructureDefinition.root(").append(piece).append(".build()).constraints(StructureConstraints.create()\n");
         context.pattern().legend.forEach((block, character) -> appendWhereClause(builder, context, block, character));
         builder.append(").build())\n");
         return builder.toString();
@@ -207,7 +207,7 @@ public final class StructureWriteBehavior implements IItemUIFactory {
 
     private static String inlinePiece(ExportContext context) {
         var directions = context.directions();
-        StringBuilder piece = new StringBuilder("Piece.start(RelativeDirection.").append(directions[0].name())
+        StringBuilder piece = new StringBuilder("StructureShape.start(RelativeDirection.").append(directions[0].name())
                 .append(", RelativeDirection.").append(directions[1].name())
                 .append(", RelativeDirection.").append(directions[2].name()).append(")\n");
         for (String[] strings : context.pattern().pattern) {

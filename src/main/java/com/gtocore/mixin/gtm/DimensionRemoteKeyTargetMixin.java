@@ -12,8 +12,8 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-import com.suried.gtoutils.schedule.Cell;
-import com.suried.gtoutils.schedule.Scope;
+import com.suried.gtoutils.scope.Cell;
+import com.suried.gtoutils.scope.Scope;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;

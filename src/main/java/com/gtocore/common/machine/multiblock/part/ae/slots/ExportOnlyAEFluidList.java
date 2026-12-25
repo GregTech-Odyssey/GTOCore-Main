@@ -59,7 +59,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
         return true;
     }
 
-    boolean prepare() {
+    boolean prepare(boolean invalidateSearch) {
         return true;
     }
 
@@ -74,7 +74,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public long available(AEKeyType type, KeyIngredient ingredient) {
-        if (!prepare()) return 0;
+        if (!prepare(true)) return 0;
         long total = 0;
         for (var i : inventory) {
             if (i.config == null) continue;
@@ -89,7 +89,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public long reserveInput(PlanScratch plan, int member, AEKeyType type, int entry, KeyIngredient ingredient, long need, boolean consume) {
-        if (!accepts(consume) || !prepare()) return 0;
+        if (!accepts(consume) || !prepare(true)) return 0;
         long got = 0;
         var inv = inventory;
         for (int s = 0; s < inv.length && got < need; s++) {
@@ -115,6 +115,20 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
         for (int i = 0, logSize = plan.logSize(); i < logSize; i++) {
             if (plan.logMember(i) == member && plan.logIsFluid(i) && plan.logConsumes(i)) taken[plan.logToken(i)] += plan.logAmount(i);
         }
+        // Search uses the ME cache. Check only the selected slots against live storage.
+        if (isStocking()) {
+            for (int s = 0; s < n; s++) {
+                long want = taken[s];
+                if (want <= 0) continue;
+                var slot = inventory[s];
+                long available = slot.extract(want, true, false);
+                if (available < want) {
+                    var stock = slot.stock;
+                    if (stock != null) slot.setStock(available == 0 ? null : ExportOnlyAESlot.copy(stock, available));
+                    return false;
+                }
+            }
+        }
         boolean changed = false;
         for (int s = 0; s < n; s++) {
             long want = taken[s];
@@ -126,6 +140,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
             taken[s] = got;
             if (got < want) {
                 restore(s);
+                if (isStocking()) onContentsChanged();
                 return false;
             }
             changed = true;
@@ -164,7 +179,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public boolean forEachKey(AEKeyType type, KeyVisitor visitor) {
-        if (!prepare()) return false;
+        if (!prepare(true)) return false;
         for (var i : inventory) {
             if (i.config == null) continue;
             var key = i.key();
@@ -175,7 +190,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
 
     @Override
     public void fillSearchMap(@NotNull GTRecipeType type, @NotNull IntLongMap map) {
-        if (!prepare()) return;
+        if (!prepare(false)) return;
         for (var i : inventory) {
             if (i.config == null) continue;
             var key = i.key();

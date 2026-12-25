@@ -21,8 +21,10 @@ public final class VirtualProviderData {
     private static final String MOD_TAG = "m";
     private static final String NAME_TAG = "n";
     private static final String LOCKED_TAG = "marked";
+    private static final String REQUIRED_TAG = "required";
 
     private static final ItemDataComponentKey<Boolean, ByteTag> LOCKED = ItemDataComponentKey.create(LOCKED_TAG, ByteTag::valueOf, t -> t.getAsByte() > 0);
+    private static final ItemDataComponentKey<Boolean, ByteTag> REQUIRED = ItemDataComponentKey.create(REQUIRED_TAG, ByteTag::valueOf, t -> t.getAsByte() > 0);
     private static final ItemDataComponentKey<ItemStack, CompoundTag> ITEM_STACK = ItemDataComponentKey.createCompound(null, VirtualProviderData::writeItem, VirtualProviderData::readItem, VirtualProviderData::removeItem);
     private static final ItemDataComponentKey<FluidStack, CompoundTag> FLUID_STACK = ItemDataComponentKey.createCompound(null, VirtualProviderData::writeFluid, VirtualProviderData::readFluid, VirtualProviderData::removeFluid);
 
@@ -123,6 +125,20 @@ public final class VirtualProviderData {
 
     public static boolean isLocked(ItemStack stack) {
         return IDataComponentItem.getBoolean(stack, LOCKED);
+    }
+
+    public static ItemStack setRequired(ItemStack stack) {
+        IDataComponentItem.set(stack, REQUIRED, true);
+        return stack;
+    }
+
+    public static ItemStack clearRequired(ItemStack stack) {
+        IDataComponentItem.set(stack, REQUIRED, null);
+        return stack;
+    }
+
+    public static boolean isRequired(ItemStack stack) {
+        return IDataComponentItem.getBoolean(stack, REQUIRED);
     }
 
     public static boolean hasData(ItemStack stack) {

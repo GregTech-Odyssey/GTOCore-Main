@@ -4,6 +4,7 @@ import com.gtocore.api.research.ResearchRequirements;
 import com.gtocore.api.research.ResearchTag;
 import com.gtocore.api.research.TeamResearchContext;
 import com.gtocore.api.research.TeamResearchSavedData;
+import com.gtocore.api.research.scanning.DataScanningManager;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
@@ -92,8 +93,12 @@ public final class TechNodeDetails {
     private static final String EUREKA_TRIGGERED = "gtocore.techtree.details.eureka_triggered";
     @RegisterLanguage(cn = "研究进度加成%s%%", en = "Research progress bonus: %s%%")
     private static final String EUREKA_BONUS = "gtocore.techtree.details.eureka_bonus";
-    @RegisterLanguage(cn = "解锁需求：", en = "Unlock Requirements:")
+    @RegisterLanguage(cn = "研究消耗：", en = "Research Cost:")
     private static final String REQUIREMENTS_LABEL = "gtocore.research.side_tab.requirements";
+    @RegisterLanguage(cn = "学识要求：", en = "Knowledge Requirements:")
+    private static final String KNOWLEDGE_REQUIREMENTS_LABEL = "gtocore.research.side_tab.knowledge_requirements";
+    @RegisterLanguage(cn = "消耗算力持续投入并累计至目标值", en = "Consumes CWU over time until accumulated to target")
+    private static final String CWU_CONSUME_HINT = "gtocore.techtree.details.cwu_consume_hint";
     @RegisterLanguage(cn = "前置节点：", en = "Prerequisites:")
     private static final String PREREQUISITES_LABEL = "gtocore.research.side_tab.prerequisites";
     @RegisterLanguage(cn = "点击跳转", en = "Click to navigate")
@@ -104,9 +109,9 @@ public final class TechNodeDetails {
     static final String TIER = "gtocore.techtree.details.tier";
     @RegisterLanguage(cn = "前置科技尚未全部解锁", en = "Not all prerequisites are unlocked yet")
     private static final String LOCKED_REASON = "gtocore.techtree.details.locked_reason";
-    @RegisterLanguage(cn = "前置科技已全部解锁，满足解锁需求即可解锁", en = "All prerequisites are unlocked; meet the requirements to unlock it")
+    @RegisterLanguage(cn = "前置科技已全部解锁，满足研究消耗与学识要求即可解锁", en = "All prerequisites are unlocked; meet the research cost and knowledge requirements to unlock it")
     private static final String AVAILABLE_REASON = "gtocore.techtree.details.available_reason";
-    @RegisterLanguage(cn = "点击查看获取途径", en = "Click to see how to obtain it")
+    @RegisterLanguage(cn = "不消耗，团队累计达标即可（点击查看获取途径）", en = "Not consumed; team total threshold only (click to see how to obtain)")
     private static final String TAG_HINT = "gtocore.techtree.details.tag_hint";
     @RegisterLanguage(cn = "强制解锁", en = "Force unlock")
     private static final String FORCE_UNLOCK = "gtocore.techtree.details.force_unlock";
@@ -118,6 +123,7 @@ public final class TechNodeDetails {
     private static final Component FORCE_UNLOCK_LABEL = Component.translatable(FORCE_UNLOCK);
     public static final Component ALREADY_UNLOCKED_TIP = Component.translatable(ALREADY_UNLOCKED);
     private static final Component REQUIREMENTS_LABEL_TEXT = Component.translatable(REQUIREMENTS_LABEL);
+    private static final Component KNOWLEDGE_REQUIREMENTS_LABEL_TEXT = Component.translatable(KNOWLEDGE_REQUIREMENTS_LABEL);
     private static final Component PREREQUISITES_LABEL_TEXT = Component.translatable(PREREQUISITES_LABEL);
 
     /// 标题、说明文字的最大宽度：一个装满 9 槽的区块的内宽
@@ -174,14 +180,16 @@ public final class TechNodeDetails {
         }
 
         var requirements = node.getRequirements();
-        if (requirements != null && (requirements.getCwuNeeded() > 0 || !requirements.getMaterialNeeded().isEmpty())) {
-            var section = UIElement.section().addChild(TextLine.constant(LayoutStyle.AUTO, REQUIREMENTS_LABEL_TEXT));
-            if (requirements.getCwuNeeded() > 0) {
-                section.addChild(cwuBar(node, player));
-                if (requirements.getEurekaItem() != null) section.addChild(eurekaRow(requirements, player));
-            }
-            for (var tag : sortedTags(node)) section.addChild(new ResearchTagBar(node, tag, player));
-            column.addChild(section);
+        if (requirements != null && (requirements.getCwuNeeded() > 0 || requirements.getEureka() != null)) {
+            var unlockSection = UIElement.section().addChild(TextLine.constant(LayoutStyle.AUTO, REQUIREMENTS_LABEL_TEXT));
+            if (requirements.getCwuNeeded() > 0) unlockSection.addChild(cwuBar(node, player));
+            if (requirements.getEureka() != null) unlockSection.addChild(eurekaRow(requirements, player));
+            column.addChild(unlockSection);
+        }
+        if (requirements != null && !requirements.getMaterialNeeded().isEmpty()) {
+            var knowledgeSection = UIElement.section().addChild(TextLine.constant(LayoutStyle.AUTO, KNOWLEDGE_REQUIREMENTS_LABEL_TEXT));
+            for (var tag : sortedTags(node)) knowledgeSection.addChild(new ResearchTagBar(node, tag, player));
+            column.addChild(knowledgeSection);
         }
 
         // 可解锁：配方产物取决于配方数据（两端可能不同），区块与格子照建，由服务端判定显示
@@ -271,38 +279,43 @@ public final class TechNodeDetails {
     /** CWU 进度：已累计量；扫描过尤里卡物品时，加成部分画在进度后面，悬停说明加成来源。 */
     private static ProgressBar cwuBar(TechNode node, Supplier<Player> player) {
         var requirements = node.getRequirements();
-        var eurekaItem = requirements.getEurekaItem();
+        var eureka = requirements.getEureka();
         int bonus = Math.round(requirements.getEurekaProgress() * 1000);
         var bar = ProgressBar.of(LayoutStyle.AUTO, Component.translatable(CWU_LABEL), TechTreeStyle.get().cwuBarFill, () -> {
             var context = context(player.get());
             if (context == null) return ProgressBar.Progress.EMPTY;
-            boolean eureka = eurekaItem != null && context.hasScanned(eurekaItem);
-            return new ProgressBar.Progress(context.techNodeAccCWU().getOrDefault(node, 0L), requirements.getCwuNeeded(), eureka ? bonus : 0);
+            return new ProgressBar.Progress(context.techNodeAccCWU().getLong(node), requirements.getCwuNeeded(), context.hasScanned(eureka) ? bonus : 0);
         });
-        if (eurekaItem != null) {
+        if (eureka != null) {
             String percent = FormattingUtil.formatNumber2Places(requirements.getEurekaProgress() * 100f);
             bar.bindDetail(() -> {
                 var context = context(player.get());
-                return context != null && context.hasScanned(eurekaItem) ? Component.translatable(CWU_EUREKA_DESC, percent) :
-                        Component.translatable(CWU_NO_EUREKA_DESC, eurekaItem.getDisplayName(), percent);
+                return context != null && context.hasScanned(eureka) ? Component.translatable(CWU_EUREKA_DESC, percent) :
+                        Component.translatable(CWU_NO_EUREKA_DESC, eureka.getDisplayName(), percent);
             });
+        } else {
+            bar.bindDetail(() -> Component.translatable(CWU_CONSUME_HINT));
         }
         return bar;
     }
 
     private static UIElement eurekaRow(ResearchRequirements requirements, Supplier<Player> player) {
-        var eurekaItem = requirements.getEurekaItem();
+        var eureka = requirements.getEureka();
+        var material = eureka.material();
+        var example = material == null ? eureka.key() : DataScanningManager.getEurekaMaterialExample(material);
         String percent = FormattingUtil.formatNumber2Places(requirements.getEurekaProgress() * 100f);
-        int textWidth = TEXT_WIDTH - UISizes.SLOT_SIZE - UISizes.SECTION_GAP;
+        int textWidth = example == null ? TEXT_WIDTH : TEXT_WIDTH - UISizes.SLOT_SIZE - UISizes.SECTION_GAP;
+        var hint = material == null ? Component.translatable(EUREKA_SCAN_HINT) : eureka.getDisplayName();
         var state = Label.of(textWidth, () -> {
             var context = context(player.get());
-            return Component.translatable(context != null && context.hasScanned(eurekaItem) ? EUREKA_TRIGGERED : EUREKA_SCAN_HINT);
+            return context != null && context.hasScanned(eureka) ? Component.translatable(EUREKA_TRIGGERED) : hint;
         });
         var bonus = Component.translatable(EUREKA_BONUS, percent);
         var text = UIElement.column(LayoutStyle.AUTO).layout(l -> l.heightAuto().flex(1))
                 .addChildren(state, Label.of(textWidth, () -> bonus));
-        return UIElement.row(LayoutStyle.AUTO).layout(l -> l.heightAuto().gapAll(UISizes.SECTION_GAP).alignCenter())
-                .addChildren(new StackGrid(Collections.singletonList(eurekaItem)), text);
+        var row = UIElement.row(LayoutStyle.AUTO).layout(l -> l.heightAuto().gapAll(UISizes.SECTION_GAP).alignCenter());
+        if (example != null) row.addChild(new StackGrid(Collections.singletonList(example)));
+        return row.addChild(text);
     }
 
     // ==================== 研究点数进度条 ====================

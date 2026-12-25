@@ -3,7 +3,7 @@ package com.gtocore.common.wireless.energy;
 import com.gtocore.common.wireless.energy.map.GridMapMode;
 import com.gtocore.common.wireless.energy.map.GridSummaryPanel;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.gui.fancy.ConfiguratorPanel;

@@ -6,7 +6,7 @@ import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.ContentList;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -32,7 +32,7 @@ public final class LargeAlchemicalDeviceMachine extends ManaMultiblockMachine {
     public static final String EXTENSION_NAME = "gtocore.multiblock.large_alchemical_device.extension";
     @RegisterLanguage(cn = "搭建后概率产出按完全匹配计算，配方耗时倍率由 0.4 降至 0.01", en = "When built, chanced outputs are always treated as a perfect match, and the recipe duration multiplier drops from 0.4 to 0.01")
     public static final String EXTENSION_DESC = "gtocore.multiblock.large_alchemical_device.extension.desc";
-    public static final ParamKey EXTENSION = ParamKey.of(EXTENSION_NAME, EXTENSION_DESC);
+    public static final StructureParameterKey EXTENSION = StructureParameterKey.of(EXTENSION_NAME, EXTENSION_DESC);
 
     @SaveToDisk
     private final int[] probabilityParams = { 10000, 10000, 10000 };

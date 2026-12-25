@@ -1,6 +1,5 @@
 package com.gtocore.common.machine.noenergy;
 
-import com.gtolib.api.ae2.infinite.InfiniteResourceRegistry;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.machine.feature.multiblock.IParallelMachine;
@@ -11,18 +10,19 @@ import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableInventory;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
 import com.gregtechceu.gtceu.api.transfer.forge.ForgeFluidAdapter;
-import com.gregtechceu.gtceu.api.transfer.key.KeyInventory;
 import com.gregtechceu.gtceu.api.transfer.key.MEStorageProvider;
 import com.gregtechceu.gtceu.api.transfer.key.MEStorageProviderIndex;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.trait.GridNodeHolder;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.UIElement;
+import com.gregtechceu.gtceu.uipro.data.SyncValue;
 import com.gregtechceu.gtceu.uipro.elements.FluidSlot;
 import com.gregtechceu.gtceu.uipro.elements.Form;
 import com.gregtechceu.gtceu.uipro.elements.ItemSlot;
 import com.gregtechceu.gtceu.uipro.elements.NumberField;
 import com.gregtechceu.gtceu.uipro.elements.ScrollerView;
+import com.gregtechceu.gtceu.uipro.elements.ServerList;
 import com.gregtechceu.gtceu.uipro.elements.Switch;
 import com.gregtechceu.gtceu.uipro.elements.ae.AEKeySlot;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
@@ -47,7 +47,9 @@ import appeng.api.storage.MEStorage;
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 import com.gto.datasynclib.blockentity.SaveToItem;
+import com.gto.datasynclib.datastream.codec.StreamCodec;
 
+import com.glodblock.github.extendedae.common.items.InfinityCell;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 
@@ -56,15 +58,15 @@ import java.util.function.IntFunction;
 /**
  * 无限资源供应器：把已解锁的资源挂到 ME 网络当存储供应，取多少给多少、永不耗尽。
  * <p>
- * 默认供应的资源开箱即用；标签注册的整组资源把其中任意一份放进样机槽解锁，只解锁放进去的那一项，
- * 拿走样机就收起供应。已解锁的资源可以在界面里逐个关掉。解锁状态就是样机槽本身，不另记一份。
+ * 装入 ME 无限元件解锁其中记录的物品或流体，取出最后一个对应元件后停止供应。
  */
 @DataGeneratorScanned
 public final class InfiniteResourceProviderMachine extends MetaMachine implements IGridConnectedMachine, MEStorage, IStorageProvider, MEStorageProvider, IFancyUIMachine {
 
     private static final long SUPPLY_AMOUNT = IParallelMachine.MAX_PARALLEL;
-    private static final int SAMPLE_SLOTS = UISizes.SLOTS_PER_ROW << 1;
-    private static final int SAMPLE_CAPACITY = 1000;
+    private static final int CELL_SLOTS = UISizes.SLOTS_PER_ROW << 1;
+    private static final int LEGACY_TANKS = UISizes.SLOTS_PER_ROW << 1;
+    private static final int LEGACY_TANK_CAPACITY = 1000;
     private static final String PAGE_SCROLLER = "infinite_resource_provider.page";
 
     private static final int PRIORITY_MIN = Integer.MIN_VALUE + 1;
@@ -76,15 +78,12 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
 
     @RegisterLanguage(cn = "解锁资源", en = "Unlock Resources")
     private static final Component UNLOCK = Component.translatable("gtocore.machine.infinite_resource_provider.unlock");
-    @RegisterLanguage(cn = "放入物品样机解锁对应资源，拿走样机即收起", en = "Insert an item sample to unlock that resource; remove it to stop")
-    private static final Component ITEM_SAMPLE = Component.translatable("gtocore.machine.infinite_resource_provider.item_sample");
-    @RegisterLanguage(cn = "放入流体样机解锁对应流体，抽走样机即收起", en = "Insert a fluid sample to unlock that fluid; drain it to stop")
-    private static final Component FLUID_SAMPLE = Component.translatable("gtocore.machine.infinite_resource_provider.fluid_sample");
+    private static final Component INFINITY_CELLS = Component.translatable("item.expatternprovider.infinity_cell");
+    @RegisterLanguage(cn = "取回旧版流体样机", en = "Recover Legacy Fluid Samples")
+    private static final Component LEGACY_FLUIDS = Component.translatable("gtocore.machine.infinite_resource_provider.legacy_fluids");
     @RegisterLanguage(cn = "无限资源", en = "Infinite Resources")
     private static final Component RESOURCES = Component.translatable("gtocore.machine.infinite_resource_provider.resources");
-    @RegisterLanguage(cn = "放入对应样机后可以开关", en = "Insert the matching sample before toggling")
-    private static final Component LOCKED = Component.translatable("gtocore.machine.infinite_resource_provider.locked");
-    @RegisterLanguage(cn = "没有已注册的无限资源", en = "No infinite resource registered")
+    @RegisterLanguage(cn = "尚未解锁资源", en = "No resources unlocked")
     private static final Component NO_RESOURCES = Component.translatable("gtocore.machine.infinite_resource_provider.empty");
 
     @SaveToDisk
@@ -94,6 +93,7 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
     @SaveToDisk(defaultValue = "2147483646")
     @SaveToItem
     private int priority = PRIORITY_MAX;
+    // 保留旧存档的槽位和字段名，方便取回已存入的样机。
     @SaveToDisk
     @SaveToItem
     private final NotifiableInventory<AEItemKey> itemSample;
@@ -105,20 +105,22 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
     @SyncToClient
     private boolean isOnline;
     private final MEStorage.AvailableStacksCache cache;
-    private final AEKeySet<AEKey> samples = new AEKeySet<>();
     private final AEKeySet<AEKey> unlockedKeys = new AEKeySet<>();
     private final AEKeySet<AEKey> suppliedKeys = new AEKeySet<>();
     private final ObjectArrayList<AEKey> suppliedOrder = new ObjectArrayList<>();
+    private final ObjectArrayList<AEKey> resourceOrder = new ObjectArrayList<>();
+    private int resourceRevision;
 
     public InfiniteResourceProviderMachine(MetaMachineBlockEntity holder) {
         super(holder);
         this.cache = new MEStorage.AvailableStacksCache(this::addSupplied);
         this.cache.setTickUpdate(false);
         this.nodeHolder = new GridNodeHolder(this);
-        this.itemSample = NotifiableInventory.items(this, SAMPLE_SLOTS, IO.NONE, IO.BOTH);
-        this.fluidSample = NotifiableInventory.fluids(this, SAMPLE_SLOTS, SAMPLE_CAPACITY, IO.NONE, IO.BOTH);
+        this.itemSample = NotifiableInventory.items(this, CELL_SLOTS, IO.NONE, IO.BOTH)
+                .setFilter(key -> key instanceof AEItemKey item && item.getItem() instanceof InfinityCell);
+        this.fluidSample = NotifiableInventory.fluids(this, LEGACY_TANKS, LEGACY_TANK_CAPACITY, IO.NONE, IO.OUT)
+                .setFilter(key -> false);
         this.itemSample.addChangedListener(this::onSuppliedChanged);
-        this.fluidSample.addChangedListener(this::onSuppliedChanged);
         getMainNode().addService(IStorageProvider.class, this);
     }
 
@@ -153,29 +155,23 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
     }
 
     private void rebuildSupplied() {
-        samples.clear();
-        collect(itemSample.storage, samples);
-        collect(fluidSample.storage, samples);
+        resourceOrder.clear();
         unlockedKeys.clear();
         suppliedKeys.clear();
         suppliedOrder.clear();
-        var keys = InfiniteResourceRegistry.keys();
-        for (int i = 0; i < keys.size(); i++) {
-            var key = keys.get(i);
-            if (!InfiniteResourceRegistry.isDefault(key) && !samples.containKey(key)) continue;
-            unlockedKeys.add(key);
-            if (disabled.containKey(key)) continue;
-            suppliedKeys.add(key);
-            suppliedOrder.add(key);
-        }
-        cache.markAsDirty();
-    }
-
-    private static void collect(KeyInventory<? extends AEKey> storage, AEKeySet<AEKey> out) {
+        var storage = itemSample.storage;
         for (int i = 0; i < storage.size(); i++) {
-            var key = storage.keyAt(i);
-            if (key != null && storage.amountAt(i) > 0) out.add(key);
+            var item = storage.keyAt(i);
+            if (item == null || storage.amountAt(i) <= 0 || !(item.getItem() instanceof InfinityCell cell)) continue;
+            var resource = cell.getRecord(item.getReadOnlyStack());
+            if (!supportsKeyType(resource.getType()) || !unlockedKeys.add(resource)) continue;
+            resourceOrder.add(resource);
+            if (disabled.containKey(resource)) continue;
+            suppliedKeys.add(resource);
+            suppliedOrder.add(resource);
         }
+        resourceRevision++;
+        cache.markAsDirty();
     }
 
     private void setSupplied(AEKey key, boolean supplied) {
@@ -230,6 +226,11 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
     }
 
     @Override
+    public boolean isInfinite() {
+        return true;
+    }
+
+    @Override
     public boolean supportsKeyType(AEKeyType<?> aeKeyType) {
         return aeKeyType == AEKeyTypes.ITEMS || aeKeyType == AEKeyTypes.FLUIDS;
     }
@@ -265,21 +266,22 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
         page.addChild(Form.numberRow(PRIORITY, NumberField.ofInt(LayoutStyle.AUTO, this::getPriority, this::setPriority, PRIORITY_MIN, PRIORITY_MAX),
                 PRIORITY_EXTRACTION_HINT, PRIORITY_INSERTION_HINT));
         var unlock = Form.section(UNLOCK);
-        unlock.addChild(Form.label(ITEM_SAMPLE));
-        addSlots(unlock, SAMPLE_SLOTS, i -> ItemSlot.of(itemSample.storage, i));
-        unlock.addChild(Form.label(FLUID_SAMPLE));
+        unlock.addChild(Form.label(INFINITY_CELLS));
+        addSlots(unlock, CELL_SLOTS, i -> ItemSlot.of(itemSample.storage, i));
+        var legacyFluids = Form.section(LEGACY_FLUIDS);
         var tanks = new ForgeFluidAdapter(fluidSample.storage);
-        addSlots(unlock, SAMPLE_SLOTS, i -> FluidSlot.of(tanks, i, true, true));
+        addSlots(legacyFluids, LEGACY_TANKS, i -> FluidSlot.of(tanks, i, true, false));
+        legacyFluids.setDisplay(!isRemote() && !fluidSample.storage.isEmpty());
+        page.addSyncValue(SyncValue.ofBool(() -> !fluidSample.storage.isEmpty()).onChanged(legacyFluids::setDisplay));
         var resources = Form.section(RESOURCES);
-        var keys = InfiniteResourceRegistry.keys();
-        if (keys.isEmpty()) resources.addChild(Form.label(NO_RESOURCES));
-        for (int i = 0; i < keys.size(); i++) {
-            resources.addChild(resourceRow(keys.get(i)));
-        }
-        page.addChildren(unlock, resources);
+        resources.addChild(ServerList.of(StreamCodec.of(AEKey::writeKey, AEKey::readKey), () -> resourceOrder, this::resourceRow)
+                .version(() -> resourceRevision)
+                .emptyText(NO_RESOURCES));
+        page.addChildren(unlock, resources, legacyFluids);
         var scroller = ScrollerView.page(PAGE_SCROLLER, UISizes.CONTENT_WIDTH).adaptiveWidth();
         scroller.addScrollViewChild(page);
-        return scroller;
+        // Let the machine window reposition the player inventory when the scroll viewport resizes.
+        return Form.page().addChild(scroller);
     }
 
     private static void addSlots(UIElement section, int count, IntFunction<Widget> factory) {
@@ -294,7 +296,6 @@ public final class InfiniteResourceProviderMachine extends MetaMachine implement
 
     private UIElement resourceRow(AEKey key) {
         var toggle = Switch.of(() -> suppliedKeys.containKey(key), supplied -> setSupplied(key, supplied));
-        toggle.disabled(() -> !unlockedKeys.containKey(key), LOCKED);
         return UIElement.centeredRow(UISizes.SLOT_SIZE).addChildren(
                 AEKeySlot.display(() -> key),
                 Form.label(key::getDisplayName),

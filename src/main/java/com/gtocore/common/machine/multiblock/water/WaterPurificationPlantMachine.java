@@ -7,7 +7,7 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.capability.IIWirelessInteractor;
 import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
 import com.gtolib.api.recipe.IdleReason;
-import com.gtolib.api.scope.MachineScope;
+import com.gtolib.api.scope.MachineScopeTrait;
 import com.gtolib.utils.ClientUtil;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -50,6 +50,8 @@ public final class WaterPurificationPlantMachine extends ElectricMultiblockMachi
     private static final Component LINK_RANGE_TOOLTIP = Component.translatable("gtocore.machine.water_purification_plant.link_range.tooltip");
     @RegisterLanguage(cn = "成功率", en = "Success Chance")
     static final Component SUCCESS_CHANCE = Component.translatable("gtocore.machine.water_purification_unit.success_chance.label");
+    @RegisterLanguage(cn = "1并行=每个周期处理1B水", en = "1 parallel = 1B of water per cycle")
+    static final Component PARALLEL_HINT = Component.translatable("gtocore.machine.water_purification_unit.parallel_hint");
     private static final Component SHOW_RANGE = Component.translatable("gtocore.digital_miner.show_range");
 
     static final int DURATION = 2400;
@@ -67,7 +69,7 @@ public final class WaterPurificationPlantMachine extends ElectricMultiblockMachi
     long availableEu;
 
     final Object2BooleanSortedMap<WaterPurificationUnitMachine> waterPurificationUnitMachineMap = new Object2BooleanRBTreeMap<>(Comparator.<WaterPurificationUnitMachine>comparingLong(a -> -a.multiple).thenComparingLong(a -> a.getPos().asLong()));
-    private final MachineScope<WaterPurificationPlantMachine> scope = new MachineScope<>(this, (s, self) -> IIWirelessInteractor.provide(s, WaterPurificationPlantMachine.class, this, self::formed));
+    private final MachineScopeTrait<WaterPurificationPlantMachine> scope = new MachineScopeTrait<>(this, (s, self) -> IIWirelessInteractor.provide(s, WaterPurificationPlantMachine.class, this, self::formed));
 
     public WaterPurificationPlantMachine(MetaMachineBlockEntity holder) {
         super(holder);

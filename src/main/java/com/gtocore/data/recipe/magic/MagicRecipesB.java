@@ -31,11 +31,11 @@ import net.minecraft.world.item.Items;
 import com.gto.registrate.util.entry.ItemEntry;
 
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
-import mythicbotany.register.ModItems;
 import vazkii.botania.common.block.BotaniaBlocks;
 import vazkii.botania.common.helper.ItemNBTHelper;
 import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
+import vazkii.botania.common.item.MythicBotanyItems;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.*;
@@ -130,7 +130,7 @@ public final class MagicRecipesB {
             }
 
             CELESTIAL_CONDENSER_RECIPES.recipeBuilder("nether_star")
-                    .inputItems(ModItems.fadedNetherStar)
+                    .inputItems(MythicBotanyItems.fadedNetherStar)
                     .outputItems(Items.NETHER_STAR)
                     .addData(VOIDFLUX, 4000)
                     .duration(10)
@@ -162,9 +162,9 @@ public final class MagicRecipesB {
                     BotaniaItems.runeSloth, BotaniaItems.runeWrath, BotaniaItems.runeEnvy, BotaniaItems.runePride,
             };
             Item[] runeItem2 = {
-                    ModItems.asgardRune, ModItems.vanaheimRune, ModItems.alfheimRune,
-                    ModItems.midgardRune, ModItems.joetunheimRune, ModItems.muspelheimRune,
-                    ModItems.niflheimRune, ModItems.nidavellirRune, ModItems.helheimRune,
+                    MythicBotanyItems.asgardRune, MythicBotanyItems.vanaheimRune, MythicBotanyItems.alfheimRune,
+                    MythicBotanyItems.midgardRune, MythicBotanyItems.joetunheimRune, MythicBotanyItems.muspelheimRune,
+                    MythicBotanyItems.niflheimRune, MythicBotanyItems.nidavellirRune, MythicBotanyItems.helheimRune,
             };
 
             for (Item rune : runeItem1) {
@@ -227,13 +227,13 @@ public final class MagicRecipesB {
                 .inputFluids(NetherAir, 8000)
                 .inputFluids(Salamander.getFluid(LIQUID, 200))
                 .inputFluids(Mana, 32000)
-                .outputItems(QuestStacks.damaged(ModItems.fadedNetherStar, 1100000), 4)
+                .outputItems(QuestStacks.damaged(MythicBotanyItems.fadedNetherStar, 1100000), 4)
                 .duration(20)
                 .EUt(VA[IV])
                 .save();
 
         ARC_GENERATOR_RECIPES.recipeBuilder("make_nether_star")
-                .inputItems(ModItems.fadedNetherStar, 4)
+                .inputItems(MythicBotanyItems.fadedNetherStar, 4)
                 .inputItems(dustTiny, NetherStar)
                 .outputItems(Items.NETHER_STAR, 4)
                 .inputFluids(TheWaterFromTheWellOfWisdom, 1000)
@@ -297,7 +297,7 @@ public final class MagicRecipesB {
         }
 
         INFUSER_CORE_RECIPES.builder("resonance_flower")
-                .notConsumable(ModItems.fimbultyrTablet)
+                .notConsumable(MythicBotanyItems.fimbultyrTablet)
                 .notConsumable(ExtraBotanyItems.manaRingMaster)
                 .notConsumable(BotaniaItems.dice)
                 .notConsumable(ExtraBotanyItems.pandorasBox)

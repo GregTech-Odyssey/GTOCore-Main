@@ -24,10 +24,10 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
@@ -73,9 +73,9 @@ public final class ManaMultiBlock {
             .recipeTypes(GTORecipeTypes.ALLOY_BLAST_RECIPES)
             .upgradable()
             .block(GTOBlocks.MANASTEEL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mana_alloy_blast_smelter").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(RegistriesUtils.getBlock("botania:livingrock")))
                             .wherePart('B', blocks(GTOBlocks.MANASTEEL_CASING.get())
                                     .or(autoAbilities(definition.getRecipeTypes()))
@@ -114,9 +114,9 @@ public final class ManaMultiBlock {
             .tips(Tips.stat(Component.translatable("gui.ae2.WirelessRange", 32)))
             .recipeTypes(GTRecipeTypes.DUMMY_RECIPES)
             .block(RegistriesUtils.getSupplierBlock("botania:livingrock_bricks"))
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("base_mana_distributor").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(RegistriesUtils.getBlock("botania:livingrock_bricks_wall")))
                             .where('B', blocks(RegistriesUtils.getBlock("botania:livingrock_bricks")))
@@ -141,9 +141,9 @@ public final class ManaMultiBlock {
             .tips(Tips.stat(Component.translatable("gui.ae2.WirelessRange", 128)))
             .recipeTypes(GTRecipeTypes.DUMMY_RECIPES)
             .block(RegistriesUtils.getSupplierBlock("botania:livingrock_bricks"))
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("advanced_mana_distributor").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(RegistriesUtils.getBlock("botania:livingrock")))
                             .where('B', blocks(RegistriesUtils.getBlock("botania:livingrock_bricks_wall")))
@@ -168,9 +168,9 @@ public final class ManaMultiBlock {
             .parallelizableManaOverclock()
             .recipeTypes(GTORecipeTypes.MANA_INFUSER_RECIPES)
             .block(GTOBlocks.MANASTEEL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mana_infuser").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(RegistriesUtils.getBlock("botania:livingrock_bricks_wall")))
                             .where('B', blocks(RegistriesUtils.getBlock("botania:livingrock_bricks")))
                             .where('C', blocks(RegistriesUtils.getBlock("botania:livingwood_fence")))
@@ -213,9 +213,9 @@ public final class ManaMultiBlock {
             .tips(GTOMachineTooltips.ElfExchangeMachine)
             .recipeTypes(GTORecipeTypes.ELVEN_PORTAL_RECIPES)
             .block(GTOBlocks.MANASTEEL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("elf_exchange").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTOMaterials.Manasteel))
                             .wherePart('B', blocks(GTOBlocks.MANASTEEL_CASING.get())
                                     .or(abilities(GTOPartAbility.INPUT_MANA).setMaxGlobalLimited(2, 1))
@@ -241,9 +241,9 @@ public final class ManaMultiBlock {
             .parallelizableManaOverclock()
             .recipeTypes(GTORecipeTypes.INDUSTRIAL_ALTAR_RECIPES)
             .block(GTOBlocks.MANASTEEL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("industrial_altar").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.MANASTEEL_CASING.get())
                                     .or(abilities(GTOPartAbility.INPUT_MANA).setMaxGlobalLimited(16, 1))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
@@ -272,9 +272,9 @@ public final class ManaMultiBlock {
             .recipeTypes(GTORecipeTypes.GREENHOUSE_RECIPES)
             .block(GTOBlocks.MANASTEEL_CASING)
             .recipeModifier(GTORecipeModifiers.PARALLELIZABLE_PERFECT_OVERCLOCK)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mana_greenhouse").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(RegistriesUtils.getBlock("botania:livingrock_slab")))
                             .where('C', blocks(GTOBlocks.MANASTEEL_CASING.get()))
                             .where('D', blocks(RegistriesUtils.getBlock("botania:glimmering_livingwood")))
@@ -301,9 +301,9 @@ public final class ManaMultiBlock {
             .recipeTypes(GTORecipeTypes.MANA_GARDEN_RECIPES, GTORecipeTypes.MANA_GARDEN_FUEL)
             .recipeModifier(GTORecipeModifiers.PARALLEL)
             .block(RegistriesUtils.getSupplierBlock("botania:livingrock"))
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mana_garden").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(RegistriesUtils.getBlock("botania:livingrock")))
                             .where('B', blocks(RegistriesUtils.getBlock("botania:mana_pylon")))
                             .where('C', blocks(RegistriesUtils.getBlock("botania:livingwood")))
@@ -350,9 +350,9 @@ public final class ManaMultiBlock {
             .parallelizableManaOverclock()
             .recipeTypes(GTORecipeTypes.RUNE_ENGRAVING_RECIPES)
             .block(GTOBlocks.SPELL_PRISM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("rune_engraving_chamber").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.ALFSTEEL_CASING.get()))
                             .where('B', blocks(GTOBlocks.SPELL_PRISM_CASING.get()))
                             .wherePart('C', blocks(GTOBlocks.SPELL_PRISM_CASING.get())
@@ -386,8 +386,8 @@ public final class ManaMultiBlock {
             .recipeModifiers(GTORecipeModifiers.PARALLEL)
             .recipeTypes(GTORecipeTypes.ALCHEMY_CAULDRON_RECIPES)
             .block(GCYMBlocks.CASING_CORROSION_PROOF)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle(" AAAAA ", "  BBB  ", "  CCC  ", "  CCC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CCC  ", "  CCC  ", "       ")
                             .aisle("A  B  A", " BEEEB ", " CEEEC ", " C   C ", " C   C ", " C   C ", " C   C ", " C   C ", " C   C ", " C   C ", " C   C ", " C   C ", " CEEEC ", "  BBB  ")
                             .aisle("A EEEAA", "BE   EB", "CE   EC", "C     C", "C     C", "C     C", "C     C", "C     C", "C     C", "C     C", "C     C", "C     C", "CE   EC", " BFFFB ")
@@ -397,7 +397,7 @@ public final class ManaMultiBlock {
                             .aisle(" AAAAA ", "  BBB  ", "  CHC  ", "  CCC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CDC  ", "  CCC  ", "  CCC  ", "       ")
                             .port('H', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.PPS_CORROSION_RESISTANT_MECHANICAL_HOUSING.get()))
                             .where('B', GTOPredicates.frame(GTOMaterials.Herbs))
                             .wherePart('C', blocks(GCYMBlocks.CASING_CORROSION_PROOF.get())
@@ -425,7 +425,7 @@ public final class ManaMultiBlock {
                             .where('i', blocks(GTOBlocks.HERETICAL_MECHANICAL_CASING.get()))
                             .where('j', blocks(GTOBlocks.AMPROSIUM_ACTIVE_CASING.get()))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("      aaa    ", "      ccc    ", "      cec    ", "      cec    ", "      ccc    ", "             ", "             ", "             ", "             ", "             ", "      fff    ", "      fef    ", "      fef    ", "      fff    ", "      aaa    ", "             ")
                             .aisle("     aaaaaaa ", "     ccdcc a ", "     c   c a ", "     c   c a ", "     ccicc a ", "       i   a ", "       i   a ", "       i   a ", "       i   a ", "       i   a ", "     ffiff a ", "     ff ff a ", "     ff ff a ", "     ffdff a ", "aaaaaaaaaaaa ", "             ")
                             .aisle("     aaaaaaaa", "     cdgddbaa", "     e h ebaa", "     e h ebaa", "     cghgcbaa", "      gjg baa", "      gjg baa", "      gjg baa", "      gjg baa", "      gjg baa", "     fghgfbaa", "     e h ebaa", "     e h ebaa", "     fdgddbaa", "addaaaaaaaaaa", " aaaaaaaaaaa ")
@@ -445,9 +445,9 @@ public final class ManaMultiBlock {
             .parallelizableManaOverclock()
             .recipeTypes(GTORecipeTypes.INFUSER_CORE_RECIPES)
             .block(GTOBlocks.SOURCE_FIBER_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_perfusion_device").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.SPELL_PRISM_CASING.get()))
                             .wherePart('B', blocks(GTOBlocks.SOURCE_FIBER_MECHANICAL_CASING.get())
                                     .or(abilities(GTOPartAbility.INPUT_MANA).setMaxGlobalLimited(16, 1))
@@ -470,8 +470,8 @@ public final class ManaMultiBlock {
             .tips(GTOMachineTooltips.ThePrimordialReconstructorTooltips)
             .recipeTypes(GTRecipeTypes.DUMMY_RECIPES)
             .block(GTOBlocks.SPELL_PRISM_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("  A   A  ", "  A   A  ", "   ABA   ", "  A   A  ", "  A   A  ", "         ", "  C   C  ", "         ", "  A   A  ", "  A   A  ", "   ABA   ", "  A   A  ", "  A   A  ")
                             .aisle("  D   D  ", " EEDDDEE ", "  EAFAE  ", " GGGGGGG ", "         ", "         ", "         ", "         ", "         ", " GGGGGGG ", "  EAFAE  ", " EEDDDEE ", "  D   D  ")
                             .aisle("ADD   DDA", "AEHAIAHEA", " EFAFAFE ", "AGFAJAFGA", "A FA AF A", "  F   F  ", "C B   B C", "  F   F  ", "A FA AF A", "AGFAJAFGA", " EFAFAFE ", "AEHAIAHEA", "ADD   DDA")
@@ -482,7 +482,7 @@ public final class ManaMultiBlock {
                             .aisle("  D   D  ", " EEDDDEE ", "  EAFAE  ", " GGGPGGG ", "         ", "         ", "         ", "         ", "         ", " GGGGGGG ", "  EAFAE  ", " EEDDDEE ", "  D   D  ")
                             .aisle("  A   A  ", "  A   A  ", "   ABA   ", "  A   A  ", "  A   A  ", "         ", "  C   C  ", "         ", "  A   A  ", "  A   A  ", "   ABA   ", "  A   A  ", "  A   A  ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.SOURCE_FIBER_MECHANICAL_CASING.get()))
                             .where('B', GTOPredicates.frame(GTOMaterials.Thaumium))
                             .where('C', blocks(RegistriesUtils.getBlock("botania:bifrost_perm")))
@@ -515,9 +515,9 @@ public final class ManaMultiBlock {
             .parallelizableManaOverclock()
             .recipeTypes(GTORecipeTypes.ELEMENTAL_RESONANCE)
             .block(GTOBlocks.THE_ORIGIN_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("resonance_flower").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.THE_END_CASING.get()))
                             .where('B', blocks(GTOBlocks.SPELL_PRISM_CASING.get()))
                             .where('C', blocks(RegistriesUtils.getBlock("ars_nouveau:spell_prism")))
@@ -545,9 +545,9 @@ public final class ManaMultiBlock {
             .tips(GTOMachineTooltips.CosmicCelestialSpireOfConvergenceTooltips)
             .recipeTypes(GTORecipeTypes.CELESTIAL_CONDENSER_RECIPES)
             .block(GTOBlocks.SPELL_PRISM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("cosmic_celestial_spire_of_convergence").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(RegistriesUtils.getBlock("botania:polished_livingrock_wall")))
                             .where('B', blocks(RegistriesUtils.getBlock("botania:shimmerrock")))
                             .where('C', blocks(RegistriesUtils.getBlock("botania:elf_glass")))
@@ -588,15 +588,15 @@ public final class ManaMultiBlock {
             .recipeTypes(GTORecipeTypes.MANA_FLOW_ASSEMBLER_RECIPES)
             .block(GTOBlocks.MANASTEEL_CASING)
             .tips(GTOMachineTooltipsA.ManaFlowAssemblerTooltips)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("HBBBI", "H   I", "D   D", "E   E")
                             .aisle("BFFFB", "     ", "     ", "     ")
                             .aisle("BFGFB", "     ", "     ", "     ")
                             .aisle("BFFFB", "     ", "     ", "     ")
                             .aisle("ABBBC", "A   C", "D   D", "E   E")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(RegistriesUtils.getBlock("ars_nouveau:blue_archwood_log")))
                             .where('B', blocks(RegistriesUtils.getBlock("botania:livingrock_wall")))
                             .where('C', blocks(RegistriesUtils.getBlock("ars_nouveau:purple_archwood_log")))
@@ -621,15 +621,15 @@ public final class ManaMultiBlock {
             .block(RegistriesUtils.getSupplierBlock("apotheosis:stoneshelf"))
             .recipeTypes(GTORecipeTypes.DUMMY_RECIPES)
             .tips(GTOMachineTooltipsA.pulseMachineMaintenancePedestalTooltips)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("   BB", "     ", "     ", "     ", "     ", "     ", "     ", "     ")
                             .aisle(" AABA", "     ", "     ", "     ", "     ", "     ", "     ", "     ")
                             .aisle(" ACB ", "  D  ", "  E  ", "     ", "     ", "  F  ", "  G  ", "  F  ")
                             .aisle("BABB ", "     ", "     ", "     ", "     ", "     ", "     ", "     ")
                             .aisle("AA   ", "     ", "     ", "     ", "     ", "     ", "     ", "     ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(Blocks.CHISELED_QUARTZ_BLOCK))
                             .where('B', blocks(RegistriesUtils.getBlock("ars_nouveau:smooth_sourcestone")))
                             .where('C', blocks(RegistriesUtils.getBlock("gtceu:opal_block")))

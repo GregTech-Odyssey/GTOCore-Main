@@ -4,28 +4,23 @@ import com.gtocore.api.data.tag.GTOTagPrefix;
 import com.gtocore.common.data.*;
 import com.gtocore.common.data.machines.*;
 import com.gtocore.data.CraftingComponents;
+import com.gtocore.data.recipe.MEHatchRecipes;
 
 import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.common.data.*;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
 
-import net.minecraft.world.item.Items;
 import net.minecraftforge.fluids.FluidStack;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
 
-import com.almostreliable.merequester.Registration;
-
 import static com.gtocore.common.data.GTORecipeTypes.ASSEMBLY_LINE_RECIPES;
-import static com.gtocore.data.techtree.AENodes.BaseMEMachines;
-import static com.gtocore.data.techtree.AENodes.MESmartGatingClustering;
 import static com.gtocore.data.techtree.BaseNodes.*;
 import static com.gtocore.data.techtree.EnergyNodes.*;
 import static com.gtocore.data.techtree.MachinesNode.*;
@@ -53,9 +48,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.CarbonNanotubes, 16304)
                 .EUt(2097152)
                 .duration(800)
-                .researchStation(b -> b
-                        .researchStack(GCYMMachines.LARGE_PACKER.asItem())
-                        .CWUt(256))
                 .researchNode(LaserSortingPackaging)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("gravity_bending_device")
@@ -78,9 +70,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.HighDurabilityCompoundSteel, 8192)
                 .EUt(16777215)
                 .duration(720)
-                .researchStation(b -> b
-                        .researchStack(GTMachines.BENDER[GTValues.UHV].asItem())
-                        .CWUt(256))
                 .researchNode(LaserRollingPressing)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("hand_of_arachne")
@@ -99,9 +88,6 @@ final class AssemblyLineA {
                 .inputFluids(GTMaterials.Cobalt, 9216)
                 .EUt(16777215)
                 .duration(720)
-                .researchStation(b -> b
-                        .researchStack(GTOMachines.LOOM[GTValues.UHV].asItem())
-                        .CWUt(256))
                 .researchNode(LaserAssemblyProcessing)
                 .save();
 
@@ -128,9 +114,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.Polyimide, 11520)
                 .EUt(16777215)
                 .duration(800)
-                .researchStation(b -> b
-                        .researchStack(MultiBlockC.BIOCHEMICAL_EXTRACTION.asItem())
-                        .CWUt(256))
                 .researchNode(LaserBioEngineering)
                 .save();
 
@@ -150,9 +133,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.CarbonNanotubes, 2304)
                 .EUt(16777215)
                 .duration(720)
-                .researchStation(b -> b
-                        .researchStack(MultiBlockG.ISOSTATIC_PRESS.asItem())
-                        .CWUt(256))
                 .researchNode(LaserRollingPressing)
                 .save();
         ASSEMBLY_LINE_RECIPES.recipeBuilder("flotation_cell_regulator_mega")
@@ -173,9 +153,6 @@ final class AssemblyLineA {
                 .outputItems(MultiBlockH.GIANT_FLOTATION_TANK.asItem())
                 .EUt(30720)
                 .duration(2400)
-                .researchStation(b -> b.researchStack(MultiBlockA.INDUSTRIAL_FLOTATION_CELL.asItem())
-                        .CWUt(320)
-                        .EUt(7680))
                 .researchNode(LaserConditionControlling)
                 .save();
 
@@ -198,9 +175,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.Enderium.getFluid(FluidStorageKeys.PLASMA, 2304))
                 .EUt(16777215)
                 .duration(720)
-                .researchStation(b -> b.researchStack(MultiBlockA.DECAY_HASTENER.asItem())
-                        .CWUt(288)
-                        .EUt(7680))
                 .researchNode(EnergyInjectedFissionTech)
                 .save();
 
@@ -222,9 +196,6 @@ final class AssemblyLineA {
                 .inputFluids(new FluidStack(GTOFluids.LIQUID_SUNSHINE.getSource(), 20000))
                 .EUt(16777215)
                 .duration(720)
-                .researchStation(b -> b.researchStack(MultiBlockG.LARGE_GREENHOUSE.asItem())
-                        .CWUt(288)
-                        .EUt(7680))
                 .researchNode(LaserBioEngineering)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("dissolution_core")
@@ -245,9 +216,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.HighDurabilityCompoundSteel, 9216)
                 .EUt(16777215)
                 .duration(720)
-                .researchStation(b -> b.researchStack(MultiBlockD.DISSOLVING_TANK.asItem())
-                        .CWUt(288)
-                        .EUt(7680))
                 .researchNode(LaserConditionControlling)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("molecular_oscillation_dehydrator")
@@ -269,9 +237,6 @@ final class AssemblyLineA {
                 .inputFluids(GTMaterials.RhodiumPlatedPalladium, 9216)
                 .inputFluids(GTMaterials.HastelloyC276, 9216)
                 .EUt(4194303)
-                .researchStation(b -> b.researchStack(GTOMachines.DEHYDRATOR[GTValues.UHV].asItem())
-                        .CWUt(288)
-                        .EUt(7680))
                 .researchNode(LaserCrushingRotating)
                 .duration(801)
                 .save();
@@ -295,9 +260,6 @@ final class AssemblyLineA {
                 .inputFluids(GTMaterials.Holmium, 6144)
                 .inputFluids(GTMaterials.Helium.getFluid(FluidStorageKeys.LIQUID, 32768))
                 .EUt(16777214)
-                .researchStation(b -> b.researchStack(MultiBlockD.INFINITY_FLUID_DRILLING_RIG.asItem())
-                        .CWUt(288)
-                        .EUt(7680))
                 .duration(801)
                 .researchNode(PlanetCoreExtraction)
                 .save();
@@ -318,9 +280,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.AwakenedDraconium, 6144)
                 .inputFluids(GTOMaterials.AstralTitanium, 3072)
                 .EUt(67108863)
-                .researchStation(b -> b.researchStack(MultiBlockA.LARGE_VOID_MINER.asItem())
-                        .CWUt(288)
-                        .EUt(76800))
                 .duration(801)
                 .researchNode(PlanetCoreExtraction)
                 .save();
@@ -348,9 +307,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.GermaniumTungstenNitride, 8128)
                 .EUt(4194304)
                 .duration(801)
-                .researchStation(b -> b.researchStack(Items.FURNACE.asItem().getDefaultInstance())
-                        .CWUt(576)
-                        .EUt(15360))
                 .researchNode(LaserHiTempThermalProcessing)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("magnetic_energy_reaction_furnace")
@@ -374,9 +330,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.TitanPrecisionSteel, 8128)
                 .EUt(4194303)
                 .duration(800)
-                .researchStation(b -> b.researchStack(GTMachines.ARC_FURNACE[GTValues.UHV].asItem())
-                        .CWUt(288)
-                        .EUt(7680))
                 .researchNode(LaserElectroMagneticProcessing)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("super_elevator")
@@ -402,9 +355,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.AstralTitanium, 8320)
                 .inputFluids(GTOMaterials.Echoite, 8320)
                 .EUt(133554431)
-                .researchStation(b -> b.researchStack(MultiBlockD.SPACE_ELEVATOR.asItem())
-                        .CWUt(1152)
-                        .EUt(524288))
                 .duration(1700)
                 .researchNode(SpaceElevator5)
                 .save();
@@ -430,9 +380,6 @@ final class AssemblyLineA {
                 .inputFluids(GTMaterials.RutheniumTriniumAmericiumNeutronate, 30576)
                 .inputFluids(GTOMaterials.MutatedLivingSolder, 8000)
                 .EUt(33554431)
-                .researchStation(b -> b.researchStack(GTOBlocks.DYSON_DEPLOYMENT_CORE.asItem())
-                        .CWUt(512)
-                        .EUt(31457280))
                 .researchNode(DysonSphere)
                 .duration(1700)
                 .save();
@@ -453,9 +400,6 @@ final class AssemblyLineA {
                 .outputItems(MultiBlockA.MOLTEN_CORE.asItem())
                 .EUt(6457280)
                 .duration(1600)
-                .researchStation(b -> b.researchStack(GTMachines.FLUID_HEATER[GTValues.UEV].asItem())
-                        .CWUt(512)
-                        .EUt(6457280))
                 .researchNode(LaserHiTempThermalProcessing)
                 .save();
 
@@ -478,7 +422,6 @@ final class AssemblyLineA {
                 .researchNode(SelfMaintenanceSystem)
                 .EUt(GTValues.VA[GTValues.ZPM])
                 .duration(800)
-                .scanner(b -> b.researchStack(GTOMachines.VACUUM_INTERFACE.asItem()).duration(1200).EUt(GTValues.VA[GTValues.ZPM]))
                 .save();
 
         ASSEMBLY_LINE_RECIPES.recipeBuilder("laserdrill")
@@ -504,10 +447,6 @@ final class AssemblyLineA {
                 .inputFluids(GTMaterials.Osmiridium, 15440)
                 .EUt(GTValues.VA[GTValues.UHV])
                 .duration(800)
-                .researchStation(b -> b.researchStack(MultiBlockC.STEAM_CRUSHER.asItem())
-                        .duration(1200)
-                        .EUt(GTValues.VA[GTValues.ZPM])
-                        .CWUt(512))
                 .researchNode(LaserCrushingRotating)
                 .save();
 
@@ -532,10 +471,6 @@ final class AssemblyLineA {
                 .inputFluids(GTMaterials.Neutronium, 7288)
                 .EUt(GTValues.VA[GTValues.UHV])
                 .duration(800)
-                .researchStation(b -> b.researchStack(MultiBlockG.SINTERING_FURNACE.asItem())
-                        .duration(1200)
-                        .EUt(GTValues.VA[GTValues.ZPM])
-                        .CWUt(512))
                 .researchNode(LaserHiTempThermalProcessing)
                 .save();
 
@@ -560,10 +495,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.LiquidCrystalKevlar, 3304)
                 .EUt(GTValues.VA[GTValues.UHV])
                 .duration(800)
-                .researchStation(b -> b.researchStack(GCYMMachines.LARGE_SIFTING_FUNNEL.asItem())
-                        .duration(1200)
-                        .EUt(GTValues.VA[GTValues.ZPM])
-                        .CWUt(512))
                 .researchNode(LaserSortingPackaging)
                 .save();
 
@@ -589,10 +520,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.TitaniumDioxideNanotubes, 5000)
                 .EUt(GTValues.VA[GTValues.UHV])
                 .duration(800)
-                .researchStation(b -> b.researchStack(GCYMBlocks.ELECTROLYTIC_CELL.asItem())
-                        .duration(1200)
-                        .EUt(GTValues.VA[GTValues.ZPM])
-                        .CWUt(512))
                 .researchNode(LaserConditionControlling)
                 .save();
 
@@ -609,7 +536,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.TungstenAlloyYW3, 2304)
                 .EUt(30720)
                 .duration(400)
-                .scanner(GeneratorMultiblock.SUPERCRITICAL_MEGA_STEAM_TURBINE.asItem())
                 .researchNode(SupercriticalPhaseBasicResearch)
                 .save();
 
@@ -623,10 +549,6 @@ final class AssemblyLineA {
                 .inputFluids(GTOMaterials.Antineutron, 1000)
                 .EUt(GTValues.VA[GTValues.UIV])
                 .duration(800)
-                .researchStation(b -> b.researchStack(ExResearchMachines.BIO_DATA_ACCESS_HATCH)
-                        .duration(1200)
-                        .EUt(GTValues.VA[GTValues.UEV])
-                        .CWUt(1024))
                 .researchNode(BlockholeDataStorage)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("virtual_universe_data_access_hatch")
@@ -653,58 +575,10 @@ final class AssemblyLineA {
                 .inputFluids(RegistriesUtils.getFluid("gtocore:gelid_cryotheum"), 2000)
                 .EUt(GTValues.VA[GTValues.UIV])
                 .duration(323)
-                .researchStation(b -> b.researchStack(RegistriesUtils.getItemStack("gtocore:nich_empty_component"))
-                        .duration(1800)
-                        .EUt(GTValues.VA[GTValues.UEV])
-                        .CWUt(1024))
                 .researchNode(GWCAComputingTech)
                 .save();
 
-        ASSEMBLY_LINE_RECIPES.builder("me_requestable_input_bus_machine")
-                .inputItems("gtceu:me_input_bus")
-                .inputItems(AEItems.CRAFTING_CARD.asItem())
-                .inputItems(TagPrefix.plateDouble, GTMaterials.RhodiumPlatedPalladium, 4)
-                .inputItems(GTItems.ROBOT_ARM_IV, 2)
-                .outputItems(GTAEMachines.ME_REQUESTABLE_INPUT_BUS_MACHINE)
-                .inputFluids(GTMaterials.SolderingAlloy, 1296)
-                .EUt(480)
-                .duration(1440)
-                .researchNode(BaseMEMachines)
-                .scanner(GTAEMachines.ITEM_IMPORT_BUS_ME.asItem())
-                .save();
-
-        ASSEMBLY_LINE_RECIPES.builder("me_requestable_input_hatch_machine")
-                .inputItems("gtceu:me_input_hatch")
-                .inputItems(AEItems.CRAFTING_CARD.asItem())
-                .inputItems(TagPrefix.plateDouble, GTMaterials.RhodiumPlatedPalladium, 4)
-                .inputItems(GTItems.ROBOT_ARM_IV, 2)
-                .outputItems(GTAEMachines.ME_REQUESTABLE_INPUT_HATCH_MACHINE)
-                .inputFluids(GTMaterials.SolderingAlloy, 1296)
-                .EUt(480)
-                .duration(1440)
-                .researchNode(BaseMEMachines)
-                .scanner(GTAEMachines.FLUID_IMPORT_HATCH_ME.asItem())
-                .save();
-        ASSEMBLY_LINE_RECIPES.builder("me_input_buffer_part_machine")
-                .inputItems(GTAEMachines.ME_REQUESTABLE_INPUT_BUS_MACHINE, 2)
-                .inputItems(GTAEMachines.ME_REQUESTABLE_INPUT_HATCH_MACHINE, 2)
-                .inputItems("gtceu:me_pattern_buffer")
-                .inputItems(GTItems.FIELD_GENERATOR_LuV, 4)
-                .inputItems(GTMachines.BUFFER[GTValues.LuV].asItem(), 2)
-                .inputItems(TagPrefix.pipeNonupleFluid, GTMaterials.NiobiumTitanium, 2)
-                .inputItems(GTBlocks.CASING_LAMINATED_GLASS.asItem(), 2)
-                .inputItems(AEItems.SPEED_CARD.asItem(), 8)
-                .inputItems(AEItems.CAPACITY_CARD.asItem(), 4)
-                .inputItems(TagPrefix.wireFine, GTMaterials.Europium, 64)
-                .inputItems(TagPrefix.wireFine, GTMaterials.Europium, 64)
-                .outputItems(GTAEMachines.ME_INPUT_BUFFER_PART_MACHINE)
-                .inputFluids(GTMaterials.SolderingAlloy, 1296)
-                .inputFluids(GTMaterials.Lubricant, 500)
-                .scanner(Registration.REQUESTER.asItem())
-                .EUt(480)
-                .duration(1440)
-                .researchNode(MESmartGatingClustering)
-                .save();
+        MEHatchRecipes.registerRequestableInputsAndInputBuffer();
 
         ASSEMBLY_LINE_RECIPES.builder("bio_oscillation_generator")
                 .inputItems(GTItems.ULTRA_HIGH_POWER_INTEGRATED_CIRCUIT, 64)
@@ -836,10 +710,6 @@ final class AssemblyLineA {
                 .inputFluids(GTMaterials.Lubricant, 4000)
                 .EUt(122880)
                 .duration(800)
-                .researchStation(b -> b.researchStack(ChemicalHelper.get(GTOTagPrefix.COIN, GTMaterials.Copper))
-                        .duration(1800)
-                        .EUt(GTValues.VA[GTValues.IV])
-                        .CWUt(16))
                 .researchNode(VirtualCoinCurrency)
                 .save();
         ASSEMBLY_LINE_RECIPES.builder("thermodynamic_analysis_platform")
@@ -986,17 +856,7 @@ final class AssemblyLineA {
                 .researchNode(ScannerInnovation)
                 .duration(700)
                 .save();
-        ASSEMBLY_LINE_RECIPES.builder("intelligent_scanning_me_proxy")
-                .inputItems("gtceu:me_pattern_buffer_proxy")
-                .inputItems(GTOTagPrefix.NANITES, GTMaterials.Naquadah)
-                .inputItems(GTItems.EMITTER_UHV)
-                .inputItems(GTItems.SENSOR_UHV)
-                .outputItems(ExResearchMachines.INTELLIGENT_SCANNING_ME_PROXY)
-                .inputFluids(GTMaterials.SolderingAlloy, 2880)
-                .EUt(24576)
-                .researchNode(ScannerInnovation)
-                .duration(700)
-                .save();
+        MEHatchRecipes.registerIntelligentScanningProxy();
         ASSEMBLY_LINE_RECIPES.builder("adjustable_semi_reflector")
                 .inputItems(GTOBlocks.INTEGRAL_FRAMEWORK_UHV.asItem())
                 .inputItems(TagPrefix.plate, GTMaterials.Germanium, 6)

@@ -52,7 +52,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
-import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -85,6 +84,7 @@ public final class ItemGuides {
     private static final String USER_AGENT = "GTOCore-ItemGuides/1";
     private static final int MAX_BYTES = 16 << 20;
     private static final Comparator<Ranked> ORDER = Comparator.comparingInt(Ranked::rank)
+            .thenComparing((Ranked ranked) -> !ranked.article().pinned())
             .thenComparing(Comparator.comparingLong((Ranked ranked) -> ranked.article().published()).reversed())
             .thenComparing(ranked -> ranked.article().id());
     @Nullable
@@ -332,7 +332,7 @@ public final class ItemGuides {
     private static void fetch() {
         long started = System.nanoTime();
         try {
-            var request = HttpRequest.newBuilder(URI.create(GTOWebsite.origin() + "/api/item-guides/v" + ItemGuideCatalogue.SCHEMA))
+            var request = GTOWebsite.apiRequest("GET", "/api/item-guides/v" + ItemGuideCatalogue.SCHEMA)
                     .timeout(Duration.ofSeconds(10))
                     .header("User-Agent", USER_AGENT)
                     .header("Accept", "application/json")

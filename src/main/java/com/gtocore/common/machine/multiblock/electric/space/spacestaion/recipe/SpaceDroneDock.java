@@ -12,7 +12,6 @@ import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.item.capability.ElectricItem;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
@@ -23,15 +22,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyTypes;
-
-import com.gto.datasynclib.util.holder.BooleanHolder;
-import com.gto.datasynclib.util.holder.ObjHolder;
+import appeng.api.stacks.KeyVisitor;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.math.BigInteger;
 import java.util.List;
 
 @DataGeneratorScanned
@@ -43,49 +40,63 @@ public class SpaceDroneDock extends RecipeExtension {
 
     @Override
     @Nullable
-    public GTRecipe fullModifyRecipe(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipeDefinition definition) {
-        long maxParallel;
-        BooleanHolder hasInput = new BooleanHolder();
-        ObjHolder<BigInteger> costEU = new ObjHolder<>();
-        ObjHolder<ItemStack> outputHolder = new ObjHolder<>();
-        ObjHolder<AEItemKey> inputHolder = new ObjHolder<>();
-        KeyIngredient chargeable = definition.itemInputs.ingredient(0);
-        unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
+    public GTRecipe getRealRecipe(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipe recipe) {
+        if (!isWorkspaceReady()) {
+            setIdleReason(this::getWorkspaceNotReadyReason);
+            return null;
+        }
+        if (recipe.itemInputs.isEmpty()) return null;
+        var match = new BatteryMatch(recipe.itemInputs.ingredient(0));
+        unit.forEachKey(AEKeyTypes.ITEMS, true, match);
+        if (match.inputKey == null || match.costEU <= 0) {
+            IdleReason.DRONE_NO_ENERGY.setReason(this);
+            return null;
+        }
+        recipe.itemInputs = recipe.itemInputs.range(1, recipe.itemInputs.size());
+        long maxParallel = Math.max(1L, match.costEU / 600_000L);
+        // "0.1 + 6.384 / (1.632 + (消耗的电量(单位：GEU))) ^ 4"
+        double base = 1.632 + match.costEU / 1_000_000_000.0;
+        base = base * base;
+        recipe.durationMultiplier((0.1 + 6.384 / base / base) * core.getDurationMultiplier());
+        recipe = ParallelLogic.accurateParallel(this, unit, recipe, maxParallel);
+        if (recipe == null) return null;
+        recipe.bake();
+        recipe.itemInputs = recipe.itemInputs.toBuilder().add(KeyIngredient.exact(match.inputKey), 1).build();
+        if (match.outputKey != null) {
+            recipe.itemOutputs = recipe.itemOutputs.toBuilder().add(KeyIngredient.exact(match.outputKey), 1).build();
+        }
+        if (!matchRecipeOutput(recipe)) return null;
+        return recipe;
+    }
+
+    private static final class BatteryMatch implements KeyVisitor {
+
+        private final KeyIngredient chargeable;
+        private AEItemKey inputKey;
+        private AEItemKey outputKey;
+        private long costEU;
+
+        private BatteryMatch(KeyIngredient chargeable) {
+            this.chargeable = chargeable;
+        }
+
+        @Override
+        public boolean visit(AEKey key, long amount) {
             var itemKey = (AEItemKey) key;
             if (!KeyIngredient.accepts(chargeable, itemKey.uid, itemKey)) return false;
             ItemStack output = itemKey.toStack(1);
             if (GTCapabilityHelper.getElectricItem(output) instanceof ElectricItem electricItem) {
-                var change = BigInteger.valueOf(electricItem.getCharge());
-                if (change.compareTo(BigInteger.ZERO) > 0) {
-                    costEU.value = change;
+                long charge = electricItem.getCharge();
+                if (charge > 0) {
+                    costEU = charge;
                     electricItem.setCharge(0);
-                    inputHolder.value = itemKey;
-                    outputHolder.value = output;
-                    hasInput.set(true);
+                    inputKey = itemKey;
+                    outputKey = AEItemKey.of(output);
                     return true;
                 }
             }
             return false;
-        });
-        if (!hasInput.get() || costEU.value == null || costEU.value.compareTo(BigInteger.ZERO) <= 0) {
-            IdleReason.DRONE_NO_ENERGY.setReason(this);
-            return null;
         }
-        var recipe = definition.toRuntime();
-        recipe.itemInputs = recipe.itemInputs.range(1, recipe.itemInputs.size());
-
-        maxParallel = Math.max(1, costEU.value.divide(BigInteger.valueOf(600_000)).longValue());
-        // "0.1 + 6.384 / (1.632 + (消耗的电量(单位：GEU))) ^ 4"
-        double base = (1.632 + costEU.value.doubleValue() / 1_000_000_000);
-        base = base * base;
-        recipe.duration = (int) (recipe.duration * (0.1 + 6.384 / base / base));
-        recipe = ParallelLogic.accurateParallel(this, unit, recipe, maxParallel);
-        if (recipe == null) return null;
-        unit.inputItem(inputHolder.value, 1);
-        var outputKey = AEItemKey.of(outputHolder.value);
-        if (outputKey != null) output(outputKey, 1);
-
-        return recipe;
     }
 
     @Override

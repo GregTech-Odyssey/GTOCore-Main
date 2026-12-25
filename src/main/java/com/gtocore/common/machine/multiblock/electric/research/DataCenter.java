@@ -1,6 +1,7 @@
 package com.gtocore.common.machine.multiblock.electric.research;
 
 import com.gtocore.api.research.ExResearchManager;
+import com.gtocore.api.research.TeamDataCenterSavedData;
 import com.gtocore.api.research.TeamResearchSavedData;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
@@ -52,6 +53,7 @@ import com.gregtechceu.gtceu.common.machine.multiblock.part.DataAccessHatchMachi
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.Level;
 import com.gregtechceu.gtceu.uipro.UIElement;
+import com.gregtechceu.gtceu.uipro.UIIngredient;
 import com.gregtechceu.gtceu.uipro.data.SyncValue;
 import com.gregtechceu.gtceu.uipro.elements.Button;
 import com.gregtechceu.gtceu.uipro.elements.Form;
@@ -64,14 +66,17 @@ import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 import com.gregtechceu.gtceu.uipro.window.MachineWindow;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
+import com.gregtechceu.gtceu.utils.ResearchManager;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
@@ -92,8 +97,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import dev.vfyjxf.taffy.style.FlexWrap;
 import it.unimi.dsi.fastutil.objects.Reference2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
-import it.unimi.dsi.fastutil.objects.ReferenceList;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import snownee.jade.api.BlockAccessor;
@@ -121,6 +124,8 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
                         IWailaDisplayProvider,
                         IMachineSubWindows {
 
+    private static final DataAccessSlots[] NO_DATA_ACCESS_SLOTS = new DataAccessSlots[0];
+
     @SaveToDisk
     @SyncToClient
     TechNode selectedNode;
@@ -132,7 +137,8 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     private long cwutCache = 0L;
     private final TierCasingTrait tierCasingTrait;
 
-    private final ReferenceList<NotifiableInventory<AEItemKey>> dataAccessHandlers = new ReferenceArrayList<>();
+    @Nullable
+    private DataAccessSlots[] dataAccessSlots;
 
     @SaveToDisk
     private final NotifiableInventory<AEItemKey> inpur;
@@ -147,15 +153,22 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     public int getTotalDataSlots() {
-        var handlers = getDataAccessHandlers();
         int totalSlots = 0;
-        for (var handler : handlers) {
-            totalSlots += handler.storage.size();
+        for (var hatch : getDataAccessSlots()) {
+            totalSlots += hatch.storage.size();
         }
         return totalSlots;
     }
 
-    long getCWUInputLimit() {
+    public @Nullable TechNode getSelectedNode() {
+        return selectedNode;
+    }
+
+    public @Nullable UUID getResearchRequester() {
+        return researchRequester;
+    }
+
+    public long getCWUInputLimit() {
         var startTier = getCasingTier(GTORecipeDataKeys.GLASS_TIER) - LuV;
         if (startTier < 0) {
             return 0;
@@ -188,7 +201,26 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     @Override
+    public void onMachinePlaced(@Nullable LivingEntity player, ItemStack stack) {
+        super.onMachinePlaced(player, stack);
+        if (!isRemote() && player != null && getLevel() != null) {
+            TeamDataCenterSavedData.register(player.getUUID(), getLevel().dimension(), getPos());
+        }
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (!isRemote() && getOwnerUUID() != null && getLevel() != null) {
+            TeamDataCenterSavedData.registerIfAbsent(getOwnerUUID(), getLevel().dimension(), getPos());
+        }
+    }
+
+    @Override
     public void onMachineRemoved() {
+        if (!isRemote() && getLevel() != null) {
+            TeamDataCenterSavedData.unregister(getLevel().dimension(), getPos());
+        }
         clearInventory(output.storage);
         clearInventory(inpur.storage);
     }
@@ -200,20 +232,29 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     /**
-     * 科技树节点详情里的"启动研究"按钮（两端都会调用）：点一下让本机研究该节点，正在研究时变红，再点取消。
-     * 是否正在研究由服务端判定、经按钮所在区块的同步值下发；点击只在服务端执行，研究发起人是点按钮的玩家。
+     * 科技树节点详情的研究按钮。研究中可取消，算力已达标时可直接重新判定。
      */
     private void attachResearchButton(UIElement section, TechNode node) {
         var researching = section.addSyncValue(SyncValue.ofBool(() -> selectedNode == node));
-        var button = Button.of(LayoutStyle.AUTO).bindClientText(() -> Component.translatable(researching.getValue() ? LANG_DATA_ACCESS_RESEARCHING : LANG_DATA_ACCESS_LAUNCH_RESEARCH).getString())
+        var recheck = section.addSyncValue(SyncValue.ofBool(() -> {
+            var gui = section.getGui();
+            return gui != null && gui.entityPlayer != null && canRecheckResearch(gui.entityPlayer, node);
+        }));
+        var button = Button.of(LayoutStyle.AUTO).bindClientText(() -> {
+            if (researching.getValue()) return Component.translatable(LANG_DATA_ACCESS_RESEARCHING).getString();
+            return Component.translatable(recheck.getValue() ? LANG_DATA_ACCESS_RECHECK_RESEARCH : LANG_DATA_ACCESS_LAUNCH_RESEARCH).getString();
+        })
                 .bindClientVariant(() -> researching.getValue() ? UITheme.ButtonVariant.DANGER : UITheme.ButtonVariant.CONFIRM)
                 .setOnServerClick(() -> {
                     var gui = section.getGui();
                     if (gui == null || gui.entityPlayer == null) return;
                     if (node == selectedNode) cancelResearch(gui.entityPlayer);
-                    else startResearch(gui.entityPlayer, node);
+                    else if (!tryRecheckResearch(gui.entityPlayer, node)) startResearch(gui.entityPlayer, node);
                 })
-                .bindTooltip(() -> Component.translatable(selectedNode == node ? LANG_DATA_ACCESS_CANCEL_RESEARCH : LANG_DATA_ACCESS_LAUNCH_RESEARCH));
+                .bindTooltip(() -> {
+                    if (researching.getValue()) return Component.translatable(LANG_DATA_ACCESS_CANCEL_RESEARCH);
+                    return Component.translatable(recheck.getValue() ? LANG_DATA_ACCESS_RECHECK_RESEARCH : LANG_DATA_ACCESS_LAUNCH_RESEARCH);
+                });
         button.disabled(() -> {
             var gui = section.getGui();
             return gui != null && gui.entityPlayer != null && TechTreeSavedData.isUnlocked(TechTreeSavedData.getTeamUUID(gui.entityPlayer), node);
@@ -226,7 +267,18 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
         section.addChild(button);
     }
 
-    void startResearch(Player player, TechNode node) {
+    public static boolean canRecheckResearch(Player player, TechNode node) {
+        return TechTreeSavedData.hasNodeMetCWURequirements(player.getUUID(), node);
+    }
+
+    /** 已有足够算力时只尝试解锁，即使其他条件尚未满足也不启动研究。 */
+    public static boolean tryRecheckResearch(Player player, TechNode node) {
+        if (!canRecheckResearch(player, node)) return false;
+        TechTreeSavedData.unlock(player, node);
+        return true;
+    }
+
+    public void startResearch(Player player, TechNode node) {
         var team = TechTreeSavedData.getTeamUUID(player);
         if (TechTreeSavedData.isUnlocked(team, node) || !TechTreeSavedData.isPrerequisitesUnlocked(team, node)) return;
         selectedNode = node;
@@ -235,23 +287,25 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
         getRecipeLogic().resetRecipeLogic();
     }
 
-    private List<NotifiableInventory<AEItemKey>> getDataAccessHandlers() {
-        if (!isFormed()) {
-            return Collections.emptyList();
-        }
-        if (dataAccessHandlers.isEmpty()) {
-            Arrays.stream(getParts(DataAccessHatchMachine.class))
-                    .sorted(Comparator.comparingLong(hatch -> hatch.getPos().asLong()))
-                    .map(hatch -> ((IDataAccessHatchMachineAccessor) hatch).gtocore$getImportItems())
-                    .forEach(dataAccessHandlers::add);
-        }
-        return dataAccessHandlers;
+    private DataAccessSlots[] getDataAccessSlots() {
+        if (!isFormed()) return NO_DATA_ACCESS_SLOTS;
+        var slots = dataAccessSlots;
+        if (slots != null) return slots;
+        var hatches = getParts(DataAccessHatchMachine.class);
+        // 客户端的仓可能在控制器之后加载。
+        if (hatches.length == 0) return NO_DATA_ACCESS_SLOTS;
+        slots = Arrays.stream(hatches)
+                .sorted(Comparator.comparingLong(hatch -> hatch.getPos().asLong()))
+                .map(hatch -> new DataAccessSlots(((IDataAccessHatchMachineAccessor) hatch).gtocore$getImportItems().storage))
+                .toArray(DataAccessSlots[]::new);
+        dataAccessSlots = slots;
+        return slots;
     }
 
     @Override
     public void onUnload() {
         super.onUnload();
-        dataAccessHandlers.clear();
+        dataAccessSlots = null;
     }
 
     @Override
@@ -262,6 +316,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     @Override
     public void onStructureFormed() {
         super.onStructureFormed();
+        dataAccessSlots = null;
         tierCasingTrait.onStructureFormed();
     }
 
@@ -269,7 +324,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     public void onStructureInvalid() {
         super.onStructureInvalid();
         tierCasingTrait.onStructureInvalid();
-        dataAccessHandlers.clear();
+        dataAccessSlots = null;
     }
 
     @Override
@@ -364,6 +419,50 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     @Override
+    public boolean supportsBatchExport() {
+        return true;
+    }
+
+    @Override
+    public int getFreeInternalExportSlots() {
+        int freeSlots = 0;
+        for (var hatch : getDataAccessSlots()) {
+            freeSlots += hatch.countFreeSlots();
+        }
+        return freeSlots;
+    }
+
+    @Override
+    public void exportSelectedRecipe(ItemStack dataStack, GTRecipeDefinition recipe, @Nullable Player player) {
+        var input = getDataItemStorage();
+        var researchId = recipe.id.toString();
+        for (int slot = 0; slot < input.size(); slot++) {
+            var key = input.keyAt(slot);
+            if (key == null || key.getItem() != dataStack.getItem()) continue;
+
+            var exported = key.toStack(1);
+            ResearchManager.writeResearchToNBT(exported.getOrCreateTag(), researchId, recipe.recipeType);
+            var exportedKey = AEItemKey.of(exported);
+            if (exportedKey == null || !storeExportedData(exportedKey, exported, player)) continue;
+
+            input.extract(slot, key, 1, false);
+            return;
+        }
+    }
+
+    private boolean storeExportedData(AEItemKey key, ItemStack stack, @Nullable Player player) {
+        for (var hatch : getDataAccessSlots()) {
+            if (hatch.insertIntoFreeSlot(key)) return true;
+        }
+        if (getDataOutputStorage().insert(key, 1, false) == 1) return true;
+        if (player == null) return false;
+        var inventory = player.getInventory();
+        int slot = stack.isDamaged() ? -1 : inventory.getSlotWithRemainingSpace(stack);
+        if (slot < 0) slot = inventory.getFreeSlot();
+        return slot >= 0 && inventory.add(slot, stack);
+    }
+
+    @Override
     public Reference2IntMap<TierDataKey> getCasingTiers() {
         return tierCasingTrait.getCasingTiers();
     }
@@ -381,7 +480,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
         var ctx = TeamResearchSavedData.getOrCreateContext(getOwnerUUID());
         var capacity = node.getRequirements().getCwuNeeded();
         var storage = ctx.techNodeAccCWU().getLong(node);
-        if (ctx.hasScanned(node.getRequirements().getEurekaItem())) {
+        if (ctx.hasScanned(node.getRequirements().getEureka())) {
             storage = (long) (storage + capacity * node.getRequirements().getEurekaProgress());
         }
         IElementHelper helper = iTooltip.getElementHelper();
@@ -402,14 +501,14 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
 
     // ========= 研究（数据访问页用） =========
 
-    boolean isResearchBlocked() {
+    public boolean isResearchBlocked() {
         var node = selectedNode;
         var requester = researchRequester;
         return node != null && requester != null && !TechTreeSavedData.isPrerequisitesUnlocked(requester, node);
     }
 
     /** 取消本机正在进行的研究，与科技树里再次点击"正在研究中"相同（服务端）。 */
-    void cancelResearch(Player player) {
+    public void cancelResearch(Player player) {
         if (selectedNode == null) return;
         selectedNode = null;
         researchRequester = player.getUUID();
@@ -418,14 +517,14 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     }
 
     /** 当前研究节点的 CWU 进度（服务端）：研究发起人所在队伍已累计的量，扫描过尤里卡物品时带加成。 */
-    ProgressBar.Progress researchProgress() {
+    public ProgressBar.Progress researchProgress() {
         var node = selectedNode;
         var requester = researchRequester;
         if (node == null || requester == null) return ProgressBar.Progress.EMPTY;
         var requirements = node.getRequirements();
         if (requirements == null) return ProgressBar.Progress.EMPTY;
         var context = TeamResearchSavedData.getOrCreateContext(requester);
-        var eureka = requirements.getEurekaItem();
+        var eureka = requirements.getEureka();
         int bonus = eureka != null && context.hasScanned(eureka) ? Math.round(requirements.getEurekaProgress() * 1000) : 0;
         return new ProgressBar.Progress(context.techNodeAccCWU().getLong(node), requirements.getCwuNeeded(), bonus);
     }
@@ -473,7 +572,9 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
             // 数据物品区块：先隐藏，槽建好后有槽才显示（两端都在得知槽数后执行）
             var dataBlock = UIElement.column(LayoutStyle.AUTO).layout(l -> l.gapAll(UISizes.GAP));
             dataBlock.setDisplay(false);
-            var slots = new DataSlotGrid(machine, remote, count -> dataBlock.setDisplay(count > 0));
+            var scroller = new ScrollerView("research.data_access", UISizes.SLOT_ROW_WIDTH, UISizes.SLOT_SIZE)
+                    .adaptiveWidth().setAdaptiveHeight(DATA_MAX_ROWS * UISizes.SLOT_SIZE);
+            var slots = new DataSlotGrid(machine, remote, scroller, count -> dataBlock.setDisplay(count > 0));
 
             var status = new StatusPanel();
             status.addLine(LANG_LINE_STATE, () -> Component.translatable(switch (stats.state(slots.count())) {
@@ -528,8 +629,6 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
             research.addSyncValue(SyncValue.ofBool(() -> machine.selectedNode != null, researching).onChanged(progress::setDisplay));
             page.addChild(research);
 
-            var scroller = new ScrollerView("research.data_access", UISizes.SLOT_ROW_WIDTH, UISizes.SLOT_SIZE)
-                    .adaptiveWidth().setAdaptiveHeight(DATA_MAX_ROWS * UISizes.SLOT_SIZE);
             scroller.addScrollViewChild(slots);
             dataBlock.addChildren(TextLine.constant(LayoutStyle.AUTO, LANG_DATA_ITEMS), scroller);
             page.addChild(dataBlock);
@@ -588,7 +687,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
             refreshed = true;
             refreshedAt = now;
             formed = machine.isFormed();
-            int newHatches = machine.getDataAccessHandlers().size();
+            int newHatches = machine.getDataAccessSlots().length;
             if (newHatches != hatches) hatchesText = Component.literal(FormattingUtil.formatNumbers(hatches = newHatches));
             int newSlots = machine.getTotalDataSlots();
             if (newSlots != slots) slotsText = Component.literal(FormattingUtil.formatNumbers(slots = newSlots));
@@ -634,7 +733,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
      * <li>服务端的槽直接读写各数据访问仓（{@link CombinedDataAccessHatchHandler}）；客户端的槽用本地镜像
      * （{@link ClientMirror}），内容只由原版容器同步写入，不依赖客户端自己的部件列表。</li>
      * <li>槽里的数据物品显示为其配方主产物（原实现如此）。</li>
-     * <li>槽可能上百个：一次建完再排一次布局；只画落在滚动区视口里的槽。</li>
+     * <li>槽可能上百个：一次建完再排一次布局；绘制按视口算行范围，悬停按坐标直接查槽。</li>
      * </ul>
      */
     private static final class DataSlotGrid extends UIElement {
@@ -642,15 +741,17 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
         private final DataCenter machine;
         private final CombinedDataAccessHatchHandler handler;
         private final boolean remote;
+        private final ScrollerView scroller;
         private final IntConsumer onBuilt;
         private int count = -1;
         /// 正在批量建槽：暂不因每次加槽重排整棵布局树，建完统一排一次
         private boolean building;
 
-        private DataSlotGrid(DataCenter machine, boolean remote, IntConsumer onBuilt) {
+        private DataSlotGrid(DataCenter machine, boolean remote, ScrollerView scroller, IntConsumer onBuilt) {
             this.machine = machine;
             this.handler = new CombinedDataAccessHatchHandler(machine);
             this.remote = remote;
+            this.scroller = scroller;
             this.onBuilt = onBuilt;
             layout(l -> l.row().flexWrap(FlexWrap.WRAP).width(UISizes.SLOT_ROW_WIDTH));
         }
@@ -701,31 +802,74 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
             super.readInitialData(buffer);
         }
 
-        /** 只画落在所在滚动区视口里的槽（滚动区只做裁剪，不剔除）。 */
         @Override
         @OnlyIn(Dist.CLIENT)
         protected void drawWidgetsBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-            ScrollerView scroller = null;
-            for (Widget w = getParent(); w != null; w = w.getParent()) {
-                if (w instanceof ScrollerView found) {
-                    scroller = found;
-                    break;
-                }
-            }
-            if (scroller == null) {
-                super.drawWidgetsBackground(graphics, mouseX, mouseY, partialTicks);
-                return;
-            }
-            int top = scroller.getPositionY(), bottom = top + scroller.getSizeHeight();
-            for (var widget : widgets) {
+            drawVisibleSlots(graphics, mouseX, mouseY, partialTicks, false);
+        }
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        protected void drawWidgetsForeground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
+            drawVisibleSlots(graphics, mouseX, mouseY, partialTicks, true);
+        }
+
+        @OnlyIn(Dist.CLIENT)
+        private void drawVisibleSlots(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, boolean foreground) {
+            int height = scroller.getSizeHeight();
+            if (height <= 0) return;
+            int top = scroller.getPositionY() - getPositionY();
+            int first = Math.max(0, top / UISizes.SLOT_SIZE) * UISizes.SLOTS_PER_ROW;
+            int end = Math.min(widgets.size(), Math.ceilDiv(top + height, UISizes.SLOT_SIZE) * UISizes.SLOTS_PER_ROW);
+            for (int i = first; i < end; i++) {
+                var widget = widgets.get(i);
                 if (!widget.isVisible()) continue;
-                int y = widget.getPositionY();
-                if (y + widget.getSizeHeight() <= top || y >= bottom) continue;
                 RenderSystem.setShaderColor(1, 1, 1, 1);
                 RenderSystem.enableBlend();
-                if (widget.inAnimate()) widget.getAnimation().drawInBackground(graphics, mouseX, mouseY, partialTicks);
-                else widget.drawInBackground(graphics, mouseX, mouseY, partialTicks);
+                if (foreground) {
+                    if (widget.inAnimate()) widget.getAnimation().drawInForeground(graphics, mouseX, mouseY, partialTicks);
+                    else widget.drawInForeground(graphics, mouseX, mouseY, partialTicks);
+                } else {
+                    if (widget.inAnimate()) widget.getAnimation().drawInBackground(graphics, mouseX, mouseY, partialTicks);
+                    else widget.drawInBackground(graphics, mouseX, mouseY, partialTicks);
+                }
             }
+        }
+
+        @Override
+        public boolean isMouseOverElement(double mouseX, double mouseY) {
+            return isMouseOver(getPositionX(), getPositionY(), getSizeWidth(), getSizeHeight(), mouseX, mouseY);
+        }
+
+        private @Nullable ItemSlot slotAt(double mouseX, double mouseY) {
+            if (!isMouseOverElement(mouseX, mouseY)) return null;
+            int column = (int) (mouseX - getPositionX()) / UISizes.SLOT_SIZE;
+            int row = (int) (mouseY - getPositionY()) / UISizes.SLOT_SIZE;
+            int index = row * UISizes.SLOTS_PER_ROW + column;
+            if (column >= UISizes.SLOTS_PER_ROW || index >= widgets.size()) return null;
+            var slot = (ItemSlot) widgets.get(index);
+            return slot.isVisible() ? slot : null;
+        }
+
+        @Override
+        public @Nullable Widget getHoverElement(double mouseX, double mouseY) {
+            var slot = slotAt(mouseX, mouseY);
+            if (slot != null) return slot;
+            return isMouseOverElement(mouseX, mouseY) ? this : null;
+        }
+
+        @Override
+        public @Nullable Object getXEIIngredientOverMouse(double mouseX, double mouseY) {
+            if (!isVisible() || !isAllowXEIIngredientOverMouse()) return null;
+            var slot = slotAt(mouseX, mouseY);
+            return slot == null ? null : UIIngredient.of(slot.getXEIIngredientOverMouse(mouseX, mouseY));
+        }
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public List<Rect2i> getGuiExtraAreas(Rect2i guiRect, List<Rect2i> areas) {
+            // 槽位由滚动区裁剪，视口外的槽位不占用 EMI 空间。
+            return areas;
         }
     }
 
@@ -792,15 +936,67 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
 
     @Override
     public @Nullable ModularUI createSubWindow(String key, Player player) {
+        var level = getLevel();
+        var currentPos = level == null ? null : new TeamDataCenterSavedData.DataCenterPos(level.dimension(), getPos().immutable());
+        if (!isRemote() && currentPos != null && getOwnerUUID() != null) {
+            TeamDataCenterSavedData.registerIfAbsent(getOwnerUUID(), currentPos.dimension(), currentPos.pos());
+        }
         MachineWindow window = switch (key) {
             case WINDOW_TECH_TREE -> TechTreePage.window(new TechTreePage.Options()
-                    .extra(this::attachResearchButton)
-                    .initialFocus(() -> selectedNode)
-                    .researching(() -> selectedNode));
+                    .teamQueue(player, currentPos)
+                    .initialFocus(() -> selectedNode));
             default -> null;
         };
         if (window == null) return null;
         return new ModularUI(176, 166, this, player).widget(window.setBackToMachine(this));
+    }
+
+    private static final class DataAccessSlots {
+
+        private final KeyInventory<AEItemKey> storage;
+        private final BitSet freeSlots;
+        private int version;
+
+        private DataAccessSlots(KeyInventory<AEItemKey> storage) {
+            this.storage = storage;
+            this.freeSlots = new BitSet(storage.size());
+            this.version = storage.version() - 1;
+        }
+
+        private void refreshFreeSlots() {
+            int currentVersion = storage.version();
+            if (version == currentVersion) return;
+            freeSlots.clear();
+            for (int slot = 0; slot < storage.size(); slot++) {
+                if (storage.amountAt(slot) == 0) freeSlots.set(slot);
+            }
+            version = currentVersion;
+        }
+
+        private int countFreeSlots() {
+            refreshFreeSlots();
+            return freeSlots.cardinality();
+        }
+
+        private boolean insertIntoFreeSlot(AEItemKey key) {
+            refreshFreeSlots();
+            int first = freeSlots.nextSetBit(0);
+            if (first < 0) return false;
+            var filter = storage.getFilter();
+            if (filter != null && !filter.matches(key)) return false;
+
+            int insertedVersion = version + 1;
+            for (int slot = first; slot >= 0; slot = freeSlots.nextSetBit(slot + 1)) {
+                if (storage.insert(slot, key, 1, false) != 1) continue;
+                // 本次插入只改变一个槽。若通知回调又改了库存，由下次查询重建。
+                if (storage.version() == insertedVersion) {
+                    freeSlots.clear(slot);
+                    version = insertedVersion;
+                }
+                return true;
+            }
+            return false;
+        }
     }
 
     private static final class CombinedDataAccessHatchHandler implements IItemHandlerModifiable {
@@ -860,8 +1056,8 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
                 return null;
             }
             int cursor = slot;
-            for (var handler : machine.getDataAccessHandlers()) {
-                var storage = handler.storage;
+            for (var hatch : machine.getDataAccessSlots()) {
+                var storage = hatch.storage;
                 int slots = storage.size();
                 if (cursor < slots) {
                     return new SlotReference(adapters.computeIfAbsent(storage, MenuItemAdapter::new), cursor);
@@ -882,7 +1078,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     private static final String LANG_DATA_ACCESS_USAGE = "gtocore.machine.data_center.data_access.usage";
     @RegisterLanguage(cn = "数据访问", en = "Data Access")
     private static final String LANG_DATA_ACCESS_TITLE = "gtocore.machine.data_center.data_access.title";
-    @RegisterLanguage(cn = "数据中心成型后可访问连接的数据访问仓。", en = "Form the Data Center to access connected Data Access Hatches.")
+    @RegisterLanguage(cn = "科研数据中心成型后可访问连接的数据访问仓。", en = "Form the Research Data Center to access connected Data Access Hatches.")
     private static final String LANG_DATA_ACCESS_UNFORMED = "gtocore.machine.data_center.data_access.unformed";
     @RegisterLanguage(cn = "当前结构中未检测到数据访问仓。", en = "No Data Access Hatch was found in this structure.")
     private static final String LANG_DATA_ACCESS_EMPTY = "gtocore.machine.data_center.data_access.empty";
@@ -895,13 +1091,15 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     @RegisterLanguage(cn = "点击打开独立窗口", en = "Click to open in its own window")
     private static final String LANG_OPEN_WINDOW = "gtocore.machine.data_center.window.open";
     @RegisterLanguage(cn = "启动研究", en = "Launch Research")
-    static final String LANG_DATA_ACCESS_LAUNCH_RESEARCH = "gtocore.machine.data_center.data_access.launch_research";
+    public static final String LANG_DATA_ACCESS_LAUNCH_RESEARCH = "gtocore.machine.data_center.data_access.launch_research";
+    @RegisterLanguage(cn = "重新判定", en = "Recheck")
+    public static final String LANG_DATA_ACCESS_RECHECK_RESEARCH = "gtocore.machine.data_center.data_access.recheck_research";
     @RegisterLanguage(cn = "正在研究中", en = "Research in Progress")
-    static final String LANG_DATA_ACCESS_RESEARCHING = "gtocore.machine.data_center.data_access.researching";
+    public static final String LANG_DATA_ACCESS_RESEARCHING = "gtocore.machine.data_center.data_access.researching";
     @RegisterLanguage(cn = "前置科技未研究", en = "Prerequisites not researched")
-    static final Component LANG_PREREQUISITES_NOT_RESEARCHED = Component.translatable("gtocore.machine.data_center.data_access.prerequisites_not_researched");
+    public static final Component LANG_PREREQUISITES_NOT_RESEARCHED = Component.translatable("gtocore.machine.data_center.data_access.prerequisites_not_researched");
     @RegisterLanguage(cn = "再次点击以取消研究", en = "Click again to cancel research")
-    static final String LANG_DATA_ACCESS_CANCEL_RESEARCH = "gtocore.machine.data_center.data_access.cancel_research";
+    public static final String LANG_DATA_ACCESS_CANCEL_RESEARCH = "gtocore.machine.data_center.data_access.cancel_research";
     @RegisterLanguage(cn = "最大可接受算力：%s CWU/t", en = "Maximum Acceptable CWU: %s CWU/t")
     private static final String LANG_DATA_ACCESS_MAX_CWU = "gtocore.machine.data_center.data_access.max_cwu";
     @RegisterLanguage(cn = "§6警告：未正常运行§r", en = "§6Warning: Not Running Properly§r")
@@ -910,7 +1108,7 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     private static final String LANG_DATA_ACCESS_RESEARCH_PROGRESS = "gtocore.machine.data_center.data_access.research_progress";
     // 数据访问页：状态面板各行的名称与短状态（行内只剩约 12 个汉字宽，完整说明放悬停）
     @RegisterLanguage(cn = "状态", en = "Status")
-    static final Component LANG_LINE_STATE = Component.translatable("gtocore.machine.data_center.data_access.line.state");
+    public static final Component LANG_LINE_STATE = Component.translatable("gtocore.machine.data_center.data_access.line.state");
     @RegisterLanguage(cn = "正常", en = "Normal")
     private static final String LANG_STATE_OK = "gtocore.machine.data_center.data_access.state.ok";
     @RegisterLanguage(cn = "未成型", en = "Not formed")
@@ -926,17 +1124,17 @@ public class DataCenter extends DataBankMachine implements ICustomRecipeLogicHol
     @RegisterLanguage(cn = "已存配方", en = "Stored recipes")
     static final Component LANG_LINE_RECIPES = Component.translatable("gtocore.machine.data_center.data_access.line.recipes");
     @RegisterLanguage(cn = "算力上限", en = "Max CWU")
-    static final Component LANG_LINE_MAX_CWU = Component.translatable("gtocore.machine.data_center.data_access.line.max_cwu");
+    public static final Component LANG_LINE_MAX_CWU = Component.translatable("gtocore.machine.data_center.data_access.line.max_cwu");
     @RegisterLanguage(cn = "当前研究", en = "Research")
-    static final Component LANG_LINE_RESEARCH = Component.translatable("gtocore.machine.data_center.data_access.line.research");
-    @RegisterLanguage(cn = "数据中心未在运行，研究暂停", en = "The Data Center is not running; research is paused")
-    static final String LANG_RESEARCH_IDLE = "gtocore.machine.data_center.data_access.research_idle";
+    public static final Component LANG_LINE_RESEARCH = Component.translatable("gtocore.machine.data_center.data_access.line.research");
+    @RegisterLanguage(cn = "科研数据中心未在运行，研究暂停", en = "The Research Data Center is not running; research is paused")
+    public static final String LANG_RESEARCH_IDLE = "gtocore.machine.data_center.data_access.research_idle";
     @RegisterLanguage(cn = "研究进度", en = "Progress")
-    static final String LANG_RESEARCH_PROGRESS = "gtocore.machine.data_center.data_access.progress";
+    public static final String LANG_RESEARCH_PROGRESS = "gtocore.machine.data_center.data_access.progress";
     @RegisterLanguage(cn = "打开科技树，选择要研究的节点", en = "Open the Tech Tree to choose a node to research")
     private static final Component LANG_OPEN_TECH_TREE = Component.translatable("gtocore.machine.data_center.data_access.open_tech_tree");
     @RegisterLanguage(cn = "取消研究", en = "Cancel")
-    static final Component LANG_CANCEL_BUTTON = Component.translatable("gtocore.machine.data_center.data_access.cancel");
+    public static final Component LANG_CANCEL_BUTTON = Component.translatable("gtocore.machine.data_center.data_access.cancel");
     @RegisterLanguage(cn = "当前没有进行中的研究", en = "No research in progress")
     private static final Component LANG_NO_RESEARCH = Component.translatable("gtocore.machine.data_center.data_access.no_research");
     @RegisterLanguage(cn = "数据物品", en = "Data Items")

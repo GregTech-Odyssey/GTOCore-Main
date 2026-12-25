@@ -22,7 +22,7 @@ import com.suried.gtorenders.effect.BodyEffects;
 import com.suried.gtorenders.effect.MoteLook;
 import com.suried.gtorenders.effect.MoteParticles;
 import com.suried.gtorenders.effect.PixelSheet;
-import com.suried.gtoutils.schedule.ScopeKey;
+import com.suried.gtoutils.scope.ScopeKey;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -311,8 +311,14 @@ public final class WingTrails {
         private static void receive(FriendlyByteBuf buf) {
             for (int i = buf.readVarInt(); i > 0; i--) {
                 int entity = buf.readVarInt(), state = buf.readVarInt();
-                if (state == 0) STATES.remove(entity);
-                else STATES.put(entity, state);
+                if (state == 0) {
+                    STATES.remove(entity);
+                    LIFT.remove(entity);
+                    SEEN.remove(entity);
+                    TRAIL_TICKS.remove(entity);
+                } else {
+                    STATES.put(entity, state);
+                }
             }
         }
 

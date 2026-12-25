@@ -1,9 +1,13 @@
 package com.gtocore.api.research.techtree.ui;
 
+import com.gtocore.api.research.ResearchTag;
+import com.gtocore.api.research.TeamResearchSavedData;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
 import com.gtocore.integration.emi.research.TechNodeEmiStack;
+
+import com.gtolib.api.client.ResearchTagIcons;
 
 import com.gregtechceu.gtceu.uipro.animation.ColorMath;
 import com.gregtechceu.gtceu.uipro.animation.UIClock;
@@ -19,6 +23,7 @@ import com.gregtechceu.gtceu.uipro.canvas.ItemLayer;
 import com.gregtechceu.gtceu.uipro.render.UIPixels;
 import com.gregtechceu.gtceu.uipro.render.UIText;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -30,11 +35,13 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import appeng.api.client.AEKeyRendering;
 import appeng.api.identity.IdentityKeyIntMap;
 
+import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -45,9 +52,19 @@ import java.util.List;
  */
 final class TechTreeScene {
 
-    static final int NODE_SIZE = TechTreeAutoLayout.NODE_SIZE;
-    private static final int ICON_SIZE = 16;
-    private static final int ICON_OFFSET = (NODE_SIZE - ICON_SIZE) / 2;
+    static final int NODE_WIDTH = TechTreeAutoLayout.NODE_WIDTH;
+    static final int NODE_HEIGHT = TechTreeAutoLayout.NODE_HEIGHT;
+    private static final int HEADER_HEIGHT = 15;
+    private static final int FOOTER_HEIGHT = 20;
+    private static final int ICON_DRAW_SIZE = 32;
+    private static final int PEDESTAL_SIZE = 36;
+    private static final int ICON_X_OFFSET = (NODE_WIDTH - ICON_DRAW_SIZE) / 2;
+    private static final int ICON_Y_OFFSET = HEADER_HEIGHT + 4;
+    private static final int PEDESTAL_X_OFFSET = (NODE_WIDTH - PEDESTAL_SIZE) / 2;
+    private static final int PEDESTAL_Y_OFFSET = HEADER_HEIGHT + 2;
+    private static final int TAG_ICON_SIZE = 16;
+    private static final int TAG_ICON_GAP = 2;
+    private static final int MAX_VISIBLE_TAGS = 3;
     private static final float LINE_WIDTH = 2;
     private static final float BORDER_WIDTH = 1;
     private static final float TIER_MARGIN = 20;
@@ -60,7 +77,7 @@ final class TechTreeScene {
     /** 节点在世界坐标里的范围。 */
     static CanvasRect nodeRect(TechTreeManager manager, TechNode node) {
         var layout = manager.getLayout();
-        return CanvasRect.of(layout.getX(node), layout.getY(node), NODE_SIZE, NODE_SIZE);
+        return CanvasRect.of(layout.getX(node), layout.getY(node), NODE_WIDTH, NODE_HEIGHT);
     }
 
     /** 往画布里加这棵树的三层内容（{@link CanvasView#setScene} 的回调，只在客户端执行）。 */
@@ -347,6 +364,16 @@ final class TechTreeScene {
         private final int index;
         private final int code;
         private final CanvasRect rect;
+        private final CanvasRect pedestalRect;
+        @Nullable
+        private final String cwuLabel;
+        private final ResearchTag[] requiredTags;
+        private final long[] requiredTagAmounts;
+        @Nullable
+        private final String extraTagsLabel;
+        @Nullable
+        private String fittedTitle;
+        private int extraTagsWidth = -1;
         /// 各前置在本树里的序号（别的树的为 -1）
         private int[] prerequisiteIndices = new int[0];
         /// 悬停提示的缓存键：节点状态快照（服务端下发，内容变了才换对象）、客户端解锁数据的修改计数、是否正在研究
@@ -362,6 +389,28 @@ final class TechTreeScene {
             this.index = index;
             this.code = code;
             this.rect = rect;
+            this.pedestalRect = CanvasRect.of(rect.x() + PEDESTAL_X_OFFSET, rect.y() + PEDESTAL_Y_OFFSET, PEDESTAL_SIZE, PEDESTAL_SIZE);
+            var req = node.getRequirements();
+            long cwu = req == null ? 0L : req.getCwuNeeded();
+            this.cwuLabel = cwu > 0L ? FormattingUtil.formatNumberReadable(cwu) + " CWU" : null;
+            if (req == null || req.getMaterialNeeded().isEmpty()) {
+                this.requiredTags = new ResearchTag[0];
+                this.requiredTagAmounts = new long[0];
+                this.extraTagsLabel = null;
+            } else {
+                var sorted = new ArrayList<>(req.getMaterialNeeded().keySet());
+                sorted.sort(Comparator.comparing(ResearchTag::getName));
+                int shown = Math.min(sorted.size(), MAX_VISIBLE_TAGS);
+                this.requiredTags = new ResearchTag[shown];
+                this.requiredTagAmounts = new long[shown];
+                for (int i = 0; i < shown; i++) {
+                    var tag = sorted.get(i);
+                    this.requiredTags[i] = tag;
+                    this.requiredTagAmounts[i] = req.getMaterialNeeded().getLong(tag);
+                }
+                int extra = sorted.size() - shown;
+                this.extraTagsLabel = extra > 0 ? "+" + extra : null;
+            }
         }
 
         TechNode node() {
@@ -416,6 +465,46 @@ final class TechTreeScene {
                 border = UIClock.mix(style.hoveredDependencyLineColor, border);
             }
             painter.fill(rect, fill);
+            float x0 = rect.x(), y0 = rect.y(), x1 = x0 + NODE_WIDTH, y1 = y0 + NODE_HEIGHT;
+            float headerBottom = y0 + HEADER_HEIGHT;
+            float footerTop = y1 - FOOTER_HEIGHT;
+            painter.fill(x0 + 1, y0 + 1, x1 - 1, headerBottom, style.cardHeaderOverlay);
+            painter.fill(x0 + 1, y0 + 1, x1 - 1, y0 + 2, style.cardBevelLight);
+            painter.fill(x0 + 1, headerBottom, x1 - 1, headerBottom + 1, style.cardDivider);
+            painter.fill(pedestalRect, style.cardIconPedestal);
+            painter.fill(x0 + 1, footerTop - 1, x1 - 1, footerTop, style.cardDivider);
+            painter.fill(x0 + 1, footerTop, x1 - 1, y1 - 1, style.cardFooterFill);
+            painter.fill(x0 + 1, y1 - 2, x1 - 1, y1 - 1, style.cardBevelDark);
+
+            var player = view.player();
+            var ctx = player == null ? null : TeamResearchSavedData.getOrCreateContext(player);
+            var req = node.getRequirements();
+
+            if (state != TechTreeView.UNLOCKED && req != null && req.getCwuNeeded() > 0L) {
+                long acc = ctx == null ? 0L : ctx.techNodeAccCWU().getLong(node);
+                boolean eurekaDone = ctx != null && req.getEureka() != null && ctx.hasScanned(req.getEureka());
+                float accRatio = Mth.clamp((float) acc / req.getCwuNeeded(), 0f, 1f);
+                float bonusRatio = eurekaDone ? Mth.clamp(req.getEurekaProgress(), 0f, 1f - accRatio) : 0f;
+                if (accRatio > 0f || bonusRatio > 0f || isResearching()) {
+                    float barX0 = x0 + 2, barX1 = x1 - 2, barY0 = footerTop - 4, barY1 = footerTop - 1;
+                    float barW = barX1 - barX0;
+                    painter.fill(barX0, barY0, barX1, barY1, style.cardProgressTrack);
+                    if (accRatio > 0f) painter.fill(barX0, barY0, barX0 + barW * accRatio, barY1, style.cwuBarFill);
+                    if (bonusRatio > 0f) painter.fill(barX0 + barW * accRatio, barY0, barX0 + barW * (accRatio + bonusRatio), barY1, style.cardEurekaDone);
+                }
+            }
+
+            if (requiredTags.length > 0) {
+                float lineY = footerTop + 1 + TAG_ICON_SIZE;
+                float cursorX = x1 - 4;
+                for (int i = requiredTags.length - 1; i >= 0; i--) {
+                    boolean met = state == TechTreeView.UNLOCKED || (ctx != null && ctx.researchPoints().getOrDefault(requiredTags[i], 0L) >= requiredTagAmounts[i]);
+                    float ix = cursorX - TAG_ICON_SIZE;
+                    painter.fill(ix, lineY, cursorX, lineY + 1, met ? style.cardTagMet : style.cardTagUnmet);
+                    cursorX = ix - TAG_ICON_GAP;
+                }
+            }
+
             painter.outline(rect, BORDER_WIDTH, border);
         }
 
@@ -424,11 +513,52 @@ final class TechTreeScene {
         public void drawContent(CanvasPainter painter, boolean hovered) {
             if (painter.lod() != CanvasLod.FULL) return;
             var graphics = painter.graphics();
-            int x = (int) rect.x() + ICON_OFFSET, y = (int) rect.y() + ICON_OFFSET;
+            var mc = Minecraft.getInstance();
+            var font = mc.font;
+            var style = TechTreeStyle.get();
+            int x0 = (int) rect.x(), y0 = (int) rect.y();
+
+            if (fittedTitle == null) {
+                fittedTitle = UIText.fit(node.getDisplayName().getString(), NODE_WIDTH - 8);
+                if (extraTagsLabel != null) extraTagsWidth = font.width(extraTagsLabel);
+            }
+            int titleY = UIText.centerY(y0 + 1, HEADER_HEIGHT - 1);
+            graphics.drawString(font, fittedTitle, x0 + 4, titleY, style.cardTitleText, false);
+
+            int ix = x0 + ICON_X_OFFSET, iy = y0 + ICON_Y_OFFSET;
             if (node.icon != null) {
-                AEKeyRendering.drawInGui(Minecraft.getInstance(), graphics, x, y, node.icon);
+                var pose = graphics.pose();
+                pose.pushPose();
+                pose.translate(ix, iy, 0);
+                pose.scale(2f, 2f, 1f);
+                AEKeyRendering.drawInGui(mc, graphics, 0, 0, node.icon);
+                pose.popPose();
             } else {
-                graphics.drawString(Minecraft.getInstance().font, "?", x + 5, y + 4, TechTreeStyle.get().nodeIconFallback, false);
+                graphics.drawString(font, "?", ix + 13, iy + 12, style.nodeIconFallback, false);
+            }
+
+            int footerTop = y0 + NODE_HEIGHT - FOOTER_HEIGHT;
+            int footerTextY = UIText.centerY(footerTop, FOOTER_HEIGHT - 1);
+            if (cwuLabel != null) {
+                graphics.drawString(font, cwuLabel, x0 + 5, footerTextY, style.cardFooterCwuText, false);
+            }
+            if (requiredTags.length > 0) {
+                byte state = view.state(index);
+                var player = view.player();
+                var ctx = player == null ? null : TeamResearchSavedData.getOrCreateContext(player);
+                int iconY = footerTop + 1;
+                int cursorX = x0 + NODE_WIDTH - 4;
+                for (int i = requiredTags.length - 1; i >= 0; i--) {
+                    boolean met = state == TechTreeView.UNLOCKED || (ctx != null && ctx.researchPoints().getOrDefault(requiredTags[i], 0L) >= requiredTagAmounts[i]);
+                    int tx = cursorX - TAG_ICON_SIZE;
+                    if (!met) RenderSystem.setShaderColor(0.70f, 0.70f, 0.70f, 0.92f);
+                    ResearchTagIcons.draw(graphics, requiredTags[i], tx, iconY, TAG_ICON_SIZE);
+                    if (!met) RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
+                    cursorX = tx - TAG_ICON_GAP;
+                }
+                if (extraTagsLabel != null && extraTagsWidth > 0) {
+                    graphics.drawString(font, extraTagsLabel, cursorX - extraTagsWidth + 1, footerTextY, style.cardFooterText, false);
+                }
             }
         }
 
@@ -438,9 +568,12 @@ final class TechTreeScene {
         public void drawOverlay(CanvasPainter painter, boolean hovered) {
             if (painter.lod() != CanvasLod.FULL) return;
             var style = TechTreeStyle.get();
-            int overlay = view.state(index) == TechTreeView.LOCKED && !isResearching() ? style.lockedNodeOverlay : 0;
-            if (hovered) overlay = overlay == 0 ? style.nodeHoverOverlay : ColorMath.lerp(overlay, style.nodeHoverOverlay, 0.5f);
-            if (overlay != 0) painter.fill(rect.inflate(-painter.atLeastPixel(BORDER_WIDTH)), overlay);
+            if (view.state(index) == TechTreeView.LOCKED && !isResearching()) {
+                painter.fill(pedestalRect, style.lockedNodeOverlay);
+            }
+            if (hovered) {
+                painter.fill(rect.inflate(-painter.atLeastPixel(BORDER_WIDTH)), style.nodeHoverOverlay);
+            }
         }
 
         @Override

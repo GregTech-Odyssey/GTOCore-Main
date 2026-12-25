@@ -165,7 +165,8 @@
       "Lnet/minecraft/world/food/FoodData;setFoodLevel(I)V": "Lnet/minecraft/world/food/FoodData;m_38705_(I)V",
       "readAdditionalSaveData": "Lnet/minecraft/world/entity/player/Player;m_7378_(Lnet/minecraft/nbt/CompoundTag;)V",
       "hurt": "Lnet/minecraft/world/entity/player/Player;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
-      "causeFoodExhaustion": "Lnet/minecraft/world/entity/player/Player;m_36399_(F)V"
+      "causeFoodExhaustion": "Lnet/minecraft/world/entity/player/Player;m_36399_(F)V",
+      "jumpFromGround": "Lnet/minecraft/world/entity/player/Player;m_6135_()V"
     },
     "com/gtolib/mixin/mc/OreConfigurationMixin": {
       "<init>(Ljava/util/List;IF)V": "Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;<init>(Ljava/util/List;IF)V"
@@ -264,7 +265,9 @@
     "com/gtolib/mixin/mc/client/MinecraftMixin": {
       "createTitle": "Lnet/minecraft/client/Minecraft;m_91270_()Ljava/lang/String;",
       "run": "Lnet/minecraft/client/Minecraft;m_91374_()V",
-      "reloadResourcePacks(Z)Ljava/util/concurrent/CompletableFuture;": "Lnet/minecraft/client/Minecraft;m_168019_(Z)Ljava/util/concurrent/CompletableFuture;"
+      "reloadResourcePacks(Z)Ljava/util/concurrent/CompletableFuture;": "Lnet/minecraft/client/Minecraft;m_168019_(Z)Ljava/util/concurrent/CompletableFuture;",
+      "runTick": "Lnet/minecraft/client/Minecraft;m_91383_(Z)V",
+      "Lnet/minecraft/client/gui/screens/Screen;isPauseScreen()Z": "Lnet/minecraft/client/gui/screens/Screen;m_7043_()Z"
     },
     "com/gtolib/mixin/mc/nbt/CompoundTagMixin$Type": {
       "load(Ljava/io/DataInput;ILnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/CompoundTag;": "Lnet/minecraft/nbt/CompoundTag$1;m_7300_(Ljava/io/DataInput;ILnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/CompoundTag;",
@@ -465,7 +468,8 @@
       "unregisteredIntrusiveHolders": "f_244282_:Ljava/util/Map;"
     },
     "com/gtocore/mixin/mc/BlockEntityMixin": {
-      "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+      "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+      "setLevel": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_142339_(Lnet/minecraft/world/level/Level;)V"
     },
     "com/gtolib/mixin/mc/entity/FoodDataAccessor": {
       "saturationLevel": "f_38697_:F"
@@ -589,15 +593,102 @@
     "com/gtolib/mixin/mc/client/DroneRenderChunkRegionMixin": {
       "getBlockState": "Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;m_8055_(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
     },
+    "com/gtolib/mixin/mc/world/DimensionEntitySaveMixin": {
+      "storeEntities": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_141971_(Lnet/minecraft/world/level/entity/ChunkEntities;)V",
+      "lambda$storeEntities$1": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_156565_(Lnet/minecraft/nbt/ListTag;Lnet/minecraft/world/entity/Entity;)V"
+    },
+    "com/gtolib/mixin/mc/world/DimensionChunkEditMixin": {
+      "setBlockState": "Lnet/minecraft/world/level/chunk/LevelChunk;m_6978_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;"
+    },
+    "com/gtolib/mixin/mc/world/DimensionPlayerChunkMixin": {
+      "useItem": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_6261_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+      "destroyBlock": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_9280_(Lnet/minecraft/core/BlockPos;)Z",
+      "useItemOn": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_7179_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"
+    },
+    "com/gtolib/mixin/mc/world/DimensionChunkSaveMixin": {
+      "save": "Lnet/minecraft/server/level/ChunkMap;m_140258_(Lnet/minecraft/world/level/chunk/ChunkAccess;)Z"
+    },
+    "com/gtolib/mixin/mc/entity/DimensionContainerEditMixin": {
+      "handleContainerClick": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_5914_(Lnet/minecraft/network/protocol/game/ServerboundContainerClickPacket;)V"
+    },
+    "com/gtolib/mixin/mc/world/DimensionBlockEntityEditMixin": {
+      "blockEntityChanged": "Lnet/minecraft/world/level/Level;m_151543_(Lnet/minecraft/core/BlockPos;)V"
+    },
+    "com/gtolib/mixin/mc/world/DimensionSectionSaveMixin": {
+      "writeColumn(Lnet/minecraft/world/level/ChunkPos;)V": "Lnet/minecraft/world/level/chunk/storage/SectionStorage;m_63825_(Lnet/minecraft/world/level/ChunkPos;)V"
+    },
+    "com/gtocore/mixin/xaero/GuiMapMixin": {
+      "init": "Lxaero/map/gui/GuiMap;m_7856_()V"
+    },
+    "com/gtolib/mixin/mc/world/gen/RecordHashMixin": {
+      "net.minecraft.world.level.levelgen.DensityFunctions$Marker": "net/minecraft/world/level/levelgen/DensityFunctions$Marker",
+      "net.minecraft.world.level.levelgen.DensityFunctions$RangeChoice": "net/minecraft/world/level/levelgen/DensityFunctions$RangeChoice",
+      "net.minecraft.world.level.levelgen.DensityFunctions$Spline$Coordinate": "net/minecraft/world/level/levelgen/DensityFunctions$Spline$Coordinate",
+      "net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd": "net/minecraft/world/level/levelgen/DensityFunctions$MulOrAdd",
+      "net.minecraft.world.level.levelgen.DensityFunctions$ShiftedNoise": "net/minecraft/world/level/levelgen/DensityFunctions$ShiftedNoise",
+      "net.minecraft.world.level.levelgen.DensityFunctions$Clamp": "net/minecraft/world/level/levelgen/DensityFunctions$Clamp",
+      "net.minecraft.world.level.levelgen.DensityFunctions$Noise": "net/minecraft/world/level/levelgen/DensityFunctions$Noise",
+      "net.minecraft.util.CubicSpline$Multipoint": "net/minecraft/util/CubicSpline$Multipoint",
+      "net.minecraft.world.level.levelgen.DensityFunctions$BlendDensity": "net/minecraft/world/level/levelgen/DensityFunctions$BlendDensity",
+      "net.minecraft.world.level.levelgen.DensityFunctions$Ap2": "net/minecraft/world/level/levelgen/DensityFunctions$Ap2",
+      "net.minecraft.world.level.levelgen.DensityFunctions$Spline": "net/minecraft/world/level/levelgen/DensityFunctions$Spline",
+      "hashCode": "hashCode()I",
+      "net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder": "net/minecraft/world/level/levelgen/DensityFunctions$HolderHolder",
+      "net.minecraft.world.level.levelgen.DensityFunctions$Mapped": "net/minecraft/world/level/levelgen/DensityFunctions$Mapped",
+      "net.minecraft.world.level.levelgen.DensityFunction$NoiseHolder": "net/minecraft/world/level/levelgen/DensityFunction$NoiseHolder",
+      "net.minecraft.world.level.levelgen.DensityFunctions$WeirdScaledSampler": "net/minecraft/world/level/levelgen/DensityFunctions$WeirdScaledSampler"
+    },
+    "com/gtolib/mixin/lowdraglib/RemoteMachineContainerMixin": {
+      "stillValid": "Lcom/lowdragmc/lowdraglib/gui/modular/ModularUIContainer;m_6875_(Lnet/minecraft/world/entity/player/Player;)Z"
+    },
+    "com/gtocore/mixin/mousetweaks/ModularUIGuiContainerMixin": {
+      "mouseScrolled": "Lcom/lowdragmc/lowdraglib/gui/modular/ModularUIGuiContainer;m_6050_(DDD)Z"
+    },
+    "com/gtolib/mixin/mc/client/LDLibContainerScreenAccessor": {
+      "lastClickTime": "f_97721_:J",
+      "lastClickButton": "f_97722_:I",
+      "lastQuickMoved": "f_97724_:Lnet/minecraft/world/item/ItemStack;",
+      "lastClickSlot": "f_97709_:Lnet/minecraft/world/inventory/Slot;",
+      "doubleclick": "f_97723_:Z"
+    },
+    "com/gtocore/mixin/mc/EntityTickListMixin": {
+      "forEach": "Lnet/minecraft/world/level/entity/EntityTickList;m_156910_(Ljava/util/function/Consumer;)V",
+      "Lnet/minecraft/world/level/entity/EntityTickList;iterated:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;": "Lnet/minecraft/world/level/entity/EntityTickList;f_156905_:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;"
+    },
+    "com/gtocore/mixin/mc/ItemStackLeakMixin": {
+      "setEntityRepresentation": "Lnet/minecraft/world/item/ItemStack;m_41636_(Lnet/minecraft/world/entity/Entity;)V"
+    },
+    "com/gtocore/mixin/mc/ConnectionAccessor": {
+      "packetListener": "f_129470_:Lnet/minecraft/network/PacketListener;"
+    },
+    "com/gtocore/mixin/mc/PlayerListFakeAdvancementMixin": {
+      "getPlayerAdvancements": "Lnet/minecraft/server/players/PlayerList;m_11296_(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/server/PlayerAdvancements;"
+    },
+    "com/gtocore/mixin/mc/RandomizableContainerBlockEntityMixin": {
+      "isEmpty": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7983_()Z",
+      "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;getItems()Lnet/minecraft/core/NonNullList;": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7086_()Lnet/minecraft/core/NonNullList;"
+    },
+    "com/gtolib/mixin/mc/entity/InventoryMixin": {
+      "swapPaint": "Lnet/minecraft/world/entity/player/Inventory;m_35988_(D)V"
+    },
+    "com/gtolib/mixin/mc/world/BaseSpawnerAccessor": {
+      "spawnDelay": "f_45442_:I",
+      "isNearPlayer": "m_151343_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"
+    },
+    "com/gtocore/mixin/mc/ItemPredicateMixin": {
+      "matches": "Lnet/minecraft/advancements/critereon/ItemPredicate;m_45049_(Lnet/minecraft/world/item/ItemStack;)Z"
+    },
+    "com/gtocore/mixin/mc/ExperienceOrbAccessor": {
+      "count": "f_147072_:I"
+    },
+    "com/gtocore/mixin/mc/ShearsItemMixin": {
+      "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
+    },
     "com/gtolib/mixin/mc/entity/DimensionVehicleMixin": {
       "setRemoved": "Lnet/minecraft/world/entity/Entity;m_142467_(Lnet/minecraft/world/entity/Entity$RemovalReason;)V"
     },
     "com/gtolib/mixin/ftblibrary/LocalTimeCommandMixin": {
       "Lnet/minecraft/server/MinecraftServer;getAllLevels()Ljava/lang/Iterable;": "Lnet/minecraft/server/MinecraftServer;m_129785_()Ljava/lang/Iterable;"
-    },
-    "com/gtolib/mixin/mc/world/DimensionEntitySaveMixin": {
-      "lambda$storeEntities$1": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_156565_(Lnet/minecraft/nbt/ListTag;Lnet/minecraft/world/entity/Entity;)V",
-      "storeEntities": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_141971_(Lnet/minecraft/world/level/entity/ChunkEntities;)V"
     },
     "com/gtolib/mixin/mc/world/DimensionSavedDataMixin": {
       "save(Ljava/io/File;)V": "Lnet/minecraft/world/level/saveddata/SavedData;m_77757_(Ljava/io/File;)V"
@@ -619,9 +710,6 @@
       "setRain": "Lnet/minecraft/server/commands/WeatherCommand;m_139177_(Lnet/minecraft/commands/CommandSourceStack;I)I",
       "setClear": "Lnet/minecraft/server/commands/WeatherCommand;m_139172_(Lnet/minecraft/commands/CommandSourceStack;I)I",
       "setThunder": "Lnet/minecraft/server/commands/WeatherCommand;m_139182_(Lnet/minecraft/commands/CommandSourceStack;I)I"
-    },
-    "com/gtolib/mixin/mc/world/DimensionChunkSaveMixin": {
-      "save": "Lnet/minecraft/server/level/ChunkMap;m_140258_(Lnet/minecraft/world/level/chunk/ChunkAccess;)Z"
     },
     "com/gtolib/mixin/mc/DimensionTimePacketMixin": {
       "send(Lnet/minecraft/network/protocol/Packet;)V": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_9829_(Lnet/minecraft/network/protocol/Packet;)V"
@@ -670,22 +758,9 @@
     "com/gtolib/mixin/mc/world/DimensionTicketAccessor": {
       "timedOut": "m_9434_(J)Z"
     },
-    "com/gtolib/mixin/mc/world/DimensionChunkEditMixin": {
-      "setBlockState": "Lnet/minecraft/world/level/chunk/LevelChunk;m_6978_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;"
-    },
-    "com/gtolib/mixin/mc/world/DimensionPlayerChunkMixin": {
-      "useItem": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_6261_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
-      "destroyBlock": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_9280_(Lnet/minecraft/core/BlockPos;)Z",
-      "useItemOn": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_7179_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"
-    },
-    "com/gtolib/mixin/mc/entity/DimensionContainerEditMixin": {
-      "handleContainerClick": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_5914_(Lnet/minecraft/network/protocol/game/ServerboundContainerClickPacket;)V"
-    },
-    "com/gtolib/mixin/mc/world/DimensionBlockEntityEditMixin": {
-      "blockEntityChanged": "Lnet/minecraft/world/level/Level;m_151543_(Lnet/minecraft/core/BlockPos;)V"
-    },
-    "com/gtolib/mixin/mc/world/DimensionSectionSaveMixin": {
-      "writeColumn(Lnet/minecraft/world/level/ChunkPos;)V": "Lnet/minecraft/world/level/chunk/storage/SectionStorage;m_63825_(Lnet/minecraft/world/level/ChunkPos;)V"
+    "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
+      "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
+      "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
     }
   },
   "data": {
@@ -855,7 +930,8 @@
         "Lnet/minecraft/world/food/FoodData;setFoodLevel(I)V": "Lnet/minecraft/world/food/FoodData;m_38705_(I)V",
         "readAdditionalSaveData": "Lnet/minecraft/world/entity/player/Player;m_7378_(Lnet/minecraft/nbt/CompoundTag;)V",
         "hurt": "Lnet/minecraft/world/entity/player/Player;m_6469_(Lnet/minecraft/world/damagesource/DamageSource;F)Z",
-        "causeFoodExhaustion": "Lnet/minecraft/world/entity/player/Player;m_36399_(F)V"
+        "causeFoodExhaustion": "Lnet/minecraft/world/entity/player/Player;m_36399_(F)V",
+        "jumpFromGround": "Lnet/minecraft/world/entity/player/Player;m_6135_()V"
       },
       "com/gtolib/mixin/mc/OreConfigurationMixin": {
         "<init>(Ljava/util/List;IF)V": "Lnet/minecraft/world/level/levelgen/feature/configurations/OreConfiguration;<init>(Ljava/util/List;IF)V"
@@ -954,7 +1030,9 @@
       "com/gtolib/mixin/mc/client/MinecraftMixin": {
         "createTitle": "Lnet/minecraft/client/Minecraft;m_91270_()Ljava/lang/String;",
         "run": "Lnet/minecraft/client/Minecraft;m_91374_()V",
-        "reloadResourcePacks(Z)Ljava/util/concurrent/CompletableFuture;": "Lnet/minecraft/client/Minecraft;m_168019_(Z)Ljava/util/concurrent/CompletableFuture;"
+        "reloadResourcePacks(Z)Ljava/util/concurrent/CompletableFuture;": "Lnet/minecraft/client/Minecraft;m_168019_(Z)Ljava/util/concurrent/CompletableFuture;",
+        "runTick": "Lnet/minecraft/client/Minecraft;m_91383_(Z)V",
+        "Lnet/minecraft/client/gui/screens/Screen;isPauseScreen()Z": "Lnet/minecraft/client/gui/screens/Screen;m_7043_()Z"
       },
       "com/gtolib/mixin/mc/nbt/CompoundTagMixin$Type": {
         "load(Ljava/io/DataInput;ILnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/CompoundTag;": "Lnet/minecraft/nbt/CompoundTag$1;m_7300_(Ljava/io/DataInput;ILnet/minecraft/nbt/NbtAccounter;)Lnet/minecraft/nbt/CompoundTag;",
@@ -1155,7 +1233,8 @@
         "unregisteredIntrusiveHolders": "f_244282_:Ljava/util/Map;"
       },
       "com/gtocore/mixin/mc/BlockEntityMixin": {
-        "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;"
+        "loadStatic": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_155241_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/nbt/CompoundTag;)Lnet/minecraft/world/level/block/entity/BlockEntity;",
+        "setLevel": "Lnet/minecraft/world/level/block/entity/BlockEntity;m_142339_(Lnet/minecraft/world/level/Level;)V"
       },
       "com/gtolib/mixin/mc/entity/FoodDataAccessor": {
         "saturationLevel": "f_38697_:F"
@@ -1279,15 +1358,102 @@
       "com/gtolib/mixin/mc/client/DroneRenderChunkRegionMixin": {
         "getBlockState": "Lnet/minecraft/client/renderer/chunk/RenderChunkRegion;m_8055_(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
       },
+      "com/gtolib/mixin/mc/world/DimensionEntitySaveMixin": {
+        "storeEntities": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_141971_(Lnet/minecraft/world/level/entity/ChunkEntities;)V",
+        "lambda$storeEntities$1": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_156565_(Lnet/minecraft/nbt/ListTag;Lnet/minecraft/world/entity/Entity;)V"
+      },
+      "com/gtolib/mixin/mc/world/DimensionChunkEditMixin": {
+        "setBlockState": "Lnet/minecraft/world/level/chunk/LevelChunk;m_6978_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;"
+      },
+      "com/gtolib/mixin/mc/world/DimensionPlayerChunkMixin": {
+        "useItem": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_6261_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+        "destroyBlock": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_9280_(Lnet/minecraft/core/BlockPos;)Z",
+        "useItemOn": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_7179_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"
+      },
+      "com/gtolib/mixin/mc/world/DimensionChunkSaveMixin": {
+        "save": "Lnet/minecraft/server/level/ChunkMap;m_140258_(Lnet/minecraft/world/level/chunk/ChunkAccess;)Z"
+      },
+      "com/gtolib/mixin/mc/entity/DimensionContainerEditMixin": {
+        "handleContainerClick": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_5914_(Lnet/minecraft/network/protocol/game/ServerboundContainerClickPacket;)V"
+      },
+      "com/gtolib/mixin/mc/world/DimensionBlockEntityEditMixin": {
+        "blockEntityChanged": "Lnet/minecraft/world/level/Level;m_151543_(Lnet/minecraft/core/BlockPos;)V"
+      },
+      "com/gtolib/mixin/mc/world/DimensionSectionSaveMixin": {
+        "writeColumn(Lnet/minecraft/world/level/ChunkPos;)V": "Lnet/minecraft/world/level/chunk/storage/SectionStorage;m_63825_(Lnet/minecraft/world/level/ChunkPos;)V"
+      },
+      "com/gtocore/mixin/xaero/GuiMapMixin": {
+        "init": "Lxaero/map/gui/GuiMap;m_7856_()V"
+      },
+      "com/gtolib/mixin/mc/world/gen/RecordHashMixin": {
+        "net.minecraft.world.level.levelgen.DensityFunctions$Marker": "net/minecraft/world/level/levelgen/DensityFunctions$Marker",
+        "net.minecraft.world.level.levelgen.DensityFunctions$RangeChoice": "net/minecraft/world/level/levelgen/DensityFunctions$RangeChoice",
+        "net.minecraft.world.level.levelgen.DensityFunctions$Spline$Coordinate": "net/minecraft/world/level/levelgen/DensityFunctions$Spline$Coordinate",
+        "net.minecraft.world.level.levelgen.DensityFunctions$MulOrAdd": "net/minecraft/world/level/levelgen/DensityFunctions$MulOrAdd",
+        "net.minecraft.world.level.levelgen.DensityFunctions$ShiftedNoise": "net/minecraft/world/level/levelgen/DensityFunctions$ShiftedNoise",
+        "net.minecraft.world.level.levelgen.DensityFunctions$Clamp": "net/minecraft/world/level/levelgen/DensityFunctions$Clamp",
+        "net.minecraft.world.level.levelgen.DensityFunctions$Noise": "net/minecraft/world/level/levelgen/DensityFunctions$Noise",
+        "net.minecraft.util.CubicSpline$Multipoint": "net/minecraft/util/CubicSpline$Multipoint",
+        "net.minecraft.world.level.levelgen.DensityFunctions$BlendDensity": "net/minecraft/world/level/levelgen/DensityFunctions$BlendDensity",
+        "net.minecraft.world.level.levelgen.DensityFunctions$Ap2": "net/minecraft/world/level/levelgen/DensityFunctions$Ap2",
+        "net.minecraft.world.level.levelgen.DensityFunctions$Spline": "net/minecraft/world/level/levelgen/DensityFunctions$Spline",
+        "hashCode": "hashCode()I",
+        "net.minecraft.world.level.levelgen.DensityFunctions$HolderHolder": "net/minecraft/world/level/levelgen/DensityFunctions$HolderHolder",
+        "net.minecraft.world.level.levelgen.DensityFunctions$Mapped": "net/minecraft/world/level/levelgen/DensityFunctions$Mapped",
+        "net.minecraft.world.level.levelgen.DensityFunction$NoiseHolder": "net/minecraft/world/level/levelgen/DensityFunction$NoiseHolder",
+        "net.minecraft.world.level.levelgen.DensityFunctions$WeirdScaledSampler": "net/minecraft/world/level/levelgen/DensityFunctions$WeirdScaledSampler"
+      },
+      "com/gtolib/mixin/lowdraglib/RemoteMachineContainerMixin": {
+        "stillValid": "Lcom/lowdragmc/lowdraglib/gui/modular/ModularUIContainer;m_6875_(Lnet/minecraft/world/entity/player/Player;)Z"
+      },
+      "com/gtocore/mixin/mousetweaks/ModularUIGuiContainerMixin": {
+        "mouseScrolled": "Lcom/lowdragmc/lowdraglib/gui/modular/ModularUIGuiContainer;m_6050_(DDD)Z"
+      },
+      "com/gtolib/mixin/mc/client/LDLibContainerScreenAccessor": {
+        "lastClickTime": "f_97721_:J",
+        "lastClickButton": "f_97722_:I",
+        "lastQuickMoved": "f_97724_:Lnet/minecraft/world/item/ItemStack;",
+        "lastClickSlot": "f_97709_:Lnet/minecraft/world/inventory/Slot;",
+        "doubleclick": "f_97723_:Z"
+      },
+      "com/gtocore/mixin/mc/EntityTickListMixin": {
+        "forEach": "Lnet/minecraft/world/level/entity/EntityTickList;m_156910_(Ljava/util/function/Consumer;)V",
+        "Lnet/minecraft/world/level/entity/EntityTickList;iterated:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;": "Lnet/minecraft/world/level/entity/EntityTickList;f_156905_:Lit/unimi/dsi/fastutil/ints/Int2ObjectMap;"
+      },
+      "com/gtocore/mixin/mc/ItemStackLeakMixin": {
+        "setEntityRepresentation": "Lnet/minecraft/world/item/ItemStack;m_41636_(Lnet/minecraft/world/entity/Entity;)V"
+      },
+      "com/gtocore/mixin/mc/ConnectionAccessor": {
+        "packetListener": "f_129470_:Lnet/minecraft/network/PacketListener;"
+      },
+      "com/gtocore/mixin/mc/PlayerListFakeAdvancementMixin": {
+        "getPlayerAdvancements": "Lnet/minecraft/server/players/PlayerList;m_11296_(Lnet/minecraft/server/level/ServerPlayer;)Lnet/minecraft/server/PlayerAdvancements;"
+      },
+      "com/gtocore/mixin/mc/RandomizableContainerBlockEntityMixin": {
+        "isEmpty": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7983_()Z",
+        "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;getItems()Lnet/minecraft/core/NonNullList;": "Lnet/minecraft/world/level/block/entity/RandomizableContainerBlockEntity;m_7086_()Lnet/minecraft/core/NonNullList;"
+      },
+      "com/gtolib/mixin/mc/entity/InventoryMixin": {
+        "swapPaint": "Lnet/minecraft/world/entity/player/Inventory;m_35988_(D)V"
+      },
+      "com/gtolib/mixin/mc/world/BaseSpawnerAccessor": {
+        "spawnDelay": "f_45442_:I",
+        "isNearPlayer": "m_151343_(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"
+      },
+      "com/gtocore/mixin/mc/ItemPredicateMixin": {
+        "matches": "Lnet/minecraft/advancements/critereon/ItemPredicate;m_45049_(Lnet/minecraft/world/item/ItemStack;)Z"
+      },
+      "com/gtocore/mixin/mc/ExperienceOrbAccessor": {
+        "count": "f_147072_:I"
+      },
+      "com/gtocore/mixin/mc/ShearsItemMixin": {
+        "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
+      },
       "com/gtolib/mixin/mc/entity/DimensionVehicleMixin": {
         "setRemoved": "Lnet/minecraft/world/entity/Entity;m_142467_(Lnet/minecraft/world/entity/Entity$RemovalReason;)V"
       },
       "com/gtolib/mixin/ftblibrary/LocalTimeCommandMixin": {
         "Lnet/minecraft/server/MinecraftServer;getAllLevels()Ljava/lang/Iterable;": "Lnet/minecraft/server/MinecraftServer;m_129785_()Ljava/lang/Iterable;"
-      },
-      "com/gtolib/mixin/mc/world/DimensionEntitySaveMixin": {
-        "lambda$storeEntities$1": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_156565_(Lnet/minecraft/nbt/ListTag;Lnet/minecraft/world/entity/Entity;)V",
-        "storeEntities": "Lnet/minecraft/world/level/chunk/storage/EntityStorage;m_141971_(Lnet/minecraft/world/level/entity/ChunkEntities;)V"
       },
       "com/gtolib/mixin/mc/world/DimensionSavedDataMixin": {
         "save(Ljava/io/File;)V": "Lnet/minecraft/world/level/saveddata/SavedData;m_77757_(Ljava/io/File;)V"
@@ -1309,9 +1475,6 @@
         "setRain": "Lnet/minecraft/server/commands/WeatherCommand;m_139177_(Lnet/minecraft/commands/CommandSourceStack;I)I",
         "setClear": "Lnet/minecraft/server/commands/WeatherCommand;m_139172_(Lnet/minecraft/commands/CommandSourceStack;I)I",
         "setThunder": "Lnet/minecraft/server/commands/WeatherCommand;m_139182_(Lnet/minecraft/commands/CommandSourceStack;I)I"
-      },
-      "com/gtolib/mixin/mc/world/DimensionChunkSaveMixin": {
-        "save": "Lnet/minecraft/server/level/ChunkMap;m_140258_(Lnet/minecraft/world/level/chunk/ChunkAccess;)Z"
       },
       "com/gtolib/mixin/mc/DimensionTimePacketMixin": {
         "send(Lnet/minecraft/network/protocol/Packet;)V": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_9829_(Lnet/minecraft/network/protocol/Packet;)V"
@@ -1360,22 +1523,9 @@
       "com/gtolib/mixin/mc/world/DimensionTicketAccessor": {
         "timedOut": "m_9434_(J)Z"
       },
-      "com/gtolib/mixin/mc/world/DimensionChunkEditMixin": {
-        "setBlockState": "Lnet/minecraft/world/level/chunk/LevelChunk;m_6978_(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;Z)Lnet/minecraft/world/level/block/state/BlockState;"
-      },
-      "com/gtolib/mixin/mc/world/DimensionPlayerChunkMixin": {
-        "useItem": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_6261_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
-        "destroyBlock": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_9280_(Lnet/minecraft/core/BlockPos;)Z",
-        "useItemOn": "Lnet/minecraft/server/level/ServerPlayerGameMode;m_7179_(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"
-      },
-      "com/gtolib/mixin/mc/entity/DimensionContainerEditMixin": {
-        "handleContainerClick": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_5914_(Lnet/minecraft/network/protocol/game/ServerboundContainerClickPacket;)V"
-      },
-      "com/gtolib/mixin/mc/world/DimensionBlockEntityEditMixin": {
-        "blockEntityChanged": "Lnet/minecraft/world/level/Level;m_151543_(Lnet/minecraft/core/BlockPos;)V"
-      },
-      "com/gtolib/mixin/mc/world/DimensionSectionSaveMixin": {
-        "writeColumn(Lnet/minecraft/world/level/ChunkPos;)V": "Lnet/minecraft/world/level/chunk/storage/SectionStorage;m_63825_(Lnet/minecraft/world/level/ChunkPos;)V"
+      "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
+        "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
+        "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
       }
     }
   }

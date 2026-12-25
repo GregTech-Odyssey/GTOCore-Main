@@ -6,7 +6,7 @@ import com.gtolib.api.machine.multiblock.CrossRecipeMultiblockMachine;
 import com.gtolib.utils.MachineUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.uiwidgets.multiblock.ControlPanel;
 
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,7 @@ public final class IntegratedOreProcessor extends CrossRecipeMultiblockMachine {
     private static final String EXT_NAME = "gtocore.multiblock.integrated_ore_processor.extension";
     @RegisterLanguage(cn = "搭建后线程数由 1 提升至 8，并可切换重复配方", en = "When built, raises threads from 1 to 8 and enables the repeated recipes toggle")
     private static final String EXT_DESC = "gtocore.multiblock.integrated_ore_processor.extension.desc";
-    public static final ParamKey EXTENSION = ParamKey.of(EXT_NAME, EXT_DESC);
+    public static final StructureParameterKey EXTENSION = StructureParameterKey.of(EXT_NAME, EXT_DESC);
     @RegisterLanguage(cn = "并行重复配方", en = "Parallel Repeated Recipes")
     private static final Component REPEATED_RECIPES = Component.translatable("gtocore.multiblock.integrated_ore_processor.repeated_recipes");
     @RegisterLanguage(cn = "需要搭建扩展处理线", en = "Requires the Extended Processing Line")

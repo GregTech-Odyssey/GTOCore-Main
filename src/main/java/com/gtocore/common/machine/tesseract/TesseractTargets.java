@@ -9,10 +9,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.Level;
 
-import com.suried.gtoutils.schedule.Cell;
 import com.suried.gtoutils.schedule.CoalescedTask;
-import com.suried.gtoutils.schedule.Schedulers;
-import com.suried.gtoutils.schedule.Scope;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
+import com.suried.gtoutils.scope.Cell;
+import com.suried.gtoutils.scope.Scope;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -90,7 +90,7 @@ public final class TesseractTargets {
         if (level == null) return;
         var task = refresh;
         if (task == null) refresh = task = new CoalescedTask(this::refresh);
-        Schedulers.of(level).submit(task);
+        SchedulerRegistry.of(level).submit(task);
     }
 
     private void refresh() {

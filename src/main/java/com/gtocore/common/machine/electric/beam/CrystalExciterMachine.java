@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 
 import net.minecraft.core.Direction;
 
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 
 public class CrystalExciterMachine extends SimpleTieredMachine implements IBeamEnergySource {
 
@@ -21,7 +21,7 @@ public class CrystalExciterMachine extends SimpleTieredMachine implements IBeamE
         super.onLoad();
         var level = getLevel();
         if (!isRemote() && level != null) {
-            Schedulers.of(level).schedule(1, () -> {
+            SchedulerRegistry.of(level).schedule(1, () -> {
                 for (Direction direction : Direction.values()) {
                     var pos = getPos().relative(direction);
                     BeamManager.requestRebuildAt(level, pos);

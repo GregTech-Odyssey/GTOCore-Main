@@ -5,6 +5,7 @@ import com.gtocore.client.renderer.GTORenderTypes;
 import com.gtocore.utils.GuiHelper;
 
 import com.gtolib.GTOCore;
+import com.gtolib.api.client.ResearchTagIcons;
 
 import com.gregtechceu.gtceu.utils.FormattingUtil;
 
@@ -18,6 +19,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -67,11 +70,10 @@ public class ResearchTagEmiStack extends EmiStack {
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void render(GuiGraphics graphics, int x, int y, float delta, int flags) {
         if ((flags & RENDER_ICON) != 0) {
-            ResourceLocation texture = GTOCore.id("textures/gui/researchtags/" + tag.getName() + ".png");
-            graphics.blit(texture, x, y, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE, ICON_SIZE);
-            graphics.flush();
+            var texture = ResearchTagIcons.draw(graphics, tag, x, y, ICON_SIZE);
             renderShader(graphics, texture, x, y);
         }
         if ((flags & RENDER_AMOUNT) != 0 && amount != 1L) {
@@ -79,6 +81,7 @@ public class ResearchTagEmiStack extends EmiStack {
         }
     }
 
+    @OnlyIn(Dist.CLIENT)
     private void renderShader(GuiGraphics graphics, ResourceLocation texture, int x, int y) {
         ShaderInstance shader = GTORenderTypes.getShader(GTORenderTypes.ITEM_RESONANCE_WAVE);
         if (shader == null) {
@@ -148,6 +151,7 @@ public class ResearchTagEmiStack extends EmiStack {
         }
     }
 
+    @OnlyIn(Dist.CLIENT)
     private static void applyShaderParams(ShaderInstance shader, Minecraft minecraft, float maskWidth, float maskHeight) {
         shader.safeGetUniform("time").set((float) (System.currentTimeMillis() % 100000L) / 1000.0F);
         shader.safeGetUniform("resolution").set((float) minecraft.getWindow().getScreenWidth(), (float) minecraft.getWindow().getScreenHeight());
@@ -207,6 +211,7 @@ public class ResearchTagEmiStack extends EmiStack {
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public List<ClientTooltipComponent> getTooltip() {
         return getTooltipText().stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList();
     }

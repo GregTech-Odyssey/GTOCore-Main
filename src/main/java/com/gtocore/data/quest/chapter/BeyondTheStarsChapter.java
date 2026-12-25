@@ -14,6 +14,7 @@ import com.gtolib.api.player.OrganTier;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestImage;
+import com.gtolib.api.quest.QuestShape;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
 
@@ -34,13 +35,14 @@ public final class BeyondTheStarsChapter {
             .title("冯虚御风")
             .subtitle("Voyage to the Void")
             .icon(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_7_ROCKET.get())
-            .hideQuestsUntilDepsVisible()
             .flexible()
             .autofocus(BeyondTheStarsChapter.STARGAZING)
             .background(QuestTextures.BEYONDSTARS, 0x555555));
 
     public static final Quest STARGAZING = CHAPTER.quest("stargazing", q -> q
             .at(-4.5, -4.5)
+            .shape(QuestShape.GEAR)
+            .nodeScale(2)
             .icon(ModItems.NASA_WORKBENCH.get())
             .title("仰望星空")
             .subtitle("冲上云霄！")
@@ -87,20 +89,17 @@ public final class BeyondTheStarsChapter {
     public static final Quest STEEL_TANK = CHAPTER.quest("steel_tank", q -> q
             .at(-5.5, 0.5)
             .task(Task.item(ModItems.STEEL_TANK.get()))
-            .dependsOn(STARGAZING)
-            .hideDependencyLines());
+            .hiddenDependsOn(STARGAZING));
 
     public static final Quest ROCKET_NOSE_CONE = CHAPTER.quest("rocket_nose_cone", q -> q
             .at(-5.5, -1)
             .task(Task.item(ModItems.ROCKET_NOSE_CONE.get()))
-            .dependsOn(STARGAZING)
-            .hideDependencyLines());
+            .hiddenDependsOn(STARGAZING));
 
     public static final Quest ROCKET_FIN = CHAPTER.quest("rocket_fin", q -> q
             .at(-5.5, 3.5)
             .task(Task.item(ModItems.ROCKET_FIN.get()))
-            .dependsOn(STARGAZING)
-            .hideDependencyLines());
+            .hiddenDependsOn(STARGAZING));
 
     public static final Quest STEEL_ENGINE = CHAPTER.quest("steel_engine", q -> q
             .at(-5.5, 2)
@@ -110,16 +109,17 @@ public final class BeyondTheStarsChapter {
     public static final Quest LAUNCH_PAD = CHAPTER.quest("launch_pad", q -> q
             .at(-3.5, 3.5)
             .task(Task.item(ModItems.LAUNCH_PAD.get()))
-            .dependsOn(STARGAZING)
-            .hideDependencyLines());
+            .hiddenDependsOn(STARGAZING));
 
     public static final Quest A_SPARK_IGNITES = CHAPTER.quest("a_spark_ignites", q -> q
             .at(-1.25, 1)
+            .nodeScale(2)
             .title("微火初燃")
             .subtitle("这里是T1火箭")
             .desc(d -> d.line("现在你可以前往月球和地球空间站了"))
             .task(Task.item(ModItems.TIER_1_ROCKET.get()))
-            .dependsOn(ROCKET_ASSEMBLER, ROCKET_NOSE_CONE, STEEL_TANK, STEEL_ENGINE, ROCKET_FIN, LAUNCH_PAD));
+            .dependsOn(ROCKET_ASSEMBLER, ROCKET_NOSE_CONE, STEEL_TANK, STEEL_ENGINE, ROCKET_FIN, LAUNCH_PAD)
+            .mainNode());
 
     public static final Quest PLANET_DATA_CHIP = CHAPTER.quest("planet_data_chip", q -> q
             .at(1.5, -3)
@@ -130,7 +130,8 @@ public final class BeyondTheStarsChapter {
                     .line()
                     .line("{警告}{：此芯片为单一副本，是规划地外任务的核心。遗失或损坏将导致整个扫描任务失效。}", RED, YELLOW))
             .task(Task.item(GTOItems.PLANET_DATA_CHIP))
-            .dependsOn(HvChapter.HV_LAUNCHER_AND_HV_SENSOR, HvChapter.NOR_MEMORY_CHIP, HvChapter.SIMPLE_SOC, HvChapter.DATA_STICK)
+            .dependsOn(HvChapter.HV_LAUNCHER_AND_HV_SENSOR, HvChapter.NOR_MEMORY_CHIP, HvChapter.DATA_STICK)
+            .hiddenDependsOn(HvChapter.SIMPLE_SOC)
             .disableToast());
 
     public static final Quest PLANET_SCAN_SATELLITE = CHAPTER.quest("planet_scan_satellite", q -> q
@@ -165,6 +166,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest FIND_THE_MOON = CHAPTER.quest("find_the_moon", q -> q
             .at(2.5, 1)
+            .nodeScale(1.5)
             .icon(ModItems.EARTH_GLOBE.get())
             .title("寻找月球")
             .subtitle("找到你了！")
@@ -237,6 +239,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T1_ROCKET_FUEL_ROCKET_FUEL = CHAPTER.quest("t1_rocket_fuel_rocket_fuel", q -> q
             .at(-9, -2)
+            .nodeScale(1.5)
             .icon(GTMaterials.RocketFuel.getBucket())
             .title("T1火箭燃料：火箭燃料")
             .subtitle("圆梦时刻！")
@@ -290,11 +293,13 @@ public final class BeyondTheStarsChapter {
                     Task.item(GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.STANDARD)),
                     Task.item(GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.STANDARD)))
             .reward(Reward.item(GTOOrganItems.ORGAN_MODIFIER))
-            .dependsOn(HvChapter.UNLOCK_MOON, HvChapter.MV_FIELD_GENERATOR)
+            .dependsOn(HvChapter.UNLOCK_MOON)
+            .hiddenDependsOn(HvChapter.MV_FIELD_GENERATOR)
             .requireAny());
 
     public static final Quest GREG_TO_THE_MOON = CHAPTER.quest("greg_to_the_moon", q -> q
-            .at(8, 1).iconScale(1.5)
+            .at(8, 1)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(ModItems.MOON_GLOBE.get())
             .title("格雷奔月")
             .subtitle("格雷科技的一小步")
@@ -346,8 +351,7 @@ public final class BeyondTheStarsChapter {
                     Task.item(GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.REINFORCED)),
                     Task.item(GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.REINFORCED)),
                     Task.item(GTOOrganItems.tierOrgan(OrganType.LIVER, OrganTier.REINFORCED)))
-            .dependsOn(EvChapter.EV_EMITTER, EvChapter.EV_SENSOR, EvChapter.HV_FIELD_GENERATOR)
-            .hideDependencyLines());
+            .hiddenDependsOn(EvChapter.EV_EMITTER, EvChapter.EV_SENSOR, EvChapter.HV_FIELD_GENERATOR));
 
     public static final Quest KEROSENE_BUCKET = CHAPTER.quest("kerosene_bucket", q -> q
             .at(-13, 1)
@@ -373,6 +377,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T2_ROCKET_FUEL_ROCKET_FUEL_RP = CHAPTER.quest("t2_rocket_fuel_rocket_fuel_rp", q -> q
             .at(-9, 1)
+            .nodeScale(1.5)
             .icon(GTOMaterials.RocketFuelRp1.getBucket())
             .title("T2火箭燃料：火箭燃料RP-1")
             .subtitle("让我们把东方一号送上天")
@@ -461,6 +466,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T3_ROCKET_FUEL_DENSE_HYDRAZINE_FUEL = CHAPTER.quest("t3_rocket_fuel_dense_hydrazine_fuel", q -> q
             .at(-9, 4)
+            .nodeScale(1.5)
             .icon(GTOMaterials.DenseHydrazineFuelMixture.getBucket())
             .title("T3火箭燃料：浓缩肼混合燃料")
             .subtitle("土星五号的光辉")
@@ -488,8 +494,7 @@ public final class BeyondTheStarsChapter {
                     Task.item(GTOOrganItems.tierOrgan(OrganType.RIGHT_ARM, OrganTier.TACTICAL)),
                     Task.item(GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.TACTICAL)),
                     Task.item(GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.TACTICAL)))
-            .dependsOn(IvChapter.IV_FIELD_GENERATOR, IvChapter.ASSEMBLY_LINE)
-            .hideDependencyLines());
+            .hiddenDependsOn(IvChapter.IV_FIELD_GENERATOR, IvChapter.ASSEMBLY_LINE));
 
     public static final Quest TRANSCEND_THE_FLESH_BIRTH_OF_A = CHAPTER.quest("transcend_the_flesh_birth_of_a", q -> q
             .at(-3, 16)
@@ -506,8 +511,7 @@ public final class BeyondTheStarsChapter {
                     Task.item(GTOOrganItems.tierOrgan(OrganType.RIGHT_ARM, OrganTier.PROTOTYPE)),
                     Task.item(GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.PROTOTYPE)),
                     Task.item(GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.PROTOTYPE)))
-            .dependsOn(UvChapter.UV_FORCE_FIELD_GENERATOR_LAUNCHER_AND)
-            .hideDependencyLines());
+            .hiddenDependsOn(UvChapter.UV_FORCE_FIELD_GENERATOR_LAUNCHER_AND));
 
     public static final Quest MONOMETHYLHYDRAZINE_BUCKET = CHAPTER.quest("monomethylhydrazine_bucket", q -> q
             .at(-11, 7)
@@ -516,6 +520,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T4_ROCKET_FUEL_METHYLHYDRAZINE_NITRATE = CHAPTER.quest("t4_rocket_fuel_methylhydrazine_nitrate", q -> q
             .at(-9, 7)
+            .nodeScale(1.5)
             .icon(GTOMaterials.RocketFuelCn3h7o3.getBucket())
             .title("T4火箭燃料：硝酸甲肼")
             .subtitle("黑火药的后继传人")
@@ -538,6 +543,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T5_ROCKET_FUEL_UNSYMMETRICAL_DIMETHYLHYDRAZINE_DINITROGEN = CHAPTER.quest("t5_rocket_fuel_unsymmetrical_dimethylhydrazine_dinitrogen", q -> q
             .at(-9, 10)
+            .nodeScale(1.5)
             .icon(GTOMaterials.RocketFuelH8n4c2o4.getBucket())
             .title("T5火箭燃料：偏二甲肼-四氧化二氮")
             .subtitle("重走长征路")
@@ -566,6 +572,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T6_ROCKET_FUEL_FRIGID_ICE_FUEL = CHAPTER.quest("t6_rocket_fuel_frigid_ice_fuel", q -> q
             .at(-9, 13)
+            .nodeScale(1.5)
             .icon(ModItems.CRYO_FUEL_BUCKET.get())
             .title("T6火箭燃料：凛冰燃料")
             .subtitle("低温发射！")
@@ -578,6 +585,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T7_ROCKET_FUEL_STELLAR_ENERGY_ROCKET = CHAPTER.quest("t7_rocket_fuel_stellar_energy_rocket", q -> q
             .at(-9, 16)
+            .nodeScale(1.5)
             .icon(GTOMaterials.StellarEnergyRocketFuel.getBucket())
             .title("T7火箭燃料：星能火箭燃料")
             .subtitle("恒星之力，借我一用！")
@@ -626,14 +634,17 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest A_LIGHT_BOAT_CARRIES_A_GENTLE = CHAPTER.quest("a_light_boat_carries_a_gentle", q -> q
             .at(14.5, 1)
+            .nodeScale(2)
             .title("轻舟载微")
             .subtitle("这里是T2火箭")
             .desc(d -> d.line("现在你可以前往火星了"))
             .task(Task.item(ModItems.TIER_2_ROCKET.get()))
-            .dependsOn(HEAVY_DUTY_PLATE_2));
+            .dependsOn(HEAVY_DUTY_PLATE_2)
+            .mainNode());
 
     public static final Quest MARTIAN_WATCH = CHAPTER.quest("martian_watch", q -> q
-            .at(17.5, 1).iconScale(1.5)
+            .at(17.5, 1)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(ModItems.MARS_GLOBE.get())
             .title("荧惑守望")
             .subtitle("寻找生命存在的证明")
@@ -686,11 +697,13 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest A_BOLT_FROM_THE_BLUE = CHAPTER.quest("a_bolt_from_the_blue", q -> q
             .at(24, 1)
+            .nodeScale(2)
             .title("平地惊雷")
             .subtitle("这里是T3火箭")
             .desc(d -> d.line("现在你可以前往金星了"))
             .task(Task.item(ModItems.TIER_3_ROCKET.get()))
-            .dependsOn(HEAVY_DUTY_PLATE_3));
+            .dependsOn(HEAVY_DUTY_PLATE_3)
+            .mainNode());
 
     public static final Quest ORE_SPECIALTY_II_MARS = CHAPTER.quest("ore_specialty_ii_mars", q -> q
             .at(17.5, 3)
@@ -705,7 +718,8 @@ public final class BeyondTheStarsChapter {
             .dependsOn(MARTIAN_WATCH));
 
     public static final Quest TAI_BAI_PASSING_THROUGH_THE_SKY = CHAPTER.quest("tai_bai_passing_through_the_sky", q -> q
-            .at(27, 1).iconScale(1.5)
+            .at(27, 1)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(ModItems.VENUS_GLOBE.get())
             .title("太白经天")
             .subtitle("与晨曦同频")
@@ -770,14 +784,17 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest ROARING_THROUGH_THE_SKIES = CHAPTER.quest("roaring_through_the_skies", q -> q
             .at(27, 8)
+            .nodeScale(2)
             .title("声震云霄")
             .subtitle("这里是T4火箭")
             .desc(d -> d.line("现在你可以前往水星和谷神星了"))
             .task(Task.item(ModItems.TIER_4_ROCKET.get()))
-            .dependsOn(DESH_ENGINE, DESH_TANK));
+            .dependsOn(DESH_ENGINE, DESH_TANK)
+            .mainNode());
 
     public static final Quest CHASING_THE_SUN_AT_DAWN = CHAPTER.quest("chasing_the_sun_at_dawn", q -> q
-            .at(22.5, 8).iconScale(1.5)
+            .at(22.5, 8)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(ModItems.MERCURY_GLOBE.get())
             .title("晨星逐日")
             .subtitle("真的很热热热！！！")
@@ -807,8 +824,7 @@ public final class BeyondTheStarsChapter {
                     Task.item(ModItems.RAW_CALORITE.get()),
                     Task.item(TagPrefix.rawOre, GTMaterials.Cobalt),
                     Task.item(TagPrefix.rawOre, GTMaterials.Pyrochlore))
-            .dependsOn(CHASING_THE_SUN_AT_DAWN)
-            .hideDependentLines());
+            .dependsOn(CHASING_THE_SUN_AT_DAWN));
 
     public static final Quest FLUID_SPECIALTY_MERCURY = CHAPTER.quest("fluid_specialty_mercury", q -> q
             .at(20.5, 8)
@@ -820,7 +836,8 @@ public final class BeyondTheStarsChapter {
             .dependsOn(CHASING_THE_SUN_AT_DAWN));
 
     public static final Quest YIN_YANG_RIFT = CHAPTER.quest("yin_yang_rift", q -> q
-            .at(27, 11).iconScale(1.5)
+            .at(27, 11)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(GTOGlobes.Items.CERES_GLOBE.get())
             .title("阴阳之隙")
             .subtitle("来自于一颗完整行星的碎片")
@@ -879,14 +896,17 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest HERCULEAN_STRENGTH = CHAPTER.quest("herculean_strength", q -> q
             .at(21.5, 13)
+            .nodeScale(2)
             .title("力拔山河")
             .subtitle("这里是T5火箭")
             .desc(d -> d.line("现在你可以前往木卫一和木卫三了"))
             .task(Task.item(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_5_ROCKET.get()))
-            .dependsOn(OSTRUM_ENGINE, OSTRUM_TANK));
+            .dependsOn(OSTRUM_ENGINE, OSTRUM_TANK)
+            .mainNode());
 
     public static final Quest MOON_OF_THE_REALM_LORD = CHAPTER.quest("moon_of_the_realm_lord", q -> q
-            .at(21.5, 15.5).iconScale(1.5)
+            .at(21.5, 15.5)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(GTOGlobes.Items.GANYMEDE_GLOBE.get())
             .title("界主之月")
             .subtitle("最大的卫星")
@@ -905,7 +925,8 @@ public final class BeyondTheStarsChapter {
             .dependsOn(CONFINEMENT_OF_SPACE_AND_TIME_ETERNAL, HERCULEAN_STRENGTH));
 
     public static final Quest JUPITER_IN_THE_SKY = CHAPTER.quest("jupiter_in_the_sky", q -> q
-            .at(18, 13).iconScale(1.5)
+            .at(18, 13)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(GTOGlobes.Items.IO_GLOBE.get())
             .title("岁星当空")
             .subtitle("这是火山星")
@@ -970,7 +991,8 @@ public final class BeyondTheStarsChapter {
     public static final Quest DENSE_CALORITE_PLATE = CHAPTER.quest("dense_calorite_plate", q -> q
             .at(14, 13)
             .task(Task.item(TagPrefix.plateDense, GTOMaterials.Calorite))
-            .dependsOn(ORE_SPECIALTY_I_IO, ORE_SPECIALTY_MERCURY));
+            .dependsOn(ORE_SPECIALTY_I_IO)
+            .hiddenDependsOn(ORE_SPECIALTY_MERCURY));
 
     public static final Quest CALORITE_ENGINE = CHAPTER.quest("calorite_engine", q -> q
             .at(12.5, 12.5)
@@ -984,14 +1006,17 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest STELLAR_BRIDGE_CROSSING = CHAPTER.quest("stellar_bridge_crossing", q -> q
             .at(10.5, 13)
+            .nodeScale(2)
             .title("星桥飞渡")
             .subtitle("这里是T6火箭")
             .desc(d -> d.line("现在你可以前往土卫二、土卫六和冥王星了"))
             .task(Task.item(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_6_ROCKET.get()))
-            .dependsOn(CALORITE_TANK, CALORITE_ENGINE));
+            .dependsOn(CALORITE_TANK, CALORITE_ENGINE)
+            .mainNode());
 
     public static final Quest SHINING_STARFIELD = CHAPTER.quest("shining_starfield", q -> q
-            .at(7.5, 15.5).iconScale(1.5)
+            .at(7.5, 15.5)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(GTOGlobes.Items.ENCELADUS_GLOBE.get())
             .title("光耀星野")
             .subtitle("看啊，闪闪发光！")
@@ -1021,7 +1046,8 @@ public final class BeyondTheStarsChapter {
             .dependsOn(SHINING_STARFIELD));
 
     public static final Quest STELLAR_DELIMITATION = CHAPTER.quest("stellar_delimitation", q -> q
-            .at(7.5, 10.5).iconScale(1.5)
+            .at(7.5, 10.5)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(GTOGlobes.Items.TITAN_GLOBE.get())
             .title("镇星定界")
             .subtitle("寻找惠更斯号")
@@ -1055,7 +1081,8 @@ public final class BeyondTheStarsChapter {
             .dependsOn(STELLAR_DELIMITATION));
 
     public static final Quest FAR_ORBIT_PATROL = CHAPTER.quest("far_orbit_patrol", q -> q
-            .at(7.5, 13).iconScale(1.5)
+            .at(7.5, 13)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(GTOGlobes.Items.PLUTO_GLOBE.get())
             .title("远日巡疆")
             .subtitle("沧海一粟")
@@ -1088,14 +1115,17 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest SOARING_SKY_AND_SAILING_SEA = CHAPTER.quest("soaring_sky_and_sailing_sea", q -> q
             .at(4.5, 13)
+            .nodeScale(2)
             .title("擎天驾海")
             .subtitle("这里是T7火箭")
             .desc(d -> d.line("现在你可以前往霜原星了"))
             .task(Task.item(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_7_ROCKET.get()))
-            .dependsOn(FAR_ORBIT_PATROL));
+            .dependsOn(FAR_ORBIT_PATROL)
+            .mainNode());
 
     public static final Quest ICE_MIRROR_SHINES_THE_SKY = CHAPTER.quest("ice_mirror_shines_the_sky", q -> q
-            .at(1.5, 13).iconScale(1.5)
+            .at(1.5, 13)
+            .nodeScale(1.5).iconScale(1.5)
             .icon(ModItems.GLACIO_GLOBE.get())
             .title("冰镜耀空")
             .subtitle("比邻星的比邻星")
@@ -1128,14 +1158,17 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest RECONSTRUCT_THE_UNIVERSE = CHAPTER.quest("reconstruct_the_universe", q -> q
             .at(-3, 13)
+            .nodeScale(2)
             .title("重构乾坤")
             .subtitle("我们的目标是星辰大海")
             .desc(d -> d.line("这是T8火箭，解锁巴纳德C"))
             .task(Task.item(MultiBlockD.SPACE_ELEVATOR))
-            .dependsOn(ZpmChapter.WETWARE_PROCESSOR_MAINFRAME, GLACIO_SPIRIT));
+            .dependsOn(ZpmChapter.WETWARE_PROCESSOR_MAINFRAME, GLACIO_SPIRIT)
+            .mainNode());
 
     public static final Quest STELLAR_HORIZONS = CHAPTER.quest("stellar_horizons", q -> q
-            .at(-3, 19).iconScale(2)
+            .at(-3, 19)
+            .nodeScale(1.5).iconScale(2)
             .icon(GTOGlobes.Items.BARNARDA_C_GLOBE.get())
             .title("苍穹彼岸")
             .subtitle("第二个地球？")
@@ -1172,8 +1205,8 @@ public final class BeyondTheStarsChapter {
             .at(-2, 4.5)
             .desc(d -> d.line("这套护甲并没有储存氧气的功能，你需要做{太空定制版}", link(BeyondTheStarsChapter.SPACE_NANOMUSCLE_CHESTPLATE)))
             .task(Task.item(GTItems.NANO_HELMET), Task.item(GTItems.NANO_CHESTPLATE), Task.item(GTItems.NANO_LEGGINGS), Task.item(GTItems.NANO_BOOTS))
-            .dependsOn(BASIC_SPACE_SUIT)
-            .optional().hideDependencyLines());
+            .optional()
+            .dependsOn(HvChapter.MV_FIELD_GENERATOR));
 
     public static final Quest SPACE_NANOMUSCLE_CHESTPLATE = CHAPTER.quest("space_nanomuscle_chestplate", q -> q
             .at(0, 4.5)
@@ -1192,7 +1225,7 @@ public final class BeyondTheStarsChapter {
             .at(2, 4.5)
             .desc(d -> d.line("更强大的胸甲，但一样会被憋死，所以你需要——{太空定制版}", link(BeyondTheStarsChapter.SPACE_ADVANCED_NANOMUSCLE_CHESTPLATE)))
             .task(Task.item(GTItems.NANO_CHESTPLATE_ADVANCED))
-            .dependsOn(SPACE_NANOMUSCLE_CHESTPLATE)
+            .dependsOn(EvChapter.EV_FIELD_GENERATOR)
             .optional());
 
     public static final Quest SPACE_ADVANCED_NANOMUSCLE_CHESTPLATE = CHAPTER.quest("space_advanced_nanomuscle_chestplate", q -> q
@@ -1212,7 +1245,7 @@ public final class BeyondTheStarsChapter {
                     Task.item(GTItems.QUANTUM_CHESTPLATE),
                     Task.item(GTItems.QUANTUM_LEGGINGS),
                     Task.item(GTItems.QUANTUM_BOOTS))
-            .dependsOn(SPACE_ADVANCED_NANOMUSCLE_CHESTPLATE, EvChapter.LET_ME_SEE_YOUR_RESULTS)
+            .dependsOn(LuvChapter.LUV_FIELD_GENERATOR)
             .optional());
 
     public static final Quest SPACE_QUARKTECH_CHESTPLATE = CHAPTER.quest("space_quarktech_chestplate", q -> q
@@ -1225,11 +1258,11 @@ public final class BeyondTheStarsChapter {
     public static final Quest ADVANCED_QUARKTECH_CHESTPLATE = CHAPTER.quest("advanced_quarktech_chestplate", q -> q
             .at(10, 4.5)
             .desc(d -> d
-                    .line("想不到有朝一日你会需要装配线来制作一件护甲呢")
+                    .line("夸克机器，小子！")
                     .line()
                     .line("以及{还是那句话——}", link(BeyondTheStarsChapter.SPACE_ADVANCED_QUARKTECH_CHESTPLATE)))
             .task(Task.item(GTItems.QUANTUM_CHESTPLATE_ADVANCED))
-            .dependsOn(SPACE_QUARKTECH_CHESTPLATE)
+            .dependsOn(UvChapter.UV_FORCE_FIELD_GENERATOR_LAUNCHER_AND)
             .optional());
 
     public static final Quest SPACE_ADVANCED_QUARKTECH_CHESTPLATE = CHAPTER.quest("space_advanced_quarktech_chestplate", q -> q
@@ -1241,6 +1274,7 @@ public final class BeyondTheStarsChapter {
 
     public static final Quest T8_ROCKET_DOES_NOT_NEED_FUEL = CHAPTER.quest("t8_rocket_does_not_need_fuel", q -> q
             .at(-9, 19)
+            .nodeScale(1.5)
             .title("T8火箭不需要燃料")
             .task(Task.checkmark())
             .dependsOn(T7_ROCKET_FUEL_STELLAR_ENERGY_ROCKET));
@@ -1263,6 +1297,9 @@ public final class BeyondTheStarsChapter {
                 .image(QuestImage.of(QuestTextures.TIER_T7, 5.5, 12, 1, 1))
                 .image(QuestImage.of(QuestTextures.TIER_T8, -2, 12, 1, 1))
                 .image(QuestImage.of(QuestTextures.TIER_T8, -7.5, 19, 1, 1))
-                .image(QuestImage.of(QuestTextures.CIRCUIT_SUPRACHRONAL_HV, -3, -5.5, 2, 2)));
+                .image(QuestImage.of(QuestTextures.CIRCUIT_SUPRACHRONAL_HV, -3, -5.5, 2, 2))
+                .line(SPACE_NANOMUSCLE_CHESTPLATE, ADVANCED_NANOMUSCLE_CHESTPLATE)
+                .line(SPACE_ADVANCED_NANOMUSCLE_CHESTPLATE, QUARKTECH_HELMET)
+                .line(SPACE_QUARKTECH_CHESTPLATE, ADVANCED_QUARKTECH_CHESTPLATE));
     }
 }

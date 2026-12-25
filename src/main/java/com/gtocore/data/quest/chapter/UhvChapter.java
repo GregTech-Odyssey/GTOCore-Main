@@ -3,6 +3,7 @@ package com.gtocore.data.quest.chapter;
 import com.gtocore.api.data.tag.GTOTagPrefix;
 import com.gtocore.common.data.GTOBlocks;
 import com.gtocore.common.data.GTOItems;
+import com.gtocore.common.data.GTOMachines;
 import com.gtocore.common.data.GTOMaterials;
 import com.gtocore.common.data.machines.ExResearchMachines;
 import com.gtocore.common.data.machines.GTAEMachines;
@@ -17,6 +18,7 @@ import com.gtolib.api.quest.AutoClaim;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestLink;
+import com.gtolib.api.quest.QuestPreset;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
 
@@ -34,8 +36,7 @@ public final class UhvChapter {
     public static final QuestChapter CHAPTER = QuestChapter.of("uhv", c -> c
             .title("12. 极高压(UHV)")
             .subtitle("Tier9-UHV")
-            .icon(MultiBlockA.STELLAR_FORGE)
-            .hideQuestsUntilDepsVisible());
+            .icon(MultiBlockA.STELLAR_FORGE));
 
     public static final Quest NETHERITE_INGOT = CHAPTER.quest("netherite_ingot", q -> q
             .at(-0.5, 2.5)
@@ -47,8 +48,7 @@ public final class UhvChapter {
                     .line()
                     .line("{使用陨星之板能获得很多下界合金块，你也可以选择坠个大的然后慢慢挖}", GRAY.italic()))
             .task(Task.item(Items.NETHERITE_INGOT))
-            .dependsOn(LuvChapter.NEUTRON_ACTIVATOR)
-            .hideDependencyLines());
+            .hiddenDependsOn(LuvChapter.NEUTRON_ACTIVATOR));
 
     public static final Quest ENERGETIC_NETHERITE_DUST = CHAPTER.quest("energetic_netherite_dust", q -> q
             .at(-0.5, 1)
@@ -74,8 +74,7 @@ public final class UhvChapter {
             .at(2, 1)
             .icon(GTMaterials.Bromine.getBucket())
             .task(Task.item(GTMaterials.Bromine.getBucket()).optional(), Task.checkmark())
-            .dependsOn(UvChapter.RESOURCE_COLLECTION_MODULE)
-            .hideDependencyLines());
+            .hiddenDependsOn(UvChapter.RESOURCE_COLLECTION_MODULE));
 
     public static final Quest FULLERENE_DUST = CHAPTER.quest("fullerene_dust", q -> q
             .at(2, 2.5)
@@ -94,22 +93,20 @@ public final class UhvChapter {
             .at(-1.5, 12.5)
             .icon(GTOMaterials.UuAmplifier.getBucket())
             .task(Task.item(GTOMaterials.UuAmplifier.getBucket()).optional(), Task.checkmark())
-            .dependsOn(MATTER_FABRICATOR)
-            .hideDependentLines());
+            .dependsOn(MATTER_FABRICATOR));
 
     public static final Quest GLOWSTONE_NANITES = CHAPTER.quest("glowstone_nanites", q -> q
             .at(10.5, 8.5)
             .task(Task.item(GTOTagPrefix.NANITES, GTMaterials.Glowstone))
-            .dependsOn(UvChapter.NANO_FORGE, UU_AMPLIFIER_BUCKET));
+            .dependsOn(UvChapter.NANO_FORGE));
 
     public static final Quest SPACE_DRONE_MK2 = CHAPTER.quest("space_drone_mk2", q -> q
             .at(0.5, 10.5)
             .task(Task.item(GTOItems.SPACE_DRONE_MK2))
-            .dependsOn(UvChapter.ORICHALCUM_INGOT)
-            .hideDependencyLines());
+            .hiddenDependsOn(UvChapter.ORICHALCUM_INGOT));
 
     public static final Quest INGOT_FIELD_SHAPE = CHAPTER.quest("ingot_field_shape", q -> q
-            .at(2.5, 6.5)
+            .at(-0.5, 5.5)
             .desc(d -> d.line("冷却成热锭的效率略微高些"))
             .task(Task.item(GTOItems.INGOT_FIELD_SHAPE))
             .dependsOn(UvChapter.PLASMA_CONDENSER)
@@ -119,10 +116,12 @@ public final class UhvChapter {
             .at(8.5, 4.5)
             .desc(d -> d.line("在主机里放一个{山铜}蜂群以将{PCB工厂}提升至2级", LIGHT_PURPLE, GOLD))
             .task(Task.item(GTOTagPrefix.NANITES, GTOMaterials.Orichalcum))
-            .dependsOn(UvChapter.PCB_FACTORY, UU_AMPLIFIER_BUCKET));
+            .dependsOn(UvChapter.PCB_FACTORY));
 
     public static final Quest WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE = CHAPTER.quest("welcome_to_the_extreme_high_voltage", q -> q
             .at(-3.5, -1)
+            .nodeScale(2)
+            .preset(QuestPreset.END)
             .title("欢迎来到{极高压}阶段", DARK_RED)
             .subtitle("{你需要天马行空般的想象力}", DARK_RED)
             .desc(d -> d
@@ -134,13 +133,13 @@ public final class UhvChapter {
             .task(Task.item(GTMachines.HULL[GTValues.UHV]))
             .reward(
                     Reward.command("/playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1").elevated().silent().autoClaim(AutoClaim.INVISIBLE))
-            .dependsOn(UvChapter.POLYETHERETHERKETONE_BUCKET, UvChapter.AMPROSIUM_INGOT));
+            .dependsOn(UvChapter.POLYETHERETHERKETONE_BUCKET, UvChapter.AMPROSIUM_INGOT)
+            .mainNode());
 
     public static final Quest PERIODICALLY_POLED_LITHIUM_NIOBATE_BOULE = CHAPTER.quest("periodically_poled_lithium_niobate_boule", q -> q
             .at(5, 1)
             .task(Task.item(GTOItems.PERIODICALLY_POLED_LITHIUM_NIOBATE_BOULE))
-            .dependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE));
 
     public static final Quest LASER = CHAPTER.quest("laser", q -> q
             .at(5, 2.5)
@@ -156,8 +155,7 @@ public final class UhvChapter {
     public static final Quest HIGH_ENERGY_LASER_PURIFICATION_UNIT = CHAPTER.quest("high_energy_laser_purification_unit", q -> q
             .at(4.5, 8.5)
             .task(Task.item(MultiBlockB.HIGH_ENERGY_LASER_PURIFICATION_UNIT))
-            .dependsOn(LASER)
-            .hideDependencyLines());
+            .hiddenDependsOn(LASER));
 
     public static final Quest ELECTRIC_EQUILIBRIUM_WATER_BUCKET = CHAPTER.quest("electric_equilibrium_water_bucket", q -> q
             .at(6.5, 8.5)
@@ -170,30 +168,27 @@ public final class UhvChapter {
     public static final Quest THULIUM_HEXABORIDE_CERAMICS_FLAKE = CHAPTER.quest("thulium_hexaboride_ceramics_flake", q -> q
             .at(6.5, 1)
             .task(Task.item(GTOTagPrefix.FLAKES, GTOMaterials.ThuliumHexaborideCeramics))
-            .dependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE));
 
     public static final Quest HEXANITROHEXAAXAISOWURTZITANE_DUST = CHAPTER.quest("hexanitrohexaaxaisowurtzitane_dust", q -> q
             .at(4.5, 10.5)
             .subtitle("谁设计的？！")
             .desc(d -> d.line("超级恶心"))
             .task(Task.item(TagPrefix.dust, GTOMaterials.Hexanitrohexaaxaisowurtzitane))
-            .dependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE));
 
     public static final Quest ENDER_CRYSTAL = CHAPTER.quest("ender_crystal", q -> q
             .at(2.5, 8.5)
-            .desc(d -> d.line("第一颗需要结晶而成"))
+            .desc(d -> d
+                    .line("第一颗需要结晶而成"))
             .task(Task.item(GTOItems.ENDER_CRYSTAL))
-            .dependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE));
 
     public static final Quest LIQUIDCRYSTALKEVLAR_BUCKET = CHAPTER.quest("liquidcrystalkevlar_bucket", q -> q
             .at(8.5, 1)
             .icon(GTOMaterials.LiquidCrystalKevlar.getBucket())
             .task(Task.item(GTOMaterials.LiquidCrystalKevlar.getBucket()).optional(), Task.checkmark())
-            .dependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE));
 
     public static final Quest KEVLAR_PLATE = CHAPTER.quest("kevlar_plate", q -> q
             .at(8.5, 2.5)
@@ -234,20 +229,21 @@ public final class UhvChapter {
     public static final Quest NM_WAFER = CHAPTER.quest("nm_wafer", q -> q
             .at(6.5, 12.5)
             .task(Task.item(GTOItems.NM_WAFER))
-            .dependsOn(RUTHERFORDIUM_AMPROSIUM_WAFER, ENGRAVING_LASER_PLANT)
-            .hideDependentLines());
+            .dependsOn(RUTHERFORDIUM_AMPROSIUM_WAFER, ENGRAVING_LASER_PLANT));
 
     public static final Quest UHV_ENERGY_INPUT_HATCH = CHAPTER.quest("uhv_energy_input_hatch", q -> q
             .at(-0.5, -1)
             .desc(d -> d.line("啊哈，升压也不是什么麻烦事！"))
             .task(Task.item(GTMachines.ENERGY_INPUT_HATCH[GTValues.UHV]))
-            .dependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE, ENERGETIC_NETHERITE_DUST, UvChapter.ORICHALCUM_INGOT, NM_WAFER));
+            .hiddenDependsOn(NM_WAFER)
+            .dependsOn(WELCOME_TO_THE_EXTREME_HIGH_VOLTAGE, UvChapter.ORICHALCUM_INGOT, ENERGETIC_NETHERITE_DUST));
 
     public static final Quest UHV_FUSION_REACTOR = CHAPTER.quest("uhv_fusion_reactor", q -> q
             .at(3.5, -1)
             .subtitle("蓝莓甜甜圈")
             .task(Task.item(MultiBlockD.FUSION_REACTOR[GTValues.UHV]))
-            .dependsOn(UHV_ENERGY_INPUT_HATCH));
+            .dependsOn(UHV_ENERGY_INPUT_HATCH)
+            .mainNode());
 
     public static final Quest LEMURITE_BUCKET = CHAPTER.quest("lemurite_bucket", q -> q
             .at(6, -1)
@@ -317,21 +313,18 @@ public final class UhvChapter {
             .at(10.5, 2.5)
             .icon(MultiBlockI.LARGE_ALGAE_FARM)
             .task(Task.item(MultiBlockI.LARGE_ALGAE_FARM), Task.item(GTAEMachines.ALGAE_ACCESS_HATCH))
-            .dependsOn(SMD_CAPACITOR_OPTICAL)
-            .hideDependencyLines());
+            .hiddenDependsOn(SMD_CAPACITOR_OPTICAL));
 
     public static final Quest BOSE_EINSTEIN_COOLING_CONTAINER = CHAPTER.quest("bose_einstein_cooling_container", q -> q
             .at(4.5, 6.5)
             .task(Task.item(GTOItems.BOSE_EINSTEIN_COOLING_CONTAINER))
-            .dependsOn(UvChapter.NANO_FORGE)
-            .hideDependencyLines());
+            .hiddenDependsOn(UvChapter.NANO_FORGE));
 
     public static final Quest FRANCIUM_DUST = CHAPTER.quest("francium_dust", q -> q
             .at(10.5, 10.5)
             .desc(d -> d.line("享受你的产线吧x10086"))
             .task(Task.item(TagPrefix.dust, GTMaterials.Francium))
-            .dependsOn(FULLERENE_DUST)
-            .hideDependencyLines());
+            .hiddenDependsOn(FULLERENE_DUST));
 
     public static final Quest OPTICAL_WAFER = CHAPTER.quest("optical_wafer", q -> q
             .at(8.5, 8.5)
@@ -356,7 +349,8 @@ public final class UhvChapter {
                     OPTICAL_PRINTED_CIRCUIT_BOARD,
                     OPTICAL_DATA_STICK,
                     FULLERENE_DUST,
-                    BOSE_EINSTEIN_COOLING_CONTAINER));
+                    BOSE_EINSTEIN_COOLING_CONTAINER, UhvChapter.LASER_COMPUTATION_TESTING_PLATFORM)
+            .mainNode());
 
     public static final Quest OPTICAL_PROCESSOR = CHAPTER.quest("optical_processor", q -> q
             .at(2.5, 4.5)
@@ -393,7 +387,8 @@ public final class UhvChapter {
                     .line()
                     .line("{别手残在基地里点了！！！}", GRAY.italic()))
             .task(Task.item(GTOBlocks.NAQUADRIA_CHARGE))
-            .dependsOn(HEXANITROHEXAAXAISOWURTZITANE_DUST, STELLAR_FORGE));
+            .dependsOn(HEXANITROHEXAAXAISOWURTZITANE_DUST, STELLAR_FORGE)
+            .mainNode());
 
     public static final Quest ENDERIUM_INGOT = CHAPTER.quest("enderium_ingot", q -> q
             .at(0.5, 8.5)
@@ -416,7 +411,8 @@ public final class UhvChapter {
     public static final Quest TITANSTEEL_INGOT = CHAPTER.quest("titansteel_ingot", q -> q
             .at(-1.5, 10.5)
             .task(Task.item(TagPrefix.ingot, GTOMaterials.TitanSteel))
-            .dependsOn(UU_AMPLIFIER_BUCKET, SPACE_DRONE_MK2));
+            .dependsOn(UU_AMPLIFIER_BUCKET, SPACE_DRONE_MK2)
+            .mainNode());
 
     public static final Quest TITANSTEEL_COIL_BLOCK = CHAPTER.quest("titansteel_coil_block", q -> q
             .at(-1.5, 8.5)
@@ -431,6 +427,8 @@ public final class UhvChapter {
 
     public static final Quest OPTICAL_PROCESSOR_CONTROLLER = CHAPTER.quest("optical_processor_controller", q -> q
             .at(-3.5, 4.5)
+            .nodeScale(2)
+            .preset(QuestPreset.END)
             .title("{光}{学}{处}{理}{器}{主}{机}", GOLD, YELLOW, GOLD, YELLOW, GOLD, YELLOW, GOLD)
             .subtitle("史诗级跃进")
             .desc(d -> d
@@ -441,7 +439,8 @@ public final class UhvChapter {
                     .line("{做出它实际上需要你在UEV阶段有一定的进度，但是由于后面没写所以全放这了}", GRAY.italic()))
             .task(Task.item(GTOItems.OPTICAL_MAINFRAME))
             .dependsOn(OPTICAL_PROCESSOR_SUPER_COMPUTER, ENDERITE_INGOT, TRANSCENDING_MATTER_BUCKET, SpaceStationChapter.SPACE_DRONE_DOCK)
-            .ignoreRewardBlocking());
+            .ignoreRewardBlocking()
+            .mainNode());
 
     public static final Quest SPACE_DRONE_MK3 = CHAPTER.quest("space_drone_mk3", q -> q
             .at(-3.5, 10.5)
@@ -452,8 +451,8 @@ public final class UhvChapter {
             .at(-5.5, 8.5)
             .desc(d -> d.line("终于，部件装配它回来了！"))
             .task(Task.item(MultiBlockA.COMPONENT_ASSEMBLY_LINE))
-            .dependsOn(SPACE_DRONE_MK3, ENDERITE_INGOT, OPTICAL_PROCESSING_CORE)
-            .hideDependencyLines());
+            .hiddenDependsOn(ENDERITE_INGOT, OPTICAL_PROCESSING_CORE)
+            .dependsOn(SPACE_DRONE_MK3));
 
     public static final Quest SMART_SIFTERING_HUB = CHAPTER.quest("smart_siftering_hub", q -> q
             .at(-5.5, 10.5)
@@ -480,16 +479,32 @@ public final class UhvChapter {
             .task(Task.item(MultiBlockH.MANTLE_CRUSHER))
             .dependsOn(NEURAL_MATRIX));
 
+    public static final QuestLink ORICHALCUM_INGOT_COPY_1_COPY_1 = CHAPTER.copy(UvChapter.ORICHALCUM_INGOT, -0.5, -3);
+
+    public static final QuestLink ME_WILDCARD_PATTERN_BUFFER_2_COPY_1_COPY_1_COPY_1 = CHAPTER.copy(AeChapter.ME_WILDCARD_PATTERN_BUFFER_2_COPY_1, 1.5, -3);
+
+    public static final Quest LASER_COMPUTATION_TESTING_PLATFORM = CHAPTER.quest("laser_computation_testing_platform", q -> q
+            .at(2.5, 6.5)
+            .subtitle("相信光的力量")
+            .desc(d -> d
+                    .line("你需要设计装置以获得足够高的{光强}", YELLOW)
+                    .line()
+                    .line("光强较弱的光线有点难看到，{射线发生器}默认往{东边}射出光线，可以仔细看看机器{东面}的正中央", GOLD, YELLOW, YELLOW)
+                    .line()
+                    .line("[item]可以扭转来自所有方向的光线到指定方向", item(GTOMachines.BEAM_REDIRECTOR))
+                    .line()
+                    .line("{提示：尝试反复利用同一个激发晶体}", DARK_GRAY.italic()))
+            .icon(ExResearchMachines.LASER_COMPUTATION_TESTING_PLATFORM)
+            .task(Task.item(ExResearchMachines.LASER_COMPUTATION_TESTING_PLATFORM), Task.item(GTOMachines.BEAM_ACCESS_HATCH).optional(), Task.anyOf(1, GTOMachines.BEAM_GENERATOR[GTValues.UV], GTOMachines.BEAM_GENERATOR[GTValues.UHV], GTOMachines.BEAM_GENERATOR[GTValues.UEV], GTOMachines.BEAM_GENERATOR[GTValues.UIV], GTOMachines.BEAM_GENERATOR[GTValues.UXV], GTOMachines.BEAM_GENERATOR[GTValues.OpV]).optional(), Task.item(GTOMachines.ADJUSTABLE_SEMI_REFLECTOR).optional(), Task.item(GTOMachines.BEAM_REDIRECTOR).optional(), Task.item(GTOMachines.EXCITATION_CRYSTAL).optional(), Task.anyOf(1, GTOMachines.CRYSTAL_EXCITER[GTValues.UV], GTOMachines.CRYSTAL_EXCITER[GTValues.UHV], GTOMachines.CRYSTAL_EXCITER[GTValues.UEV], GTOMachines.CRYSTAL_EXCITER[GTValues.UIV], GTOMachines.CRYSTAL_EXCITER[GTValues.UXV], GTOMachines.CRYSTAL_EXCITER[GTValues.OpV]).optional()));
+
     static {
         CHAPTER.decorate(d -> d
                 .link(QuestLink.of(UvChapter.PLASMA_CONDENSER, 0.5, 6.5))
                 .link(QuestLink.of(AeChapter.ME_EXTEND_PATTERN_BUFFER_ULTRA, -3.5, -3))
-                .link(QuestLink.of(UvChapter.ORICHALCUM_INGOT, -0.5, -3))
                 .link(QuestLink.of(SpaceStationChapter.ORBITAL_SMELTING_FACILITY, -3.5, 6.5))
                 .link(QuestLink.of(UvChapter.NANO_FORGE, 10.5, 6.5))
-                .link(QuestLink.of(UvChapter.PCB_FACTORY, 10.5, 4.5))
-                .link(QuestLink.of(UevChapter.WELCOME_TO_THE_EXTREME_OVERPRESSURE_STAGE, 10.5, -1))
-                .link(QuestLink.of(UtilChapter.ME_WILDCARD_PATTERN_BUFFER_2, 1.5, -3))
+                .link(QuestLink.of(UvChapter.PCB_FACTORY, 10.5, 4.5).mainNode())
+                .link(QuestLink.of(UevChapter.WELCOME_TO_THE_EXTREME_OVERPRESSURE_STAGE, 10.5, -1).mainNode())
                 .link(QuestLink.of(SpaceStationChapter.SPACE_DRONE_DOCK, -5.5, 6.5)));
     }
 }

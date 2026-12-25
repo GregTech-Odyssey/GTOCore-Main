@@ -16,10 +16,10 @@ import com.gtolib.api.registries.GTORegistration;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.machine.*;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
@@ -69,15 +69,15 @@ public final class GeneratorMultiblockRegisters {
                 .moduleTooltips(new PartAbility[0])
                 .generator()
                 .block(casing)
-                .structure(definition -> Structure
-                        .root(Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+                .structure(definition -> StructureDefinition
+                        .root(StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                                 .aisle("XXX", "XDX", "XXX")
                                 .aisle("XCX", "CGC", "XCX")
                                 .aisle("XCX", "CGC", "XCX")
                                 .aisle("AAA", "AYA", "AAA")
                                 .port('Y', StructureModuleKeys.EXT_OUT, RelativeDirection.BACK)
                                 .build())
-                        .symbols(Symbols.create()
+                        .constraints(StructureConstraints.create()
                                 .where('X', blocks(casing.get()))
                                 .where('G', blocks(gear.get()))
                                 .wherePart('C', blocks(casing.get()).setMinGlobalLimited(3)
@@ -97,7 +97,7 @@ public final class GeneratorMultiblockRegisters {
                                         .or(abilities(PartAbility.OUTPUT_ENERGY).setMaxGlobalLimited(3)))
                                 .where('g', blocks(extIntake.get()))
                                 .where('@', any()))
-                        .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+                        .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                                 .aisle("addda", "bf fb", "bfffb", "bbbbb")
                                 .aisle("addda", "ac ca", "accca", " aaa ")
                                 .aisle("addda", " c c ", " ccc ", " geg ")
@@ -144,14 +144,14 @@ public final class GeneratorMultiblockRegisters {
                 .recipeTypes(recipeType)
                 .generator()
                 .block(casing)
-                .structure(definition -> Structure
-                        .root(Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+                .structure(definition -> StructureDefinition
+                        .root(StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                                 .aisle("CCCC", "CHHC", "CCCC")
                                 .aisle("CHHC", "RGGR", "CHHC")
                                 .aisle("CCCC", "CSHC", "CCCC")
                                 .port('S', StructureModuleKeys.EXT_OUT, RelativeDirection.BACK)
                                 .build())
-                        .symbols(Symbols.create()
+                        .constraints(StructureConstraints.create()
                                 .where('S', controller(definition))
                                 .where('G', blocks(gear.get()))
                                 .where('C', blocks(casing.get()))
@@ -165,7 +165,7 @@ public final class GeneratorMultiblockRegisters {
                                         .or(abilities(PartAbility.OUTPUT_ENERGY).setMaxGlobalLimited(3)))
                                 .where('f', GTOPredicates.frame(extension.frame()))
                                 .where('@', any()))
-                        .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+                        .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                                 .aisle("aaaaaaa", "a   aba", "a   aba", "aaaaaaa")
                                 .aisle("    ccd", "    ccd", "    ccd", "a   aba")
                                 .aisle("    ccd", " @  fff", "    ccd", "a   aba")
@@ -180,7 +180,7 @@ public final class GeneratorMultiblockRegisters {
 
     public static MultiblockMachineDefinition registerMegaTurbine(String name, String cn, int tier, boolean special, GTRecipeType recipeType,
                                                                   Supplier<Block> casing, Supplier<Block> gear, ResourceLocation baseCasing,
-                                                                  ResourceLocation overlayModel, UnaryOperator<Symbols> extensionSymbols) {
+                                                                  ResourceLocation overlayModel, UnaryOperator<StructureConstraints> extensionSymbols) {
         return multiblock(name, cn, holder -> new TurbineMachine.MegaTurbine(holder, tier, special))
                 .nonYAxisRotation()
                 .recipeTypes(recipeType)
@@ -190,8 +190,8 @@ public final class GeneratorMultiblockRegisters {
                 .moduleTooltips(new PartAbility[0])
                 .ruleTooltips(GTORules.MEGA_TURBINE_OUTPUT, GTORules.MEGA_TURBINE_ROTOR_DAMAGE, GTORules.MEGA_TURBINE_FAULT)
                 .block(casing)
-                .structure(definition -> Structure
-                        .root(Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+                .structure(definition -> StructureDefinition
+                        .root(StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                                 .aisle("   AAAAA   ", "  A  A  A  ", " AA  A  AA ", "A  A A A  A", "A   A A   A", "AAAA A AAAA", "A   A A   A", "A  A A A  A", " AA  A  AA ", "  A  A  A  ", "   AAAAA   ")
                                 .aisle("   ABABA   ", "  BBBBBBB  ", " BBBBBBBBB ", "ABBBBBBBBBA", "BBBBBBBBBBB", "ABBBBBBBBBA", "BBBBBBBBBBB", "ABBBBBBBBBA", " BBBBBBBBB ", "  BBBBBBB  ", "   ABABA   ")
                                 .aisle("   BBBBB   ", "  BBEEEBB  ", " B   E   B ", "BB   E   BB", "BE   E   EB", "BEEEEJEEEEB", "BE   E   EB", "BB   E   BB", " B   E   B ", "  BBEEEBB  ", "   BBBBB   ")
@@ -237,7 +237,7 @@ public final class GeneratorMultiblockRegisters {
                                 .aisle("           ", "           ", "   AAAAA   ", "   ABBBA   ", "   BCCCB   ", "   BCDCB   ", "   BCCCB   ", "   ABBBA   ", "   AAAAA   ", "           ", "           ")
                                 .port('D', StructureModuleKeys.EXT_OUT, RelativeDirection.BACK)
                                 .build())
-                        .symbols(extensionSymbols.apply(Symbols.create()
+                        .constraints(extensionSymbols.apply(StructureConstraints.create()
                                 .where('A', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
                                 .where('B', blocks(casing.get()))
                                 .wherePart('C', blocks(casing.get())
@@ -255,7 +255,7 @@ public final class GeneratorMultiblockRegisters {
                                 .where('I', GTOPredicates.RotorBlock(tier, RelativeDirection.BACK))
                                 .where('J', GTOPredicates.RotorBlock(tier, RelativeDirection.FRONT))
                                 .where('@', any())))
-                        .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+                        .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                                 .aisle("ccccccccccccc", "c           c", "ccccccccccccc", "             ", "             ", "             ", "             ", "             ", "             ", "             ", "             ")
                                 .aisle("bbbbbbbbbbbbb", "bhhhhhhhhhhhb", "bbbbbbbbbbbbb", "bgggggggggggb", "bgggggggggggb", "bbbbbbbbbbbbb", "             ", "             ", "             ", "             ", "             ")
                                 .aisle("bbbb     bbbb", "ebb       bbe", "bb         bb", "e           e", "b           b", "b           b", "             ", "             ", "             ", "             ", "             ")

@@ -42,8 +42,19 @@ public final class GTOGuiTextures {
     public static final ResourceTexture SMALL_XP_ORB = XP_ORBS.getSubTexture(0.25, 0, 0.25, 0.25);
     public static final ResourceTexture LARGE_XP_ORB = XP_ORBS.getSubTexture(0, 0.5, 0.25, 0.25);
 
+    private static final ResourceTexture RECIPE_ICONS = getTexture("emi_recipe");
+    private static final double RECIPE_ICON_WIDTH = 1.0 / 8;
+    public static final IGuiTexture RECIPE_TECH_NODE = recipeIcon(0);
+    public static final IGuiTexture RECIPE_HEATING_COILS = recipeIcon(1);
+    public static final IGuiTexture RECIPE_RESEARCH_POINTS = recipeIcon(2);
+    public static final IGuiTexture RECIPE_CATALYST = recipeIcon(3);
+    public static final IGuiTexture RECIPE_DIMENSION = recipeIcon(4);
+    public static final IGuiTexture RECIPE_SPOOL = recipeIcon(5);
+    public static final IGuiTexture RECIPE_ADJACENT_FLUID = recipeIcon(6);
+    public static final IGuiTexture RECIPE_RESONANCE = recipeIcon(7);
+
     /// 机器小组件（窗口左侧配置标签）图标，画法标准见 {@link WidgetIconAtlas}；通用的在 GTM WidgetIcons
-    private static final WidgetIconAtlas WIDGET_ICONS = new WidgetIconAtlas(GTOCore.id("textures/gui/widget_icons.png"), 12);
+    private static final WidgetIconAtlas WIDGET_ICONS = new WidgetIconAtlas(GTOCore.id("textures/gui/widget_icons.png"), 13);
     /// 在传送网络中显示
     public static final IGuiTexture TRAVEL_OFF = WIDGET_ICONS.icon(1, 0);
     public static final IGuiTexture TRAVEL_ON = WIDGET_ICONS.icon(1, 1);
@@ -70,6 +81,11 @@ public final class GTOGuiTextures {
     public static final IGuiTexture FAVORITE_ON = WIDGET_ICONS.icon(10, 1);
     /// 排行榜：金银铜三色柱
     public static final IGuiTexture LEADERBOARD = WIDGET_ICONS.icon(11);
+    public static final IGuiTexture PATTERN = WIDGET_ICONS.icon(12);
+
+    private static IGuiTexture recipeIcon(int column) {
+        return new WidgetIconAtlas.PixelExact(RECIPE_ICONS.getSubTexture(column * RECIPE_ICON_WIDTH, 0, RECIPE_ICON_WIDTH, 1));
+    }
 
     private static ResourceTexture getTexture(String string) {
         return new ResourceTexture(GTOCore.id("textures/gui/" + string + ".png"));

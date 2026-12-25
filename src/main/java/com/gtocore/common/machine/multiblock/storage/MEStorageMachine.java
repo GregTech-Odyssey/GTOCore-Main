@@ -82,7 +82,10 @@ public class MEStorageMachine extends NoRecipeLogicMultiblockMachine implements 
         if (player) {
             accessPartMachine.setUUID(getOwnerUUID());
         } else {
-            if (uuid == null) uuid = UUID.randomUUID();
+            if (uuid == null) {
+                uuid = UUID.randomUUID();
+                onChanged();
+            }
             accessPartMachine.setUUID(uuid);
         }
         accessPartMachine.setCapacity(capacity);
@@ -144,6 +147,7 @@ public class MEStorageMachine extends NoRecipeLogicMultiblockMachine implements 
         controls.addChoice(MODE, 2, i -> i == 0 ? MACHINES : PLAYER,
                 () -> player ? 1 : 0, i -> {
                     player = i == 1;
+                    onChanged();
                     onMachineChanged();
                 });
         return super.createUIWidget().addChild(controls.build());
@@ -153,7 +157,7 @@ public class MEStorageMachine extends NoRecipeLogicMultiblockMachine implements 
     public void addDisplayText(List<Component> textList) {
         super.addDisplayText(textList);
         if (accessPartMachine != null) {
-            textList.add(Component.translatable("gui.ae2.BytesUsed", NumberUtils.numberText(accessPartMachine.getBytes()).append(" / ").append(accessPartMachine.isInfinite() ? StringUtils.full_color("infinity") : NumberUtils.formatDouble(accessPartMachine.getCapacity())).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
+            textList.add(Component.translatable("gui.ae2.BytesUsed", NumberUtils.numberText(accessPartMachine.getBytes()).append(" / ").append(accessPartMachine.hasUnlimitedCapacity() ? StringUtils.full_color("infinity") : NumberUtils.formatDouble(accessPartMachine.getCapacity())).withStyle(ChatFormatting.GREEN)).withStyle(ChatFormatting.GRAY));
             textList.add(Component.literal(String.valueOf(accessPartMachine.getTypes())).withStyle(ChatFormatting.AQUA).append(Component.literal(" ").append(Component.translatable("gui.ae2.Types").withStyle(ChatFormatting.GRAY))));
             if (accessPartMachine instanceof StorageAccessPartMachine.Big machine) {
                 var data = machine.getCellStorage();

@@ -216,8 +216,20 @@ public final class LangHandler {
         addCNEN("gtocore.pattern_encoder_stats.without_encoder", "无编码者信息处理样板：%s 个", "Processing patterns without encoder: %s");
         addCNEN("gtocore.pattern_encoder_stats.hidden", "还有 %s 行未显示", "%s more lines hidden");
 
-        addCNEN("gtocore.gtm", "整合包使用的GregTech-Modern模组，以及Applied Energistics 2模组均为非官方版本，如果您遇到任何问题或有任何建议，请前往%s提供反馈，而不是模组官方渠道", "The GregTech-Modern and Applied Energistics 2 mod used in the modpack is an unofficial version. If you encounter any issues or have any suggestions, please go to %s to provide feedback instead of the official mod channel.");
-        addCNEN("gtocore.dev", "当前版本是开发测试版本，不能保证内容的稳定性和完整性。如果您遇到任何问题或有任何建议，请前往%s提供反馈。", "The current version is a development test version and cannot guarantee the stability and completeness of the content. If you encounter any issues or have any suggestions, please go to %s to provide feedback.");
+        addCNEN("gtocore.login.dev_tag", "开发测试版", "Dev Build");
+        addCNEN("gtocore.login.unofficial_label", "非官方版：", "Modified: ");
+        addCNEN("gtocore.login.unofficial_mods", "GregTech Modern、AE2、ExtendedAE、EMI、植物魔法、新生魔艺", "GregTech Modern, AE2, ExtendedAE, EMI, Botania, Ars Nouveau");
+        addCNEN("gtocore.login.feedback", "问题反馈：%s%s%s（请勿提交至模组官方渠道）", "Feedback: %s%s%s (do not report to upstream mod channels)");
+        addCNEN("gtocore.login.link.github", "GitHub Issues", "GitHub Issues");
+        addCNEN("gtocore.login.link.website", "官方网站", "Official Website");
+        addCNEN("gtocore.login.link.hover", "点击打开：%s", "Click to open: %s");
+        addCNEN("gtocore.login.hotkeys", "常用按键：%s\u00A0连锁挖掘%s%s\u00A0任务书%s%s\u00A0地图", "Hotkeys:  %s Ultimine%s%s Quest Book%s%s Map");
+        addCNEN("gtocore.login.sponsor_line1", "感谢您游玩 GregTech Odyssey，整合包的持续开发与维护离不开大家的支持。", "Thank you for playing GregTech Odyssey. Ongoing development relies on community support.");
+        addCNEN("gtocore.login.sponsor_line2", "如果您喜欢本整合包，恳请赞助支持我们的开发，您的名字将展示在官网感谢名单中：", "If you enjoy this modpack, please consider sponsoring us. Sponsors are listed on our website:");
+        addCNEN("gtocore.login.link.afdian", "爱发电", "Afdian");
+        addCNEN("gtocore.login.link.afdian_region", "(中国大陆)", "(China)");
+        addCNEN("gtocore.login.link.kofi", "Ko-fi", "Ko-fi");
+        addCNEN("gtocore.login.link.kofi_region", "(海外/全球)", "(Global)");
         addCNEN("gtodyssey.com", "GTOdyssey 官方维基网站", "GTOdyssey Official Wiki Website");
         addCNEN("gtocore.spacetime.element", "熔炼为流体的时空", "Spacetime, Smelted into Fluid");
         addCNEN("gtocore.fly_speed_reset", "飞行速度已重置", "fly Speed Reset");
@@ -232,6 +244,8 @@ public final class LangHandler {
         addCNEN("gtocore.patternModifierPro.0", "设置完成后，潜行右击样板供应器以应用", "After setup,shift + right-click template provider to apply");
 
         addCNEN("gtceu.jei.ore_vein.bauxite_vein", "铝土矿脉", "Bauxite Vein");
+        addCNEN("gtceu.jei.ore_vein.sky_stone_vein", "陨石矿脉", "Sky Stone Vein");
+        addCNEN("gtceu.jei.ore_vein.moon_cheese_vein", "月球奶酪矿脉", "Moon Cheese Vein");
         addCNEN("gtceu.jei.ore_vein.chromite_vein", "铬铁矿脉", "Chromite Vein");
         addCNEN("gtceu.jei.ore_vein.pitchblende_vein", "沥青铀矿脉", "Pitchblende Vein");
         addCNEN("gtceu.jei.ore_vein.magnetite_vein", "磁铁矿脉", "Magnetite Vein");
@@ -255,6 +269,11 @@ public final class LangHandler {
         addCNEN("gtocore.recipe.frheat", "配方基础产热：%s K/s", "Base Recipe Heat: %s K/s");
         addCNEN("gtocore.recipe.grindball", "研磨球材质：%s", "macerator Ball Material: %s");
         addCNEN("gtocore.recipe.spool", "线轴类型：%s", "Spool Type: %s");
+        addCNEN("gtocore.emi.recipe_detail.research_node", "科技节点：%s", "Tech Node: %s");
+        addCNEN("gtocore.emi.recipe_detail.catalysts", "所需催化剂", "Required Catalysts");
+        addCNEN("gtocore.emi.recipe_detail.galaxy", "星系：%s", "Galaxy: %s");
+        addCNEN("gtocore.emi.recipe_detail.spool", "所需线轴：%s", "Spool: %s");
+        addCNEN("gtocore.emi.recipe_detail.resonance", "共鸣消耗：%s / %s t", "Resonance Cost: %s / %s t");
         addCNEN("gtceu.recipe.cleanroom.3", "绝对超净间", "Absolute Clean");
         addCNEN("gtocore.recipe.nano_forge_tier", "纳米锻炉等级：%s", "Nano Forge Tier: %s");
         addCNEN("gtocore.recipe.simulation_tier", "模拟等级", "Simulation Tier");
@@ -540,21 +559,32 @@ public final class LangHandler {
         addCNEN("gtocore.ae.appeng.craft.highlight_pending_provider", "Shift + 左键：在世界中高亮其所在样板供应器", "Shift + Left-Click: Highlight pattern provider in the world");
         addCNEN("gtocore.ae.appeng.craft.encode_send", "§a§o[右键点击] 编码并发送样板§r", "§a§o[Right Click] Encode and send pattern§r");
         addCNEN("gtocore.ae.appeng.craft.encode_send.desc", "点击将样板发送至该目的地", "Click to send the pattern to this destination");
-        addCNEN("gtocore.ae.appeng.craft.encode_send.full", "满", "Full");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.ready", "可发送", "Ready");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.full", "已满", "Full");
         addCNEN("gtocore.ae.appeng.craft.encode_send.full.desc", "该目的地样板槽已满", "This destination has no empty pattern slot");
         addCNEN("gtocore.ae.appeng.craft.encode_send.same_pattern", "已有相同样板", "Already has the same pattern");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.same_pattern.short", "已有样板", "Already present");
         addCNEN("gtocore.ae.appeng.craft.encode_send.title", "发送样板至", "Send Pattern To");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.destinations", "%s / %s 个目的地", "%s / %s destinations");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.empty", "没有可用的目的地", "No destinations available");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.no_results", "没有匹配的目的地", "No matching destinations");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.no_results.hint", "试试其他名称或开启产物匹配", "Try another name or match outputs");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.loading", "正在加载样板产物…", "Loading pattern outputs…");
         addCNEN("gtocore.ae.appeng.craft.encode_send.close", "关闭", "Close");
         addCNEN("gtocore.ae.appeng.craft.encode_send.search", "搜索名称或样板产物", "Name or pattern output");
-        addCNEN("gtocore.ae.appeng.craft.encode_send.search.desc", "按供应器名称或机器名称搜索；打开右上角的开关后，也会搜索已有样板的产物", "Search by provider or machine name; turn on the toggle at the top right to also search outputs of existing patterns");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.search.desc", "搜索供应器或机器名称", "Search provider or machine names");
         addCNEN("gtocore.ae.appeng.craft.encode_send.match", "产物匹配：", "Output match: ");
         addCNEN("gtocore.ae.appeng.craft.encode_send.match_provider", "供应器名称匹配", "Provider name match");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.match_provider.short", "供应器", "Provider");
         addCNEN("gtocore.ae.appeng.craft.encode_send.match_provider.desc", "样板供应器改过的名称与搜索词匹配", "The provider's custom name matches the search");
         addCNEN("gtocore.ae.appeng.craft.encode_send.match_machine", "机器名称匹配", "Machine name match");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.match_machine.short", "机器", "Machine");
         addCNEN("gtocore.ae.appeng.craft.encode_send.match_machine.desc", "对接机器的名称与搜索词匹配", "The connected machine's name matches the search");
-        addCNEN("gtocore.ae.appeng.craft.encode_send.match_outputs.on", "匹配样板产物：开", "Match pattern outputs: On");
-        addCNEN("gtocore.ae.appeng.craft.encode_send.match_outputs.off", "匹配样板产物：关", "Match pattern outputs: Off");
-        addCNEN("gtocore.ae.appeng.craft.encode_send.match_outputs.desc", "开启后，搜索也会匹配目的地已有样板的产物", "When on, the search also matches outputs of patterns already in each destination");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.match_outputs.on", "匹配产物：开", "Match outputs: On");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.match_outputs.off", "匹配产物：关", "Match outputs: Off");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.match_outputs.short", "产物", "Outputs");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.match_outputs.desc", "同时搜索已有样板的产物", "Also search existing pattern outputs");
+        addCNEN("gtocore.ae.appeng.craft.encode_send.search.clear", "清除搜索", "Clear search");
         addCNEN("gtocore.ae.appeng.craft.encode_send.search.names", "搜索供应器或机器名称", "Provider or machine name");
         addCNEN("gtocore.ae.appeng.craft.encode_send.match.desc", "以下是该目的地已有样板中与搜索词匹配的产物：", "Outputs of patterns already in this destination that match the search:");
         addCNEN("gtocore.ae.appeng.craft.encode_send.match.more", "……以及另外 %s 项", "...and %s more");
@@ -595,13 +625,16 @@ public final class LangHandler {
 
         addCNEN("gtocore.recipe.recycler.random_output", "随机物品", "Random Item");
         addCNEN("gtocore.recipe.coil.uruium", "超级热熔", "Uruium");
+        addCNEN("gtocore.recipe.require_research_data", "需在数据访问仓中放入[%s]对应的配方数据载体", "Requires the recipe data carrier from [%s] in a Data Access Hatch");
         addCNEN("gtocore.recipe.require_technode", "可通过科技节点[%s]解锁", "Unlockable through [%s]");
+        addCNEN("gtocore.machine.spacestation.research_locked_hatches", "解锁[%2$s]前，请拆除%1$s。使用普通能源仓供电。", "Remove %1$s to run before researching %2$s. Use a standard Energy Input Hatch.");
         addCNEN("gtocore.recipe.data_form_density_testing.density", "数据密度容量: %s字节", "Data Density Capacity: %s bytes");
 
         addCNEN("gtocore.emi.search_text", "已保存的搜索: %s", "Saved Search: %s");
         addCNEN("gtocore.emi.search_text.how_to_use", "将它拖拽至文本框以快速填入搜索栏", "Drag it to the text box to quickly fill in the search bar");
         addCNEN("gtocore.emi.insert_item_into_ae", "§a将光标上的物品置入已有的ME网络中§r", "Insert the item on the cursor into the existing ME network");
 
+        addCNEN("gtocore.gem.royalty.ore_byproduct", "挖掘矿石时有 %s%% 的概率掉落副产物。", "Mining ore has a %s%% chance to drop one of its processing byproducts instead.");
         addCNEN("gtocore.emi.primordial_reconstructor.disassembly.title", "源初重构仪拆解模式", "Reconstructor Disassembly");
         addCNEN("gtocore.emi.primordial_reconstructor.disassembly.note_1", "主物品可替换为任意同类物品", "Main inputs can be replaced by any matching item type");
         addCNEN("gtocore.emi.primordial_reconstructor.disassembly.note_2", "输出包含书/布/宝石时需输入对应的额外物品", "When outputs include books/canvases/gems, input the matching extra item");

@@ -72,6 +72,11 @@ public final class GTORules {
             .name("gtocore.rule.resources.loot", "战利品难度", "Loot Difficulty")
             .desc("gtocore.rule.resources.loot.desc", "更高的难度下，搜刮战利品的质量与数量会降低。", "On higher tiers, the quality and quantity of loot scavenging is reduced.")
             .register();
+    public static final BoolRule ANCIENT_STEAM_RUINS = Rules.boolRule("resources.ancient_steam_ruins").group(RESOURCES)
+            .defaults(true, false, false).customizable()
+            .name("gtocore.rule.resources.ancient_steam_ruins", "远古蒸汽遗迹", "Ancient Steam Ruins")
+            .desc("gtocore.rule.resources.ancient_steam_ruins.desc", "允许远古世界的新区块生成蒸汽遗迹。", "Allows steam ruins to generate in new chunks in the Ancient World.")
+            .register();
     public static final FloatRule GTM_RUBBER_TREE = Rules.floatRule("gtm.rubber_tree_chance").group(RESOURCES)
             .defaults(1.5F, 1.0F, 0.5F).range(0, 10)
             .name("gtocore.rule.gtm.rubber_tree_chance", "橡胶树生成率", "Rubber Tree Spawn Chance")
@@ -236,6 +241,11 @@ public final class GTORules {
             .desc("gtocore.rule.gtm.generate_energy_no_match.desc", "开启后，发电机在能量缓存已满时仍会运行，多出的能量被浪费。", "Generators keep running when their energy buffer is full, wasting the extra energy.")
             .register();
 
+    public static final BoolRule JUMBO_FURNACE_FIREBRICKS = Rules.boolRule("machines.jumbo_furnace_firebricks").group(MACHINES)
+            .defaults(false, false, true).customizable()
+            .name("gtocore.rule.machines.jumbo_furnace_firebricks", "耐火砖巨型熔炉", "Firebrick Jumbo Furnace")
+            .desc("gtocore.rule.machines.jumbo_furnace_firebricks.desc", "巨型熔炉的结构和炉内配方都需要 27 个耐火砖块。", "Use 27 firebrick blocks to build a Jumbo Furnace or smelt its item.")
+            .register();
     public static final IntRule FLUID_PIPE_THROUGHPUT = Rules.intRule("machines.fluid_pipe_throughput").group(MACHINES)
             .defaults(3, 2, 1).range(1, 64)
             .name("gtocore.rule.machines.fluid_pipe_throughput", "流体管道流量倍数", "Fluid Pipe Throughput Multiplier")
@@ -281,10 +291,31 @@ public final class GTORules {
             .name("gtocore.rule.machines.processing_plant_parallel", "加工厂每级并行数", "Processing Plant Parallels per Tier")
             .desc("gtocore.rule.machines.processing_plant_parallel.desc", "加工厂每高一级获得的并行数，安装扩展模块后翻倍。", "Parallels gained per tier by the processing plant, doubled with the extension module.")
             .register();
+    // Minecraft reads enchantment levels up to 255.
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_LIMIT = Rules.intRule("machines.primordial_reconstructor_enchantment_limit").group(MACHINES)
+            .defaults(-1, 16, 8).range(-1, 255)
+            .name("gtocore.rule.machines.primordial_reconstructor_enchantment_limit", "源初重构仪附魔等级上限", "Primordial Reconstructor Enchantment Level Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_enchantment_limit.desc", "-1 取消机器的等级限制。0 按 1 级处理。", "-1 removes the machine's level cap. 0 is treated as level 1.")
+            .register();
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_ENCHANTMENT_TYPE_LIMIT = Rules.intRule("machines.primordial_reconstructor_enchantment_type_limit").group(MACHINES)
+            .defaults(-1, 10, 5).range(-1, Integer.MAX_VALUE).customizable()
+            .name("gtocore.rule.machines.primordial_reconstructor_enchantment_type_limit", "源初重构仪附魔种类上限", "Primordial Reconstructor Enchantment Type Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_enchantment_type_limit.desc", "已有附魔计入上限。-1 不限，0 只允许升级已有附魔。", "Existing enchantments count toward the cap. -1 removes the cap. 0 only allows upgrades to existing enchantments.")
+            .register();
+    public static final IntRule PRIMORDIAL_RECONSTRUCTOR_SOCKET_LIMIT = Rules.intRule("machines.primordial_reconstructor_socket_limit").group(MACHINES)
+            .defaults(-1, 8, 5).range(-1, 16)
+            .name("gtocore.rule.machines.primordial_reconstructor_socket_limit", "源初重构仪镶孔上限", "Primordial Reconstructor Socket Cap")
+            .desc("gtocore.rule.machines.primordial_reconstructor_socket_limit.desc", "已有镶孔计入上限。-1 不限，0 禁止新增镶孔。", "Existing sockets count toward the cap. -1 removes the cap. 0 disables socket addition.")
+            .register();
     public static final IntRule TIME_TWISTER_ENERGY = Rules.intRule("machines.time_twister_energy").group(MACHINES)
             .defaults(4, 8, 16).range(1, 1024)
             .name("gtocore.rule.machines.time_twister_energy", "时间扭曲器耗能倍率", "Time Twister Energy Multiplier")
             .desc("gtocore.rule.machines.time_twister_energy.desc", "使用时间扭曲器加速机器时，能量消耗的倍率。", "Energy cost multiplier when accelerating machines with the Time Twister.")
+            .register();
+    public static final IntRule TIME_TWISTER_ENERGY_DISCOUNT = Rules.intRule("machines.time_twister_energy_discount").group(MACHINES)
+            .defaults(4, 4, 3).range(0, 100)
+            .name("gtocore.rule.machines.time_twister_energy_discount", "时间扭曲者每级耗电减免（%）", "Time Twister EU Discount per Level (%)")
+            .desc("gtocore.rule.machines.time_twister_energy_discount.desc", "每级「机械之神附身」使时间扭曲者的 EU 消耗降低此百分比。", "Each level of Possession of the Machine God reduces the Time Twister's EU cost by this percentage.")
             .register();
     public static final IntRule WIRELESS_CHARGER_AMOUNT = Rules.intRule("machines.wireless_charger_amount").group(MACHINES)
             .defaults(1, 16, 64).range(1, 64)
@@ -295,12 +326,24 @@ public final class GTORules {
             .tooltipLine("gtocore.rule.machines.wireless_charger_amount.tooltip.3", "当等级达到EV时，机器为玩家的充电范围变为无限。", "When the level is EV or above, the charging range for players becomes infinite.")
             .tooltipLine("gtocore.rule.machines.wireless_charger_amount.tooltip.4", "机器内可查看为机器远程充电的距离和最大电流", "You can view the charging range and maximum current for remote charging in the machine.")
             .register();
+    // Keep the integer format so existing worlds can still read their saved values.
+    public static final IntRule WORLD_ACCELERATOR = Rules.intRule("recipes.world_accelerator").group(RECIPES)
+            .defaults(1, 1, 1).range(0, 64)
+            .name("gtocore.rule.recipes.world_accelerator", "世界加速器", "World Accelerators")
+            .desc("gtocore.rule.recipes.world_accelerator.desc", "0 禁用，正数启用。", "0 disables world accelerators. Positive values enable them.")
+            .register();
 
     public static final IntRule SIMPLE_PATTERN_BUFFER_SLOTS = Rules.intRule("me.simple_pattern_buffer_slots").group(ME)
             .defaults(9, 0, 0).range(0, 64)
             .name("gtocore.rule.me.simple_pattern_buffer_slots", "ME简单样板总成插槽数", "ME Simple Pattern Buffer Slots")
             .desc("gtocore.rule.me.simple_pattern_buffer_slots.desc", "为 0 时不提供 ME 简单样板总成。", "The ME Simple Pattern Buffer is unavailable when this is 0.")
             .register();
+    public static final BoolRule ME_CAPACITY_LIMIT = Rules.boolRule("me.capacity_limit").group(ME)
+            .defaults(false, true, true)
+            .name("gtocore.rule.me.capacity_limit", "ME仓容量限制", "ME Hatch Capacity Limit")
+            .desc("gtocore.rule.me.capacity_limit.desc", "基础容量取决于难度。存储组件为每种资源增加容量。各样板槽独立计算容量。", "Difficulty determines base capacity. Storage components add capacity per type. Each pattern slot has its own limit.")
+            .register();
+
     public static final IntRule ME_MUFFLER_MAX = Rules.intRule("me.muffler_amplifier_max").group(ME)
             .defaults(4, 16, 64).range(1, 64)
             .name("gtocore.rule.me.muffler_amplifier_max", "ME消声仓集控核心最大数量", "ME Muffler Hatch Amplifier Maximum")

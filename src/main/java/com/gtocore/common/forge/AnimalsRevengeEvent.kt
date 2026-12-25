@@ -24,12 +24,14 @@ import net.minecraft.world.phys.Vec3
 import net.minecraftforge.common.MinecraftForge
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent
 import net.minecraftforge.event.entity.living.LivingEvent
+import net.minecraftforge.event.entity.player.PlayerEvent
 import net.minecraftforge.event.level.LevelEvent
+import net.minecraftforge.event.server.ServerStoppingEvent
 
 import com.gto.datasynclib.util.holder.ObjHolder
 import com.gtolib.api.annotation.DataGeneratorScanned
 import com.suried.gtoutils.schedule.Cadence
-import com.suried.gtoutils.schedule.Schedulers
+import com.suried.gtoutils.schedule.SchedulerRegistry
 import com.suried.gtoutils.schedule.Task
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
@@ -44,6 +46,9 @@ object AnimalsRevengeEvent {
     @JvmStatic
     fun init() {
         MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onLevelLoad)
+        MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onLevelUnload)
+        MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onServerStopping)
+        MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onPlayerLoggedOut)
         MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onLivingTick)
         MinecraftForge.EVENT_BUS.addListener(AnimalsRevengeEvent::onFinishEat)
     }
@@ -65,8 +70,27 @@ object AnimalsRevengeEvent {
 
     @JvmStatic
     fun onLevelLoad(event: LevelEvent.Load) {
-        val level = event.level
-        if (level !is ServerLevel) return
+        if (event.level !is ServerLevel) return
+        reset()
+    }
+
+    @JvmStatic
+    fun onLevelUnload(event: LevelEvent.Unload) {
+        if (event.level !is ServerLevel) return
+        reset()
+    }
+
+    @JvmStatic
+    fun onServerStopping(event: ServerStoppingEvent) {
+        reset()
+    }
+
+    @JvmStatic
+    fun onPlayerLoggedOut(event: PlayerEvent.PlayerLoggedOutEvent) {
+        eatStates.remove(event.entity.uuid)
+    }
+
+    private fun reset() {
         lootCacheBuilt = false
         lootBuildJob?.cancel()
         lootBuildJob = null
@@ -133,7 +157,7 @@ object AnimalsRevengeEvent {
 
             val tick = intArrayOf(0)
             val holder = ObjHolder<Task>()
-            holder.value = Schedulers.of(serverLevel).repeat(Cadence.EVERY_TICK, {
+            holder.value = SchedulerRegistry.of(serverLevel).repeat(Cadence.EVERY_TICK, {
                 tick[0]++
                 if (tick[0] >= preTicks) {
                     if (mob.isAlive) {
@@ -180,7 +204,7 @@ object AnimalsRevengeEvent {
 
         return suspendCancellableCoroutine { cont ->
             val subHolder = ObjHolder<Task>()
-            subHolder.value = Schedulers.of(level).repeat(Cadence.EVERY_TICK, {
+            subHolder.value = SchedulerRegistry.of(level).repeat(Cadence.EVERY_TICK, {
                 var processed = 0
                 try {
                     while (processed < 12 && types.hasNext()) {

@@ -13,7 +13,7 @@ import com.gtolib.api.recipe.extension.MANATRecipeExtension;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
@@ -44,15 +44,15 @@ import com.gto.datasynclib.datastream.DataComponentKey;
 import com.gto.recipesearch.IntLongMap;
 
 import com.suried.gtoutils.schedule.Task;
-import mythicbotany.pylon.BlockAlfsteelPylon;
-import mythicbotany.register.ModBlocks;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import vazkii.botania.common.block.BotaniaBlocks;
+import vazkii.botania.common.block.MythicBotanyBlocks;
 import vazkii.botania.common.block.PylonBlock;
 import vazkii.botania.common.block.block_entity.mana.ManaPoolBlockEntity;
 import vazkii.botania.common.block.mana.ManaPoolBlock;
 import vazkii.botania.common.handler.BotaniaSounds;
+import vazkii.botania.mythicbotany.pylon.BlockAlfsteelPylon;
 
 import java.lang.ref.WeakReference;
 import java.util.*;
@@ -125,9 +125,9 @@ public class ManaFlowAssembler extends ManaMultiblockMachine {
     @Override
     public void onLoad() {
         super.onLoad();
-        tickSubscription = subscribeServerTick(() -> getRecipeLogic().updateTickSubscription(), 20);
+        tickSubscription = subscribeServerTick(tickSubscription, () -> getRecipeLogic().updateTickSubscription(), 20);
         if (isRemote()) {
-            clientTickSubscription = subscribeClientTick(() -> {
+            clientTickSubscription = subscribeClientTick(clientTickSubscription, () -> {
                 if (isActive() && getLevel() != null) {
                     var center = getPos().above(4).getCenter();
                     var dir = Direction.NORTH;
@@ -463,7 +463,7 @@ public class ManaFlowAssembler extends ManaMultiblockMachine {
         }
     }
 
-    public static Supplier<TraceabilityPredicate> MANA_PYLON = GTMemoizer.memoize(
+    public static Supplier<StructureCellPredicate> MANA_PYLON = GTMemoizer.memoize(
             () -> GTOPredicates.dataBlock(MAX_RATE, AtomicInteger::new, (data, state) -> {
                 if (state.getBlockState().getBlock() instanceof PylonBlock block) {
                     switch (block.variant) {
@@ -476,9 +476,9 @@ public class ManaFlowAssembler extends ManaMultiblockMachine {
                     data.getAndAdd(8 << 4);
                 }
                 return data;
-            }, BotaniaBlocks.manaPylon, BotaniaBlocks.naturaPylon, BotaniaBlocks.gaiaPylon, ModBlocks.alfsteelPylon));
+            }, BotaniaBlocks.manaPylon, BotaniaBlocks.naturaPylon, BotaniaBlocks.gaiaPylon, MythicBotanyBlocks.alfsteelPylon));
 
-    public static TraceabilityPredicate manaPool(Block... blocks) {
+    public static StructureCellPredicate manaPool(Block... blocks) {
         return GTOPredicates.dataBlock(POOL, ArrayList::new, (data, state) -> {
             data.add(state.getPos());
             return data;

@@ -39,7 +39,7 @@ public class BlockBehaviourMixin {
         var block = state.getBlock();
         boolean hasTag = false;
         for (var tag : block.builtInRegistryHolder().tags) {
-            if (tag.location().getPath().startsWith("mineable")) {
+            if (tag.location().getPath().startsWith("mineable/")) {
                 hasTag = true;
                 break;
             }

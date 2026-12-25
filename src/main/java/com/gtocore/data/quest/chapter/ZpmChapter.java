@@ -21,6 +21,7 @@ import com.gtolib.api.quest.AutoClaim;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestLink;
+import com.gtolib.api.quest.QuestPreset;
 import com.gtolib.api.quest.reward.Reward;
 import com.gtolib.api.quest.task.Task;
 
@@ -42,8 +43,7 @@ public final class ZpmChapter {
     public static final QuestChapter CHAPTER = QuestChapter.of("zpm", c -> c
             .title("10. 零点压(ZPM)")
             .subtitle("Tier7-ZPM")
-            .icon(MultiBlockD.NANO_FORGE)
-            .hideQuestsUntilDepsVisible());
+            .icon(MultiBlockD.NANO_FORGE));
 
     public static final Quest MEAT_DUST = CHAPTER.quest("meat_dust", q -> q
             .at(-4, -2)
@@ -60,7 +60,7 @@ public final class ZpmChapter {
             .at(-4.5, -4)
             .desc(d -> d.line("很好，我想你懂要做什么"))
             .task(Task.item(GTMachines.ENERGY_INPUT_HATCH[GTValues.ZPM]))
-            .dependsOn(LuvChapter.RESEARCH_STATION));
+            .dependsOn(LuvChapter.DATA_CENTER));
 
     public static final Quest ALGAE_FARM = CHAPTER.quest("algae_farm", q -> q
             .at(-11, 0)
@@ -100,6 +100,8 @@ public final class ZpmChapter {
 
     public static final Quest WELCOME_TO_THE_ZERO_PRESSURE_PHASE = CHAPTER.quest("welcome_to_the_zero_pressure_phase", q -> q
             .at(-9, -4)
+            .nodeScale(2)
+            .preset(QuestPreset.END)
             .title("欢迎来到{零点压}阶段", RED)
             .subtitle("{你需要天马行空般的想象力}", RED)
             .desc(d -> d
@@ -113,13 +115,15 @@ public final class ZpmChapter {
             .task(Task.item(GTMachines.HULL[GTValues.ZPM]))
             .reward(
                     Reward.command("/playsound minecraft:ui.toast.challenge_complete master @s ~ ~ ~ 1").elevated().silent().autoClaim(AutoClaim.INVISIBLE))
-            .dependsOn(LuvChapter.NAQUADAH_ALLOY_INGOT));
+            .dependsOn(LuvChapter.NAQUADAH_ALLOY_INGOT)
+            .mainNode());
 
     public static final Quest ZPM_FUSION_REACTOR = CHAPTER.quest("zpm_fusion_reactor", q -> q
             .at(-2, -4)
             .subtitle("金粉甜甜圈")
             .task(Task.item(GTMultiMachines.FUSION_REACTOR[GTValues.ZPM]))
-            .dependsOn(ZPM_ENERGY_INPUT_HATCH, LuvChapter.CRYSTAL_PROCESSOR_MAINFRAME, WELCOME_TO_THE_ZERO_PRESSURE_PHASE));
+            .dependsOn(ZPM_ENERGY_INPUT_HATCH, LuvChapter.CRYSTAL_PROCESSOR_MAINFRAME)
+            .mainNode());
 
     public static final Quest TRITANIUM_INGOT = CHAPTER.quest("tritanium_ingot", q -> q
             .at(-2, -2)
@@ -135,7 +139,8 @@ public final class ZpmChapter {
     public static final Quest TRITANIUM_COIL_BLOCK = CHAPTER.quest("tritanium_coil_block", q -> q
             .at(0, -2)
             .task(Task.item(GTBlocks.COIL_TRITANIUM))
-            .dependsOn(TRITANIUM_INGOT));
+            .dependsOn(TRITANIUM_INGOT)
+            .mainNode());
 
     public static final Quest ENRICHED_NAQUADAH_TRINIUM_EUROPIUM_DURANIDE_INGOT = CHAPTER.quest("enriched_naquadah_trinium_europium_duranide_ingot", q -> q
             .at(2, -2)
@@ -150,8 +155,7 @@ public final class ZpmChapter {
                     .line()
                     .line("在上面可以安装{算力数据仓}来实现算力分发，别忘了给提供算力的计算机安装{桥接组件}！", GOLD, GOLD))
             .task(Task.item(GTResearchMachines.NETWORK_SWITCH))
-            .dependsOn(ENRICHED_NAQUADAH_TRINIUM_EUROPIUM_DURANIDE_INGOT, LuvChapter.HPCA_ADVANCED_COMPUTATION_COMPONENT)
-            .hideDependentLines());
+            .dependsOn(ENRICHED_NAQUADAH_TRINIUM_EUROPIUM_DURANIDE_INGOT, LuvChapter.HPCA_ADVANCED_COMPUTATION_COMPONENT));
 
     public static final Quest DARMSTADTIUM_INGOT = CHAPTER.quest("darmstadtium_ingot", q -> q
             .at(2, -4)
@@ -183,8 +187,7 @@ public final class ZpmChapter {
     public static final Quest HYDROXYAPATITE_CERAMIC_FLAKE = CHAPTER.quest("hydroxyapatite_ceramic_flake", q -> q
             .at(0, 2)
             .task(Task.item(GTOTagPrefix.FLAKES, GTOMaterials.HydroxyapatiteCeramic))
-            .dependsOn(WELCOME_TO_THE_ZERO_PRESSURE_PHASE)
-            .hideDependencyLines());
+            .hiddenDependsOn(WELCOME_TO_THE_ZERO_PRESSURE_PHASE));
 
     public static final Quest LAFIUM_INGOT = CHAPTER.quest("lafium_ingot", q -> q
             .at(2, 0)
@@ -217,14 +220,16 @@ public final class ZpmChapter {
     public static final Quest FUEL_REFINING_COMPLEX = CHAPTER.quest("fuel_refining_complex", q -> q
             .at(2, 2)
             .task(Task.item(MultiBlockB.FUEL_REFINING_COMPLEX))
-            .dependsOn(DATA_MODULE, NETWORK_SWITCH));
+            .dependsOn(DATA_MODULE)
+            .hiddenDependsOn(NETWORK_SWITCH));
 
     public static final Quest TIER_7_ROCKET = CHAPTER.quest("tier_7_rocket", q -> q
             .at(2, 6)
             .icon(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_7_ROCKET.get())
             .desc(d -> d.line("只需要{T3}器官", AQUA))
             .task(Task.item(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_7_ROCKET.get()), Task.item(GTOMaterials.StellarEnergyRocketFuel.getBucket()))
-            .dependsOn(DATA_MODULE));
+            .dependsOn(DATA_MODULE)
+            .mainNode());
 
     public static final Quest MODULAR_CONFIGURATION_MAINTENANCE_HATCH = CHAPTER.quest("modular_configuration_maintenance_hatch", q -> q
             .at(-11, -6)
@@ -242,8 +247,7 @@ public final class ZpmChapter {
             .at(-7, 6)
             .icon(GTMaterials.Mutagen.getBucket())
             .task(Task.item(GTMaterials.Mutagen.getBucket()).optional(), Task.checkmark())
-            .dependsOn(STERILIZING_FILTER_CASING)
-            .hideDependencyLines());
+            .hiddenDependsOn(STERILIZING_FILTER_CASING));
 
     public static final Quest Q_3AD590B7 = CHAPTER.quest("q_3ad590b7", q -> q
             .at(4, -2)
@@ -279,8 +283,7 @@ public final class ZpmChapter {
             .at(4, 6)
             .icon(ModItems.GLACIO_GLOBE.get())
             .task(Task.dimension(Dimension.GLACIO).title("{访问霜原星}", LIGHT_PURPLE).icon(ModItems.GLACIO_GLOBE.get()))
-            .dependsOn(TIER_7_ROCKET)
-            .hideDependentLines());
+            .dependsOn(TIER_7_ROCKET));
 
     public static final Quest GLACIO_SPIRIT = CHAPTER.quest("glacio_spirit", q -> q
             .at(-5, 6)
@@ -289,14 +292,13 @@ public final class ZpmChapter {
                     .line()
                     .line("需要{倍增}产线，主要作为{增殖}各种细胞的原材料", YELLOW, GREEN))
             .task(Task.item(GTOItems.GLACIO_SPIRIT))
-            .dependsOn(VISIT_GLACIO));
+            .hiddenDependsOn(VISIT_GLACIO));
 
     public static final Quest ZPM_FORCE_FIELD_GENERATOR_LAUNCHER_AND = CHAPTER.quest("zpm_force_field_generator_launcher_and", q -> q
             .at(-4.5, -6)
             .title("{ZPM}力场发生器，发射器和传感器", ZPM)
             .task(Task.item(GTItems.EMITTER_ZPM), Task.item(GTItems.SENSOR_ZPM), Task.item(GTItems.FIELD_GENERATOR_ZPM))
-            .dependsOn(LuvChapter.RESEARCH_STATION)
-            .hideDependentLines());
+            .dependsOn(LuvChapter.DATA_CENTER));
 
     public static final Quest BIOCHEMICAL_REACTION = CHAPTER.quest("biochemical_reaction", q -> q
             .at(-9, 0)
@@ -305,7 +307,8 @@ public final class ZpmChapter {
                     .line()
                     .line("从有机物直接变出生命来，很神奇吧！"))
             .task(Task.item(MultiBlockC.BIOCHEMICAL_REACTION))
-            .dependsOn(WELCOME_TO_THE_ZERO_PRESSURE_PHASE, ZPM_FORCE_FIELD_GENERATOR_LAUNCHER_AND));
+            .dependsOn(WELCOME_TO_THE_ZERO_PRESSURE_PHASE)
+            .hiddenDependsOn(ZPM_FORCE_FIELD_GENERATOR_LAUNCHER_AND));
 
     public static final Quest BIOCHEMICAL_EXTRACTION = CHAPTER.quest("biochemical_extraction", q -> q
             .at(-9, 4)
@@ -343,7 +346,7 @@ public final class ZpmChapter {
             .dependsOn(Q_6742F9E1));
 
     public static final Quest SELF_GROWING = CHAPTER.quest("self_growing", q -> q
-            .at(-7.5, 2)
+            .at(-8, 2)
             .icon(GTMaterials.Bacteria.getBucket())
             .title("自行生长")
             .subtitle("给我增殖！")
@@ -352,8 +355,8 @@ public final class ZpmChapter {
                     Task.checkmark(),
                     Task.item(GTMaterials.Bacteria.getBucket()).optional(),
                     Task.item(GTOMaterials.RapidlyReplicatingAnimalCells.getBucket()).optional())
-            .dependsOn(I_NEED_DNA_3, LARGE_INCUBATOR, Q_6742F9E1)
-            .hideDependencyLines());
+            .dependsOn(I_NEED_DNA_3, Q_6742F9E1)
+            .hiddenDependsOn(LARGE_INCUBATOR));
 
     public static final Quest PLURIPOTENCY_INDUCTION_GENE_THERAPY_FLUID_BUCKET = CHAPTER.quest("pluripotency_induction_gene_therapy_fluid_bucket", q -> q
             .at(-4, 4)
@@ -375,25 +378,28 @@ public final class ZpmChapter {
             .desc(d -> d
                     .line("是第一批干细胞的制作原料，也是细胞增殖的原料")
                     .line()
-                    .line("有更高效的循环产线制作它"))
+                    .line("有更高效的循环产线制作它")
+                    .line()
+                    .line("{也要记得换呀}", DARK_GRAY.italic()))
             .task(Task.item(GTMaterials.SterileGrowthMedium.getBucket()).optional(), Task.checkmark())
             .dependsOn(I_NEED_DNA_1));
 
     public static final Quest STEM_CELLS = CHAPTER.quest("stem_cells", q -> q
             .at(-2, 6)
+            .title("干细胞")
             .subtitle("生命自此繁衍")
             .desc(d -> d
                     .line("终于！现在你可以走向{湿件}处理器了！", DARK_RED)
                     .line()
                     .line("做够一定数量之后你就该使用增殖配方来生产细胞了"))
             .task(Task.item(GTItems.STEM_CELLS, 32))
-            .dependsOn(PLURIPOTENCY_INDUCTION_GENE_THERAPY_FLUID_BUCKET, STERILIZED_GROWTH_MEDIUM_BUCKET)
-            .hideDependencyLines(false));
+            .dependsOn(PLURIPOTENCY_INDUCTION_GENE_THERAPY_FLUID_BUCKET, STERILIZED_GROWTH_MEDIUM_BUCKET));
 
     public static final Quest NEURO_PROCESSING_UNIT = CHAPTER.quest("neuro_processing_unit", q -> q
             .at(0, 8)
             .task(Task.item(GTItems.NEURO_PROCESSOR))
-            .dependsOn(STEM_CELLS, WETWARE_PRINTED_CIRCUIT_BOARD));
+            .dependsOn(STEM_CELLS, WETWARE_PRINTED_CIRCUIT_BOARD)
+            .mainNode());
 
     public static final Quest WETWARE_PROCESSOR = CHAPTER.quest("wetware_processor", q -> q
             .at(-2, 8)
@@ -416,17 +422,18 @@ public final class ZpmChapter {
     public static final Quest DECAY_HASTENER = CHAPTER.quest("decay_hastener", q -> q
             .at(2, -6)
             .task(Task.item(MultiBlockA.DECAY_HASTENER))
-            .dependsOn(LuvChapter.NAQUADRIA_INGOT, DARMSTADTIUM_INGOT, LuvChapter.HPCA_ADVANCED_COMPUTATION_COMPONENT)
-            .hideDependentLines());
+            .dependsOn(LuvChapter.NAQUADRIA_INGOT, DARMSTADTIUM_INGOT, LuvChapter.HPCA_ADVANCED_COMPUTATION_COMPONENT));
 
     public static final Quest SUPER_PARTICLE_COLLIDER = CHAPTER.quest("super_particle_collider", q -> q
             .at(4, 2)
             .task(Task.item(MultiBlockF.SUPER_PARTICLE_COLLIDER))
-            .dependsOn(NUCLEAR_WASTE_BROTHERS, LAFIUM_INGOT, DECAY_HASTENER)
-            .hideDependentLines());
+            .dependsOn(NUCLEAR_WASTE_BROTHERS, LAFIUM_INGOT)
+            .hiddenDependsOn(DECAY_HASTENER));
 
     public static final Quest WETWARE_PROCESSOR_MAINFRAME = CHAPTER.quest("wetware_processor_mainframe", q -> q
             .at(-9, 8)
+            .nodeScale(2)
+            .preset(QuestPreset.END)
             .title("{湿件处理器主机}", DARK_RED)
             .subtitle("千载独步，惟公一人")
             .desc(d -> d
@@ -434,7 +441,9 @@ public final class ZpmChapter {
                     .line()
                     .line("不过最难的路已经走完了"))
             .task(Task.item(GTItems.WETWARE_MAINFRAME_UHV))
-            .dependsOn(WETWARE_PROCESSOR_SUPERCOMPUTER, NETWORK_SWITCH, SUPER_PARTICLE_COLLIDER));
+            .dependsOn(WETWARE_PROCESSOR_SUPERCOMPUTER)
+            .hiddenDependsOn(NETWORK_SWITCH)
+            .mainNode());
 
     public static final Quest ADVANCED_ASSEMBLY_LINE = CHAPTER.quest("advanced_assembly_line", q -> q
             .at(-11, 8)
@@ -475,12 +484,11 @@ public final class ZpmChapter {
     public static final Quest ASTATINE_DUST = CHAPTER.quest("astatine_dust", q -> q
             .at(4, 4)
             .desc(d -> d
-                    .line("可以通过{粒子对撞}获得，也可以通过{大型虚空采矿场}挖取{凯金化合物}然后处理获得", GOLD, GOLD, GOLD)
-                    .line()
-                    .line("不过无论如何获得你都需要{三钛线圈}", GOLD))
+                    .line("可以通过{粒子对撞}获得，也可以通过{处理凯金化合物}或[item]获得", GOLD, GOLD, item(MultiBlockH.NEUTRON_IRRADIATION_CHAMBER)))
             .task(Task.item(TagPrefix.dust, GTMaterials.Astatine))
             .dependsOn(SUPER_PARTICLE_COLLIDER, LuvChapter.ESSENCE)
-            .requireAny());
+            .requireAny()
+            .hiddenDependsOn(LuvChapter.NEUTRON_IRRADIATION_HATCH_COPY_1));
 
     public static final Quest INTEGRAL_FRAMEWORK_ZPM = CHAPTER.quest("integral_framework_zpm", q -> q
             .at(6, 4)
@@ -514,8 +522,8 @@ public final class ZpmChapter {
     static {
         CHAPTER.decorate(d -> d
                 .link(QuestLink.of(AeChapter.SUPER_MOLECULAR_ASSEMBLER, -9, -6))
-                .link(QuestLink.of(UvChapter.WELCOME_TO_THE_EXTREME_PRESSURE_STAGE, 6, -4))
+                .link(QuestLink.of(UvChapter.WELCOME_TO_THE_EXTREME_PRESSURE_STAGE, 6, -4).mainNode())
                 .link(QuestLink.of(BeyondTheStarsChapter.SPACE_ADVANCED_QUARKTECH_CHESTPLATE, 2, 8))
-                .link(QuestLink.of(LuvChapter.RESEARCH_STATION, -6.5, -4)));
+                .link(QuestLink.of(LuvChapter.DATA_CENTER, -6.5, -4)));
     }
 }

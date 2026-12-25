@@ -10,15 +10,15 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.LazyOptional;
 
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ReferenceSet;
-import mythicbotany.MythicPlayerData;
-import mythicbotany.register.ModBlocks;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
 import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
+import vazkii.botania.common.block.MythicBotanyBlocks;
 import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
+import vazkii.botania.mythicbotany.MythicPlayerData;
 
 import java.util.Set;
 import java.util.function.Supplier;
@@ -32,7 +32,7 @@ public class AlfheimHelper {
             BotaniaItems.thorRing,
             BotaniaItems.odinRing,
             BotaniaItems.lokiRing,
-            ModBlocks.mjoellnir.asItem(),
+            MythicBotanyBlocks.mjoellnir.asItem(),
             ExtraBotanyItems.excalibur,
             ExtraBotanyItems.failnaught,
             ExtraBotanyItems.rheinHammer,
