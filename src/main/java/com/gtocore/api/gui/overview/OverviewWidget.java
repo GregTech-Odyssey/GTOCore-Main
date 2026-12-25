@@ -2,6 +2,7 @@ package com.gtocore.api.gui.overview;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
+import com.gtolib.api.dimension.save.DimensionChunkEdits;
 
 import com.gregtechceu.gtceu.api.gui.factory.MachineSubWindowFactory;
 import com.gregtechceu.gtceu.api.gui.fancy.SubWindowButton;
@@ -220,8 +221,9 @@ public final class OverviewWidget extends WidgetGroup implements UIChannel.Host 
     private void serverBuild(@Nullable Player player, BuildRequest request) {
         if (!(player instanceof ServerPlayer serverPlayer)) return;
         if (!BUILD_THROTTLE.tryAcquire(serverPlayer) || !serverPlayer.mayBuild()) return;
-        build(serverPlayer, request.anchor(), request.definition(), request.values(), request.port(), request.front(), request.up(), request.upload(),
-                request.network());
+        // 概览会在调用 StructureBuilder 前替换连接器并放置控制器。
+        DimensionChunkEdits.runEdit(serverPlayer.serverLevel(), () -> build(serverPlayer, request.anchor(), request.definition(), request.values(), request.port(),
+                request.front(), request.up(), request.upload(), request.network()));
     }
 
     private void build(ServerPlayer player, int anchorIndex, ResourceLocation id, int[] values, BlockPos port, Direction front, Direction up, int upload,
