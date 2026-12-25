@@ -5,7 +5,6 @@ import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.data.techtree.BaseNodes;
 
-import com.gtolib.GTOCore;
 import com.gtolib.api.data.GTODimensions;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
@@ -66,19 +65,13 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
         writeUnlockedDimensions(buf, context.unlockedDimensions());
     }
 
-    @SuppressWarnings("unused")
     static TeamResearchContext readContext(FriendlyByteBuf buf) {
-        try {
-            return new TeamResearchContext(
-                    readResearchPoints(buf),
-                    readScannedItems(buf),
-                    readScannedMaterials(buf),
-                    readTechNodeAccCWU(buf),
-                    readUnlockedDimensions(buf));
-        } catch (Exception e) {
-            GTOCore.LOGGER.error("Failed to read team research context", e);
-            return new TeamResearchContext();
-        }
+        return new TeamResearchContext(
+                readResearchPoints(buf),
+                readScannedItems(buf),
+                readScannedMaterials(buf),
+                readTechNodeAccCWU(buf),
+                readUnlockedDimensions(buf));
     }
 
     @Deprecated(since = "0.6.0", forRemoval = true)

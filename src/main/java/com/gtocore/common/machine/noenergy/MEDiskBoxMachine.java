@@ -68,7 +68,7 @@ public final class MEDiskBoxMachine extends MetaMachine
     private static final Component SLOT_LABEL = Component.translatable("gtocore.machine.me_disk_box.slot");
 
     /** tick 耗时监控（只有被 Jade 查看时才计时）。 */
-    private TickTimeMonitor meStorageMonitor = holder.monitorTick(GTOTickTimeMonitors.ME_STORAGE, this::tickUpdate);
+    private TickTimeMonitor meStorageMonitor = holder.monitorTick(GTOTickTimeMonitors.ME_STORAGE, this::flushPendingChanges);
 
     /// 组件槽的数量上限
     public static final int COMPONENT_LIMIT = 64;
@@ -160,6 +160,7 @@ public final class MEDiskBoxMachine extends MetaMachine
 
     @Override
     public void onUnload() {
+        clearCellStorage();
         MEStorageProviderIndex.remove(getLevel(), this);
         tickSubs.unsubscribe();
         super.onUnload();
@@ -211,9 +212,21 @@ public final class MEDiskBoxMachine extends MetaMachine
 
     /// 切换玩家/机器索引：换索引后存储数据要重新取
     private void setPlayer(boolean value) {
+        clearCellStorage();
         player = value;
-        dataStorage = null;
+        if (!isRemote()) IStorageProvider.requestUpdate(getMainNode());
         onChanged();
+    }
+
+    @Override
+    protected void onOwnerChanged() {
+        super.onOwnerChanged();
+        if (player) setPlayer(true);
+    }
+
+    private void clearCellStorage() {
+        flushPendingChanges();
+        dataStorage = null;
     }
 
     /// 机器模式要有自己的 UUID 才能存；没有就现生成一个
@@ -222,12 +235,10 @@ public final class MEDiskBoxMachine extends MetaMachine
     }
 
     /// 已用字节在插入/取出时增量维护，这里只把本 tick 的变更标记进存盘
-    private void tickUpdate() {
-        var data = cellStorage();
-        if (data == CellDataStorage.EMPTY) return;
+    private void flushPendingChanges() {
         if (dirty) {
+            dataStorage.setDirty();
             dirty = false;
-            data.setDirty();
         }
     }
 
@@ -409,8 +420,8 @@ public final class MEDiskBoxMachine extends MetaMachine
 
     @Override
     public void loadFromItem(CompoundTag tag) {
+        clearCellStorage();
         if (tag.hasUUID("uuid")) uuid = tag.getUUID("uuid");
-        dataStorage = null;
     }
 
     @Override

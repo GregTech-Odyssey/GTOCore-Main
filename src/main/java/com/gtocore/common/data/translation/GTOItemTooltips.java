@@ -157,6 +157,7 @@ public final class GTOItemTooltips {
         t.feature(Component.translatable("gtceu.machine.dual_hatch.export.tooltip"));
         t.feature(Component.translatable("gtceu.machine.me.export.tooltip"));
         t.supported(Component.translatable("gtceu.part_sharing.enabled"));
+        t.include(GTOMachineTooltips.MEBufferCapacityTooltips);
         t.include(GTOMachineTooltips.AutoConnectMETooltips);
         t.edition();
     });

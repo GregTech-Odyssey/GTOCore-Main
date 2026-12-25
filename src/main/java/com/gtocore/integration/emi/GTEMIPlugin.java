@@ -8,7 +8,7 @@ import com.gtocore.common.CommonProxy;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMachines;
 import com.gtocore.common.data.GTORecipeTypes;
-import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV2;
+import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import com.gtocore.config.GTOConfig;
 import com.gtocore.config.GTORules;
 import com.gtocore.data.techtree.BaseNodes;
@@ -275,15 +275,15 @@ public final class GTEMIPlugin implements EmiPlugin {
         registry.addRecipeHandler(PatternEncodingTermMenu.TYPE, new EmiEncodePatternHandler<>(PatternEncodingTermMenu.class));
         CraftAction.registerCanCraftOverride(
                 (recipe, context, simulate) -> {
-                    if (context.getScreenHandler().getModularUI().holder instanceof MEPatternBufferPartMachineV2 patternBuffer) {
+                    if (context.getScreenHandler().getModularUI().holder instanceof MEPatternBufferPartMachine patternBuffer) {
                         if (simulate) {
                             return true;
                         }
                         if (recipe.getId() != null) {
                             var window = MachineWindow.find(context.getScreenHandler().getModularUI());
-                            int currentSlot = window == null ? -1 : window.getPopupArgument(MEPatternBufferPartMachineV2.SLOT_CONFIG_POPUP);
+                            int currentSlot = window == null ? -1 : window.getPopupArgument(MEPatternBufferPartMachine.SLOT_CONFIG_POPUP);
                             if (currentSlot < 0) return true;
-                            MEPatternBufferPartMachineV2.SET_ID_CHANNEL
+                            MEPatternBufferPartMachine.SET_ID_CHANNEL
                                     .send(buf -> {
                                         buf.writeBlockPos(patternBuffer.getPos());
                                         buf.writeVarInt(currentSlot);

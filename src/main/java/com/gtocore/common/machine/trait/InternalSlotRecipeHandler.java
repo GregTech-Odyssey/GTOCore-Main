@@ -2,7 +2,7 @@ package com.gtocore.common.machine.trait;
 
 import com.gtocore.api.machine.RecipeTypeOverrideUnit;
 import com.gtocore.common.machine.multiblock.part.ae.AbstractRecipeInternalSlot;
-import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV2;
+import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableRecipeHandlerTrait;
@@ -35,9 +35,9 @@ public final class InternalSlotRecipeHandler {
 
     private final List<RecipeHandlerUnit> slotHandlers;
 
-    public InternalSlotRecipeHandler(MEPatternBufferPartMachineV2 buffer, MEPatternBufferPartMachineV2.InternalSlot[] slots) {
+    public InternalSlotRecipeHandler(MEPatternBufferPartMachine buffer, MEPatternBufferPartMachine.InternalSlot[] slots) {
         this.slotHandlers = new ArrayList<>(slots.length);
-        for (MEPatternBufferPartMachineV2.InternalSlot slot : slots) {
+        for (MEPatternBufferPartMachine.InternalSlot slot : slots) {
             slotHandlers.add(PatternBufferRHL.of(slot, buffer));
         }
     }
@@ -115,13 +115,13 @@ public final class InternalSlotRecipeHandler {
         }
     }
 
-    static class PatternSlotRHL extends AbstractRHL<MEPatternBufferPartMachineV2.InternalSlot> {
+    static class PatternSlotRHL extends AbstractRHL<MEPatternBufferPartMachine.InternalSlot> {
 
-        PatternSlotRHL(MEPatternBufferPartMachineV2.InternalSlot slot, IMultiPart part, IRecipeHandler... handlers) {
+        PatternSlotRHL(MEPatternBufferPartMachine.InternalSlot slot, IMultiPart part, IRecipeHandler... handlers) {
             super(slot, part, handlers);
         }
 
-        private PatternSlotRHL(IRecipeHandler handler, MEPatternBufferPartMachineV2.InternalSlot slot, MEPatternBufferPartMachineV2 buffer) {
+        private PatternSlotRHL(IRecipeHandler handler, MEPatternBufferPartMachine.InternalSlot slot, MEPatternBufferPartMachine buffer) {
             super(slot, buffer, handler, slot.circuitInventory, slot.shareInventory, slot.shareTank, buffer.circuitInventorySimulated, buffer.shareInventory, buffer.shareTank);
         }
 
@@ -165,11 +165,11 @@ public final class InternalSlotRecipeHandler {
 
         final SlotRecipeHandler recipeHandler;
 
-        private static PatternBufferRHL of(MEPatternBufferPartMachineV2.InternalSlot slot, MEPatternBufferPartMachineV2 buffer) {
+        private static PatternBufferRHL of(MEPatternBufferPartMachine.InternalSlot slot, MEPatternBufferPartMachine buffer) {
             return new PatternBufferRHL(new SlotRecipeHandler(buffer, slot), slot, buffer);
         }
 
-        private PatternBufferRHL(SlotRecipeHandler handler, MEPatternBufferPartMachineV2.InternalSlot slot, MEPatternBufferPartMachineV2 buffer) {
+        private PatternBufferRHL(SlotRecipeHandler handler, MEPatternBufferPartMachine.InternalSlot slot, MEPatternBufferPartMachine buffer) {
             super(handler, slot, buffer);
             recipeHandler = handler;
         }
@@ -177,12 +177,12 @@ public final class InternalSlotRecipeHandler {
 
     final static class SlotRecipeHandler extends NotifiableRecipeHandlerTrait {
 
-        final MEPatternBufferPartMachineV2.InternalSlot slot;
+        final MEPatternBufferPartMachine.InternalSlot slot;
         @Nullable
         private GTRecipeType searchType;
         private int searchGeneration;
 
-        private SlotRecipeHandler(MEPatternBufferPartMachineV2 buffer, MEPatternBufferPartMachineV2.InternalSlot slot) {
+        private SlotRecipeHandler(MEPatternBufferPartMachine buffer, MEPatternBufferPartMachine.InternalSlot slot) {
             super(buffer);
             this.slot = slot;
             slot.setOnContentsChanged(this::notifyListeners);

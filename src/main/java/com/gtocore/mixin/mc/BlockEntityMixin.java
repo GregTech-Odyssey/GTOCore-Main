@@ -2,6 +2,7 @@ package com.gtocore.mixin.mc;
 
 import com.gtocore.integration.ae.TieredInterfaces;
 
+import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.migration.botania.BotaniaDev36Migration;
 import com.gtolib.api.migration.botania.Dev36PendingHolder;
 
@@ -42,6 +43,7 @@ public abstract class BlockEntityMixin implements Dev36PendingHolder {
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     @Inject(method = "loadStatic", at = @At("HEAD"))
     private static void gtocore$migrateLegacyEntity(BlockPos pos, BlockState state, CompoundTag tag, CallbackInfoReturnable<BlockEntity> cir) {
+        MEHatchMigration.migrateBlockEntityTag(tag);
         TieredInterfaces.migrateBlockEntityTag(tag);
         BotaniaDev36Migration.onLoadStaticHead(pos, state, tag);
     }
