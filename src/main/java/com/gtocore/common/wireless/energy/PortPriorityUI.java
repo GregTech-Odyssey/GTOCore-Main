@@ -2,7 +2,7 @@ package com.gtocore.common.wireless.energy;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
-import com.gtolib.api.wireless.energy.GridScheduler;
+import com.gtolib.api.wireless.energy.scheduling.GridScheduler;
 
 import com.gregtechceu.gtceu.uipro.UIElement;
 import com.gregtechceu.gtceu.uipro.elements.Form;

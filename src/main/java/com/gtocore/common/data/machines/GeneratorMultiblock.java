@@ -29,10 +29,10 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
@@ -111,8 +111,8 @@ public final class GeneratorMultiblock {
             .generator()
             .moduleTooltips(new PartAbility[0])
             .block(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST)
-            .structure(definition -> Structure
-                    .root(Piece.start(FRONT, UP, RIGHT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(FRONT, UP, RIGHT)
                             .aisle("AAAABBBBBBBBBAAAA", "CCCCBBBBBBBBBCCCC", "CDDCBEEEEEEEBCCCC", "CDDCBBBBBBBBBCCCC", "CDDCBEEEEEEEBCCCC", "CCCCBBBBBBBBBCCCC", "AAAABBBBBBBBBAAAA")
                             .aisle("CCCCBBBBBBBBBCCCC", "IFFFFGHGHGHGFFFFI", "IJJFFGHGHGHGFFFFI", "IJJFFGHGHGHGFFFFI", "IJJFFGHGHGHGFFFFI", "IFFFFGHGHGHGFFFFI", "CCCCBBBBBBBBBCCCC")
                             .aisle("CDDCBEEEEEEEBCCCC", "IJJFFGHGHGHGFFFFI", "KKKKKKKKKKKKKKKKI", "KKKKKKKKKKKKKKKKI", "KKKKKKKKKKKKKKKKI", "IJJFFGHGHGHGFFFFI", "CDDCBEEEEEEEBCCCC")
@@ -122,7 +122,7 @@ public final class GeneratorMultiblock {
                             .aisle("AAAABBBBBBBBBAAAA", "CCCCBBBBBBBBBCCCC", "CDDCBEEEEEEEBCCCC", "CDDCBBBBBBBBBCCCC", "CDDCBEEEEEEEBCCCC", "CCCCBBBBBBBBBCCCC", "AAAABBBBBBBBBAAAA")
                             .port('L', StructureModuleKeys.EXT_OUT, BACK)
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTMaterials.Tungsten))
                             .where('B', blocks(GTBlocks.CASING_TUNGSTENSTEEL_TURBINE.get()))
                             .where('C', GTOPredicates.absBlocks())
@@ -153,7 +153,7 @@ public final class GeneratorMultiblock {
                             .where('k', blocks(GTBlocks.FUSION_GLASS.get()))
                             .where('l', blocks(RegistriesUtils.getBlock("gtceu:lead_block")))
                             .where('@', any()))
-                    .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                    .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("  eeeeeeeee  ", "   eeeeeee   ", "  aaafffaaa  ", "     fff     ", "  aaafffaaa  ", "     a a     ", "     a a     ", "     a a     ", "             ", "             ")
                             .aisle(" eeeeeeeeeee ", "  eeejjjeee  ", "  aejjljjea  ", "   ejlllje   ", "  aejjljjea  ", "   eejjjee   ", "    eeeee    ", "     a a     ", "             ", "             ")
                             .aisle(" eeeeeeeeeee ", "  eeejjjeee  ", "  aejjljjea  ", "   ejlllje   ", "  aejjljjea  ", "   eejjjee   ", "    eeeee    ", "     a a     ", "             ", "             ")
@@ -214,9 +214,9 @@ public final class GeneratorMultiblock {
             .generator()
             .tips(GTOMachineTooltips.ChemicalEnergyDevourerGenerateTooltips)
             .block(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("chemical_energy_devourer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get()))
                             .where('B', blocks(GTBlocks.CASING_TUNGSTENSTEEL_TURBINE.get()))
                             .where('C', blocks(GTBlocks.MACHINE_CASING_LuV.get()))
@@ -323,9 +323,9 @@ public final class GeneratorMultiblock {
             .nonYAxisRotation()
             .recipeTypes(GTORecipeTypes.DYSON_SPHERE_RECIPES)
             .block(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("dyson_sphere_launch_silo").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.HIGH_STRENGTH_CONCRETE.get()))
                             .where('B', blocks(GTOBlocks.SPACE_ELEVATOR_INTERNAL_SUPPORT.get()))
@@ -367,9 +367,9 @@ public final class GeneratorMultiblock {
             .recipeTypes(GTRecipeTypes.DUMMY_RECIPES)
             .tips(GTOMachineTooltipsA.dysonSphereReceivingStationTooltips)
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("dyson_sphere_receiving_station").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTOBlocks.DYSON_CONTROL_TOROID.get()))
@@ -468,8 +468,8 @@ public final class GeneratorMultiblock {
             .recipeTypes(GTORecipeTypes.LARGE_NAQUADAH_REACTOR_RECIPES)
             .generator()
             .block(GTOBlocks.HYPER_MECHANICAL_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(RIGHT, UP, BACK)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(RIGHT, UP, BACK)
                             .aisle("                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "           a~a           ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ")
                             .aisle("                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "           AAA           ", "          aBBBa          ", "           AAA           ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ")
                             .aisle("                         ", "          CCCCC          ", "        CC     CC        ", "      CC         CC      ", "    CC             CC    ", "    C               C    ", "   C                 C   ", "   C                 C   ", "  C                   C  ", "  C                   C  ", " C         AAA         C ", " C        A   A        C ", " C       aB   Ba       C ", " C        A   A        C ", " C         AAA         C ", "  C                   C  ", "  C                   C  ", "   C                 C   ", "   C                 C   ", "    C               C    ", "    CC             CC    ", "      CC         CC      ", "        CC     CC        ", "          CCCCC          ", "                         ")
@@ -480,7 +480,7 @@ public final class GeneratorMultiblock {
                             .aisle("                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "           AAA           ", "          aBBBa          ", "           AAA           ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ")
                             .aisle("                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "           aaa           ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ", "                         ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.HYPER_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTOBlocks.AMPROSIUM_GEARBOX.get()))
@@ -509,9 +509,9 @@ public final class GeneratorMultiblock {
             .recipeTypes(GTORecipeTypes.ADVANCED_HYPER_REACTOR_RECIPES)
             .generator()
             .block(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("advanced_hyper_reactor").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.DIMENSIONALLY_TRANSCENDENT_CASING.get()))
                             .where('B', blocks(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING.get()))
@@ -543,8 +543,8 @@ public final class GeneratorMultiblock {
                     "Generates power from hyper fuels; coolants and matched plasmas raise the multiplier"))
             .generator()
             .block(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(RIGHT, UP, BACK)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(RIGHT, UP, BACK)
                             .aisle("                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "A                         A", "A                         A", "A                         A", "A                         A", "A                         A", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ")
                             .aisle("                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "A                         A", "A                         A", "ABB                     BBA", "ABB                     BBA", "ABB                     BBA", "ABB                     BBA", "ABB                     BBA", "A                         A", "A                         A", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ")
                             .aisle("                           ", "                           ", "                           ", "                           ", "A                         A", "A                         A", "ABB                     BBA", "ABB                     BBA", "A  BB                 BB  A", "A  BB                 BB  A", "A  BB                 BB  A", "A  BB                 BB  A", "A  BB                 BB  A", "ABB                     BBA", "ABB                     BBA", "A                         A", "A                         A", "                           ", "                           ", "                           ", "                           ")
@@ -567,7 +567,7 @@ public final class GeneratorMultiblock {
                             .aisle("                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "A                         A", "A                         A", "ABB                     BBA", "ABB                     BBA", "ABB                     BBA", "ABB                     BBA", "ABB                     BBA", "A                         A", "A                         A", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ")
                             .aisle("                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "A                         A", "A                         A", "A                         A", "A                         A", "A                         A", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ", "                           ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.MOLECULAR_CASING.get()))
                             .where('B', blocks(GTOBlocks.PIKYONIUM_MACHINE_CASING.get()))
@@ -604,13 +604,13 @@ public final class GeneratorMultiblock {
             .block(GTBlocks.CASING_STEEL_SOLID)
             .blockProp(p -> p.noOcclusion().isViewBlocking((state, level, pos) -> false))
             .shape(Shapes.box(0.001, 0.001, 0.001, 0.999, 0.999, 0.999))
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("XXX", "CCC", "XXX")
                             .aisle("XXX", "C#C", "XXX")
                             .aisle("XSX", "CCC", "XXX")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('S', controller(definition))
                             .wherePart('X', blocks(GTBlocks.CASING_STEEL_SOLID.get())
                                     .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(4))
@@ -629,9 +629,9 @@ public final class GeneratorMultiblock {
             .recipeTypes(GTORecipeTypes.ANNIHILATE_GENERATOR_RECIPES)
             .generator()
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("annihilate_generator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('B', blocks(GTOBlocks.GRAVITON_FIELD_CONSTRAINT_CASING.get()))
                             .where('C', blocks(GTOBlocks.ANNIHILATE_CORE.get()))
@@ -668,9 +668,9 @@ public final class GeneratorMultiblock {
                     return GTORecipeModifiers.GENERATOR_OVERCLOCKING.applyModifier(m, u, r);
                 else return r;
             })
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("fuel_cell_generator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.IRIDIUM_CASING.get())
                                     .or(abilities(OUTPUT_ENERGY).or(abilities(INPUT_ENERGY).or(abilities(OUTPUT_LASER))))
                                     .or(blocks(ExResearchMachines.ENERGY_DATA_HOLDER.get()).setMaxGlobalLimited(1)))
@@ -709,9 +709,9 @@ public final class GeneratorMultiblock {
             .generator()
             .tips(GTOMachineTooltipsA.BioOscillationElectricStimulatorTooltips)
             .block(GTOBlocks.BIOACTIVE_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("bio_oscillation_generator/module").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTOBlocks.TITANIUM_ALLOY_PROTECTIVE_MECHANICAL_BLOCK.get()))
                             .where('C', blocks(GTOBlocks.BIOACTIVE_MECHANICAL_CASING.get()))
@@ -737,9 +737,9 @@ public final class GeneratorMultiblock {
             .generator()
             .tips(GTOMachineTooltipsA.BioOscillationGeneratorTooltips)
             .block(GTOBlocks.ANTIFREEZE_HEATPROOF_MACHINE_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("bio_oscillation_generator/main").port('#', GTOMachineProtocols.MODULE_PORT).build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('C', blocks(GTOBlocks.ANTIFREEZE_HEATPROOF_MACHINE_CASING.get()))
@@ -785,7 +785,7 @@ public final class GeneratorMultiblock {
                             .where('d', GTOPredicates.frame(GTOMaterials.Amprosium))
                             .where('e', blocks(GTOBlocks.SUPERCRITICAL_TURBINE_CASING.get()))
                             .where('f', blocks(GTBlocks.FUSION_GLASS.get())))
-                    .atPort(GTOMachineProtocols.MODULE_PORT, Slot.machines(GTOMachineProtocols.BIO_STIMULATOR))
+                    .atPort(GTOMachineProtocols.MODULE_PORT, StructureSlot.machines(GTOMachineProtocols.BIO_STIMULATOR))
                     .build())
             .workableCasingRenderer(GTOCore.id("block/casings/antifreeze_heatproof_machine_casing"), GTCEu.id("block/multiblock/fusion_reactor"))
             .register();

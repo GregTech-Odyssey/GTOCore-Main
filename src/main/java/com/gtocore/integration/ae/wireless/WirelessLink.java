@@ -6,10 +6,10 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 
 import net.minecraft.server.level.ServerLevel;
 
-import com.suried.gtoutils.schedule.OwnedScope;
-import com.suried.gtoutils.schedule.Schedulers;
-import com.suried.gtoutils.schedule.Scope;
-import com.suried.gtoutils.schedule.Signal;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
+import com.suried.gtoutils.scope.OwnedScope;
+import com.suried.gtoutils.scope.Scope;
+import com.suried.gtoutils.scope.Signal;
 
 /**
  * 已加入无线网络且节点已建好的机器的连接作用域：网络存在、主人有权使用、节点在时接上 hub，条件变假时断开。
@@ -23,7 +23,7 @@ public final class WirelessLink {
 
     private WirelessLink(MetaMachine host, ServerLevel level) {
         this.host = host;
-        this.scope = OwnedScope.root(this, Schedulers.of(level));
+        this.scope = OwnedScope.root(this, SchedulerRegistry.of(level));
     }
 
     static void refresh(WirelessMachine machine) {

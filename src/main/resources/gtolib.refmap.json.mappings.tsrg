@@ -8,6 +8,7 @@ com/gtocore/mixin/mc/LanguageMixin instance f_128104_
 com/gtolib/mixin/mc/client/DroneGameRendererMixin renderBlockOutline f_109071_
 com/gtolib/mixin/mc/client/LevelSummaryMixin settings f_78344_
 com/gtolib/mixin/mc/client/MinecraftMixin singleplayerServer f_91007_
+com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin type f_203817_
 com/gtolib/mixin/mc/client/WorldSelectionListMixin screen f_101654_
 com/gtolib/mixin/mc/entity/DimensionContainerEditMixin player f_9743_
 com/gtolib/mixin/mc/entity/DronePlayerPacketMixin player f_9743_

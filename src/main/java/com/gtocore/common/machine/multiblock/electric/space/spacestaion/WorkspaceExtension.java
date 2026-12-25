@@ -12,12 +12,12 @@ import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 
 import com.gto.datasynclib.annotations.SyncToClient;
@@ -40,9 +40,9 @@ public class WorkspaceExtension extends Extension {
 
     public static final int MIN_LENGTH = 2;
     public static final int MAX_LENGTH = 9;
-    public static final ParamKey LENGTH = ParamKey.of(LENGTH_NAME, LENGTH_DESC);
-    public static final PortKey IN = PortKey.of("in");
-    public static final PortKey OUT = PortKey.of("out");
+    public static final StructureParameterKey LENGTH = StructureParameterKey.of(LENGTH_NAME, LENGTH_DESC);
+    public static final StructurePortKey IN = StructurePortKey.of("in");
+    public static final StructurePortKey OUT = StructurePortKey.of("out");
 
     @SyncToClient
     private int length;
@@ -134,12 +134,12 @@ public class WorkspaceExtension extends Extension {
             { "          ", "          ", "          ", "          ", "          ", "          ", "          ", "F         ", "          ", "          ", "          ", "F         ", "          ", "          ", "          ", "          ", "          ", "          ", "          " },
     };
 
-    public static Structure structure(MultiblockMachineDefinition definition, int min, int max) {
+    public static StructureDefinition structure(MultiblockMachineDefinition definition, int min, int max) {
         var head = transposed(HEAD).portAfter(OUT).build();
         var block = transposed(BLOCK).portBefore(IN).portAfter(OUT).build();
         var tail = transposed(TAIL).portBefore(IN).port('c', GTOMachineProtocols.STATION_RING).build();
-        return Structure.root(head)
-                .symbols(Symbols.create()
+        return StructureDefinition.root(head)
+                .constraints(StructureConstraints.create()
                         .where('A', blocks(GTOBlocks.TITANIUM_ALLOY_FRAME_INTERNAL.get()))
                         .where('B', controller(definition))
                         .where('C', blocks(GTOBlocks.ALUMINUM_ALLOY_7050_SUPPORT_MECHANICAL_BLOCK.get()))
@@ -158,13 +158,13 @@ public class WorkspaceExtension extends Extension {
                                 .or(blocks(EXHAUST_FAN.get())))
                         .where('p', ISpacePredicateMachine.innerBlockPredicate.get())
                         .where(' ', any()))
-                .atPort(OUT, Slot.chain(block, IN, OUT, IN).count(LENGTH, min, max)
-                        .atPort(OUT, Slot.one(tail, IN).atPort(GTOMachineProtocols.STATION_RING, Slot.machines(GTOMachineProtocols.STATION_DOCKING))))
+                .atPort(OUT, StructureSlot.chain(block, IN, OUT, IN).count(LENGTH, min, max)
+                        .atPort(OUT, StructureSlot.one(tail, IN).atPort(GTOMachineProtocols.STATION_RING, StructureSlot.machines(GTOMachineProtocols.STATION_DOCKING))))
                 .build();
     }
 
-    private static Piece.Builder transposed(String[][] part) {
-        var builder = Piece.start(FRONT, UP, LEFT);
+    private static StructureShape.Builder transposed(String[][] part) {
+        var builder = StructureShape.start(FRONT, UP, LEFT);
         int strings = part[0].length;
         int chars = part[0][0].length();
         for (int a = 0; a < chars; a++) {

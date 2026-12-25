@@ -13,7 +13,7 @@ import com.gtolib.api.recipe.extension.MANATRecipeExtension;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
@@ -463,7 +463,7 @@ public class ManaFlowAssembler extends ManaMultiblockMachine {
         }
     }
 
-    public static Supplier<TraceabilityPredicate> MANA_PYLON = GTMemoizer.memoize(
+    public static Supplier<StructureCellPredicate> MANA_PYLON = GTMemoizer.memoize(
             () -> GTOPredicates.dataBlock(MAX_RATE, AtomicInteger::new, (data, state) -> {
                 if (state.getBlockState().getBlock() instanceof PylonBlock block) {
                     switch (block.variant) {
@@ -478,7 +478,7 @@ public class ManaFlowAssembler extends ManaMultiblockMachine {
                 return data;
             }, BotaniaBlocks.manaPylon, BotaniaBlocks.naturaPylon, BotaniaBlocks.gaiaPylon, MythicBotanyBlocks.alfsteelPylon));
 
-    public static TraceabilityPredicate manaPool(Block... blocks) {
+    public static StructureCellPredicate manaPool(Block... blocks) {
         return GTOPredicates.dataBlock(POOL, ArrayList::new, (data, state) -> {
             data.add(state.getPos());
             return data;

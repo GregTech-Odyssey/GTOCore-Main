@@ -27,7 +27,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
@@ -179,7 +179,7 @@ public final class WebsiteConsent {
     private static void promptLater(int delay, int retries) {
         var level = Minecraft.getInstance().level;
         if (level == null) return;
-        Schedulers.of(level).schedule(delay, () -> {
+        SchedulerRegistry.of(level).schedule(delay, () -> {
             var minecraft = Minecraft.getInstance();
             if (minecraft.player == null || decided) return;
             if (minecraft.screen != null) {

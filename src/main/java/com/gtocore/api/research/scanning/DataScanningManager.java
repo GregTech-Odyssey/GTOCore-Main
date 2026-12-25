@@ -35,7 +35,7 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.hooks.IUnique;
 
-import com.suried.gtoutils.schedule.ScopeKey;
+import com.suried.gtoutils.scope.ScopeKey;
 import it.unimi.dsi.fastutil.objects.*;
 import org.jetbrains.annotations.Nullable;
 

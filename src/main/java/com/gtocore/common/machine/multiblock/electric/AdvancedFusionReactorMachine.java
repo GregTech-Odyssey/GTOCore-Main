@@ -12,8 +12,8 @@ import com.gtolib.utils.MachineUtils;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
 import com.gregtechceu.gtceu.api.misc.TickTimeMonitor;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
@@ -47,8 +47,8 @@ import static com.gregtechceu.gtceu.common.machine.multiblock.electric.FusionRea
 @DataGeneratorScanned
 public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMachine {
 
-    public static final PortKey HIGH_ENERGY_OUT = PortKey.of("high_energy_out");
-    public static final PortKey OVERCLOCK_OUT = PortKey.of("overclock_out");
+    public static final StructurePortKey HIGH_ENERGY_OUT = StructurePortKey.of("high_energy_out");
+    public static final StructurePortKey OVERCLOCK_OUT = StructurePortKey.of("overclock_out");
 
     @RegisterLanguage(cn = "一级高能模块", en = "High-Energy Module I")
     private static final String HIGH_ENERGY_1_NAME = "gtocore.multiblock.kuangbiao_one.high_energy_1";
@@ -75,11 +75,11 @@ public final class AdvancedFusionReactorMachine extends CrossRecipeMultiblockMac
     @RegisterLanguage(cn = "热量", en = "Heat")
     private static final Component HEAT = Component.translatable("gtocore.machine.kuangbiao_one.heat");
 
-    public static final ParamKey HIGH_ENERGY_1 = ParamKey.of(HIGH_ENERGY_1_NAME, HIGH_ENERGY_1_DESC);
-    public static final ParamKey HIGH_ENERGY_2 = ParamKey.of(HIGH_ENERGY_2_NAME, HIGH_ENERGY_2_DESC);
-    public static final ParamKey HIGH_ENERGY_3 = ParamKey.of(HIGH_ENERGY_3_NAME, HIGH_ENERGY_3_DESC);
-    public static final ParamKey HIGH_ENERGY_4 = ParamKey.of(HIGH_ENERGY_4_NAME, HIGH_ENERGY_4_DESC);
-    public static final ParamKey OVERCLOCK_MODULE = ParamKey.of(OVERCLOCK_NAME, OVERCLOCK_DESC);
+    public static final StructureParameterKey HIGH_ENERGY_1 = StructureParameterKey.of(HIGH_ENERGY_1_NAME, HIGH_ENERGY_1_DESC);
+    public static final StructureParameterKey HIGH_ENERGY_2 = StructureParameterKey.of(HIGH_ENERGY_2_NAME, HIGH_ENERGY_2_DESC);
+    public static final StructureParameterKey HIGH_ENERGY_3 = StructureParameterKey.of(HIGH_ENERGY_3_NAME, HIGH_ENERGY_3_DESC);
+    public static final StructureParameterKey HIGH_ENERGY_4 = StructureParameterKey.of(HIGH_ENERGY_4_NAME, HIGH_ENERGY_4_DESC);
+    public static final StructureParameterKey OVERCLOCK_MODULE = StructureParameterKey.of(OVERCLOCK_NAME, OVERCLOCK_DESC);
     /** tick 耗时监控（只有被 Jade 查看时才计时）。 */
     private TickTimeMonitor reactorHeatMonitor = holder.monitorTick(GTOTickTimeMonitors.REACTOR_HEAT, this::updateHeat);
 

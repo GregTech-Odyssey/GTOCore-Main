@@ -11,12 +11,12 @@ import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 
@@ -32,13 +32,13 @@ import static com.gregtechceu.gtceu.api.pattern.util.RelativeDirection.*;
 @DataGeneratorScanned
 public final class ManaCondenserMachine extends ManaMultiblockMachine {
 
-    public static final PortKey FORM_OUT = PortKey.of("form_out");
-    public static final PortKey FORM_IN = PortKey.of("form_in");
+    public static final StructurePortKey FORM_OUT = StructurePortKey.of("form_out");
+    public static final StructurePortKey FORM_IN = StructurePortKey.of("form_in");
     @RegisterLanguage(cn = "阵列形态", en = "Array Form")
     private static final String FORM_NAME = "gtocore.multiblock.mana_condenser.form";
     @RegisterLanguage(cn = "第一项为常规形态，用于亚尔夫海姆以外的维度；第二项为亚尔夫海姆形态，仅用于亚尔夫海姆", en = "The first option is the standard form for dimensions other than Alfheim; the second is the Alfheim form, used only in Alfheim")
     private static final String FORM_DESC = "gtocore.multiblock.mana_condenser.form.desc";
-    public static final ParamKey FORM = ParamKey.of(FORM_NAME, FORM_DESC);
+    public static final StructureParameterKey FORM = StructureParameterKey.of(FORM_NAME, FORM_DESC);
 
     private int requiredForm = 1;
 
@@ -63,8 +63,8 @@ public final class ManaCondenserMachine extends ManaMultiblockMachine {
         return super.checkConditions(unit, recipe);
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
-        return Structure.root(Piece.start(BACK, UP, LEFT)
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
+        return StructureDefinition.root(StructureShape.start(BACK, UP, LEFT)
                 .aisle("               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "       A       ", "       D       ", "       D       ", "       D       ", "       D       ", "       D       ", "       A       ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
                 .aisle("               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "         A     ", "         D     ", "     A   D     ", "     D   D     ", "     D   D     ", "     D   D     ", "     DDDDD     ", "     A   A     ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
                 .aisle("               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "     DAAAD     ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
@@ -89,7 +89,7 @@ public final class ManaCondenserMachine extends ManaMultiblockMachine {
                 .aisle("               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "      AAA      ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
                 .port('O', FORM_OUT, BACK)
                 .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .where('@', any())
                         .where('A', blocks(RegistriesUtils.getBlock("botania:elf_glass")))
                         .where('B', blocks(RegistriesUtils.getBlock("botania:natura_pylon")))
@@ -124,12 +124,12 @@ public final class ManaCondenserMachine extends ManaMultiblockMachine {
                                 .or(abilities(IMPORT_FLUIDS).setMaxGlobalLimited(4, 1))
                                 .or(abilities(EXPORT_ITEMS).setMaxGlobalLimited(4, 1))
                                 .or(abilities(IMPORT_ITEMS).setMaxGlobalLimited(4, 1))))
-                .atPort(FORM_OUT, Slot.choice(Slot.one(standardForm(), FORM_IN), Slot.one(alfheimForm(), FORM_IN)).count(FORM))
+                .atPort(FORM_OUT, StructureSlot.choice(StructureSlot.one(standardForm(), FORM_IN), StructureSlot.one(alfheimForm(), FORM_IN)).count(FORM))
                 .build();
     }
 
-    private static Piece standardForm() {
-        return Piece.start(BACK, UP, LEFT)
+    private static StructureShape standardForm() {
+        return StructureShape.start(BACK, UP, LEFT)
                 .aisle("         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "    NNN  ", "    NNN  ", "    NNN  ")
                 .aisle("         ", "         ", "         ", "        A", "        D", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "    N N  ", "     @N  ", "    NNN  ")
                 .aisle("         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "    NNN  ", "    NNN  ", "    NNN  ")
@@ -152,8 +152,8 @@ public final class ManaCondenserMachine extends ManaMultiblockMachine {
                 .build();
     }
 
-    private static Piece alfheimForm() {
-        return Piece.start(BACK, UP, LEFT)
+    private static StructureShape alfheimForm() {
+        return StructureShape.start(BACK, UP, LEFT)
                 .aisle("                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "           uuu  ", "           uuu  ", "           uuu  ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ")
                 .aisle("                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "               A", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "           u u  ", "            @u  ", "           uuu  ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ")
                 .aisle("                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "           uuu  ", "           uuu  ", "           uuu  ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ", "                ")

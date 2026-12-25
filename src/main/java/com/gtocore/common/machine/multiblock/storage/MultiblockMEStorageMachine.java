@@ -14,14 +14,14 @@ import com.gregtechceu.gtceu.api.capability.IWailaDisplayProvider;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IDropSaveMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Size;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSize;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.transfer.key.IKeyHandler;
 import com.gregtechceu.gtceu.api.transfer.key.MEStorageKeyView;
 import com.gregtechceu.gtceu.api.transfer.key.MEStorageProvider;
@@ -114,15 +114,15 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     @RegisterLanguage(cn = "容量: %s", en = "Capacity: %s")
     private static final String CAPACITY_TEXT = "gtocore.multiblock.me_storage.capacity";
 
-    public static final ParamKey LEFT_EDGE = ParamKey.of(LEFT_NAME, LEFT_DESC);
-    public static final ParamKey RIGHT_EDGE = ParamKey.of(RIGHT_NAME, RIGHT_DESC);
-    public static final ParamKey UP_EDGE = ParamKey.of(UP_NAME, UP_DESC);
-    public static final ParamKey DOWN_EDGE = ParamKey.of(DOWN_NAME, DOWN_DESC);
-    public static final ParamKey BACK_EDGE = ParamKey.of(BACK_NAME, BACK_DESC);
-    public static final ParamKey WIDTH = ParamKey.of(WIDTH_NAME, WIDTH_DESC);
-    public static final ParamKey COLUMN = ParamKey.of(COLUMN_NAME, COLUMN_DESC);
-    public static final ParamKey HEIGHT = ParamKey.of(HEIGHT_NAME, HEIGHT_DESC);
-    public static final ParamKey ROW = ParamKey.of(ROW_NAME, ROW_DESC);
+    public static final StructureParameterKey LEFT_EDGE = StructureParameterKey.of(LEFT_NAME, LEFT_DESC);
+    public static final StructureParameterKey RIGHT_EDGE = StructureParameterKey.of(RIGHT_NAME, RIGHT_DESC);
+    public static final StructureParameterKey UP_EDGE = StructureParameterKey.of(UP_NAME, UP_DESC);
+    public static final StructureParameterKey DOWN_EDGE = StructureParameterKey.of(DOWN_NAME, DOWN_DESC);
+    public static final StructureParameterKey BACK_EDGE = StructureParameterKey.of(BACK_NAME, BACK_DESC);
+    public static final StructureParameterKey WIDTH = StructureParameterKey.of(WIDTH_NAME, WIDTH_DESC);
+    public static final StructureParameterKey COLUMN = StructureParameterKey.of(COLUMN_NAME, COLUMN_DESC);
+    public static final StructureParameterKey HEIGHT = StructureParameterKey.of(HEIGHT_NAME, HEIGHT_DESC);
+    public static final StructureParameterKey ROW = StructureParameterKey.of(ROW_NAME, ROW_DESC);
 
     private int lDist = 0, rDist = 0, uDist = 0, dDist = 0, bDist = 0;
 
@@ -133,8 +133,8 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
 
     private int cells;
     private long storage;
-    /// 已用容量的精确累计值：写入路径按增量累加，`storage` 是它的取整快照
-    private double storageExact;
+    private static final int UNITS_PER_CAPACITY = 3000;
+    private double usedUnits;
     @Getter
     private long capacity;
 
@@ -197,15 +197,15 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         return isFormed ? fluidView : null;
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
         var hatch = blocks(GTOMachines.VAULT_HATCH.get());
-        var symbols = Symbols.create()
+        var symbols = StructureConstraints.create()
                 .where('C', Predicates.controller(definition))
                 .where('W', Predicates.blocks(GTBlocks.STEEL_HULL.get()).or(hatch))
                 .where('S', GTOPredicates.hermeticCasing());
         var wallEnd = edge(false);
-        return Structure.root(Piece.sized(MultiblockMEStorageMachine::box))
-                .symbols(symbols)
+        return StructureDefinition.root(StructureShape.sized(MultiblockMEStorageMachine::box))
+                .constraints(symbols)
                 .measure(m -> m.param(LEFT_EDGE).toward(LEFT).until(wallEnd).range(2, MAX_DEPTH + 1))
                 .measure(m -> m.param(RIGHT_EDGE).toward(RIGHT).until(wallEnd).range(2, MAX_DEPTH + 1))
                 .measure(m -> m.param(UP_EDGE).toward(UP).until(wallEnd).range(2, MAX_DEPTH + 1))
@@ -218,8 +218,8 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
                 .build();
     }
 
-    private static TraceabilityPredicate edge(boolean hermetic) {
-        return new TraceabilityPredicate(state -> !isWall(state.getBlockState(), hermetic) || state.getPos().distManhattan(state.controllerPos) > MAX_DEPTH, null, null);
+    private static StructureCellPredicate edge(boolean hermetic) {
+        return new StructureCellPredicate(state -> !isWall(state.getBlockState(), hermetic) || state.getPos().distManhattan(state.controllerPos) > MAX_DEPTH, null, null);
     }
 
     private static boolean isWall(BlockState state, boolean hermetic) {
@@ -227,7 +227,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         return hermetic && BlockMap.test(state.getBlock(), BlockMap.HERMETIC_CASING);
     }
 
-    public static int[] dimensions(ToIntFunction<ParamKey> values) {
+    public static int[] dimensions(ToIntFunction<StructureParameterKey> values) {
         int left = values.applyAsInt(LEFT_EDGE) - 1;
         int up = values.applyAsInt(UP_EDGE) - 1;
         if (left >= MAX_DEPTH || up >= MAX_DEPTH) return new int[] { 1, 1, 1, 1, MIN_DEPTH };
@@ -237,7 +237,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     }
 
     @Nullable
-    public static int[] dimensions(@Nullable Assembly assembly) {
+    public static int[] dimensions(@Nullable StructureAssembly assembly) {
         if (assembly == null || !assembly.has(BACK_EDGE)) return null;
         return dimensions(assembly::get);
     }
@@ -246,7 +246,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         return (dims[0] + dims[1] - 1) * (dims[2] + dims[3] - 1) * (dims[4] - 1);
     }
 
-    private static Piece box(Size size) {
+    private static StructureShape box(StructureSize size) {
         var dims = dimensions(size::get);
         int left = dims[0], right = dims[1], up = dims[2], down = dims[3], back = dims[4];
         int width = left + right + 1;
@@ -265,7 +265,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
             storageLayer[y] = storage.toString();
             frontLayer[y] = front.toString();
         }
-        var builder = Piece.start(LEFT, UP, FRONT).aisle(backLayer);
+        var builder = StructureShape.start(LEFT, UP, FRONT).aisle(backLayer);
         for (int i = 0; i < back - 1; i++) builder.aisle(storageLayer);
         return builder.aisle(frontLayer).build();
     }
@@ -300,7 +300,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         if (manaHandler != null) manaHandler.setCapacity(capacity);
     }
 
-    /** 容量（按 {@link #getCapacityUsage} 计）：密封机械方块数量 × 800 × (密封等级 + 1)。 */
+    /** 容量：密封机械方块数量 × 800 × (密封等级 + 1)。 */
     protected long computeCapacity() {
         return cells * 800L * (getAssembly().getOrDefault(GTORecipeDataKeys.HERMETIC_CASING_TIER, 0) + 1);
     }
@@ -391,15 +391,16 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
         var type = what.getType();
         if (!isFormed || (this.type != null && type != this.type)) return 0;
-        var amountPerCapacity = getAmountPerCapacity(type);
-        amount = Math.min(amountPerCapacity * (capacity - storage), amount);
+        double freeUnits = (double) capacity * UNITS_PER_CAPACITY - usedUnits;
+        amount = Math.min((long) (freeUnits / unitsPerAmount(type)), amount);
         if (amount < 1) return 0;
-        if (mode == Actionable.MODULATE) {
-            keyMap.insert(what, amount);
-            addUsage(what, amount);
+        if (mode == Actionable.SIMULATE) return Math.min(amount, Long.MAX_VALUE - keyMap.getAmount(what));
+        long inserted = keyMap.insert(what, amount, Long.MAX_VALUE);
+        if (inserted > 0) {
+            addUsage(what, inserted);
             saveChanges();
         }
-        return amount;
+        return inserted;
     }
 
     @Override
@@ -428,21 +429,19 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         holder.setChanged();
     }
 
-    /// 按本次实际变动的数量增量更新已用容量；`storageExact` 保留小数，逐次取整不会把零头吃掉
     private void addUsage(AEKey key, long delta) {
         if (delta == 0) return;
-        storageExact += getCapacityUsage(key.getType(), delta);
-        storage = (long) storageExact;
+        usedUnits += delta * unitsPerAmount(key.getType());
+        storage = (long) (usedUnits / UNITS_PER_CAPACITY);
     }
 
     /// 全表重算已用容量，只在加载、导入这类一次性路径上调用
     private void recalculateStorage() {
-        double totalAmount = 0;
+        usedUnits = 0;
         for (var e : keyMap) {
-            totalAmount += getCapacityUsage(e.getKey().getType(), e.getLongValue());
+            usedUnits += e.getLongValue() * unitsPerAmount(e.getKey().getType());
         }
-        storageExact = totalAmount;
-        storage = (long) totalAmount;
+        storage = (long) (usedUnits / UNITS_PER_CAPACITY);
     }
 
     @Override
@@ -472,8 +471,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
         return type == ITEM ? 24 : type.getAmountPerByte() / 8;
     }
 
-    private static double getCapacityUsage(AEKeyType type, long amount) {
-        if (type == ITEM) return (double) amount / 24;
-        return (double) amount * 8 / type.getAmountPerByte();
+    private static double unitsPerAmount(AEKeyType type) {
+        return type == ITEM ? UNITS_PER_CAPACITY / 24 : (double) UNITS_PER_CAPACITY * 8 / type.getAmountPerByte();
     }
 }

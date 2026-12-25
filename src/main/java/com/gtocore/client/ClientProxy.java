@@ -56,6 +56,7 @@ import com.gtolib.api.ae2.me2in1.emi.CategoryMappingSubScreen;
 import com.gtolib.api.ae2.stacks.TagPrefixKey;
 import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
 import com.gtolib.api.client.FluidNameOverlay;
+import com.gtolib.api.client.ResearchTagIcons;
 import com.gtolib.api.client.YLayeredModelLoader;
 import com.gtolib.api.emi.stack.TagPrefixRenderer;
 import com.gtolib.api.machine.storage.SuperStorageClient;
@@ -358,6 +359,7 @@ public final class ClientProxy extends CommonProxy {
 
     private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(FluidNameOverlay.RELOAD_LISTENER);
+        event.registerReloadListener(ResearchTagIcons.RELOAD_LISTENER);
         event.registerReloadListener(TechTreeStyle.RELOAD_LISTENER);
         event.registerReloadListener(QuestBookStyle.RELOAD_LISTENER);
     }

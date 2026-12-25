@@ -162,7 +162,6 @@ public final class TechTreeStyle {
             GTOCore.LOGGER.warn("Failed to load {}", RESOURCE, e);
         }
         current = loaded;
-        TechTreeScene.clearInvertedTagTextures();
     }
 
     private static TechTreeStyle defaults() {

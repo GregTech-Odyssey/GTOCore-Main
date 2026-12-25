@@ -1,8 +1,8 @@
 package com.gtocore.common.wireless.energy.map;
 
 import com.gtolib.GTOCore;
-import com.gtolib.api.wireless.energy.GridBody;
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.topology.GridBody;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;

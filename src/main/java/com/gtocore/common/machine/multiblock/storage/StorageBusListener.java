@@ -2,7 +2,7 @@ package com.gtocore.common.machine.multiblock.storage;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableInventory;
 
 import appeng.api.stacks.AEItemKey;
@@ -24,7 +24,7 @@ final class StorageBusListener {
     private final List<ISubscription> subscriptions = new ArrayList<>();
 
     /** 收集物品输入总线并挂监听；要在算容量之前调用（容量本身就取这些总线的内容）。 */
-    void bind(Assembly assembly, MetaMachine controller, Runnable onChange) {
+    void bind(StructureAssembly assembly, MetaMachine controller, Runnable onChange) {
         unbind();
         for (var part : assembly.getParts()) {
             var machine = part.self();

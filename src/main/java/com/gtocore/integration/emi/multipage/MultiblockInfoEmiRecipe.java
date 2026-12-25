@@ -3,13 +3,13 @@ package com.gtocore.integration.emi.multipage;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.item.OrderItem;
 
-import com.gtolib.GTOCore;
+import com.gtolib.api.rule.RuleManager;
+import com.gtolib.cache.CacheFile;
 import com.gtolib.cache.CacheManager;
-import com.gtolib.utils.FileUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
 import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
 import com.gregtechceu.gtceu.common.data.machines.GTMultiMachines;
 import com.gregtechceu.gtceu.integration.emi.multipage.MultiblockEmiActions;
@@ -30,7 +30,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.fml.loading.FMLLoader;
 
 import com.gto.datasynclib.datastream.codec.ByteBufCodecs;
 import com.gto.datasynclib.datastream.codec.StreamCodec;
@@ -95,7 +94,7 @@ public final class MultiblockInfoEmiRecipe extends ModularEmiRecipe<Widget> impl
         return frame.card() ? new Card(frame, preview) : preview;
     }
 
-    private void openFull(Structure structure) {
+    private void openFull(StructureDefinition structure) {
         if (Minecraft.getInstance().screen instanceof RecipeScreen recipes && recipes.old != null &&
                 EmiRecipeFiller.performFill(this, recipes.old, EmiCraftContext.Type.FILL_BUTTON, EmiCraftContext.Destination.NONE, 1)) {
             return;
@@ -146,22 +145,12 @@ public final class MultiblockInfoEmiRecipe extends ModularEmiRecipe<Widget> impl
 
     private void collectInputs() {
         var file = CacheManager.getCacheFile("multiblock/" + definition.getName() + "_inputs");
-        if (FMLLoader.isProduction() && file.exists()) {
-            try {
-                var cached = FileUtils.loadFromFile(file, CachedInputs.DECODER);
-                addInputs(cached.groups(), cached.parts());
-                return;
-            } catch (RuntimeException e) {
-                GTOCore.LOGGER.warn("Failed to load multiblock inputs cache {}", file, e);
-            }
-        }
-        var cached = computeInputs();
-        if (FMLLoader.isProduction()) {
-            try {
-                FileUtils.saveToFile(cached, file, CachedInputs.ENCODER);
-            } catch (RuntimeException e) {
-                GTOCore.LOGGER.warn("Failed to save multiblock inputs cache {}", file, e);
-            }
+        var modKey = CacheManager.modKey();
+        var key = modKey == null ? null : modKey + "|" + RuleManager.active().fingerprint();
+        var cached = key == null ? null : CacheFile.read(file, key, CachedInputs.DECODER);
+        if (cached == null) {
+            cached = computeInputs();
+            if (key != null) CacheFile.write(file, key, cached, CachedInputs.ENCODER);
         }
         addInputs(cached.groups(), cached.parts());
     }

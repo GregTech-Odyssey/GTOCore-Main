@@ -1,7 +1,7 @@
 package com.gtocore.common.wireless.energy.map;
 
-import com.gtolib.api.wireless.energy.GridView;
-import com.gtolib.api.wireless.energy.NodeDetail;
+import com.gtolib.api.wireless.energy.view.GridView;
+import com.gtolib.api.wireless.energy.view.NodeDetail;
 
 import com.gregtechceu.gtceu.uipro.Level;
 import com.gregtechceu.gtceu.uipro.elements.ProgressBar;
@@ -30,13 +30,13 @@ final class GridCardData {
     private int nodeIndex = -1;
     @Nullable
     private GridView.NodeInfo info;
-    private Component state = GridFormat.NO_VALUE, tier = GridFormat.NO_VALUE, storageNote = GridFormat.NO_VALUE;
+    private Component state = GridFormat.NO_VALUE, storageNote = GridFormat.NO_VALUE;
     private Level stateLevel = Level.NORMAL;
     @Nullable
     private NodeDetail shownDetail;
     private int shownWindow = -1;
     private ProgressBar.Progress progress = ProgressBar.Progress.EMPTY;
-    private Component storedDetail = GridFormat.NO_VALUE, towers = GridFormat.NO_VALUE, loss = GridFormat.NO_VALUE,
+    private Component total = GridFormat.NO_VALUE, storedDetail = GridFormat.NO_VALUE, towers = GridFormat.NO_VALUE, loss = GridFormat.NO_VALUE,
             ports = GridFormat.NO_VALUE, delta = GridFormat.NO_VALUE, eta = GridFormat.NO_VALUE, input = GridFormat.NO_VALUE,
             output = GridFormat.NO_VALUE, lossRate = GridFormat.NO_VALUE, relayIn = GridFormat.NO_VALUE, relayOut = GridFormat.NO_VALUE;
 
@@ -85,17 +85,14 @@ final class GridCardData {
         if (info == null) {
             state = GridMapLang.STATE_OUTSIDE;
             stateLevel = Level.NORMAL;
-            tier = GridFormat.NO_VALUE;
             storageNote = GridMapLang.NO_STORAGE;
         } else if (info.towers() > 0) {
             state = Component.translatable(GridMapLang.STATE_NODE, GridFormat.tierPlain(info.tier()));
             stateLevel = Level.GOOD;
-            tier = Component.literal(GridFormat.tierPlain(info.tier()));
             storageNote = GridFormat.NO_VALUE;
         } else {
             state = Component.translatable(GridMapLang.STATE_LINE_ONLY, GridFormat.tierPlain(info.reachTier()));
             stateLevel = Level.WARNING;
-            tier = GridFormat.NO_VALUE;
             storageNote = GridMapLang.RELAY_ONLY;
         }
     }
@@ -116,18 +113,18 @@ final class GridCardData {
         double stored = detail.stored(), capacity = detail.capacity();
         progress = new ProgressBar.Progress(GridFormat.ppm(stored, capacity), 1_000_000L, 0);
         storedDetail = GridFormat.storedDetail(stored, capacity);
+        total = GridFormat.storage(stored, capacity);
         towers = detail.towers() > 0 ? Component.translatable(GridMapLang.TOWERS_VALUE, detail.towers(), GridFormat.tierPlain(detail.topTowerTier())) :
                 GridMapLang.NONE;
         loss = Component.translatable(GridMapLang.PERCENT, GridFormat.amount(detail.lossPercent()));
         ports = detail.portCount() > 0 ? Component.translatable(GridMapLang.PORTS_VALUE, detail.portCount()) : GridMapLang.NONE;
-        int tier = detail.unitTier();
-        delta = GridFormat.netRate(detail.storageDelta(), tier);
+        delta = GridFormat.balance(detail.storageDelta());
         eta = capacity > 0 ? GridFormat.eta(stored, capacity, detail.storageDelta()) : GridFormat.NO_VALUE;
-        input = GridFormat.rate(detail.input(window), tier);
-        output = GridFormat.rate(detail.output(window), tier);
-        lossRate = GridFormat.rate(detail.loss(window), tier);
-        relayIn = GridFormat.rate(detail.lineIn(), tier);
-        relayOut = GridFormat.rate(detail.lineOut(), tier);
+        input = GridFormat.power(detail.input(window));
+        output = GridFormat.power(detail.output(window));
+        lossRate = GridFormat.power(detail.loss(window));
+        relayIn = GridFormat.power(detail.lineIn());
+        relayOut = GridFormat.power(detail.lineOut());
     }
 
     boolean hasStorage() {
@@ -176,11 +173,6 @@ final class GridCardData {
         return stateLevel;
     }
 
-    Component tier() {
-        topology();
-        return tier;
-    }
-
     Component storageNote() {
         topology();
         return storageNote;
@@ -204,6 +196,11 @@ final class GridCardData {
     Component loss() {
         detail();
         return loss;
+    }
+
+    Component total() {
+        detail();
+        return total;
     }
 
     Component ports() {

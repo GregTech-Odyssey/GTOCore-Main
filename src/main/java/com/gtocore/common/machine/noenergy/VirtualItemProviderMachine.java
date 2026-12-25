@@ -53,7 +53,7 @@ import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
 import com.lowdragmc.lowdraglib.gui.widget.DraggableScrollableWidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 
 @Deprecated
 public final class VirtualItemProviderMachine extends MetaMachine implements IUIMachine, IDropSaveMachine, MEStorage, IGridConnectedMachine, IStorageProvider {
@@ -110,7 +110,7 @@ public final class VirtualItemProviderMachine extends MetaMachine implements IUI
         super.onLoad();
         inventory.notifyListeners();
         if (getLevel() instanceof ServerLevel serverLevel) {
-            Schedulers.of(serverLevel).schedule(1, this::migrateToIngredientProvider);
+            SchedulerRegistry.of(serverLevel).schedule(1, this::migrateToIngredientProvider);
         }
     }
 

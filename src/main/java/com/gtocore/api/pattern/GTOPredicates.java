@@ -23,11 +23,11 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IRotorHolderMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureIssue;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureIssue;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
 import com.gregtechceu.gtceu.api.pattern.MultiblockState;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.pattern.predicates.PredicateBlocks;
 import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
@@ -71,28 +71,28 @@ public final class GTOPredicates {
     private static final String TIER_BLOCKS_KEY = "gtocore.structure.issue.subject.tier_blocks";
     private static final Component TIER_BLOCKS = Component.translatable(TIER_BLOCKS_KEY);
 
-    public static TraceabilityPredicate glass() {
+    public static StructureCellPredicate glass() {
         return tierBlock(GLASSMAP, GTORecipeDataKeys.GLASS_TIER);
     }
 
-    public static TraceabilityPredicate machineCasing() {
+    public static StructureCellPredicate machineCasing() {
         return tierBlock(MACHINECASINGMAP, GTORecipeDataKeys.MACHINE_CASING_TIER);
     }
 
-    public static TraceabilityPredicate integralFramework() {
+    public static StructureCellPredicate integralFramework() {
         return tierBlock(INTEGRALFRAMEWORKMAP, GTORecipeDataKeys.INTEGRAL_FRAMEWORK_TIER);
     }
 
-    public static TraceabilityPredicate absBlocks() {
+    public static StructureCellPredicate absBlocks() {
         return Predicates.blocks(ABS_CASING);
     }
 
-    public static TraceabilityPredicate light() {
+    public static StructureCellPredicate light() {
         return Predicates.blocks(LIGHT);
     }
 
     /** Combines an ability's registered blocks and additional blocks into one counted predicate. */
-    public static TraceabilityPredicate abilityBlocks(PartAbility ability, Block... additionalBlocks) {
+    public static StructureCellPredicate abilityBlocks(PartAbility ability, Block... additionalBlocks) {
         var registeredBlocks = ability.getAllBlocks();
         var blocks = new Block[registeredBlocks.size() + additionalBlocks.length];
         int index = 0;
@@ -103,16 +103,16 @@ public final class GTOPredicates {
         return Predicates.blocks(blocks);
     }
 
-    public static TraceabilityPredicate hermeticCasing() {
+    public static StructureCellPredicate hermeticCasing() {
         return tierBlock(HERMETIC_CASING, GTORecipeDataKeys.HERMETIC_CASING_TIER);
     }
 
-    public static TraceabilityPredicate autoIOAbilities(GTRecipeType... recipeType) {
+    public static StructureCellPredicate autoIOAbilities(GTRecipeType... recipeType) {
         return Predicates.autoAbilities(recipeType, false, false, true, true, true, true);
     }
 
-    public static TraceabilityPredicate autoLaserAbilities(GTRecipeType... recipeType) {
-        TraceabilityPredicate predicate = Predicates.autoAbilities(recipeType, false, false, true, true, true, true);
+    public static StructureCellPredicate autoLaserAbilities(GTRecipeType... recipeType) {
+        StructureCellPredicate predicate = Predicates.autoAbilities(recipeType, false, false, true, true, true, true);
         for (GTRecipeType type : recipeType) {
             if (type.getMaxInputs(EURecipeInfo.INSTANCE) > 0) {
                 predicate = predicate.or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(0)).or(Predicates.abilities(PartAbility.INPUT_LASER).setMaxGlobalLimited(2).setPreviewCount(1));
@@ -125,7 +125,7 @@ public final class GTOPredicates {
         return predicate;
     }
 
-    public static TraceabilityPredicate autoGCYMAbilities(GTRecipeType... recipeType) {
+    public static StructureCellPredicate autoGCYMAbilities(GTRecipeType... recipeType) {
         var p = Predicates.autoAbilities(recipeType, false, false, true, true, true, true)
                 .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setMinGlobalLimited(1).setMaxGlobalLimited(8).setPreviewCount(1))
                 .or(Predicates.abilities(GTOPartAbility.ACCELERATE_HATCH).setMaxGlobalLimited(1))
@@ -137,7 +137,7 @@ public final class GTOPredicates {
         return p;
     }
 
-    public static TraceabilityPredicate autoAccelerateAbilities(GTRecipeType... recipeType) {
+    public static StructureCellPredicate autoAccelerateAbilities(GTRecipeType... recipeType) {
         var p = Predicates.autoAbilities(recipeType).or(Predicates.abilities(GTOPartAbility.ACCELERATE_HATCH).setMaxGlobalLimited(1));
         for (GTRecipeType type : recipeType) {
             if (type.isHasResearchSlot()) p = p.or(Predicates.abilities(PartAbility.OPTICAL_DATA_RECEPTION).setMaxGlobalLimited(1));
@@ -145,11 +145,11 @@ public final class GTOPredicates {
         return p;
     }
 
-    public static TraceabilityPredicate autoThreadLaserAbilities(GTRecipeType... recipeType) {
+    public static StructureCellPredicate autoThreadLaserAbilities(GTRecipeType... recipeType) {
         return autoLaserAbilities(recipeType).or(Predicates.abilities(GTOPartAbility.THREAD_HATCH).setMaxGlobalLimited(1)).or(Predicates.abilities(GTOPartAbility.OVERCLOCK_HATCH).setMaxGlobalLimited(1)).or(Predicates.abilities(GTOPartAbility.ACCELERATE_HATCH).setMaxGlobalLimited(1));
     }
 
-    public static TraceabilityPredicate autoSpaceMachineAbilities(GTRecipeType... recipeType) {
+    public static StructureCellPredicate autoSpaceMachineAbilities(GTRecipeType... recipeType) {
         return autoGCYMAbilities(recipeType)
                 .or(abilities(INPUT_LASER).setMaxGlobalLimited(2))
                 .or(Predicates.abilities(GTOPartAbility.THREAD_HATCH).setMaxGlobalLimited(1))
@@ -157,7 +157,7 @@ public final class GTOPredicates {
                 .or(Predicates.abilities(GTOPartAbility.ACCELERATE_HATCH).setMaxGlobalLimited(1));
     }
 
-    public static TraceabilityPredicate tierBlock(Int2ObjectMap<Supplier<?>> map, TierDataKey tierType) {
+    public static StructureCellPredicate tierBlock(Int2ObjectMap<Supplier<?>> map, TierDataKey tierType) {
         Block[] blocks = new Block[map.size()];
         int index = 0;
         var list = new ArrayList<>(map.int2ObjectEntrySet());
@@ -166,7 +166,7 @@ public final class GTOPredicates {
             blocks[index] = (Block) entry.getValue().get();
             index++;
         }
-        return new TraceabilityPredicate(state -> {
+        return new StructureCellPredicate(state -> {
             BlockState blockState = state.getBlockState();
             for (var it = Int2ObjectMaps.fastIterator(map); it.hasNext();) {
                 var entry = it.next();
@@ -184,7 +184,7 @@ public final class GTOPredicates {
         }, () -> BlockInfo.fromBlock(blocks[0]), () -> blocks).addTooltips(Component.translatable("gtocore.machine.pattern.error.tier"));
     }
 
-    public static TraceabilityPredicate RotorBlock(int tier, RelativeDirection relativeDirection) {
+    public static StructureCellPredicate RotorBlock(int tier, RelativeDirection relativeDirection) {
         Function<MultiblockState, Direction> direction = s -> {
             if (s.controller == null) {
                 return relativeDirection.equivalentGlobal;
@@ -198,7 +198,7 @@ public final class GTOPredicates {
         return RotorBlock(tier, direction);
     }
 
-    public static TraceabilityPredicate RotorBlockFacingOutwards(int tier) {
+    public static StructureCellPredicate RotorBlockFacingOutwards(int tier) {
         Function<MultiblockState, Direction> faceAwayFromCenterline = state -> {
             if (state.controller == null) {
                 return Direction.NORTH;
@@ -225,8 +225,8 @@ public final class GTOPredicates {
         return RotorBlock(tier, faceAwayFromCenterline);
     }
 
-    public static TraceabilityPredicate RotorBlock(int tier, Function<MultiblockState, Direction> direction) {
-        var predicate = new TraceabilityPredicate(new SimplePredicate(state -> {
+    public static StructureCellPredicate RotorBlock(int tier, Function<MultiblockState, Direction> direction) {
+        var predicate = new StructureCellPredicate(new SimplePredicate(state -> {
             MetaMachine machine = MetaMachine.getMachine(state.getTileEntity());
             if (machine instanceof IRotorHolderMachine && machine.getDefinition().getTier() >= tier) {
                 return checkRotorClearance(state, machine.getFrontFacing());
@@ -265,7 +265,7 @@ public final class GTOPredicates {
         return true;
     }
 
-    public static TraceabilityPredicate MEStorageCore() {
+    public static StructureCellPredicate MEStorageCore() {
         return dataBlock(DataKeys.ME_STORAGE_CORE, () -> 0D, (data, state) -> {
             if (state.getBlockState().getBlock() instanceof MEStorageCoreBlock block) {
                 data += block.getCapacity();
@@ -274,7 +274,7 @@ public final class GTOPredicates {
         }, ME_STORAGE_CORE);
     }
 
-    public static TraceabilityPredicate craftingStorageCore() {
+    public static StructureCellPredicate craftingStorageCore() {
         return dataBlock(DataKeys.CRAFTING_STORAGE_CORE, () -> new double[2], (data, state) -> {
             if (state.getBlockState().getBlock() instanceof MEStorageCoreBlock block) {
                 data[0] += block.getCapacity();
@@ -284,7 +284,7 @@ public final class GTOPredicates {
         }, CRAFTING_STORAGE_CORE);
     }
 
-    public static TraceabilityPredicate wirelessEnergyUnit() {
+    public static StructureCellPredicate wirelessEnergyUnit() {
         var blocks = new Block[WIRELESS_ENERGY_UNIT.length + WIRELESS_ENERGY_TRANSFER_UNIT.length + SUPER_WIRELESS_ENERGY_UNIT.length + SUPER_WIRELESS_ENERGY_TRANSFER_UNIT.length];
         System.arraycopy(WIRELESS_ENERGY_UNIT, 0, blocks, 0, WIRELESS_ENERGY_UNIT.length);
         System.arraycopy(WIRELESS_ENERGY_TRANSFER_UNIT, 0, blocks, WIRELESS_ENERGY_UNIT.length, WIRELESS_ENERGY_TRANSFER_UNIT.length);
@@ -297,7 +297,7 @@ public final class GTOPredicates {
         }, blocks).setPreviewCount(1);
     }
 
-    public static TraceabilityPredicate fissionComponent() {
+    public static StructureCellPredicate fissionComponent() {
         return dataBlock(DataKeys.FISSION_COMPONENT, () -> new int[4], (integer, state) -> {
             Block block = state.getBlockState().getBlock();
             if (block == GTOBlocks.FISSION_FUEL_COMPONENT.get()) {
@@ -311,9 +311,9 @@ public final class GTOPredicates {
         }, GTOBlocks.FISSION_FUEL_COMPONENT.get(), GTOBlocks.FISSION_COOLER_COMPONENT.get()).setPreviewCount(1);
     }
 
-    public static <T> TraceabilityPredicate dataBlock(DataComponentKey<T> key, Supplier<T> dataSupplier, BiFunction<T, MultiblockState, T> dataFunction, Block... blocks) {
-        TraceabilityPredicate predicate = Predicates.blocks(blocks);
-        return new TraceabilityPredicate(new SimplePredicate(state -> {
+    public static <T> StructureCellPredicate dataBlock(DataComponentKey<T> key, Supplier<T> dataSupplier, BiFunction<T, MultiblockState, T> dataFunction, Block... blocks) {
+        StructureCellPredicate predicate = Predicates.blocks(blocks);
+        return new StructureCellPredicate(new SimplePredicate(state -> {
             if (predicate.test(state)) {
                 var context = state.getMatchContext();
                 context.set(key, dataFunction.apply(context.getOrCreate(key, dataSupplier), state));
@@ -327,8 +327,8 @@ public final class GTOPredicates {
         return state.world.getBlockState(pos);
     }
 
-    public static TraceabilityPredicate recordPosition(DataComponentKey<Set<BlockPos>> key, TraceabilityPredicate original) {
-        return new TraceabilityPredicate(original) {
+    public static StructureCellPredicate recordPosition(DataComponentKey<Set<BlockPos>> key, StructureCellPredicate original) {
+        return new StructureCellPredicate(original) {
 
             @Override
             public boolean test(MultiblockState blockWorldState) {
@@ -351,12 +351,12 @@ public final class GTOPredicates {
         };
     }
 
-    public static TraceabilityPredicate frame(Material frameMaterial) {
+    public static StructureCellPredicate frame(Material frameMaterial) {
         var block = ChemicalHelper.getBlock(TagPrefix.frameGt, frameMaterial);
         if (block == null) {
             throw new IllegalArgumentException("No frame block found for material: " + frameMaterial.getName());
         }
-        return new TraceabilityPredicate(
+        return new StructureCellPredicate(
                 PredicateBlocks.of(block)) {
 
             @Override
@@ -368,8 +368,8 @@ public final class GTOPredicates {
         };
     }
 
-    public static TraceabilityPredicate dtpfCoils() {
-        return new TraceabilityPredicate(blockWorldState -> {
+    public static StructureCellPredicate dtpfCoils() {
+        return new StructureCellPredicate(blockWorldState -> {
             var blockState = blockWorldState.getBlockState();
             if (blockState.is(GTOBlocks.URUIUM_COIL_BLOCK.get())) {
                 Object currentCoil = blockWorldState.getMatchContext().getOrPut(DataKeys.DTPF_COIL, GTOBlocks.URUIUM_COIL_BLOCK.get());
@@ -403,7 +403,7 @@ public final class GTOPredicates {
     }
 
     static {
-        Structure.addWhitelistBlockEntity(ManaPoolBlockEntity.class);
+        StructureDefinition.addWhitelistBlockEntity(ManaPoolBlockEntity.class);
     }
 
     public static final class DataKeys {

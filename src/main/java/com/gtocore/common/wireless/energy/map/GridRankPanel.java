@@ -1,6 +1,6 @@
 package com.gtocore.common.wireless.energy.map;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.Level;
@@ -124,9 +124,9 @@ final class GridRankPanel extends UIElement {
         if (node < 0) return;
         var info = topology.nodes().get(node);
         double ratio = info.capacity() > 0 ? live.storage(node) / (double) info.capacity() : 0;
-        var percent = (long) Math.floor(ratio * 100);
+        long percent = Math.round(Math.min(1, ratio) * 100);
         group.names[r] = GridFormat.bodyName(info.dimension());
-        group.values[r] = amount ? Component.translatable(GridMapLang.RANK_STORED_VALUE, GridFormat.energy(live.storage(node), info.unitTier()), percent) :
+        group.values[r] = amount ? Component.translatable(GridMapLang.RANK_STORED_VALUE, GridFormat.compact(live.storage(node)) + " EU", percent) :
                 Component.translatable(GridMapLang.PERCENT, percent);
         group.levels[r] = !amount && ratio < LOW_STORAGE ? Level.WARNING : Level.NORMAL;
     }
@@ -141,8 +141,8 @@ final class GridRankPanel extends UIElement {
                 GridFormat.bodyName(nodes.get(info.b()).dimension()));
         boolean saturated = GridCardLines.isSaturated(topology, live, line);
         double usage = GridCardLines.usage(topology, live, line);
-        busiest.values[r] = saturated ? Component.translatable(GridMapLang.RANK_SATURATED, GridFormat.compactRate(GridCardLines.peakFlow(topology, live, line), info.tier())) :
-                Component.translatable(GridMapLang.PERCENT, Math.round(usage * 100));
+        busiest.values[r] = saturated ? Component.translatable(GridMapLang.RANK_SATURATED, GridFormat.power(GridCardLines.peakFlow(topology, live, line))) :
+                Component.translatable(GridMapLang.PERCENT, GridFormat.utilization(usage));
         busiest.levels[r] = usage >= SATURATED ? Level.WARNING : Level.NORMAL;
     }
 

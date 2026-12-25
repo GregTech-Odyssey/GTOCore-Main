@@ -11,7 +11,7 @@ import com.gtocore.common.item.armor.HeatInsulationArmorItem;
 import com.gtocore.common.item.misc.OverseerCoke;
 import com.gtocore.common.machine.multiblock.electric.voidseries.VoidTransporterMachine;
 import com.gtocore.common.saved.*;
-import com.gtocore.common.wireless.energy.WirelessGridEvents;
+import com.gtocore.common.wireless.energy.GridRegistryEvents;
 import com.gtocore.config.GTOConfig;
 import com.gtocore.data.techtree.BaseNodes;
 import com.gtocore.integration.Mods;
@@ -28,6 +28,7 @@ import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
+import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.dimension.save.DimensionChunkEdits;
 import com.gtolib.api.item.tool.VajraItem;
@@ -115,7 +116,7 @@ import com.glodblock.github.extendedae.common.parts.PartExPatternProvider;
 import com.glodblock.github.extendedae.common.tileentities.TileExPatternProvider;
 import com.google.common.collect.ImmutableMap;
 import com.hepdd.gtmthings.data.CustomItems;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import earth.terrarium.adastra.common.entities.mob.GlacianRam;
 import org.apache.logging.log4j.core.config.Configurator;
 import org.jetbrains.annotations.ApiStatus;
@@ -154,7 +155,7 @@ public final class ForgeCommonEvent {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeCommonEvent::onBlockBreak);
         AnimalsRevengeEvent.init();
         WirelessEvents.init();
-        WirelessGridEvents.init();
+        GridRegistryEvents.init();
         PartProxyConnections.init();
         QuestServer.init();
         BotaniaDev36Migration.init();
@@ -229,10 +230,10 @@ public final class ForgeCommonEvent {
         if (!level.isClientSide && player.isShiftKeyDown() && level instanceof ServerLevel serverLevel) {
             Direction clickedFace = event.getFace();
             if (isPatternProviderItem(item) && MetaMachine.getMachine(level, pos) instanceof SimpleTieredMachine) {
-                Schedulers.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, pos, clickedFace));
+                SchedulerRegistry.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, pos, clickedFace));
             } else if (item instanceof MetaMachineItem && isPatternProviderAt(level, pos, clickedFace)) {
                 BlockPos machinePos = pos.relative(clickedFace);
-                Schedulers.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, machinePos, clickedFace.getOpposite()));
+                SchedulerRegistry.of(serverLevel).schedule(() -> configureMachineForPatternProvider(serverLevel, machinePos, clickedFace.getOpposite()));
             }
         }
 
@@ -605,6 +606,7 @@ public final class ForgeCommonEvent {
     }
 
     public static void remapIds(MissingMappingsEvent event) {
+        MEHatchMigration.remap(event);
         SuperStorageMigration.remap(event);
         BotaniaDev36Migration.remap(event);
         ElectrochemistryMigration.remap(event);

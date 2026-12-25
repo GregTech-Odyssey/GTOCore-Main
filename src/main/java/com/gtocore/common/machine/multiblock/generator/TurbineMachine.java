@@ -28,7 +28,7 @@ import com.gregtechceu.gtceu.api.machine.feature.multiblock.ICoilMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMaintenanceMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IWorkableMultiPart;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.misc.TickTimeMonitor;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -91,7 +91,7 @@ public class TurbineMachine extends ElectricMultiblockMachine {
     public static final String EXTENSION_NAME = "gtocore.multiblock.turbine.extension";
     @RegisterLanguage(cn = "搭建后发电量与转子损耗提高（大型涡轮 2 倍，特大涡轮 3 倍），燃料效率提高（大型涡轮 1.2 倍，特大涡轮 1.3 倍），并可在其中额外安装动力仓", en = "When built, power output and rotor wear increase (2x for large turbines, 3x for mega turbines), fuel efficiency increases (1.2x for large turbines, 1.3x for mega turbines), and additional dynamo hatches can be installed in it")
     public static final String EXTENSION_DESC = "gtocore.multiblock.turbine.extension.desc";
-    public static final ParamKey EXTENSION = ParamKey.of(EXTENSION_NAME, EXTENSION_DESC);
+    public static final StructureParameterKey EXTENSION = StructureParameterKey.of(EXTENSION_NAME, EXTENSION_DESC);
 
     private final long baseEUOutput;
     private final int tier;

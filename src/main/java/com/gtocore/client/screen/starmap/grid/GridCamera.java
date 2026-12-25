@@ -6,7 +6,7 @@ import com.gtocore.client.screen.starmap.base.StarNavigator;
 import com.gtocore.common.wireless.energy.map.GridMapNavigator;
 
 import com.gtolib.api.data.Galaxy;
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.canvas.CanvasRect;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasView;

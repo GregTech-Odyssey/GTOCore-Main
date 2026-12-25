@@ -673,6 +673,10 @@
     },
     "com/gtocore/mixin/mc/ShearsItemMixin": {
       "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
+    },
+    "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
+      "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
+      "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
     }
   },
   "data": {
@@ -1350,6 +1354,10 @@
       },
       "com/gtocore/mixin/mc/ShearsItemMixin": {
         "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
+      },
+      "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
+        "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
+        "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
       }
     }
   }

@@ -13,9 +13,9 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ICleanroomProvider;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.machine.multiblock.part.MultiblockPartMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureIssue;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureIssue;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
 import com.gregtechceu.gtceu.api.pattern.MultiblockState;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
 import com.gregtechceu.gtceu.utils.memoization.MemoizedSupplier;
 
@@ -109,7 +109,7 @@ public interface ISpacePredicateMachine extends IMultiController, ISpaceWorkspac
 
     void resetLastDistributedBlocks(Set<BlockPos> positions);
 
-    MemoizedSupplier<TraceabilityPredicate> innerBlockPredicate = GTMemoizer.memoize(() -> new BlockPredicate(blockWorldState -> {
+    MemoizedSupplier<StructureCellPredicate> innerBlockPredicate = GTMemoizer.memoize(() -> new BlockPredicate(blockWorldState -> {
         if (blockWorldState.getTileEntity() instanceof MetaMachineBlockEntity machineBlockEntity) {
             var machine = machineBlockEntity.getMetaMachine();
             if (isMachineBanned(machine)) {
@@ -123,7 +123,7 @@ public interface ISpacePredicateMachine extends IMultiController, ISpaceWorkspac
         blockWorldState.getMatchContext().getOrCreate(GTOPredicates.DataKeys.SPACE, OpenCacheHashSet::new).add(blockWorldState.getPos());
         return true;
     }, null, null));
-    MemoizedSupplier<TraceabilityPredicate> photovoltaicPlantSupplyingPredicate = GTMemoizer.memoize(() -> {
+    MemoizedSupplier<StructureCellPredicate> photovoltaicPlantSupplyingPredicate = GTMemoizer.memoize(() -> {
         var abilities = abilities(EXPORT_FLUIDS).or(abilities(INPUT_ENERGY)).or(blocks(GTOBlocks.SPACECRAFT_SEALING_MECHANICAL_BLOCK.get()));
         return new BlockPredicate(blockWorldState -> {
             if (abilities.test(blockWorldState)) {
@@ -140,7 +140,7 @@ public interface ISpacePredicateMachine extends IMultiController, ISpaceWorkspac
         return machine instanceof ISpaceWorkspaceMachine || machine instanceof ICleanroomProvider || machine instanceof ExhaustFanMachine;
     }
 
-    class BlockPredicate extends TraceabilityPredicate {
+    class BlockPredicate extends StructureCellPredicate {
 
         BlockPredicate(Predicate<MultiblockState> predicate, Supplier<BlockInfo> blockInfo, @Nullable Supplier<Block[]> candidates) {
             super(predicate, blockInfo, candidates);

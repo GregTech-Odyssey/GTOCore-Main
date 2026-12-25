@@ -8,7 +8,7 @@ import com.gtocore.client.screen.starmap.base.StarSky;
 import com.gtocore.client.screen.starmap.base.SystemLayer;
 import com.gtocore.common.wireless.energy.map.GridMapView;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.animation.UIClock;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasItem;

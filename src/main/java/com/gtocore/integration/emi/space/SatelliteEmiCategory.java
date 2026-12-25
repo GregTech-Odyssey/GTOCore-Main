@@ -35,6 +35,10 @@ public class SatelliteEmiCategory extends EmiRecipeCategory {
         registry.addWorkstation(CATEGORY, new FrontLitEmiStack(MultiBlockG.SATELLITE_CONTROL_CENTER.asStack()));
         for (var entry : RocketFuels.SATELLITE_TARGETS) {
             var dimMarker = GTRegistries.DIMENSION_MARKERS.getOrDefault(entry.getLocation(), GTDimensionMarkers.OVERWORLD);
+            if (dimMarker.getIcon().isEmpty()) {
+                GTOCore.LOGGER.warn("Skipping satellite EMI recipe for {} because its dimension marker icon is empty", entry.getLocation());
+                continue;
+            }
             registry.addRecipe(SatelliteEmiRecipe.fromInputOutput(GTOCore.id("satellite/launch_satellite/" + entry.getKey()), dimMarker, b -> b.inputItems(RocketFuels.getRocket(entry.getTier()))
                     .inputFluids(new FluidStack(RocketFuels.getFuel(entry.getTier()), 16000))));
         }

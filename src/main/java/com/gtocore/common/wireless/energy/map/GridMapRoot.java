@@ -2,7 +2,7 @@ package com.gtocore.common.wireless.energy.map;
 
 import com.gtocore.client.screen.starmap.grid.GridMapClient;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.UIElement;
@@ -81,7 +81,7 @@ public final class GridMapRoot extends UIElement implements GridMapView {
         dock = GridMapDock.build(this);
         canvas.addOverlay(dock);
         rank = new GridRankPanel(ctx);
-        hud = Dock.vertical().addGroup(GridSummaryPanel.of(HUD_WIDTH, ctx.player()::getUUID).setCollapsible(toggles).hideEmptyHint().addSection(rank));
+        hud = Dock.vertical().addGroup(GridSummaryPanel.of(HUD_WIDTH, ctx.player()::getUUID, ctx::getWindow, ctx::setWindow).setCollapsible(toggles).hideEmptyHint().addSection(rank));
         hud.layout(l -> l.positionType(TaffyPosition.ABSOLUTE).left(UISizes.DOCK_MARGIN).top(UISizes.DOCK_MARGIN));
         canvas.setObstructedLeft(() -> hud.isVisible() && hud.getSizeWidth() > 0 ? hud.getSizeWidth() + 2 * UISizes.DOCK_MARGIN - 2 : 0);
         legend = Dock.vertical().addGroup(new GridLegendPanel());

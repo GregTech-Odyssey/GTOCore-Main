@@ -6,8 +6,8 @@ import com.gtocore.common.wireless.energy.map.GridMapUIFactory;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
-import com.gtolib.api.wireless.energy.GridBody;
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.topology.GridBody;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.api.gui.factory.MachineSubWindowFactory;
 import com.gregtechceu.gtceu.api.gui.fancy.SubWindowButton;

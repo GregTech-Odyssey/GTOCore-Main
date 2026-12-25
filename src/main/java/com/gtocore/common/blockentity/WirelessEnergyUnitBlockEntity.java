@@ -5,7 +5,7 @@ import com.gtocore.common.block.WirelessEnergyUnitBlock;
 
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
-import com.gtolib.api.wireless.energy.ProviderRegistry;
+import com.gtolib.api.wireless.energy.provider.EnergyProviderRegistry;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.item.IDataComponentItem;
@@ -151,14 +151,14 @@ public final class WirelessEnergyUnitBlockEntity extends BlockEntity {
                 }
             }
         }
-        if (charged.isEmpty() || !ProviderRegistry.chargeTower(tower, total)) return;
+        if (charged.isEmpty() || !EnergyProviderRegistry.chargeTower(tower, total)) return;
         for (var unit : charged) level.removeBlockEntity(unit.worldPosition);
     }
 
     public static void release(MetaMachine tower, @Nullable Snapshot snapshot, @Nullable BlockPos first) {
-        var charge = snapshot != null && tower.getLevel() instanceof ServerLevel level ? ProviderRegistry.towerCharge(tower) : null;
+        var charge = snapshot != null && tower.getLevel() instanceof ServerLevel level ? EnergyProviderRegistry.towerCharge(tower) : null;
         if (charge == null || charge.energy().signum() <= 0) {
-            ProviderRegistry.releaseTower(tower, BigInteger.ZERO);
+            EnergyProviderRegistry.releaseTower(tower, BigInteger.ZERO);
             return;
         }
         var level = (ServerLevel) tower.getLevel();
@@ -176,10 +176,10 @@ public final class WirelessEnergyUnitBlockEntity extends BlockEntity {
                 if (left.signum() <= 0) break;
             }
         }
-        ProviderRegistry.releaseTower(tower, charge.energy().subtract(left));
+        EnergyProviderRegistry.releaseTower(tower, charge.energy().subtract(left));
     }
 
-    private static BigInteger unitCapacity(WirelessEnergyUnitBlock block, Snapshot snapshot, ProviderRegistry.TowerCharge charge) {
+    private static BigInteger unitCapacity(WirelessEnergyUnitBlock block, Snapshot snapshot, EnergyProviderRegistry.TowerCharge charge) {
         return WirelessEnergyTowerUnit.boostCapacity(block.getCapacity(), snapshot.multiplierHalf()).multiply(BigInteger.valueOf(block.isGridScaled() ? charge.scale(block.getTier()) : 1));
     }
 

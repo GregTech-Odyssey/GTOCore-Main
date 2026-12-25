@@ -108,7 +108,7 @@ public final class ResidualDecontaminantDegasserPurificationUnitMachine extends 
     public void afterWorking() {
         super.afterWorking();
         indicatorHatchPartMachine.setRedstoneSignalOutput(0);
-        if (successful && !failed) outputFluid(WaterPurificationPlantMachine.GradePurifiedWater7, inputCount * 9 / 10);
+        if (successful && !failed) finishFluid(WaterPurificationPlantMachine.GradePurifiedWater7, inputCount * 9 / 10);
     }
 
     @Override

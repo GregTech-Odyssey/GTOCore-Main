@@ -3,10 +3,10 @@ package com.gtocore.api.gui.overview;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.MachineProtocol;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PlayerSupply;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.connection.StructureConnection;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBuildSupply;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +30,7 @@ public interface OverviewAdapter {
 
     record Kind(int color, String tooltipKey) {}
 
-    static List<MultiblockMachineDefinition> multiblockMembers(MachineProtocol protocol) {
+    static List<MultiblockMachineDefinition> multiblockMembers(StructureConnection protocol) {
         return ProtocolMembers.of(protocol);
     }
 
@@ -69,10 +69,10 @@ public interface OverviewAdapter {
         return existing.isAir() || existing.is(Blocks.BARRIER);
     }
 
-    void anchors(MultiblockControllerMachine machine, Assembly assembly, Layout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out);
+    void anchors(MultiblockControllerMachine machine, StructureAssembly assembly, StructureLayout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out);
 
-    List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, Layout layout, Item[] items, OverviewSnapshot.Anchor anchor, BlockGetter world);
+    List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, StructureLayout layout, Item[] items, OverviewSnapshot.Anchor anchor, BlockGetter world);
 
-    default void prepare(ServerPlayer player, @Nullable PlayerSupply supply, MultiblockMachineDefinition definition, Layout layout, Item[] choices,
+    default void prepare(ServerPlayer player, @Nullable StructureBuildSupply supply, MultiblockMachineDefinition definition, StructureLayout layout, Item[] choices,
                          OverviewDocking.DockPose pose, ServerLevel level) {}
 }

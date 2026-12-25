@@ -187,6 +187,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
     @Override
     public void onUnload() {
+        flushPendingChanges();
         MEStorageProviderIndex.remove(getLevel(), this);
         super.onUnload();
         tickSubs.unsubscribe();
@@ -201,6 +202,8 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
     protected void onAmountChange(long amount) {
         IStorageProvider.requestUpdate(getMainNode());
     }
+
+    abstract void flushPendingChanges();
 
     abstract void tickUpdate();
 
@@ -278,7 +281,8 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return dataStorage.getBytes();
         }
 
-        private void flushPendingChanges() {
+        @Override
+        void flushPendingChanges() {
             if (dirty) {
                 dataStorage.setSaveDirty();
                 dirty = false;
@@ -497,8 +501,9 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         }
 
         private void transferContents(IGrid grid) {
+            if (rate <= 0) return;
             var networkInv = grid.getStorageService().getInventory();
-            long itemsToMove = rate;
+            long operationsLeft = rate;
 
             KeyCounter srcList;
             MEStorage src, destination;
@@ -522,7 +527,9 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
                     var totalStackSize = srcEntry.getLongValue();
                     if (totalStackSize > 0) {
                         var what = srcEntry.getKey();
-                        var possible = destination.insert(what, totalStackSize, Actionable.SIMULATE, this.mySrc);
+                        int perOperation = what.getAmountPerOperation();
+                        long requested = operationsLeft > Long.MAX_VALUE / perOperation ? totalStackSize : Math.min(totalStackSize, operationsLeft * perOperation);
+                        var possible = destination.insert(what, requested, Actionable.SIMULATE, this.mySrc);
 
                         if (possible > 0) {
                             possible = src.extract(what, possible, Actionable.MODULATE, this.mySrc);
@@ -538,7 +545,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
                                 }
 
                                 if (inserted > 0) {
-                                    itemsToMove -= Math.max(1, inserted / what.getAmountPerOperation());
+                                    operationsLeft -= Math.ceilDiv(inserted, perOperation);
                                     didStuff = true;
                                 }
 
@@ -547,7 +554,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
                         }
                     }
                 }
-            } while (itemsToMove > 0 && didStuff);
+            } while (operationsLeft > 0 && didStuff);
             isWorkingEnabled = didStuff;
         }
     }
@@ -585,7 +592,8 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return dataStorage.getBytes();
         }
 
-        private void flushPendingChanges() {
+        @Override
+        void flushPendingChanges() {
             if (dirty) {
                 dataStorage.setSaveDirty();
                 dirty = false;

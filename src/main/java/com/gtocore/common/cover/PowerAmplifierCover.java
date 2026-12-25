@@ -12,7 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -59,7 +59,7 @@ public final class PowerAmplifierCover extends CoverBehavior {
 
     private void updateCoverSub() {
         if (coverHolder.getLevel() instanceof ServerLevel level) {
-            Schedulers.of(level).schedule(() -> {
+            SchedulerRegistry.of(level).schedule(() -> {
                 MetaMachine machine = getMachine();
                 if (machine instanceof IPowerAmplifierMachine amplifierMachine && amplifierMachine.gtolib$noPowerAmplifier()) {
                     amplifierMachine.gtolib$setHasPowerAmplifier(true);

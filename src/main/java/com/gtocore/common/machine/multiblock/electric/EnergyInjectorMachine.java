@@ -7,9 +7,9 @@ import com.gtocore.data.IdleReason;
 import com.gtolib.api.machine.impl.part.WirelessEnergyInterfacePartMachine;
 import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
 import com.gtolib.api.recipe.RecipeBuilder;
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.SettleResult;
-import com.gtolib.api.wireless.energy.U126;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
+import com.gtolib.api.wireless.energy.quantity.U126;
+import com.gtolib.api.wireless.energy.transfer.SettlementResult;
 import com.gtolib.utils.MathUtil;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -75,9 +75,9 @@ public final class EnergyInjectorMachine extends ElectricMultiblockMachine imple
 
     @Override
     public GTRecipeDefinition createCustomRecipe(RecipeHandlerUnit unit) {
-        EnergyPort port = energyInterfacePartMachine == null ? null : energyInterfacePartMachine.getPort();
+        EnergyEndpoint port = energyInterfacePartMachine == null ? null : energyInterfacePartMachine.getPort();
         if (port != null && !port.isOpen(getTier())) {
-            WirelessIdle.report(this, port.account().isNone() ? SettleResult.NO_ACCOUNT : SettleResult.NO_COVERAGE, port, getTier(), 0);
+            WirelessIdle.report(this, port.account().isNone() ? SettlementResult.NO_ACCOUNT : SettlementResult.NO_COVERAGE, port, getTier(), 0);
             return null;
         }
         ObjHolder<BigInteger> eu = new ObjHolder<>(BigInteger.ZERO);
@@ -128,11 +128,11 @@ public final class EnergyInjectorMachine extends ElectricMultiblockMachine imple
             if (port != null) {
                 long hi = U126.hi(eu.value);
                 long lo = U126.lo(eu.value);
-                var result = SettleResult.NO_TRANSFER;
+                var result = SettlementResult.NO_TRANSFER;
                 for (int span : SETTLE_SPANS) {
                     result = port.checkSettle(hi, lo, getTier(), span);
                     if (result.ok()) return builder.duration(Math.max(1, span)).addData(GTORecipeDataKeys.WIRELESS_EU_HI, hi).addData(GTORecipeDataKeys.WIRELESS_EU_LO, lo).addData(GTORecipeDataKeys.WIRELESS_SETTLE_TICKS, span).build();
-                    if (result != SettleResult.NO_TRANSFER) break;
+                    if (result != SettlementResult.NO_TRANSFER) break;
                 }
                 WirelessIdle.report(this, result, port, getTier(), eu.value.doubleValue());
                 return null;

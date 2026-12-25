@@ -9,6 +9,8 @@ import com.gtocore.common.data.machines.GTAEMachines;
 import com.gtocore.common.data.machines.MultiBlockG;
 import com.gtocore.config.GTORules;
 
+import appeng.core.definitions.AEItems;
+
 import com.glodblock.github.extendedae.common.EPPItemAndBlock;
 
 import static com.gtocore.api.research.ResearchTag.ASSEMBLY;
@@ -98,6 +100,62 @@ public final class AENodes {
                             .build())
             .tier(GTORules.TECH_TREE_TIER.isEasy() ? 1 : 2)
             .build();
+
+    public static final TechNode MEBufferExpansion1 = BaseNodes.addRewardDescription(BaseNodes.AETree.builder("me_buffer_expansion_1", "ME缓冲扩容 I", "ME Buffer Expansion I")
+            .description("优化 ME 输入与输出仓室的内部物质缓存结构，提升单种资源的缓冲上限", "Optimize the internal matter buffering structure of ME input and output hatches to raise per-resource buffer limits")
+            .icon(AEItems.CELL_COMPONENT_256K.asItem())
+            .requirements(
+                    new ResearchRequirements.Builder()
+                            .setCWUNeeded(15)
+                            .setEureka(AEItems.CELL_COMPONENT_256K.asItem(), 1.0F)
+                            .build())
+            .build(),
+            "ME 输入与输出仓室单种缓存上限提升至 16,384 物品 / 256,000 mB 流体（简单难度为 8 倍）",
+            "Raises ME input and output hatch per-resource buffer limit to 16,384 items / 256,000 mB fluid (8x in Easy mode)");
+
+    public static final TechNode MEBufferExpansion2 = BaseNodes.addRewardDescription(BaseNodes.AETree.builder("me_buffer_expansion_2", "ME缓冲扩容 II", "ME Buffer Expansion II")
+            .description("引入高密度存储单元拓扑，大幅扩展 ME 仓室的单种资源缓存容量", "Introduce high-density storage cell topology to greatly expand per-resource buffering in ME hatches")
+            .icon(GTOItems.CELL_COMPONENT_1M)
+            .prerequisites(MEBufferExpansion1)
+            .requirements(
+                    new ResearchRequirements.Builder()
+                            .setCWUNeeded(15)
+                            .setEureka(GTOItems.CELL_COMPONENT_1M, 1.0F)
+                            .build())
+            .build(),
+            "ME 输入与输出仓室单种缓存上限提升至 131,072 物品 / 2,048,000 mB 流体（简单难度为 8 倍）",
+            "Raises ME input and output hatch per-resource buffer limit to 131,072 items / 2,048,000 mB fluid (8x in Easy mode)");
+
+    public static final TechNode MEBufferExpansion3 = BaseNodes.addRewardDescription(BaseNodes.AETree.builder("me_buffer_expansion_3", "ME缓冲扩容 III", "ME Buffer Expansion III")
+            .description("结合大规模数据存储架构，使 ME 仓室能够承载高并行多方块产线的瞬时吞吐", "Combine large-scale data storage architecture so ME hatches sustain high-parallel multiblock throughput")
+            .icon(GTOItems.CELL_COMPONENT_4M)
+            .prerequisites(MEBufferExpansion2)
+            .requirements(
+                    new ResearchRequirements.Builder()
+                            .setCWUNeeded(64 * 20 * 600L)
+                            .addMaterialNeeded(DATA_STORAGE, 48)
+                            .setEureka(GTOItems.CELL_COMPONENT_4M, eurekaRate1)
+                            .build())
+            .tier(1)
+            .build(),
+            "ME 输入与输出仓室单种缓存上限提升至 4,194,304 物品 / 65,536,000 mB 流体（简单难度为 8 倍）",
+            "Raises ME input and output hatch per-resource buffer limit to 4,194,304 items / 65,536,000 mB fluid (8x in Easy mode)");
+
+    public static final TechNode MEBufferUnlimited = BaseNodes.addRewardDescription(BaseNodes.AETree.builder("me_buffer_unlimited", "ME无限缓冲", "ME Unlimited Buffer")
+            .description("突破物质缓存的空间约束，彻底解除 ME 输入与输出仓室的单种缓存上限", "Break spatial constraints on matter buffering and remove per-resource buffer limits from ME input and output hatches")
+            .icon(GTOItems.CELL_COMPONENT_16M)
+            .prerequisites(MEBufferExpansion3)
+            .requirements(
+                    new ResearchRequirements.Builder()
+                            .setCWUNeeded(64 * 20 * 1200L)
+                            .addMaterialNeeded(DATA_STORAGE, 192)
+                            .addMaterialNeeded(MECHANICS, 24)
+                            .setEureka(GTOItems.CELL_COMPONENT_16M, eurekaRate1)
+                            .build())
+            .tier(2)
+            .build(),
+            "彻底解除 ME 输入与输出仓室的单种缓存上限",
+            "Removes per-resource buffer limits from ME input and output hatches");
 
     private AENodes() {}
 

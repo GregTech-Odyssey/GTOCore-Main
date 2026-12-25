@@ -4,8 +4,8 @@ import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,9 +45,9 @@ final class OverviewCapture {
     @Nullable
     private Pending current;
     @Nullable
-    private Layout layout;
+    private StructureLayout layout;
     @Nullable
-    private Assembly assembly;
+    private StructureAssembly assembly;
     private int[] values = new int[0];
     private int[] blocks = new int[0];
     private List<OverviewSnapshot.Owner> owners = Collections.emptyList();
@@ -111,9 +111,10 @@ final class OverviewCapture {
                 assembly = null;
                 return false;
             }
-            front = machine.getFrontFacing();
-            up = machine.getUpwardsFacing();
-            flip = machine.isFlipped();
+            var selection = assembly == null ? null : structure.selectionOf(assembly);
+            front = selection == null ? machine.getFrontFacing() : selection.front();
+            up = selection == null ? machine.getUpwardsFacing() : selection.up();
+            flip = selection == null ? machine.isFlipped() : selection.flip();
             connected = machine.isFormed() && pending.parentConnected && (pending.parent == null || adapter.linked(pending.parent, machine));
             var old = reuse.remove(machine.getPos().asLong());
             if (old != null && old.length == cells) {

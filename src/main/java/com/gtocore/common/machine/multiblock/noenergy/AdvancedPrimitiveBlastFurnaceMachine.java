@@ -12,7 +12,7 @@ import com.gtolib.utils.MachineUtils;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.misc.TickTimeMonitor;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -57,7 +57,7 @@ public final class AdvancedPrimitiveBlastFurnaceMachine extends NoEnergyCustomPa
     @RegisterLanguage(cn = "中段重复层数（2~32），决定并行数", en = "Repeated middle layers (2~32), determines parallels")
     private static final String LAYERS_DESC = "gtocore.multiblock.leap_forward_one_blast_furnace.layers.desc";
 
-    public static final ParamKey LAYERS = ParamKey.of(LAYERS_NAME, LAYERS_DESC);
+    public static final StructureParameterKey LAYERS = StructureParameterKey.of(LAYERS_NAME, LAYERS_DESC);
     /** tick 耗时监控（只有被 Jade 查看时才计时）。 */
     private TickTimeMonitor reactorHeatMonitor = holder.monitorTick(GTOTickTimeMonitors.REACTOR_HEAT, this::tickUpdate);
 

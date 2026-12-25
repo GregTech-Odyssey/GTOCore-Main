@@ -15,13 +15,13 @@ import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
@@ -119,14 +119,14 @@ public final class GTMachineModify {
         GTMultiMachines.ELECTRIC_BLAST_FURNACE.setStructure(GTMachineModify::electricBlastFurnace);
     }
 
-    private static Structure steamGrinder(MultiblockMachineDefinition definition) {
-        return Structure
-                .root(Piece.start(LEFT, UP, FRONT)
+    private static StructureDefinition steamGrinder(MultiblockMachineDefinition definition) {
+        return StructureDefinition
+                .root(StructureShape.start(LEFT, UP, FRONT)
                         .aisle("XXX", "XXX", "XXX")
                         .aisle("XXX", "X#X", "XXX")
                         .aisle("XXX", "XSX", "XXX")
                         .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .where('S', Predicates.controller(definition))
                         .where('#', air())
                         .wherePart('X', blocks(CASING_BRONZE_BRICKS.get())
@@ -137,14 +137,14 @@ public final class GTMachineModify {
                 .build();
     }
 
-    private static Structure steamOven(MultiblockMachineDefinition definition) {
-        return Structure
-                .root(Piece.start(LEFT, UP, FRONT)
+    private static StructureDefinition steamOven(MultiblockMachineDefinition definition) {
+        return StructureDefinition
+                .root(StructureShape.start(LEFT, UP, FRONT)
                         .aisle("FFF", "XXX", " X ")
                         .aisle("FFF", "X#X", " X ")
                         .aisle("FFF", "XSX", " X ")
                         .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .where('S', controller(definition))
                         .where('#', air())
                         .wherePart('X', blocks(CASING_BRONZE_BRICKS.get())
@@ -156,28 +156,28 @@ public final class GTMachineModify {
                 .build();
     }
 
-    private static Structure primitiveBlastFurnace(MultiblockMachineDefinition definition) {
-        return Structure
-                .root(Piece.start(LEFT, UP, FRONT)
+    private static StructureDefinition primitiveBlastFurnace(MultiblockMachineDefinition definition) {
+        return StructureDefinition
+                .root(StructureShape.start(LEFT, UP, FRONT)
                         .aisle("XXX", "XXX", "XXX", "XXX")
                         .aisle("XXX", "X#X", "X#X", "X#X")
                         .aisle("XXX", "XYX", "XXX", "XXX")
                         .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .wherePart('X', blocks(CASING_PRIMITIVE_BRICKS.get()).or(blocks(PRIMITIVE_BLAST_FURNACE_HATCH.get()).setMaxGlobalLimited(5)))
                         .where('#', air())
                         .where('Y', controller(definition)))
                 .build();
     }
 
-    private static Structure largeBoilerBronze(MultiblockMachineDefinition definition) {
-        return Structure
-                .root(Piece.start(LEFT, UP, FRONT)
+    private static StructureDefinition largeBoilerBronze(MultiblockMachineDefinition definition) {
+        return StructureDefinition
+                .root(StructureShape.start(LEFT, UP, FRONT)
                         .aisle("XXX", "CCC", "CCC", "CCC")
                         .aisle("XXX", "CPC", "CPC", "CCC")
                         .aisle("XXX", "CSC", "CCC", "CCC")
                         .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .where('S', Predicates.controller(definition))
                         .where('P', blocks(CASING_BRONZE_PIPE.get()))
                         .wherePart('X', blocks(FIREBOX_BRONZE.get()).setMinGlobalLimited(5)
@@ -187,11 +187,11 @@ public final class GTMachineModify {
                 .build();
     }
 
-    private static Structure distillationTower(MultiblockMachineDefinition definition) {
-        TraceabilityPredicate exportPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
-                GTAEMachines.FLUID_EXPORT_HATCH_ME.get(), GTAEMachines.LEGACY_FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
-        TraceabilityPredicate maint = autoAbilities(true, false, false).setMaxGlobalLimited(1);
-        var symbols = Symbols.create()
+    private static StructureDefinition distillationTower(MultiblockMachineDefinition definition) {
+        StructureCellPredicate exportPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
+                GTAEMachines.FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
+        StructureCellPredicate maint = autoAbilities(true, false, false).setMaxGlobalLimited(1);
+        var symbols = StructureConstraints.create()
                 .where('S', Predicates.controller(definition))
                 .wherePart('Y', blocks(CASING_STAINLESS_CLEAN.get())
                         .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setMaxGlobalLimited(1))
@@ -204,35 +204,35 @@ public final class GTMachineModify {
                 .where('X', blocks(CASING_STAINLESS_CLEAN.get())
                         .or(exportPredicate))
                 .where('#', Predicates.air());
-        var base = Piece.start(RIGHT, BACK, UP)
+        var base = StructureShape.start(RIGHT, BACK, UP)
                 .aisle("YSY", "YYY", "YYY")
                 .aisle("ZZZ", "Z#Z", "ZZZ")
-                .portAfter(PortKey.OUT)
+                .portAfter(StructurePortKey.OUT)
                 .build();
-        var layer = Piece.start(RIGHT, BACK, UP)
+        var layer = StructureShape.start(RIGHT, BACK, UP)
                 .aisle("XXX", "X#X", "XXX")
-                .portBefore(PortKey.IN)
-                .portAfter(PortKey.OUT)
+                .portBefore(StructurePortKey.IN)
+                .portAfter(StructurePortKey.OUT)
                 .build();
-        var top = Piece.start(RIGHT, BACK, UP)
+        var top = StructureShape.start(RIGHT, BACK, UP)
                 .aisle("XXX", "XXX", "XXX")
-                .portBefore(PortKey.IN)
+                .portBefore(StructurePortKey.IN)
                 .build();
-        return Structure.root(base)
-                .symbols(symbols)
-                .atPort(PortKey.OUT, Towers.layers(layer, top, StructureModuleKeys.DISTILLATION_TOWER_LAYERS, 0, 10))
+        return StructureDefinition.root(base)
+                .constraints(symbols)
+                .atPort(StructurePortKey.OUT, Towers.layers(layer, top, StructureModuleKeys.DISTILLATION_TOWER_LAYERS, 0, 10))
                 .build();
     }
 
-    private static Structure electricBlastFurnace(MultiblockMachineDefinition definition) {
-        return Structure
-                .root(Piece.start(LEFT, UP, FRONT)
+    private static StructureDefinition electricBlastFurnace(MultiblockMachineDefinition definition) {
+        return StructureDefinition
+                .root(StructureShape.start(LEFT, UP, FRONT)
                         .aisle("XXX", "CCC", "CCC", "XXX")
                         .aisle("XXX", "C#C", "C#C", "XMX")
                         .aisle("XSX", "CCC", "CCC", "XXX")
                         .port('S', StructureModuleKeys.EXT_OUT, BACK)
                         .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .where('S', controller(definition))
                         .wherePart('X', blocks(CASING_INVAR_HEATPROOF.get()).setMinGlobalLimited(9)
                                 .or(autoAbilities(definition.getRecipeTypes()))
@@ -248,7 +248,7 @@ public final class GTMachineModify {
                         .where('c', blocks(GTBlocks.CASING_INVAR_HEATPROOF.get()))
                         .where('d', blocks(GTBlocks.CASING_STEEL_PIPE.get()))
                         .where('@', any()))
-                .atPort(StructureModuleKeys.EXT_OUT, Slot.optional(Piece.start(LEFT, UP, FRONT)
+                .atPort(StructureModuleKeys.EXT_OUT, StructureSlot.optional(StructureShape.start(LEFT, UP, FRONT)
                         .aisle("aaaaa", " dbd ", " dbd ", " ccc ")
                         .aisle("accca", "bd db", "bd db", "ccccc")
                         .aisle("a   a", "     ", "     ", "c   c")

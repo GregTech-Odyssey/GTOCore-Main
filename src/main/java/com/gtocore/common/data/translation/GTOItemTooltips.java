@@ -13,7 +13,7 @@ import com.gtocore.integration.Mods;
 import com.gtocore.integration.ae.AccelerationRates;
 
 import com.gtolib.api.item.IItem;
-import com.gtolib.api.wireless.energy.TimeTwisterEnergy;
+import com.gtolib.api.wireless.energy.integration.time.TimeTwisterEnergy;
 import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -157,6 +157,7 @@ public final class GTOItemTooltips {
         t.feature(Component.translatable("gtceu.machine.dual_hatch.export.tooltip"));
         t.feature(Component.translatable("gtceu.machine.me.export.tooltip"));
         t.supported(Component.translatable("gtceu.part_sharing.enabled"));
+        t.include(GTOMachineTooltips.MEBufferCapacityTooltips);
         t.include(GTOMachineTooltips.AutoConnectMETooltips);
         t.edition();
     });

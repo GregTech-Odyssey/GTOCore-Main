@@ -8,9 +8,9 @@ import com.gtolib.utils.MachineUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -78,9 +78,9 @@ public final class PhotovoltaicSailControllerMachine extends AbstractPhotovoltai
         return buildGenerationRecipe(getRecipeBuilder().duration(20).inputFluids(GTMaterials.DistilledWater.getFluid(), water), eut);
     }
 
-    public static Structure getSailStructure(MultiblockMachineDefinition definition, Supplier<? extends Block> casing, BlockEntry<?> photovoltaicBlock) {
-        return Structure
-                .root(Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    public static StructureDefinition getSailStructure(MultiblockMachineDefinition definition, Supplier<? extends Block> casing, BlockEntry<?> photovoltaicBlock) {
+        return StructureDefinition
+                .root(StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                         .aisle(" CDC ")
                         .aisle("CC CC")
                         .aisle("C   C")
@@ -102,7 +102,7 @@ public final class PhotovoltaicSailControllerMachine extends AbstractPhotovoltai
                         .aisle("ABBBA")
                         .aisle("AAAAA")
                         .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .where('A', GTOPredicates.frame(GTMaterials.Aluminium))
                         .where('B', blocks(photovoltaicBlock.get()))
                         .wherePart('C', blocks(casing.get())

@@ -4,7 +4,7 @@ import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
 
 import com.gtolib.api.ae2.crafting.OptimizedCalculation;
 import com.gtolib.api.machine.impl.part.CraftingInterfacePartMachine;
-import com.gtolib.api.wireless.energy.MachineMapCrafting;
+import com.gtolib.api.wireless.energy.equipment.MachineMapCrafting;
 import com.gtolib.utils.GTOUtils;
 
 import net.minecraft.nbt.CompoundTag;

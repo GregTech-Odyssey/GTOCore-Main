@@ -13,7 +13,7 @@ import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.MachineProtocol;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.connection.StructureConnection;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
@@ -215,7 +215,7 @@ final class ElevatorFlowPage {
 
     private static final class Group {
 
-        private final MachineProtocol protocol;
+        private final StructureConnection protocol;
         private final boolean road;
         private final boolean mega;
         private FlowState state = FlowState.IDLE;
@@ -223,7 +223,7 @@ final class ElevatorFlowPage {
         private Component installedText = FlowParts.DASH, attachedText = FlowParts.DASH, parallelText = FlowParts.DASH, durationText = FlowParts.DASH;
         private boolean allAttached = true;
 
-        Group(MachineProtocol protocol, boolean road, boolean mega) {
+        Group(StructureConnection protocol, boolean road, boolean mega) {
             this.protocol = protocol;
             this.road = road;
             this.mega = mega;
