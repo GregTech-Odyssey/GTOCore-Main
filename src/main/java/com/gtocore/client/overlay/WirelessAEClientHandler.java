@@ -49,18 +49,28 @@ public class WirelessAEClientHandler {
         var emphasized = MEWirelessMachineConfigurator.isConfigurator(held) ? MEWirelessMachineConfigurator.getNetworkId(held) : WirelessClientCache.favorite();
         GTOBlockEntityIndexes.WIRELESS_MACHINES.query(level, center, BlockRange.sphere(RADIUS), null, FOUND);
         try {
+            float wave = (float) Math.sin(System.currentTimeMillis() / 200.0);
+            boolean hasMachines = false;
             for (int i = 0; i < FOUND.size(); i++) {
                 var machineEntity = FOUND.get(i);
-                var pos = machineEntity.getBlockPos();
                 var id = ((WirelessMachine) machineEntity.getMetaMachine()).getWirelessNetworkId();
-                if (id.isEmpty()) continue;
-                var name = WirelessClientCache.name(id);
-                if (name == null) continue;
-                int color = getGridColor(id, id.equals(emphasized));
+                if (id.isEmpty() || WirelessClientCache.name(id) == null) continue;
+                int color = getGridColor(id, id.equals(emphasized), wave);
+                var pos = machineEntity.getBlockPos();
                 RenderHelper.queueHighlightBlock(camera, poseStack, (color >> 16 & 255) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 4, pos, pos);
-                RenderHelper.renderSeeThroughText(camera, poseStack, pos, color, name, bufferSource);
+                hasMachines = true;
             }
             RenderHelper.flushHighlights();
+            if (hasMachines) {
+                for (int i = 0; i < FOUND.size(); i++) {
+                    var machineEntity = FOUND.get(i);
+                    var id = ((WirelessMachine) machineEntity.getMetaMachine()).getWirelessNetworkId();
+                    if (id.isEmpty()) continue;
+                    var name = WirelessClientCache.name(id);
+                    if (name == null) continue;
+                    RenderHelper.renderSeeThroughText(camera, poseStack, machineEntity.getBlockPos(), getGridColor(id, id.equals(emphasized), wave), name, bufferSource);
+                }
+            }
         } finally {
             FOUND.clear();
         }
@@ -74,9 +84,8 @@ public class WirelessAEClientHandler {
         return MEWirelessMachineConfigurator.isConfigurator(heldItem);
     }
 
-    private static int getGridColor(String networkId, boolean emphasized) {
+    private static int getGridColor(String networkId, boolean emphasized, float wave) {
         float hue = Math.floorMod(networkId.hashCode(), 360) / 360f;
-        float wave = (float) Math.sin(System.currentTimeMillis() / 200.0);
         float brightness = 0.8f + (emphasized ? wave * 0.2f : 0);
         float saturation = 0.4f + (emphasized ? -wave * 0.4f : 0.4f);
         return Color.HSBtoRGB(hue, saturation, brightness);

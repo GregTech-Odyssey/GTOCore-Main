@@ -14,6 +14,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 
 import java.awt.*;
+import java.util.Collections;
 import java.util.List;
 
 import static com.gregtechceu.gtceu.utils.GTUtil.getClientLevel;
@@ -36,12 +37,13 @@ public class TesseractClientHandler {
     public static void renderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRIPWIRE_BLOCKS || Minecraft.getInstance().player == null) return;
         var item = Minecraft.getInstance().player.getMainHandItem();
-        if (TesseractTargetMarker.isTesseractTargetMarker(item)) {
-            var faces = TesseractTargetMarker.getOrderedTargets(item);
-            onRenderDirected(event, faces);
-        }
-        for (var faces : AdvancedTesseractMachine.HIGHLIGHTS.elementSet()) onRenderBlocks(event, faces);
+        List<TesseractDirectedTarget> directed = TesseractTargetMarker.isTesseractTargetMarker(item) ?
+                TesseractTargetMarker.getOrderedTargets(item) : Collections.emptyList();
+        queueDirectedHighlights(event, directed);
+        for (var faces : AdvancedTesseractMachine.HIGHLIGHTS.elementSet()) queueBlockHighlights(event, faces);
         RenderHelper.flushHighlights();
+        renderDirectedLabels(event, directed);
+        for (var faces : AdvancedTesseractMachine.HIGHLIGHTS.elementSet()) renderBlockLabels(event, faces);
     }
 
     public static void clientTick(TickEvent.ClientTickEvent event) {
@@ -50,90 +52,115 @@ public class TesseractClientHandler {
         }
     }
 
-    private static void onRenderDirected(RenderLevelStageEvent event, List<TesseractDirectedTarget> faces) {
+    private static void queueDirectedHighlights(RenderLevelStageEvent event, List<TesseractDirectedTarget> faces) {
         if (faces.isEmpty()) return;
         var level = getClientLevel();
         var poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        {
-            var totalLength = faces.size() * 2;
-            for (int i = 0; i < faces.size(); i++) {
-                var face = faces.get(i);
-                if (face.pos().dimension() != level.dimension()) continue;
-                var order = i + 1;
-                float percent = order / ((float) totalLength * 2);
-                Color color = Color.getHSBColor(lerpHue(percent), 1.0f, 1.0f);
+        var totalLength = faces.size() * 2;
+        for (int i = 0; i < faces.size(); i++) {
+            var face = faces.get(i);
+            if (face.pos().dimension() != level.dimension()) continue;
+            var order = i + 1;
+            int rgb = Color.HSBtoRGB(lerpHue(order / ((float) totalLength * 2)), 1.0f, 1.0f);
+            float r = (rgb >> 16 & 255) / 255f;
+            float g = (rgb >> 8 & 255) / 255f;
+            float b = (rgb & 255) / 255f;
 
-                var faceMinX = face.pos().pos().getX() + (face.face() == Direction.EAST ? 1.0 : 0.0);
-                var faceMinY = face.pos().pos().getY() + (face.face() == Direction.UP ? 1.0 : 0.0);
-                var faceMinZ = face.pos().pos().getZ() + (face.face() == Direction.SOUTH ? 1.0 : 0.0);
-                var faceMaxX = faceMinX + (face.face().getAxis() == Direction.Axis.X ? 0.0 : 1.0);
-                var faceMaxY = faceMinY + (face.face().getAxis() == Direction.Axis.Y ? 0.0 : 1.0);
-                var faceMaxZ = faceMinZ + (face.face().getAxis() == Direction.Axis.Z ? 0.0 : 1.0);
+            var faceMinX = face.pos().pos().getX() + (face.face() == Direction.EAST ? 1.0 : 0.0);
+            var faceMinY = face.pos().pos().getY() + (face.face() == Direction.UP ? 1.0 : 0.0);
+            var faceMinZ = face.pos().pos().getZ() + (face.face() == Direction.SOUTH ? 1.0 : 0.0);
+            var faceMaxX = faceMinX + (face.face().getAxis() == Direction.Axis.X ? 0.0 : 1.0);
+            var faceMaxY = faceMinY + (face.face().getAxis() == Direction.Axis.Y ? 0.0 : 1.0);
+            var faceMaxZ = faceMinZ + (face.face().getAxis() == Direction.Axis.Z ? 0.0 : 1.0);
 
-                RenderHelper.queueHighlightBox(
-                        event.getCamera(),
-                        poseStack,
-                        color.getRed() / 255f,
-                        color.getGreen() / 255f,
-                        color.getBlue() / 255f,
-                        0.16f,
-                        color.getRed() / 255f,
-                        color.getGreen() / 255f,
-                        color.getBlue() / 255f,
-                        0.4f,
-                        6,
-                        false,
-                        faceMinX, faceMinY, faceMinZ,
-                        faceMaxX, faceMaxY, faceMaxZ);
-                RenderHelper.renderSeeThroughText(
-                        event.getCamera(),
-                        poseStack,
-                        (faceMinX + faceMaxX) / 2.0,
-                        (faceMinY + faceMaxY) / 2.0,
-                        (faceMinZ + faceMaxZ) / 2.0,
-                        color.getRGB(),
-                        String.valueOf(order),
-                        event.getLevelRenderer().renderBuffers.bufferSource());
-            }
+            RenderHelper.queueHighlightBox(
+                    event.getCamera(),
+                    poseStack,
+                    r, g, b, 0.16f,
+                    r, g, b, 0.4f,
+                    6,
+                    false,
+                    faceMinX, faceMinY, faceMinZ,
+                    faceMaxX, faceMaxY, faceMaxZ);
         }
-        poseStack.popPose();
     }
 
-    private static void onRenderBlocks(RenderLevelStageEvent event, List<GlobalPos> packedPositions) {
+    private static void renderDirectedLabels(RenderLevelStageEvent event, List<TesseractDirectedTarget> faces) {
+        if (faces.isEmpty()) return;
+        var level = getClientLevel();
+        var poseStack = event.getPoseStack();
+        var bufferSource = event.getLevelRenderer().renderBuffers.bufferSource();
+        var totalLength = faces.size() * 2;
+        for (int i = 0; i < faces.size(); i++) {
+            var face = faces.get(i);
+            if (face.pos().dimension() != level.dimension()) continue;
+            var order = i + 1;
+            int rgb = Color.HSBtoRGB(lerpHue(order / ((float) totalLength * 2)), 1.0f, 1.0f);
+
+            var faceMinX = face.pos().pos().getX() + (face.face() == Direction.EAST ? 1.0 : 0.0);
+            var faceMinY = face.pos().pos().getY() + (face.face() == Direction.UP ? 1.0 : 0.0);
+            var faceMinZ = face.pos().pos().getZ() + (face.face() == Direction.SOUTH ? 1.0 : 0.0);
+            var faceMaxX = faceMinX + (face.face().getAxis() == Direction.Axis.X ? 0.0 : 1.0);
+            var faceMaxY = faceMinY + (face.face().getAxis() == Direction.Axis.Y ? 0.0 : 1.0);
+            var faceMaxZ = faceMinZ + (face.face().getAxis() == Direction.Axis.Z ? 0.0 : 1.0);
+
+            RenderHelper.renderSeeThroughText(
+                    event.getCamera(),
+                    poseStack,
+                    (faceMinX + faceMaxX) / 2.0,
+                    (faceMinY + faceMaxY) / 2.0,
+                    (faceMinZ + faceMaxZ) / 2.0,
+                    rgb,
+                    String.valueOf(order),
+                    bufferSource);
+        }
+    }
+
+    private static void queueBlockHighlights(RenderLevelStageEvent event, List<GlobalPos> packedPositions) {
         if (packedPositions.isEmpty()) return;
         var level = getClientLevel();
         var poseStack = event.getPoseStack();
-        poseStack.pushPose();
-        {
-            for (int i = 0; i < packedPositions.size(); i++) {
-                var globalPos = packedPositions.get(i);
-                if (globalPos.dimension() != level.dimension()) continue;
-                var blockPos = globalPos.pos();
-                if (!level.isLoaded(blockPos)) continue;
-                var order = i + 1;
-                var color = Color.getHSBColor(lerpHue(order / (float) (packedPositions.size() * 2)), 1.0f, 1.0f);
+        for (int i = 0; i < packedPositions.size(); i++) {
+            var globalPos = packedPositions.get(i);
+            if (globalPos.dimension() != level.dimension()) continue;
+            var blockPos = globalPos.pos();
+            if (!level.isLoaded(blockPos)) continue;
+            var order = i + 1;
+            int rgb = Color.HSBtoRGB(lerpHue(order / (float) (packedPositions.size() * 2)), 1.0f, 1.0f);
 
-                RenderHelper.queueHighlightBlock(
-                        event.getCamera(),
-                        poseStack,
-                        color.getRed() / 255f,
-                        color.getGreen() / 255f,
-                        color.getBlue() / 255f,
-                        3,
-                        blockPos,
-                        blockPos);
-
-                RenderHelper.renderSeeThroughText(
-                        event.getCamera(),
-                        poseStack,
-                        blockPos,
-                        color.getRGB(),
-                        String.valueOf(order),
-                        event.getLevelRenderer().renderBuffers.bufferSource());
-            }
+            RenderHelper.queueHighlightBlock(
+                    event.getCamera(),
+                    poseStack,
+                    (rgb >> 16 & 255) / 255f,
+                    (rgb >> 8 & 255) / 255f,
+                    (rgb & 255) / 255f,
+                    3,
+                    blockPos,
+                    blockPos);
         }
-        poseStack.popPose();
+    }
+
+    private static void renderBlockLabels(RenderLevelStageEvent event, List<GlobalPos> packedPositions) {
+        if (packedPositions.isEmpty()) return;
+        var level = getClientLevel();
+        var poseStack = event.getPoseStack();
+        var bufferSource = event.getLevelRenderer().renderBuffers.bufferSource();
+        for (int i = 0; i < packedPositions.size(); i++) {
+            var globalPos = packedPositions.get(i);
+            if (globalPos.dimension() != level.dimension()) continue;
+            var blockPos = globalPos.pos();
+            if (!level.isLoaded(blockPos)) continue;
+            var order = i + 1;
+            int rgb = Color.HSBtoRGB(lerpHue(order / (float) (packedPositions.size() * 2)), 1.0f, 1.0f);
+
+            RenderHelper.renderSeeThroughText(
+                    event.getCamera(),
+                    poseStack,
+                    blockPos,
+                    rgb,
+                    String.valueOf(order),
+                    bufferSource);
+        }
     }
 
     public static void onInteractionKeyPressed(InputEvent.InteractionKeyMappingTriggered event) {
