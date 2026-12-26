@@ -205,7 +205,7 @@ public final class MaterialB {
         LithiumNiobateNanoparticles = material("lithium_niobate_nanoparticles", "铌酸锂纳米粒子")
                 .dust()
                 .color(0xc1c12d)
-                .components(Lithium, 2, Niobium, 1, Oxygen, 3)
+                .components(Lithium, 1, Niobium, 1, Oxygen, 3)
                 .flags(DISABLE_DECOMPOSITION)
                 .iconSet(DULL)
                 .buildAndRegister();
@@ -746,10 +746,10 @@ public final class MaterialB {
         RhodiumTriphenylphosphineChloride = material("rhodium_triphenylphosphine_chloride", "三(三苯基膦)氯化铑(I)")
                 .dust()
                 .color(0x776715)
-                .components(Rhodium, 1, Chlorine, 1, Carbon, 18, Hydrogen, 15, Phosphorus, 1)
+                .components(Rhodium, 1, Chlorine, 1, Carbon, 54, Hydrogen, 45, Phosphorus, 3)
                 .flags(DISABLE_DECOMPOSITION, GTOMaterialFlags.GENERATE_CATALYST)
                 .iconSet(DULL)
-                .buildAndRegister();
+                .buildAndRegister().setFormula("RhCl[P(C6H5)3]3");
 
         Ethanolamine = material("ethanolamine", "乙醇胺")
                 .fluid()
@@ -1178,10 +1178,10 @@ public final class MaterialB {
         AmmoniumNitrateSolution = material("ammonium_nitrate_solution", "硝酸铵溶液")
                 .fluid()
                 .color(0xe1ffff)
-                .components(Nitrogen, 2, Hydrogen, 4, Oxygen, 1)
+                .components(Nitrogen, 2, Hydrogen, 4, Oxygen, 3)
                 .flags(DISABLE_DECOMPOSITION)
                 .iconSet(LIMPID)
-                .buildAndRegister();
+                .buildAndRegister().setFormula("NH4NO3");
 
         NaquadahSolution = material("naquadah_solution", "硅岩溶液")
                 .fluid()
@@ -1723,7 +1723,7 @@ public final class MaterialB {
                 .iconSet(DULL)
                 .buildAndRegister();
 
-        CyclopentadienylTitaniumTrichloride = material("cyclopentadienyl_titanium_trichloride", "环戊二烯基三氯化钛")
+        CyclopentadienylTitaniumTrichloride = material("cyclopentadienyl_titanium_trichloride", "Titanocene Dichloride", "二氯二茂钛")
                 .dust()
                 .color(0xb22db2)
                 .components(Carbon, 10, Hydrogen, 10, Chlorine, 2, Titanium, 1)
@@ -1750,7 +1750,7 @@ public final class MaterialB {
         Dibromoacrolein = material("dibromoacrolein", "二溴丙烯醛")
                 .fluid()
                 .color(0x3e3e3e)
-                .components(Carbon, 2, Hydrogen, 2, Bromine, 2, Oxygen, 2)
+                .components(Carbon, 3, Hydrogen, 2, Bromine, 2, Oxygen, 1)
                 .flags(DISABLE_DECOMPOSITION)
                 .iconSet(DULL)
                 .buildAndRegister();
@@ -2839,7 +2839,7 @@ public final class MaterialB {
         PNitroaniline = material("p_nitroaniline", "对硝基苯胺")
                 .fluid()
                 .color(0xcc9037)
-                .components(Carbon, 6, Hydrogen, 8, Nitrogen, 2)
+                .components(Carbon, 6, Hydrogen, 6, Nitrogen, 2, Oxygen, 2)
                 .flags(DISABLE_DECOMPOSITION)
                 .iconSet(DULL)
                 .buildAndRegister();
@@ -2847,7 +2847,7 @@ public final class MaterialB {
         TerephthalicAcid = material("terephthalicacid", "对苯二甲酸")
                 .fluid()
                 .color(0xd6d6d6)
-                .components(Carbon, 8, Hydrogen, 6, Hydrogen, 4)
+                .components(Carbon, 8, Hydrogen, 6, Oxygen, 4)
                 .flags(DISABLE_DECOMPOSITION)
                 .iconSet(DULL)
                 .buildAndRegister();
@@ -2855,7 +2855,7 @@ public final class MaterialB {
         DimethylTerephthalate = material("dimethylterephthalate", "对苯二甲酸二甲酯")
                 .fluid()
                 .color(0xd1d1d1)
-                .components(Carbon, 10, Hydrogen, 10, Hydrogen, 4)
+                .components(Carbon, 10, Hydrogen, 10, Oxygen, 4)
                 .flags(DISABLE_DECOMPOSITION)
                 .iconSet(DULL)
                 .buildAndRegister();
@@ -2863,7 +2863,7 @@ public final class MaterialB {
         TerephthaloylChloride = material("terephthaloyl_chloride", "对苯二甲酰氯")
                 .dust()
                 .color(0x00e60b)
-                .components(Carbon, 8, Hydrogen, 4, Chlorine, 2, Nitrogen, 2)
+                .components(Carbon, 8, Hydrogen, 4, Chlorine, 2, Oxygen, 2)
                 .flags(DISABLE_DECOMPOSITION)
                 .iconSet(DULL)
                 .buildAndRegister();
@@ -3172,7 +3172,7 @@ public final class MaterialB {
 
         SodiumToluenesulfonate = material("sodium_toluenesulfonate", "甲苯磺酸钠")
                 .fluid()
-                .components(Carbon, 7, Hydrogen, 7, Sulfur, 3, Oxygen, 3, Sodium, 1)
+                .components(Carbon, 7, Hydrogen, 7, Sulfur, 1, Oxygen, 3, Sodium, 1)
                 .flags(DISABLE_DECOMPOSITION)
                 .color(0xb5b41d)
                 .iconSet(LIMPID)
@@ -3468,7 +3468,7 @@ public final class MaterialB {
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister().setFormula("*Nq*F2CsF");
 
-        NitrosoniumOctafluoroxenate = material("nitrosonium_octafluoroxenate", "八氟氙酸亚硝酰")
+        NitrosoniumOctafluoroxenate = material("nitrosonium_octafluoroxenate", "Nitronium Octafluoroxenate", "八氟氙酸硝酰")
                 .fluid()
                 .color(0x953d9f)
                 .components(NitrogenDioxide, 2, Xenon, 1, Fluorine, 8)
@@ -3560,7 +3560,7 @@ public final class MaterialB {
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
-        CesiumCarborane = material("cesium_carborane", "碳酸铯")
+        CesiumCarborane = material("cesium_carborane", "碳硼烷铯盐")
                 .dust()
                 .components(Caesium, 1, Carbon, 1, Boron, 11, Hydrogen, 12)
                 .color(0xae6eda).iconSet(SAND)
@@ -3626,7 +3626,7 @@ public final class MaterialB {
 
         LithiumAluminiumHydride = material("lithium_aluminium_hydride", "氢化铝锂")
                 .dust()
-                .components(Lithium, 1, Aluminium, 1, Hydrogen, 1)
+                .components(Lithium, 1, Aluminium, 1, Hydrogen, 4)
                 .color(0xabd7df).iconSet(DULL)
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
@@ -3910,7 +3910,7 @@ public final class MaterialB {
                 .color(0x9ab0b2).iconSet(LIMPID)
                 .buildAndRegister().setFormula("(C2H5)2O");
 
-        BoronTrifluorideAcetate = material("boron_trifluoride_acetate", "三氟化硼乙酸酯")
+        BoronTrifluorideAcetate = material("boron_trifluoride_acetate", "Boron Trifluoride Diethyl Etherate", "三氟化硼乙醚络合物")
                 .fluid()
                 .color(0x991062).iconSet(LIMPID)
                 .buildAndRegister().setFormula("(BF3)(C2H5)2O");
@@ -4096,11 +4096,11 @@ public final class MaterialB {
         TetramethylBisphenolA = material("tetramethyl_bisphenol_a", "四甲基双酚A")
                 .fluid()
                 .color(0x7f04af).iconSet(LIMPID)
-                .buildAndRegister().setFormula("C17H20O2");
+                .buildAndRegister().setFormula("C19H24O2");
         DisulfonateDichlorodiphenylsulfone = material("disulfonate_dichlorodiphenylsulfone", "3,3′-二磺酸-4,4′-二氯二苯砜")
                 .fluid()
                 .color(0x7f7f4f).iconSet(LIMPID)
-                .buildAndRegister().setFormula("C12H6Cl2O6S3");
+                .buildAndRegister().setFormula("C12H8Cl2O8S3");
         Dimethylacetamide = material("dimethylacetamide", "二甲基乙酰胺")
                 .fluid()
                 .color(0x7f7f0f).iconSet(LIMPID)
@@ -4264,16 +4264,16 @@ public final class MaterialB {
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
-        ChromicAcid = material("chromic_acid", "铬酸")
+        ChromicAcid = material("chromic_acid", "Dichromic Acid", "重铬酸")
                 .fluid()
-                .components(Chromium, 2, Hydrogen, 2, Oxygen, 7)
+                .components(Hydrogen, 2, Chromium, 2, Oxygen, 7)
                 .color(0x9a0b0b).iconSet(LIMPID)
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
-        ChromicAcidWaste = material("chromic_acid_waste", "铬酸废液")
+        ChromicAcidWaste = material("chromic_acid_waste", "Dichromic Acid Waste", "重铬酸废液")
                 .fluid()
-                .components(Chromium, 2, Hydrogen, 2, Oxygen, 7)
+                .components(Hydrogen, 2, Chromium, 2, Oxygen, 7)
                 .color(0xca4b4b).iconSet(LIMPID)
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
@@ -4575,9 +4575,9 @@ public final class MaterialB {
         TerbiumNitratePowder = material("terbium_nitrate", "硝酸铽")
                 .dust()
                 .color(0x0080ff)
-                .components(Terbium, 1, Nitrogen, 1, Oxygen, 3)
+                .components(Terbium, 1, Nitrogen, 3, Oxygen, 9)
                 .iconSet(BRIGHT)
-                .buildAndRegister();
+                .buildAndRegister().setFormula("Tb(NO3)3");
 
         PromethiumOxide = material("promethium_oxide", "氧化钷")
                 .dust()
@@ -4600,7 +4600,7 @@ public final class MaterialB {
                 .dust()
                 .color(0xcfcfcf)
                 .iconSet(GLASS)
-                .buildAndRegister().setFormula("Ac(CO₂)₄", false);
+                .buildAndRegister().setFormula("Ac2(C2O4)3");
 
         EthylHexanol = material("ethyl_hexanol", "2-乙基己醇")
                 .fluid()
@@ -4612,7 +4612,7 @@ public final class MaterialB {
 
         P507 = material("p507", "P-507（2-乙基己基膦酸单-2-乙基己基酯）")
                 .fluid()
-                .components(Carbon, 18, Hydrogen, 36, Phosphorus, 1, Oxygen, 3)
+                .components(Carbon, 16, Hydrogen, 35, Phosphorus, 1, Oxygen, 3)
                 .color(0xffff00)
                 .iconSet(LIMPID)
                 .flags(DISABLE_DECOMPOSITION)
@@ -5673,7 +5673,7 @@ public final class MaterialB {
                 .color(0x2d1578)
                 .iconSet(DULL)
                 .flags(GENERATE_ION_MEMBRANE, GENERATE_LONG_ROD, GENERATE_FOIL, GENERATE_PLATE)
-                .buildAndRegister().setFormula("(C4H5N)n");
+                .buildAndRegister().setFormula("(C4H3N)n");
         DicarboxyBiphenyl = material("dicarboxy_biphenyl", "二羧基联苯")
                 .dust()
                 .color(66, 239, 145)
@@ -5740,7 +5740,7 @@ public final class MaterialB {
                 .dust()
                 .color(111, 104, 115)
                 .iconSet(DULL)
-                .buildAndRegister().setFormula("C16H33O4P");
+                .buildAndRegister().setFormula("C16H35O4P");
         AdenosineTriphosphateDisodiumSalt = material("adenosine_triphosphate_disodium_salt", "三磷酸腺苷二钠盐")
                 .dust()
                 .color(92, 30, 52)
@@ -5756,12 +5756,12 @@ public final class MaterialB {
                 .fluid()
                 .color(129, 107, 15)
                 .iconSet(DULL)
-                .buildAndRegister().setFormula("C6H4O2S");
+                .buildAndRegister().setFormula("C6H6O5S");
         HydroquinoneDiacetate = material("hydroquinone_diacetate", "对苯二酚二乙酸酯")
                 .dust()
                 .color(75, 118, 14)
                 .iconSet(DULL)
-                .buildAndRegister().setFormula("C12H14O4");
+                .buildAndRegister().setFormula("C10H10O4");
         ZDifluoroethylene = material("z_difluoroethylene", "Z-二氟乙烯")
                 .gas()
                 .color(78, 20, 58)
@@ -5786,7 +5786,7 @@ public final class MaterialB {
         TetrachloroauricAcidSilverNitratePremixSolution = material("tetrachloroauric_acid_silver_nitrate_premix_solution", "四氯金酸-硝酸银预混溶液")
                 .liquid()
                 .color(0xf6f75b)
-                .components(Gold, 1, Chlorine, 4, Silver, 1, Nitrogen, 1, Oxygen, 3)
+                .components(Hydrogen, 1, Gold, 1, Chlorine, 4, Silver, 1, Nitrogen, 1, Oxygen, 3)
                 .iconSet(DULL)
                 .buildAndRegister().setFormula("HAuCl4·AgNO3");
 
