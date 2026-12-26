@@ -24,6 +24,7 @@ import com.gtocore.client.screen.starmap.rocket.RocketMapScreen;
 import com.gtocore.common.data.translation.GTOItemTooltips;
 import com.gtocore.common.item.ICoordinateHolder;
 import com.gtocore.common.item.StructureWriteBehavior;
+import com.gtocore.common.machine.multiblock.electric.miner.SingleDigitalMiner;
 import com.gtocore.common.machine.tesseract.AdvancedTesseractMachine;
 import com.gtocore.eio_travel.logic.TravelSavedData;
 import com.gtocore.integration.ae.wireless.WirelessClientCache;
@@ -46,6 +47,7 @@ import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
+import com.gregtechceu.gtceu.api.blockentity.BlockEntityWatch;
 import com.gregtechceu.gtceu.api.item.ITagPrefixItem;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
@@ -87,9 +89,11 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 import appeng.api.stacks.AEItemKey;
 
 import com.gto.fastcollection.fastutil.O2IOpenCacheHashMap;
+import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.suried.gtoutils.level.LevelStore;
 import earth.terrarium.adastra.client.screens.PlanetsScreen;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -114,6 +118,7 @@ public final class ForgeClientEvent {
     public static BlockPos highlightingPos;
     private static boolean lastShiftState = false;
     public static final O2IOpenCacheHashMap<HighlightNeed> CUstomHighlightNeeds = new O2IOpenCacheHashMap<>();
+    private static final LevelStore<OpenCacheHashSet<BlockPos>> MINER_RANGES = LevelStore.create(OpenCacheHashSet::new);
 
     private static final String ITEM_PREFIX = "item." + GTOCore.MOD_ID;
     private static final String BLOCK_PREFIX = "block." + GTOCore.MOD_ID;
@@ -251,6 +256,17 @@ public final class ForgeClientEvent {
                         Color color = Color.rgb(entry.getKey().color);
                         RenderHelper.highlightBlock(camera, poseStack, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, entry.getKey().start, entry.getKey().end);
                     });
+            var ranges = MINER_RANGES.getIfPresent(level);
+            if (ranges != null && !ranges.isEmpty()) {
+                ranges.forEach(pos -> {
+                    if (BlockEntityWatch.machineAt(level, pos) instanceof SingleDigitalMiner miner) {
+                        var area = miner.getMinerArea();
+                        // 采矿循环的 X、Z 上界不包含在内，Y 则从最高层开始挖。
+                        RenderHelper.highlightBox(camera, poseStack, 1, 1, 1, 0.25f, 1, 1, 1, 0.5f, 3, true,
+                                area.minX, area.minY, area.minZ, area.maxX, area.maxY + 1, area.maxZ);
+                    }
+                });
+            }
             if (ClientCache.machineNotFormedHighlight) {
                 MultiblockControllerMachine.getHighlightCache(level).forEach(p -> {
                     var pos = BlockPos.of(p);
@@ -370,6 +386,21 @@ public final class ForgeClientEvent {
     }
 
     public record HighlightNeed(BlockPos start, BlockPos end, int color) {}
+
+    public static boolean isMinerRangeVisible(SingleDigitalMiner miner) {
+        var ranges = MINER_RANGES.getIfPresent(miner.getLevel());
+        return ranges != null && ranges.contains(miner.getPos());
+    }
+
+    public static void setMinerRangeVisible(SingleDigitalMiner miner, boolean visible) {
+        var level = miner.getLevel();
+        if (visible) {
+            MINER_RANGES.get(level).add(miner.getPos());
+        } else {
+            var ranges = MINER_RANGES.getIfPresent(level);
+            if (ranges != null) ranges.remove(miner.getPos());
+        }
+    }
 
     private static void updateHudScreen(Minecraft mc) {
         boolean inGame = mc.level != null && mc.player != null;
