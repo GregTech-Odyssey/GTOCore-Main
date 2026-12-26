@@ -1154,7 +1154,7 @@ public final class Magic1Chapter {
                     .line("你可以使用召唤之精华合成末地石。")
                     .line("白雏菊在末地石转换为深板岩圆石后，")
                     .line("会升起一小团的末地空气云团，")
-                    .line("手持玻璃瓶可以被收集为一个瓶装末地空气。")
+                    .line("手持玻璃瓶可以收集末地空气。")
                     .line("也可以使用内部装有空玻璃瓶的发射器来收集。"))
             .task(Task.item(BotaniaItems.enderAirBottle))
             .dependsOn(GO_TO_THE_END)

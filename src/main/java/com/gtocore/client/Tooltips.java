@@ -124,7 +124,7 @@ public final class Tooltips {
             add(GTOItems.SUPRACAUSAL_COMPUTER, "§7利用虫洞的优势", "§7Utilizes the advantage of wormholes");
             add(GTOItems.SUPRACAUSAL_ASSEMBLY, "§7巨量的奇点", "§7A massive singularity");
             add(GTOItems.SUPRACAUSAL_PROCESSOR, "§7黑洞之力", "§7The power of black holes");
-            add(GTOItems.COSMIC_ASSEMBLY, "§7于握揽微微转动", "§7Gently rotating in a grasp");
+            add(GTOItems.COSMIC_ASSEMBLY, "§7在掌心微微转动", "§7Gently rotating in a grasp");
             add(GTOItems.COSMIC_COMPUTER, "§7密度趋近于奇点的小东西", "§7Density approaching singularity");
             add(GTOItems.COSMIC_MAINFRAME, "§7寰宇之力，震慑古今！", "§7The power of the universe, intimidating through the ages!");
             add(GTOItems.COSMIC_PROCESSOR, "§7手握星辰", "§7Holding the stars");
