@@ -6,6 +6,7 @@ import com.gtocore.common.machine.tesseract.AdvancedTesseractMachine;
 import com.gtocore.common.machine.tesseract.TesseractDirectedTarget;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraftforge.client.event.InputEvent;
@@ -39,11 +40,15 @@ public class TesseractClientHandler {
         var item = Minecraft.getInstance().player.getMainHandItem();
         List<TesseractDirectedTarget> directed = TesseractTargetMarker.isTesseractTargetMarker(item) ?
                 TesseractTargetMarker.getOrderedTargets(item) : Collections.emptyList();
+        var highlights = AdvancedTesseractMachine.HIGHLIGHTS.elementSet();
+        if (directed.isEmpty() && highlights.isEmpty()) return;
         queueDirectedHighlights(event, directed);
-        for (var faces : AdvancedTesseractMachine.HIGHLIGHTS.elementSet()) queueBlockHighlights(event, faces);
+        for (var faces : highlights) queueBlockHighlights(event, faces);
         RenderHelper.flushHighlights();
-        renderDirectedLabels(event, directed);
-        for (var faces : AdvancedTesseractMachine.HIGHLIGHTS.elementSet()) renderBlockLabels(event, faces);
+        var bufferSource = event.getLevelRenderer().renderBuffers.bufferSource();
+        boolean hasLabels = renderDirectedLabels(event, directed, bufferSource);
+        for (var faces : highlights) hasLabels |= renderBlockLabels(event, faces, bufferSource);
+        if (hasLabels) bufferSource.endBatch();
     }
 
     public static void clientTick(TickEvent.ClientTickEvent event) {
@@ -85,11 +90,10 @@ public class TesseractClientHandler {
         }
     }
 
-    private static void renderDirectedLabels(RenderLevelStageEvent event, List<TesseractDirectedTarget> faces) {
-        if (faces.isEmpty()) return;
+    private static boolean renderDirectedLabels(RenderLevelStageEvent event, List<TesseractDirectedTarget> faces, MultiBufferSource bufferSource) {
         var level = getClientLevel();
         var poseStack = event.getPoseStack();
-        var bufferSource = event.getLevelRenderer().renderBuffers.bufferSource();
+        boolean rendered = false;
         var totalLength = faces.size() * 2;
         for (int i = 0; i < faces.size(); i++) {
             var face = faces.get(i);
@@ -113,7 +117,9 @@ public class TesseractClientHandler {
                     rgb,
                     String.valueOf(order),
                     bufferSource);
+            rendered = true;
         }
+        return rendered;
     }
 
     private static void queueBlockHighlights(RenderLevelStageEvent event, List<GlobalPos> packedPositions) {
@@ -140,11 +146,10 @@ public class TesseractClientHandler {
         }
     }
 
-    private static void renderBlockLabels(RenderLevelStageEvent event, List<GlobalPos> packedPositions) {
-        if (packedPositions.isEmpty()) return;
+    private static boolean renderBlockLabels(RenderLevelStageEvent event, List<GlobalPos> packedPositions, MultiBufferSource bufferSource) {
         var level = getClientLevel();
         var poseStack = event.getPoseStack();
-        var bufferSource = event.getLevelRenderer().renderBuffers.bufferSource();
+        boolean rendered = false;
         for (int i = 0; i < packedPositions.size(); i++) {
             var globalPos = packedPositions.get(i);
             if (globalPos.dimension() != level.dimension()) continue;
@@ -160,7 +165,9 @@ public class TesseractClientHandler {
                     rgb,
                     String.valueOf(order),
                     bufferSource);
+            rendered = true;
         }
+        return rendered;
     }
 
     public static void onInteractionKeyPressed(InputEvent.InteractionKeyMappingTriggered event) {

@@ -39,7 +39,7 @@ public class WirelessAEClientHandler {
     private static final ReferenceOpenHashSet<MachineDefinition> WIRELESS_MACHINE_DEFINITIONS = new ReferenceOpenHashSet<>();
     private static final ObjectArrayList<MetaMachineBlockEntity> FOUND = new ObjectArrayList<>();
 
-    public static void highlightMachines(Camera camera, PoseStack poseStack, MultiBufferSource bufferSource) {
+    public static void highlightMachines(Camera camera, PoseStack poseStack, MultiBufferSource.BufferSource bufferSource) {
         var minecraft = Minecraft.getInstance();
         var player = minecraft.player;
         var level = minecraft.level;
@@ -70,6 +70,7 @@ public class WirelessAEClientHandler {
                     if (name == null) continue;
                     RenderHelper.renderSeeThroughText(camera, poseStack, machineEntity.getBlockPos(), getGridColor(id, id.equals(emphasized), wave), name, bufferSource);
                 }
+                bufferSource.endBatch();
             }
         } finally {
             FOUND.clear();
