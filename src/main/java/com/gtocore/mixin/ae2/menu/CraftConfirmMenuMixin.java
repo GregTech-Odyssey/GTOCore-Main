@@ -2,6 +2,8 @@ package com.gtocore.mixin.ae2.menu;
 
 import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
 
+import com.gtolib.ae2.crafting2.logic.CraftingGraphCache;
+
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
@@ -19,6 +21,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -29,6 +32,31 @@ import java.util.concurrent.Future;
 
 @Mixin(CraftConfirmMenu.class)
 public abstract class CraftConfirmMenuMixin implements ITemporaryCraftableService.ConfirmMenu {
+
+    @Shadow(remap = false)
+    private ICraftingPlan result;
+    @Shadow(remap = false)
+    private AEKey whatToCraft;
+    @Shadow(remap = false)
+    private long amount;
+
+    @Shadow(remap = false)
+    @Nullable
+    private IGrid getGrid() {
+        throw new AssertionError();
+    }
+
+    @Shadow(remap = false)
+    public abstract void setAutoStart(boolean autoStart);
+
+    @Shadow(remap = false)
+    public abstract boolean planJob(AEKey what, long amount, CalculationStrategy strategy);
+
+    @Shadow(remap = false)
+    public abstract void goBack();
+
+    @Unique
+    private CalculationStrategy gto$strategy;
 
     @Unique
     @Nullable
@@ -46,6 +74,7 @@ public abstract class CraftConfirmMenuMixin implements ITemporaryCraftableServic
                    remap = false)
     private Future<ICraftingPlan> gto$planWithTempPattern(ICraftingService service, Level level, ICraftingSimulationRequester requester,
                                                           AEKey what, long amount, CalculationStrategy strategy, Operation<Future<ICraftingPlan>> original) {
+        gto$strategy = strategy;
         if (gto$tempPattern != null && gto$tempPattern.getPrimaryOutput().what() != what) {
             gto$tempPattern = null;
         }
@@ -59,6 +88,32 @@ public abstract class CraftConfirmMenuMixin implements ITemporaryCraftableServic
         } finally {
             ITemporaryCraftableService.setPending(previous);
         }
+    }
+
+    @Inject(method = "broadcastChanges",
+            at = @At(value = "INVOKE", target = "Lappeng/api/networking/crafting/ICraftingPlan;simulation()Z", remap = false),
+            cancellable = true)
+    private void gto$checkCompletedPlan(CallbackInfo ci) {
+        gto$replanIfStale(ci, false);
+    }
+
+    @Inject(method = "startJob(Z)V",
+            at = @At(value = "INVOKE", target = "Lappeng/menu/me/crafting/CraftConfirmMenu;getGrid()Lappeng/api/networking/IGrid;"),
+            remap = false,
+            cancellable = true)
+    private void gto$checkConfirmedPlan(boolean followJob, CallbackInfo ci) {
+        gto$replanIfStale(ci, true);
+    }
+
+    // 排队期间和玩家看完预览后都可能换样板。沿用原请求，少量合成的旧结果可能已缩量。
+    @Unique
+    private void gto$replanIfStale(CallbackInfo ci, boolean confirmed) {
+        var grid = getGrid();
+        if (grid != null && CraftingGraphCache.isCurrent(result, grid.getCraftingService())) return;
+        ci.cancel();
+        // 玩家只确认了旧预览。即使原本勾选自动启动，缺料后手动确认的订单也要再次预览。
+        if (confirmed) setAutoStart(false);
+        if (!planJob(whatToCraft, amount, gto$strategy)) goBack();
     }
 
     @Inject(method = "removed", at = @At("HEAD"))

@@ -5,6 +5,7 @@ import com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineV
 import com.gtocore.integration.ae.CraftingCpuHelperExtended;
 import com.gtocore.integration.ae.hooks.ICraftingWaitingIndex;
 
+import com.gtolib.ae2.crafting2.logic.CraftingGraphCache;
 import com.gtolib.ae2.pattern.ParallelAEProcessingPattern;
 import com.gtolib.api.ae2.BlockingType;
 import com.gtolib.api.ae2.IPatternProviderLogic;
@@ -109,7 +110,8 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         if (this.job != null || !inventory.list.isEmpty()) return CraftingSubmitResult.CPU_BUSY;
         if (!cluster.isActive()) return CraftingSubmitResult.CPU_OFFLINE;
         if (cluster.getAvailableStorage() < plan.bytes()) return CraftingSubmitResult.CPU_TOO_SMALL;
-        if (plan.patternTimes().isEmpty() && plan.emittedItems().isEmpty()) {
+        // 直接向集群提交的订单也必须在扣料前核对样板版本。
+        if ((plan.patternTimes().isEmpty() && plan.emittedItems().isEmpty()) || !CraftingGraphCache.isCurrent(plan, grid.getCraftingService())) {
             return CraftingSubmitResult.INCOMPLETE_PLAN;
         }
 

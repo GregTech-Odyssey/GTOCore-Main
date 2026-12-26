@@ -23,6 +23,7 @@ import appeng.api.stacks.AEKeySet;
 import appeng.blockentity.crafting.CraftingBlockEntity;
 import appeng.crafting.CraftingLink;
 import appeng.crafting.CraftingLinkNexus;
+import appeng.crafting.execution.CraftingSubmitResult;
 import appeng.hooks.ticking.TickHandler;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
 import appeng.me.service.CraftingService;
@@ -138,7 +139,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
 
     @Inject(method = "addNode", at = @At("TAIL"), remap = false)
     private void addNode(IGridNode gridNode, CompoundTag savedData, CallbackInfo ci) {
-        if (gridNode.getService(ICraftingProvider.class) != null) gto$graphCache = null;
+        if (gridNode.getService(ICraftingProvider.class) != null) gto$invalidateGraph();
         if (gridNode.getOwner() instanceof CraftingInterfacePartMachine) {
             updateList = true;
         }
@@ -146,7 +147,7 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
 
     @Inject(method = "removeNode", at = @At("TAIL"), remap = false)
     private void gto$removeNode(IGridNode gridNode, CallbackInfo ci) {
-        if (gridNode.getService(ICraftingProvider.class) != null) gto$graphCache = null;
+        if (gridNode.getService(ICraftingProvider.class) != null) gto$invalidateGraph();
         if (gridNode.getOwner() instanceof CraftingInterfacePartMachine) {
             updateList = true;
         }
@@ -154,6 +155,13 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
 
     @Inject(method = "refreshNodeCraftingProvider", at = @At("TAIL"), remap = false)
     private void gto$refreshNodeCraftingProvider(IGridNode node, CallbackInfo ci) {
+        gto$invalidateGraph();
+    }
+
+    @Unique
+    private void gto$invalidateGraph() {
+        if (gto$graphCache == null) return;
+        gto$graphCache.invalidate();
         gto$graphCache = null;
     }
 
@@ -275,6 +283,15 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
             if (best != null) {
                 cir.setReturnValue(best);
             }
+        }
+    }
+
+    @Inject(method = "submitJob", at = @At("HEAD"), remap = false, cancellable = true)
+    private void gto$beforeSubmitJob(ICraftingPlan job, ICraftingRequester requestingMachine, ICraftingCPU target,
+                                     boolean prioritizePower, IActionSource src,
+                                     CallbackInfoReturnable<ICraftingSubmitResult> cir) {
+        if (!CraftingGraphCache.isCurrent(job, (ICraftingService) this)) {
+            cir.setReturnValue(CraftingSubmitResult.INCOMPLETE_PLAN);
         }
     }
 

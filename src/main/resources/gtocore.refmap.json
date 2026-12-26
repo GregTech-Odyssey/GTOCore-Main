@@ -675,7 +675,8 @@
       "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
     },
     "com/gtocore/mixin/ae2/menu/CraftConfirmMenuMixin": {
-      "removed": "Lappeng/menu/me/crafting/CraftConfirmMenu;m_6877_(Lnet/minecraft/world/entity/player/Player;)V"
+      "removed": "Lappeng/menu/me/crafting/CraftConfirmMenu;m_6877_(Lnet/minecraft/world/entity/player/Player;)V",
+      "broadcastChanges": "Lappeng/menu/me/crafting/CraftConfirmMenu;m_38946_()V"
     }
   },
   "data": {
@@ -1355,7 +1356,8 @@
         "<init>": "Lnet/minecraft/world/item/ShearsItem;<init>(Lnet/minecraft/world/item/Item$Properties;)V"
       },
       "com/gtocore/mixin/ae2/menu/CraftConfirmMenuMixin": {
-        "removed": "Lappeng/menu/me/crafting/CraftConfirmMenu;m_6877_(Lnet/minecraft/world/entity/player/Player;)V"
+        "removed": "Lappeng/menu/me/crafting/CraftConfirmMenu;m_6877_(Lnet/minecraft/world/entity/player/Player;)V",
+        "broadcastChanges": "Lappeng/menu/me/crafting/CraftConfirmMenu;m_38946_()V"
       }
     }
   }
