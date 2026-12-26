@@ -376,7 +376,7 @@ dependencies {
     // Ars Nouveau
     modImplementation("com.hollingsworth.ars_nouveau:ars_nouveau-1.20.1-forge-1.20.1:$ars_nouveau_version")
     modRuntimeOnly("curse.maven:geckolib-388172:8285794")
-    modImplementation("curse.maven:ars-meteorites-1278083:7125271")
+    modImplementation("curse.maven:ars-meteorites-1278083:10618393")
 
     sidedMod("curse.maven:open-parties-and-claims-636608:9221982")
     sidedMod("curse.maven:modular-routers-250294:5056687")
