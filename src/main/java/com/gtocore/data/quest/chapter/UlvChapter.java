@@ -59,7 +59,7 @@ public final class UlvChapter {
             .title("更大更强的真空")
             .subtitle("喜欢贴贴")
             .desc(d -> d
-                    .line("{2级}真空需要这个这个家伙，而为了让机器获得真空等级则需要让真空泵{紧贴}机器。", AQUA, DARK_RED)
+                    .line("{2级}真空需要这个家伙，而为了让机器获得真空等级则需要让真空泵{紧贴}机器。", AQUA, DARK_RED)
                     .line()
                     .line("{注意：真空泵不能位于机器的正上方或正下方}", YELLOW))
             .task(Task.item(GTOMachines.STEAM_VACUUM_PUMP.second()), Task.item(TagPrefix.pipeHugeFluid, GTMaterials.Bronze))

@@ -339,7 +339,7 @@ public final class MvChapter {
             .nodeScale(1.5)
             .subtitle("百分之一亿的贵得要死#1")
             .desc(d -> d
-                    .line("批量部件制作，比普通组装省25%材料。{部件装配机外壳}影响可以可以制作的{部件等级}。", GOLD, YELLOW)
+                    .line("批量部件制作，比普通组装省25%材料。{部件装配机外壳}影响可以制作的{部件等级}。", GOLD, YELLOW)
                     .line()
                     .line("想办法自动化执行部装配方！")
                     .line()
