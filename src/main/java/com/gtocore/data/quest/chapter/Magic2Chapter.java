@@ -28,11 +28,11 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Items;
 
 import com.chaosthedude.naturescompass.NaturesCompass;
-import io.github.lounode.extrabotany.common.block.ExtraBotanyBlocks;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
 import vazkii.botania.common.block.BotaniaBlocks;
+import vazkii.botania.common.block.ExtraBotanyBlocks;
 import vazkii.botania.common.entity.BotaniaEntities;
 import vazkii.botania.common.item.BotaniaItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 

@@ -19,8 +19,8 @@ import com.gtolib.utils.MultiBlockFileReader;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.common.data.GCYMBlocks;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
@@ -47,9 +47,9 @@ public class MultiBlockI {
             .recipeTypes(GTORecipeTypes.PIGMENT_MIXING_RECIPES)
             .recipeModifier(RecipeModifier.PERFECT_OVERCLOCKING)
             .block(GTOBlocks.PRESSURE_RESISTANT_HOUSING_MECHANICAL_BLOCK)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("pigment_mixer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.CASING_PTFE_INERT.get()))
                             .where('B', blocks(GTOBlocks.STABLE_BASE_CASING.get()))
                             .where('C', blocks(GTOBlocks.CHEMICAL_CORROSION_RESISTANT_PIPE_CASING.get()))
@@ -90,9 +90,9 @@ public class MultiBlockI {
             .tips(GTOMachineStories.LargeAlgaeFarmTooltips)
             .tips(GTOMachineTooltipsA.LargeAlgaeFarmTooltips)
             .block(GTOBlocks.STAINLESS_STEEL_CORROSION_RESISTANT_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("large_algae_farm").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('a', fluids(GTOFluids.VAPOR_OF_LEVITY.getSource()))
                             .wherePart('B', blocks(GTOBlocks.STAINLESS_STEEL_CORROSION_RESISTANT_CASING.get())
@@ -128,9 +128,9 @@ public class MultiBlockI {
             .tips(GTOMachineStories.virtualCoinMinerTooltips)
             .tips(GTOMachineTooltipsA.virtualCoinMinerTooltips)
             .block(GTBlocks.ADVANCED_COMPUTER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("virtual_coin_miner").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.COMPUTER_CASING.get()))
                             .where('B', blocks(GTOBlocks.INSULATION_TILE_MECHANICAL_BLOCK.get()))
                             .where('C', blocks(GTBlocks.ADVANCED_COMPUTER_CASING.get()))
@@ -162,7 +162,7 @@ public class MultiBlockI {
             .recipeTypes(GTORecipeTypes.SOLAR_STORM_AGGREGATION_REACTOR_RECIPES)
             .tips(GTOMachineTooltipsA.solarStormAggregationReactorTooltips)
             .block(GTOBlocks.SINGULARITY_REINFORCED_STELLAR_SHIELDING_CASING)
-            .structure(definition -> Structure.root(MultiBlockFileReader.piece(definition.getName()).build()).symbols(Symbols.create()
+            .structure(definition -> StructureDefinition.root(MultiBlockFileReader.piece(definition.getName()).build()).constraints(StructureConstraints.create()
                     .wherePart('A', blocks(GTOBlocks.SINGULARITY_REINFORCED_STELLAR_SHIELDING_CASING.get())
                             .or(GTOPredicates.autoLaserAbilities(definition.getRecipeTypes()))
                             .or(abilities(MAINTENANCE).setExactLimit(1)))

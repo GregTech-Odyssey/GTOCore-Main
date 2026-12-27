@@ -1,34 +1,50 @@
 package com.gtocore.api.machine;
 
-import com.gtolib.api.annotation.DataGeneratorScanned;
-import com.gtolib.api.annotation.language.RegisterLanguage;
-
+import com.gregtechceu.gtceu.api.gui.factory.MachineSubWindowFactory;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IDropSaveMachine;
-import com.gregtechceu.gtceu.uipro.LayoutStyle;
+import com.gregtechceu.gtceu.api.machine.feature.IMachineSubWindows;
+import com.gregtechceu.gtceu.common.machine.owner.MachineOwner;
 import com.gregtechceu.gtceu.uipro.UIElement;
-import com.gregtechceu.gtceu.uipro.elements.Form;
-import com.gregtechceu.gtceu.uipro.elements.InfoIcon;
-import com.gregtechceu.gtceu.uipro.elements.RichText;
-import com.gregtechceu.gtceu.uiwidgets.filter.TagLookupView;
+import com.gregtechceu.gtceu.uipro.elements.StatusPanel;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 
-import java.util.function.Consumer;
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+
+import com.glodblock.github.extendedae.xmod.gregtech.TagEditor;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+
 import java.util.function.Supplier;
 
-public interface ITagFilterMachine extends IDropSaveMachine {
+public interface ITagFilterMachine extends IDropSaveMachine, IMachineSubWindows {
 
     String getTagWhite();
 
     String getTagBlack();
 
-    /** 过滤的是物品（true）还是流体（false），决定配置界面放物品槽还是流体槽。 */
     boolean isItemFilter();
 
-    void setTagWhite(String tagWhite);
+    void setTagFilters(String white, String black);
 
-    void setTagBlack(String tagBlack);
+    TagEditor.Mode filterMode();
+
+    default boolean filterPulling() {
+        return true;
+    }
+
+    @Override
+    default ModularUI createSubWindow(String key, Player player) {
+        if (!"tag.white".equals(key) && !"tag.black".equals(key)) return null;
+        var target = new EditorTarget(this, player);
+        if (!player.level().isClientSide && !target.editable()) return null;
+        return TagEditor.create(target, key.equals("tag.white"), this, player);
+    }
 
     @Override
     default boolean saveBreak() {
@@ -45,66 +61,93 @@ public interface ITagFilterMachine extends IDropSaveMachine {
     @Override
     default void loadFromItem(CompoundTag tag) {
         IDropSaveMachine.super.loadFromItem(tag);
-        if (tag.contains("TagWhite")) {
-            setTagWhite(tag.getString("TagWhite"));
-        }
-        if (tag.contains("TagBlack")) {
-            setTagBlack(tag.getString("TagBlack"));
+        if (tag.contains("TagWhite") || tag.contains("TagBlack")) {
+            setTagFilters(tag.contains("TagWhite") ? tag.getString("TagWhite") : getTagWhite(),
+                    tag.contains("TagBlack") ? tag.getString("TagBlack") : getTagBlack());
         }
     }
 
-    /**
-     * 标签过滤配置：白名单、黑名单两个区块。
-     *
-     * <pre>
-     *  ┌ 白名单 ─────────────────────┐
-     *  │ [ 标签表达式输入框     ] [槽] │
-     *  │ ┌ 槽里物品/流体的标签 ─────┐ │  ← 槽里有东西且带标签时才显示
-     *  │ │ forge:ingots/iron        │ │     左键填入输入框、右键复制
-     *  │ └──────────────────────────┘ │
-     *  └──────────────────────────────┘
-     *  ┌ 黑名单 …（同上）─────────────┐
-     * </pre>
-     *
-     * 同步全部走组件自带的服务端下发：输入框与机器的标签字符串双向绑定（服务端值变了下发，玩家输入上行给 setter）；
-     * 虚拟槽的内容由服务端记录；标签列表由服务端按槽里的内容算好、经 {@link RichText} 下发，点击标签时服务端校验后改机器字段。
-     * 虚拟槽只是界面里的临时工具（查标签用），库存属于这一个打开的界面，不进机器。
-     */
-    @DataGeneratorScanned
+    record EditorTarget(ITagFilterMachine machine, Player player) implements TagEditor.Target {
+
+        @Override
+        public boolean editable() {
+            var m = machine.self();
+            return player instanceof ServerPlayer && player.isAlive() && !player.isSpectator() && !m.isRemoved() && m.getLevel() == player.level() && player.blockPosition().closerThan(m.getPos(), 9) && MetaMachine.getMachine(player.level(), m.getPos()) == m && MachineOwner.canOpenOwnerMachine(player, m);
+        }
+
+        @Override
+        public String read(boolean white) {
+            return player instanceof ServerPlayer ? white ? machine.getTagWhite() : machine.getTagBlack() : "";
+        }
+
+        @Override
+        public void write(String white, String black) {
+            machine.setTagFilters(white, black);
+        }
+
+        @Override
+        public int limit() {
+            return Short.MAX_VALUE;
+        }
+
+        @Override
+        public boolean accepts(AEKey key) {
+            return machine.isItemFilter() ? key instanceof AEItemKey : key instanceof AEFluidKey;
+        }
+
+        @Override
+        public boolean pulling() {
+            return !(player instanceof ServerPlayer) || machine.filterPulling();
+        }
+
+        @Override
+        public TagEditor.Mode mode() {
+            return machine.filterMode();
+        }
+
+        @Override
+        public void back() {
+            MachineSubWindowFactory.openMachine((ServerPlayer) player, machine.self());
+        }
+    }
+
     final class TagFilterUI {
 
-        @RegisterLanguage(cn = "白名单", en = "Whitelist")
-        private static final Component WHITELIST = Component.translatable("gtocore.machine.tag_filter.whitelist");
-        @RegisterLanguage(cn = "黑名单", en = "Blacklist")
-        private static final Component BLACKLIST = Component.translatable("gtocore.machine.tag_filter.blacklist");
-        @RegisterLanguage(cn = "放入物品以查看其标签", en = "Insert an item to view its tags")
-        private static final Component LOOKUP_ITEM = Component.translatable("gtocore.machine.tag_filter.lookup_item");
-        @RegisterLanguage(cn = "从EMI拖入流体以查看其标签", en = "Drag a fluid from EMI to view its tags")
-        private static final Component LOOKUP_FLUID = Component.translatable("gtocore.machine.tag_filter.lookup_fluid");
-        @RegisterLanguage(cn = "仅用于查询，不影响过滤结果", en = "For lookup only; does not affect filtering")
-        private static final Component LOOKUP_ONLY = Component.translatable("gtocore.machine.tag_filter.lookup_only");
-        private static final Component TOOLTIP_0 = Component.translatable("gtocore.machine.tag_filter.tooltip.0");
-        private static final Component TOOLTIP_1 = Component.translatable("gtocore.machine.tag_filter.tooltip.1");
+        private static final Component EDIT = Component.translatable("gui.expatternprovider.tag_editor.edit");
+        private static final Component EMPTY = Component.translatable("gui.expatternprovider.tag_editor.unset");
 
         private TagFilterUI() {}
 
         public static UIElement create(ITagFilterMachine machine) {
-            boolean isItem = machine.isItemFilter();
-            return Form.page().addChildren(
-                    filterSection(WHITELIST, "tag_filter.whitelist", isItem, machine::getTagWhite, machine::setTagWhite),
-                    filterSection(BLACKLIST, "tag_filter.blacklist", isItem, machine::getTagBlack, machine::setTagBlack));
+            var status = new StatusPanel();
+            status.addLine(Component.translatable("gui.expatternprovider.tag_editor.white"), summary(machine::getTagWhite))
+                    .setOnServerClick(EDIT, () -> true, p -> open(machine, p, "tag.white"));
+            status.addLine(Component.translatable("gui.expatternprovider.tag_editor.black"), summary(machine::getTagBlack))
+                    .setOnServerClick(EDIT, () -> true, p -> open(machine, p, "tag.black"));
+            return status;
         }
 
-        /**
-         * 一个名单的区块：标题、"输入框 + 虚拟槽"一行、槽里内容的标签列表。
-         * {@code scrollerId} 是标签列表滚动区的固定 id（锁定高度按它记）。
-         */
-        private static UIElement filterSection(Component title, String scrollerId, boolean isItem, Supplier<String> getter, Consumer<String> setter) {
-            var lookup = isItem ? TagLookupView.items(scrollerId, getter, setter, setter, LOOKUP_ITEM, LOOKUP_ONLY) :
-                    TagLookupView.fluids(scrollerId, getter, setter, setter, LOOKUP_FLUID, LOOKUP_ONLY);
-            lookup.getField().setRightClickClear(false);
-            var titleRow = Form.controlRow(title, InfoIcon.info(TOOLTIP_0, TOOLTIP_1));
-            return UIElement.section(LayoutStyle.AUTO).addChildren(titleRow, lookup);
+        private static void open(ITagFilterMachine machine, Player player, String key) {
+            if (player instanceof ServerPlayer server && new EditorTarget(machine, player).editable())
+                MachineSubWindowFactory.open(server, machine.self(), key);
+        }
+
+        private static Supplier<Component> summary(Supplier<String> getter) {
+            return new Supplier<>() {
+
+                private String last;
+                private Component text;
+
+                @Override
+                public Component get() {
+                    String current = getter.get();
+                    if (last != current) {
+                        last = current;
+                        text = current.isBlank() ? EMPTY : Component.literal(current.replace('\n', ' '));
+                    }
+                    return text;
+                }
+            };
         }
     }
 }

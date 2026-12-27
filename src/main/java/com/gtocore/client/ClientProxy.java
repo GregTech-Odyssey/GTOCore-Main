@@ -24,7 +24,6 @@ import com.gtocore.common.block.LaurerilManaPools;
 import com.gtocore.common.block.WirelessEnergyUnitBlock;
 import com.gtocore.common.data.GTOAEParts;
 import com.gtocore.common.data.GTOFluids;
-import com.gtocore.common.forge.ClientForge;
 import com.gtocore.common.item.misc.WingTrails;
 import com.gtocore.common.quest.hot.QuestHotConfig;
 import com.gtocore.eio_travel.TravelEvents;
@@ -57,6 +56,7 @@ import com.gtolib.api.ae2.me2in1.emi.CategoryMappingSubScreen;
 import com.gtolib.api.ae2.stacks.TagPrefixKey;
 import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
 import com.gtolib.api.client.FluidNameOverlay;
+import com.gtolib.api.client.ResearchTagIcons;
 import com.gtolib.api.client.YLayeredModelLoader;
 import com.gtolib.api.emi.stack.TagPrefixRenderer;
 import com.gtolib.api.machine.storage.SuperStorageClient;
@@ -190,8 +190,6 @@ public final class ClientProxy extends CommonProxy {
         TravelParticleHandler.init();
         DroneClient.init();
         if (QuestHotConfig.enabled()) QuestHotReload.init();
-        ClientForge.init();
-        ClientForge.INSTANCE.getMESSAGE_DEFINITIONS().forEach(ClientForge.MessageDefinition::getContentHash);
         GTDynamicResourcePack.EVENT.addListener(ClientProxy.class, () -> {
             for (var tagPrefix : TagPrefix.values()) {
                 var iconType = tagPrefix.materialIconType();
@@ -361,6 +359,7 @@ public final class ClientProxy extends CommonProxy {
 
     private static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
         event.registerReloadListener(FluidNameOverlay.RELOAD_LISTENER);
+        event.registerReloadListener(ResearchTagIcons.RELOAD_LISTENER);
         event.registerReloadListener(TechTreeStyle.RELOAD_LISTENER);
         event.registerReloadListener(QuestBookStyle.RELOAD_LISTENER);
     }

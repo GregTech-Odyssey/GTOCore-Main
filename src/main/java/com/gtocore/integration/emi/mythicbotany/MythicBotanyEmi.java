@@ -19,14 +19,14 @@ import dev.emi.emi.api.widget.SlotWidget;
 import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import mythicbotany.infuser.InfuserRecipe;
-import mythicbotany.register.ModBlocks;
-import mythicbotany.register.ModItems;
-import mythicbotany.register.ModRecipes;
-import mythicbotany.rune.RuneRitualRecipe;
 import vazkii.botania.client.integration.emi.BlendTextureWidget;
 import vazkii.botania.client.integration.emi.ManaWidget;
 import vazkii.botania.common.block.BotaniaBlocks;
+import vazkii.botania.common.block.MythicBotanyBlocks;
+import vazkii.botania.common.crafting.MythicBotanyRecipeTypes;
+import vazkii.botania.common.item.MythicBotanyItems;
+import vazkii.botania.mythicbotany.infuser.InfuserRecipe;
+import vazkii.botania.mythicbotany.rune.RuneRitualRecipe;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -40,7 +40,7 @@ public final class MythicBotanyEmi implements EmiPlugin {
     private static final ResourceLocation OVERLAY = new ResourceLocation("botania", "textures/gui/terrasteel_jei_overlay.png");
     private static final ResourceLocation RITUAL_BACKGROUND = new ResourceLocation("mythicbotany", "textures/gui/jei_ritual.png");
 
-    public static final EmiRecipeCategory INFUSER = new EmiRecipeCategory(new ResourceLocation("mythicbotany", "infuser"), EmiStack.of(ModBlocks.manaInfuser)) {
+    public static final EmiRecipeCategory INFUSER = new EmiRecipeCategory(new ResourceLocation("mythicbotany", "infuser"), EmiStack.of(MythicBotanyBlocks.manaInfuser)) {
 
         @Override
         public Component getName() {
@@ -48,7 +48,7 @@ public final class MythicBotanyEmi implements EmiPlugin {
         }
     };
 
-    public static final EmiRecipeCategory RUNE_RITUAL = new EmiRecipeCategory(new ResourceLocation("mythicbotany", "rune_ritual"), EmiStack.of(ModItems.fimbultyrTablet)) {
+    public static final EmiRecipeCategory RUNE_RITUAL = new EmiRecipeCategory(new ResourceLocation("mythicbotany", "rune_ritual"), EmiStack.of(MythicBotanyItems.fimbultyrTablet)) {
 
         @Override
         public Component getName() {
@@ -60,14 +60,14 @@ public final class MythicBotanyEmi implements EmiPlugin {
     public void register(EmiRegistry registry) {
         registry.addCategory(INFUSER);
         registry.addCategory(RUNE_RITUAL);
-        registry.addWorkstation(INFUSER, EmiStack.of(ModBlocks.manaInfuser));
-        registry.addWorkstation(RUNE_RITUAL, EmiStack.of(ModBlocks.centralRuneHolder));
-        registry.addWorkstation(RUNE_RITUAL, EmiStack.of(ModBlocks.runeHolder));
+        registry.addWorkstation(INFUSER, EmiStack.of(MythicBotanyBlocks.manaInfuser));
+        registry.addWorkstation(RUNE_RITUAL, EmiStack.of(MythicBotanyBlocks.centralRuneHolder));
+        registry.addWorkstation(RUNE_RITUAL, EmiStack.of(MythicBotanyBlocks.runeHolder));
         var manager = registry.getRecipeManager();
-        for (InfuserRecipe recipe : manager.getAllRecipesFor(ModRecipes.infuser)) {
+        for (InfuserRecipe recipe : manager.getAllRecipesFor(MythicBotanyRecipeTypes.infuser)) {
             registry.addRecipe(new InfuserEmiRecipe(recipe));
         }
-        for (RuneRitualRecipe recipe : manager.getAllRecipesFor(ModRecipes.runeRitual)) {
+        for (RuneRitualRecipe recipe : manager.getAllRecipesFor(MythicBotanyRecipeTypes.runeRitual)) {
             registry.addRecipe(new RuneRitualEmiRecipe(recipe));
         }
     }
@@ -75,7 +75,7 @@ public final class MythicBotanyEmi implements EmiPlugin {
     private static final class InfuserEmiRecipe extends BasicEmiRecipe {
 
         private final int mana;
-        private final EmiStack infuser = EmiStack.of(ModBlocks.manaInfuser);
+        private final EmiStack infuser = EmiStack.of(MythicBotanyBlocks.manaInfuser);
 
         private InfuserEmiRecipe(InfuserRecipe recipe) {
             super(INFUSER, recipe.getId(), 114, 141);

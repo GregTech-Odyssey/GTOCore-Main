@@ -1,11 +1,11 @@
 package com.gtocore.common.wireless.energy.map;
 
 import com.gtolib.api.scope.GTOScopes;
-import com.gtolib.api.wireless.energy.EnergyAccount;
-import com.gtolib.api.wireless.energy.GridClock;
-import com.gtolib.api.wireless.energy.GridSampler;
-import com.gtolib.api.wireless.energy.GridView;
-import com.gtolib.api.wireless.energy.WirelessGrid;
+import com.gtolib.api.wireless.energy.account.GridAccount;
+import com.gtolib.api.wireless.energy.account.GridRegistry;
+import com.gtolib.api.wireless.energy.scheduling.GridClock;
+import com.gtolib.api.wireless.energy.telemetry.GridSampler;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.Level;
@@ -28,9 +28,9 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import com.hepdd.gtmthings.utils.TeamUtil;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.suried.gtoutils.schedule.Cadence;
-import com.suried.gtoutils.schedule.OwnedScope;
-import com.suried.gtoutils.schedule.Poll;
-import com.suried.gtoutils.schedule.Scope;
+import com.suried.gtoutils.scope.OwnedScope;
+import com.suried.gtoutils.scope.Poll;
+import com.suried.gtoutils.scope.Scope;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
@@ -68,9 +68,10 @@ public class GridSummaryPanel extends UIElement {
     private Component teamName = GridFormat.NO_VALUE;
     @Nullable
     private GridView.Summary shown;
+    private Level netLevel = Level.NORMAL;
     private int shownWindow = -1;
     private ProgressBar.Progress progress = ProgressBar.Progress.EMPTY;
-    private Component storedDetail = GridFormat.NO_VALUE, net = GridFormat.NO_VALUE, input = GridFormat.NO_VALUE, output = GridFormat.NO_VALUE,
+    private Component total = GridFormat.NO_VALUE, storedDetail = GridFormat.NO_VALUE, net = GridFormat.NO_VALUE, input = GridFormat.NO_VALUE, output = GridFormat.NO_VALUE,
             loss = GridFormat.NO_VALUE, eta = GridFormat.NO_VALUE, scale = GridFormat.NO_VALUE, coverage = GridFormat.NO_VALUE;
 
     protected GridSummaryPanel(int width, Supplier<UUID> owner) {
@@ -104,10 +105,11 @@ public class GridSummaryPanel extends UIElement {
 
     private StatusPanel status() {
         var status = new StatusPanel(LayoutStyle.AUTO);
-        status.addLine(GridMapLang.NET, this::net);
+        status.addLine(GridMapLang.ENERGY_TOTAL, this::total);
         status.addLine(GridMapLang.NODE_INPUT, this::input);
-        status.addLine(GridMapLang.NODE_OUTPUT, this::output);
         status.addLine(GridMapLang.LOSS, this::loss);
+        status.addLine(GridMapLang.NODE_OUTPUT, this::output);
+        status.addLine(GridMapLang.NET, this::net).bindLevel(() -> netLevel);
         status.addLine(GridMapLang.ETA, this::eta);
         status.addSentence(this::scale);
         var coverageLine = status.addLine(GridMapLang.COVERAGE, this::coverage).bindLevel(() -> Level.WARNING);
@@ -204,17 +206,17 @@ public class GridSummaryPanel extends UIElement {
     }
 
     @Nullable
-    private EnergyAccount account() {
+    private GridAccount account() {
         Poll.every(GridSampler.INTERVAL);
-        var account = WirelessGrid.trackedAccount(owner.get());
+        var account = GridRegistry.trackedAccount(owner.get());
         return account.isNone() ? null : account;
     }
 
-    private void borrow(EnergyAccount account) {
+    private void borrow(GridAccount account) {
         sampler = GridSampler.acquire(account);
     }
 
-    private void giveBack(EnergyAccount account) {
+    private void giveBack(GridAccount account) {
         var held = sampler;
         sampler = null;
         if (held != null) held.release();
@@ -222,7 +224,7 @@ public class GridSummaryPanel extends UIElement {
 
     private void refreshName() {
         var uuid = owner.get();
-        teamName = uuid == null || gui == null ? GridFormat.NO_VALUE : TeamUtil.getName(gui.entityPlayer.level(), uuid);
+        teamName = uuid == null || gui == null ? GridFormat.NO_VALUE : Component.translatable(GridMapLang.GRID_OWNER, TeamUtil.getName(gui.entityPlayer.level(), uuid));
     }
 
     private void refresh() {
@@ -235,12 +237,13 @@ public class GridSummaryPanel extends UIElement {
         progress = new ProgressBar.Progress(GridFormat.ppm(stored, capacity), 1_000_000L, 0);
         storedDetail = GridFormat.storedDetail(stored, capacity);
         double netRate = summary.net(window);
-        int tier = sampler == null ? -1 : sampler.account().unitTier(null);
-        net = GridFormat.netRate(netRate, tier);
-        input = GridFormat.rate(summary.input(window), tier);
-        output = GridFormat.rate(summary.output(window), tier);
-        loss = GridFormat.rate(summary.loss(window), tier);
-        eta = capacity > 0 ? GridFormat.eta(stored, capacity, summary.storageDelta()) : GridFormat.NO_VALUE;
+        total = GridFormat.storage(stored, capacity);
+        net = GridFormat.balance(netRate);
+        netLevel = GridFormat.trend(netRate);
+        input = GridFormat.power(summary.input(window));
+        output = GridFormat.power(summary.output(window));
+        loss = GridFormat.power(summary.loss(window));
+        eta = capacity > 0 ? GridFormat.eta(stored, capacity, netRate) : GridFormat.NO_VALUE;
         scale = Component.translatable(GridMapLang.SCALE_VALUE, summary.nodes(), summary.lines(), summary.activeLines());
         coverage = summary.truncated() ? Component.translatable(GridMapLang.TRUNCATED, GridView.MAX_NODES, GridView.MAX_LINES) : GridFormat.NO_VALUE;
     }
@@ -261,6 +264,11 @@ public class GridSummaryPanel extends UIElement {
     private Component storedDetail() {
         refresh();
         return storedDetail;
+    }
+
+    private Component total() {
+        refresh();
+        return total;
     }
 
     private Component net() {

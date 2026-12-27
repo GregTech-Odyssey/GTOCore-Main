@@ -6,13 +6,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import io.github.lounode.extrabotany.api.gaia.GaiaArena;
-import io.github.lounode.extrabotany.xplat.ExtraBotanyConfig;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import vazkii.botania.extrabotany.api.gaia.GaiaArena;
+import vazkii.botania.extrabotany.xplat.ExtraBotanyConfig;
 
 /**
  * 召唤盖亚守护者 III 前的物品检查（召唤限制破解）：纳米肌体 / 夸克高科 II 起的装备与能量剑可耗电破解，视为允许携带。

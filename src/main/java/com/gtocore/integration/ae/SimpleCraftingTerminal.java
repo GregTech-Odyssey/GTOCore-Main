@@ -41,7 +41,7 @@ import appeng.parts.reporting.AbstractTerminalPart;
 import appeng.util.inv.AppEngInternalInventory;
 
 import com.suried.gtoutils.schedule.Cadence;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.Nullable;
 
@@ -79,7 +79,7 @@ public class SimpleCraftingTerminal extends AbstractTerminalPart
     public void onMenuOpen() {
         openMenus++;
         if (getLevel() instanceof ServerLevel serverLevel && !Task.isActive(subscription)) {
-            subscription = Schedulers.of(serverLevel).repeat(Cadence.every(10), this, SimpleCraftingTerminal::tickStorage, SimpleCraftingTerminal::isDetached);
+            subscription = SchedulerRegistry.of(serverLevel).repeat(Cadence.every(10), this, SimpleCraftingTerminal::tickStorage, SimpleCraftingTerminal::isDetached);
         }
     }
 

@@ -23,7 +23,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import com.hollingsworth.arsnouveau.setup.registry.ItemsRegistry;
 import dev.shadowsoffire.apotheosis.ench.Ench;
 import earth.terrarium.adastra.common.registry.ModItems;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 

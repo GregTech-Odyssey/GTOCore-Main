@@ -8,6 +8,7 @@ import com.gtocore.client.ClientWorldLeakFixes;
 import com.gtocore.client.GTOClientCommands;
 import com.gtocore.client.GTOKeyBind;
 import com.gtocore.client.MaterialTypeTooltips;
+import com.gtocore.client.Message;
 import com.gtocore.client.QuestBookEntries;
 import com.gtocore.client.SpaceResourceTooltips;
 import com.gtocore.client.TechTreeKeyBind;
@@ -29,7 +30,6 @@ import com.gtocore.integration.ae.wireless.WirelessClientCache;
 import com.gtocore.integration.emi.HiddenItems;
 
 import com.gtolib.GTOCore;
-import com.gtolib.api.client.MEStorageCapacityOverlay;
 import com.gtolib.api.item.IItem;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.PlayerData;
@@ -124,12 +124,12 @@ public final class ForgeClientEvent {
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onTooltipEvent);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onRenderWorldLast);
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOW, MEStorageCapacityOverlay::onUseKey);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::autoConfirmExperimentalWarning);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::replacePlanetsScreen);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::replaceTitleScreen);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeClientEvent::styleStarMapTooltip);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::registerCommands);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, ForgeClientEvent::onClientLoggedIn);
         MinecraftForge.EVENT_BUS.addListener(ForgeClientEvent::onClientDisconnect);
     }
 
@@ -232,7 +232,6 @@ public final class ForgeClientEvent {
             if (WirelessAEClientHandler.shouldHighlight()) {
                 WirelessAEClientHandler.highlightMachines(camera, poseStack, event.getLevelRenderer().renderBuffers.bufferSource());
             }
-            MEStorageCapacityOverlay.render(mc, camera, poseStack);
             if (item != Items.AIR && itemStack.hasTag()) {
                 if (GTCEu.isDev() && StructureWriteBehavior.isItem(itemStack)) {
                     poses = StructureWriteBehavior.getPos(itemStack);
@@ -313,6 +312,11 @@ public final class ForgeClientEvent {
 
     public static void registerCommands(RegisterClientCommandsEvent evt) {
         GTOClientCommands.init(evt.getDispatcher());
+    }
+
+    public static void onClientLoggedIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        String langCode = Minecraft.getInstance().getLanguageManager().getSelected();
+        Message.serverLangSync.send(buf -> buf.writeUtf(langCode));
     }
 
     public static void onClientDisconnect(ClientPlayerNetworkEvent.LoggingOut event) {

@@ -1,9 +1,9 @@
 package com.gtocore.common.wireless.energy;
 
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.GridScheduler;
-import com.gtolib.api.wireless.energy.PortKind;
-import com.gtolib.api.wireless.energy.U126;
+import com.gtolib.api.wireless.energy.endpoint.EndpointKind;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
+import com.gtolib.api.wireless.energy.quantity.U126;
+import com.gtolib.api.wireless.energy.scheduling.GridScheduler;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
@@ -46,7 +46,7 @@ public final class WirelessReceiveCover extends CoverBehavior implements IBindab
     @Nullable
     private MetaMachine machine;
     @Nullable
-    private EnergyPort port;
+    private EnergyEndpoint port;
     @Nullable
     private IEnergyContainer target;
     private int workTicks = 1;
@@ -123,7 +123,7 @@ public final class WirelessReceiveCover extends CoverBehavior implements IBindab
         var host = machine();
         if (host == null || coverHolder.isRemote()) return;
         if (port == null) {
-            port = new EnergyPort(PortKind.RECEIVE_COVER, host, tier);
+            port = new EnergyEndpoint(EndpointKind.RECEIVE_COVER, host, tier);
             port.setService(this::serve);
         }
         port.open(priority);
@@ -138,14 +138,14 @@ public final class WirelessReceiveCover extends CoverBehavior implements IBindab
         carry = 0;
     }
 
-    private int serve(EnergyPort port) {
+    private int serve(EnergyEndpoint port) {
         if (target == null) {
             target = GTCapabilityHelper.getEnergyContainer(coverHolder.holder(), attachedSide);
-            if (target == null) return EnergyPort.IDLE_TICKS;
-            workTicks = EnergyPort.batchTicks(target.getEnergyCapacity(), perTick);
+            if (target == null) return EnergyEndpoint.IDLE_TICKS;
+            workTicks = EnergyEndpoint.batchTicks(target.getEnergyCapacity(), perTick);
         }
         long free = target.getEnergyCapacity() - target.getEnergyStored();
-        if (free <= 0) return EnergyPort.IDLE_TICKS;
+        if (free <= 0) return EnergyEndpoint.IDLE_TICKS;
         long budget = Math.min(free, U126.saturatedMul(perTick, workTicks));
         long got = carry + port.pull(Math.max(0, budget - carry));
         long delivered = 0;

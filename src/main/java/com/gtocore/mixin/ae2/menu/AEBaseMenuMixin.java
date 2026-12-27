@@ -1,6 +1,6 @@
 package com.gtocore.mixin.ae2.menu;
 
-import com.gtolib.api.wireless.energy.RemotePatternMenuLocator;
+import com.gtolib.api.wireless.energy.integration.ae2.RemotePatternMenuLocator;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;

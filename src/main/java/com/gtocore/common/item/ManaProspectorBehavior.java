@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.common.item.ProspectorScannerBehavior;
 import com.gregtechceu.gtceu.uiwidgets.prospector.ProspectorMapView;
 
 import net.minecraft.nbt.IntTag;
+import net.minecraft.nbt.NumericTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -38,7 +39,7 @@ import java.util.List;
 public final class ManaProspectorBehavior extends ProspectorScannerBehavior implements IComponentCapability, IItemLifeCycle, IDurabilityBar {
 
     private static final String MANA_KEY = "mana";
-    public static final ItemDataComponentKey<Integer, IntTag> MANA = ItemDataComponentKey.create(MANA_KEY, IntTag::valueOf, IntTag::getAsInt);
+    public static final ItemDataComponentKey<Integer, NumericTag> MANA = ItemDataComponentKey.create(MANA_KEY, IntTag::valueOf, tag -> (int) Math.min(Integer.MAX_VALUE, Math.max(0L, tag.getAsLong())));
     private static final int CONSUMPTION_PER_TICK = 10;
     private static final int CONSUMPTION_PER_CHUNK = 500;
 

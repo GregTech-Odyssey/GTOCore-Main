@@ -629,7 +629,7 @@ public final class Magic1Chapter {
             .dependsOn(RITUAL_BRAZIER));
 
     public static final Quest RITUAL_CHALLENGE = CHAPTER.quest("ritual_challenge", q -> q
-            .at(29.75, 7)
+            .at(29, 7.5)
             .task(Task.item(QuestExternalRefs.RITUAL_CHALLENGE))
             .dependsOn(RITUAL_BRAZIER));
 
@@ -673,6 +673,11 @@ public final class Magic1Chapter {
     public static final Quest RITUAL_AWAKENING = CHAPTER.quest("ritual_awakening", q -> q
             .at(28.25, 8.25)
             .task(Task.item(QuestExternalRefs.RITUAL_AWAKENING))
+            .dependsOn(RITUAL_BRAZIER));
+
+    public static final Quest RITUAL_FLIGHT = CHAPTER.quest("ritual_flight", q -> q
+            .at(29.75, 7)
+            .task(Task.item(QuestExternalRefs.RITUAL_FLIGHT))
             .dependsOn(RITUAL_BRAZIER));
 
     public static final Quest RITUAL_WILDEN_SUMMON = CHAPTER.quest("ritual_wilden_summon", q -> q
@@ -1061,7 +1066,7 @@ public final class Magic1Chapter {
                     .line("请注意安全。")
                     .line("不建议在家中启用这个仪式。")
                     .line()
-                    .line("{添加增强物品可以增加陨石半径，最多生效45个}", QuestStyle.YELLOW)
+                    .line("{添加增强物品可增大陨石半径。半径越大，继续扩大所需的物品越多，直至达到配置上限。}", QuestStyle.YELLOW)
                     .line()
                     .line("可以在仪式中添加果实以修改陨石的中心位置。")
                     .image(QuestTextures.GUI_DIRECTION, 100, 100))

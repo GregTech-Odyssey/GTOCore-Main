@@ -2,19 +2,28 @@ package com.gtocore.common.machine.multiblock.water;
 
 import com.gtocore.common.machine.multiblock.part.SensorPartMachine;
 
+import com.gtolib.api.recipe.IdleReason;
 import com.gtolib.utils.MathUtil;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
+import com.gregtechceu.gtceu.api.recipe.handler.IRecipeHandler;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
+
+import appeng.api.config.Actionable;
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.GenericStack;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 
@@ -29,6 +38,9 @@ public final class PHNeutralizationPurificationUnitMachine extends WaterPurifica
 
     private static final ItemStack SodiumHydroxide = ChemicalHelper.get(TagPrefix.dust, GTMaterials.SodiumHydroxide);
     private static final Fluid HydrochloricAcid = GTMaterials.HydrochloricAcid.getFluid();
+
+    private static final GenericStack BASE_INPUT = new GenericStack(AEItemKey.of(SodiumHydroxide), 1);
+    private static final GenericStack ACID_INPUT = new GenericStack(AEFluidKey.of(HydrochloricAcid), 1);
 
     @SaveToDisk(defaultValue = "7")
     private float ph = 7;
@@ -96,19 +108,38 @@ public final class PHNeutralizationPurificationUnitMachine extends WaterPurifica
     @Override
     public void afterWorking() {
         super.afterWorking();
-        if (isNeutral()) outputFluid(WaterPurificationPlantMachine.GradePurifiedWater4, inputCount * 9 / 10);
+        if (isNeutral()) finishFluid(WaterPurificationPlantMachine.GradePurifiedWater4, inputCount * 9 / 10);
+    }
+
+    // 酸碱在工作中按 pH 投加，开工只检查能否供料。三级水尚未扣除，单槽水仓不能再接收盐酸。
+    private static boolean canSupply(IRecipeHandler[] handlers, GenericStack reagent) {
+        var key = reagent.what();
+        for (var handler : handlers) {
+            if (!handler.isActive() || handler.isNotConsumable()) continue;
+            var storage = handler.storage(key.getType());
+            if (storage != null) {
+                if (storage.indexOf(key) >= 0 || storage.insertKey(key, 1, Actionable.SIMULATE) > 0) return true;
+            } else if (handler instanceof IConfigurableSlotList slots) {
+                if (slots.hasStackInConfig(reagent, false)) return true;
+            } else if (handler.available(key.getType(), KeyIngredient.exact(key)) > 0) return true;
+        }
+        return false;
     }
 
     @Override
     long prepareRecipe(RecipeHandlerUnit unit) {
         eut = 0;
-        ph = ((float) Math.random() * 5) + 4.5F;
         inputCount = Math.min(parallel(), unit.getFluidAmount(true, WaterPurificationPlantMachine.GradePurifiedWater3)[0]);
-        if (inputCount > 0) {
-            recipe = getRecipeBuilder().duration(WaterPurificationPlantMachine.DURATION).inputFluids(WaterPurificationPlantMachine.GradePurifiedWater3, inputCount).buildRawRecipe();
-            if (matchRecipe(unit, recipe)) {
-                calculateVoltage(inputCount);
-            }
+        if (inputCount <= 0) return 0;
+        if (!canSupply(unit.itemHandlers, BASE_INPUT) || !canSupply(unit.fluidHandlers, ACID_INPUT)) {
+            IdleReason.INVALID_INPUT.setReason(this);
+            return 0;
+        }
+        if (!simulateOutputFluid(WaterPurificationPlantMachine.GradePurifiedWater4, inputCount * 9 / 10)) return 0;
+        recipe = getRecipeBuilder().duration(WaterPurificationPlantMachine.DURATION).inputFluids(WaterPurificationPlantMachine.GradePurifiedWater3, inputCount).buildRawRecipe();
+        if (matchRecipe(unit, recipe)) {
+            ph = ((float) Math.random() * 5) + 4.5F;
+            calculateVoltage(inputCount);
         }
         return eut;
     }

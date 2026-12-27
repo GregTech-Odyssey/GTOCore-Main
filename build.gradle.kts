@@ -220,7 +220,12 @@ repositories {
     maven("https://maven.quiltmc.org/repository/release/")
     maven("https://maven.parchmentmc.org")
     maven("https://maven.architectury.dev/")
-    maven("https://maven.teamresourceful.com/repository/maven-public/")
+    maven("https://maven.teamresourceful.com/repository/maven-public/") {
+        content {
+            includeGroupAndSubgroups("com.teamresourceful")
+            includeGroupAndSubgroups("earth.terrarium")
+        }
+    }
     maven("https://maven.jt-dev.tech/releases/")
     maven("https://mvnrepository.com/artifact/com.hollingsworth.ars_nouveau")
     maven("https://maven.bawnorton.com/releases")
@@ -292,8 +297,8 @@ dependencies {
     compileOnly("dev.vfyjxf:taffy:$taffy_version")
 
     // GTO Seal Runtime 只进开发 classpath，禁止打进 gtocore（ITransformationService SPI 会让 Forge 整包排除 gtocore）；
-    // 运行与发行时作为独立 gto-seal-runtime-2.0.0.jar 与 gtocore 并列放在 mods/。
-    implementation("dev:gto-seal-runtime:2.0.0")
+    // 运行与发行时作为独立 gto-seal-runtime-3.0.0.jar 与 gtocore 并列放在 mods/。
+    implementation("dev:gto-seal-runtime:3.0.0")
 
     // jarJar 内嵌依赖
     "org.apache.commons:commons-math3:3.6.1".let { implementation(it); jarJar(it) }
@@ -329,13 +334,10 @@ dependencies {
     // EMI
     modImplementation("dev.emi:emi-forge-1.20.1:$emi_version")
 
-    // Botania
+    // Botania (merged with ExtraBotany and MythicBotany)
     modImplementation("top.theillusivec4.curios:curios-forge:$curiosVersion+$minecraft_version")
     modImplementation("vazkii.botania:Botania-forge-1.20.1:$botania_version")
     modImplementation("vazkii.patchouli:Patchouli:$minecraft_version-84.1-FORGE")
-    modImplementation("curse.maven:extrabotany-reburn-1271869:7182385")
-    modImplementation("curse.maven:event-wrapper-1256971:7182179")
-    modImplementation("curse.maven:mythicbotany-400058:6702112")
 
     // Apotheosis
     modImplementation("dev.shadowsoffire:ApothicAttributes:$minecraft_version-1.3.7")
@@ -355,7 +357,6 @@ dependencies {
     modImplementation("curse.maven:building-gadgets-298187:6850495")
     modImplementation("curse.maven:configuration-444699:5840405")
     modImplementation("curse.maven:endremastered-404183:5598990")
-    modImplementation("curse.maven:libx-412525:5207625")
     modImplementation("curse.maven:functional-storage-556861:5650296")
     modImplementation("curse.maven:titanium-287342:5468426")
     modImplementation("curse.maven:deeperdarker-659011:5906086")
@@ -375,7 +376,7 @@ dependencies {
     // Ars Nouveau
     modImplementation("com.hollingsworth.ars_nouveau:ars_nouveau-1.20.1-forge-1.20.1:$ars_nouveau_version")
     modRuntimeOnly("curse.maven:geckolib-388172:8285794")
-    modImplementation("curse.maven:ars-meteorites-1278083:7125271")
+    modImplementation("curse.maven:ars-meteorites-1278083:10618393")
 
     sidedMod("curse.maven:open-parties-and-claims-636608:9221982")
     sidedMod("curse.maven:modular-routers-250294:5056687")
@@ -698,15 +699,15 @@ val signJar = tasks.register("signJar") {
         )
         sign(libsDir.resolve("$mod_id-forge-1.20.1-$version.jar"))
         // Seal Runtime 独立产物一并签名（与 gtocore 并列分发）
-        val sealJar = libsDir.resolve("gto-seal-runtime-2.0.0.jar")
+        val sealJar = libsDir.resolve("gto-seal-runtime-3.0.0.jar")
         if (!sealJar.isFile) {
-            file("libs/gto-seal-runtime-2.0.0.jar").takeIf { it.isFile }?.copyTo(sealJar)
+            file("libs/gto-seal-runtime-3.0.0.jar").takeIf { it.isFile }?.copyTo(sealJar)
         }
         if (sealJar.isFile && sealJar.length() > 0) {
             sign(sealJar)
             logger.lifecycle("GTO Seal: signed ${sealJar.name}")
         } else {
-            logger.warn("GTO Seal: build/libs/gto-seal-runtime-2.0.0.jar 不存在，跳过签名")
+            logger.warn("GTO Seal: build/libs/gto-seal-runtime-3.0.0.jar 不存在，跳过签名")
         }
     }
 }

@@ -6,10 +6,10 @@ import net.minecraft.world.entity.player.Player;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import io.github.lounode.extrabotany.common.entity.SkullLandMineEntity;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import vazkii.botania.extrabotany.common.entity.SkullLandMineEntity;
 
 import java.util.List;
 
@@ -22,7 +22,7 @@ public class SkullLandMineDisarmMixin {
 
     @WrapOperation(method = "explode",
                    at = @At(value = "INVOKE",
-                            target = "Lio/github/lounode/extrabotany/common/entity/SkullLandMineEntity$Disarm;getVictimPlayers()Ljava/util/List;"))
+                            target = "Lvazkii/botania/extrabotany/common/entity/SkullLandMineEntity$Disarm;getVictimPlayers()Ljava/util/List;"))
     private List<Player> gtocore$skipResistedPlayers(SkullLandMineEntity.Disarm self, Operation<List<Player>> original) {
         List<Player> players = original.call(self);
         ObjectArrayList<Player> victims = new ObjectArrayList<>(players.size());

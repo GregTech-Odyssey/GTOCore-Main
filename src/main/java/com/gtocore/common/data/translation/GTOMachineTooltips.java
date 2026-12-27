@@ -2,7 +2,7 @@ package com.gtocore.common.data.translation;
 
 import com.gtocore.api.lang.GTOTips;
 import com.gtocore.api.lang.Tx;
-import com.gtocore.common.machine.mana.multiblock.ThePrimordialReconstructor;
+import com.gtocore.common.machine.mana.multiblock.primordial.ThePrimordialReconstructor;
 import com.gtocore.common.machine.multiblock.generator.TurbineMachine;
 import com.gtocore.common.machine.multiblock.storage.MEStorageMachine;
 import com.gtocore.common.machine.noenergy.game.game2048.Game2048Machine;
@@ -29,9 +29,6 @@ import com.gtocore.config.GTORules;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.machine.multiblock.ThermalReactorSpec;
-import com.gtolib.api.machine.trait.MEStorageCapacity;
-import com.gtolib.api.rule.RuleManager;
-import com.gtolib.api.rule.RulePreset;
 import com.gtolib.utils.NumberUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -59,52 +56,9 @@ import java.util.function.Supplier;
 @DataGeneratorScanned
 public final class GTOMachineTooltips {
 
-    @RegisterLanguage(cn = "容量组件", en = "Capacity Component")
-    public static final String ME_CAPACITY_COMPONENT = "gtocore.machine.me.capacity_component";
-    @RegisterLanguage(cn = "缓冲容量", en = "Buffer Capacity")
-    private static final String ME_CAPACITY_HEADING = "gtocore.machine.me.capacity_heading";
-    @RegisterLanguage(cn = "每种物品默认1000个，每种流体默认1000桶", en = "Default capacity: 1,000 items or 1,000 buckets per type")
-    public static final String ME_CAPACITY_DEFAULT = "gtocore.machine.me.capacity_default";
-    @RegisterLanguage(cn = "基础容量为0。使用前请装入存储组件。", en = "Base capacity is zero. Install a storage component before use.")
-    private static final String ME_CAPACITY_EXPERT = "gtocore.machine.me.capacity_expert";
-    @RegisterLanguage(cn = "存储组件可增加容量：1k增加1024，4k增加4096。无限组件取消上限", en = "Storage components add capacity: +1,024 with 1k or +4,096 with 4k. An infinite component removes the limit")
-    public static final String ME_CAPACITY_UPGRADE = "gtocore.machine.me.capacity_upgrade";
-    @RegisterLanguage(cn = "装入组件后，容量为基础容量 + %s × 组件容量。无限组件取消上限。", en = "With a component installed, capacity is base capacity + %s × component capacity. An infinite component removes the limit.")
-    private static final String ME_CAPACITY_NORMAL_UPGRADE = "gtocore.machine.me.capacity_normal_upgrade";
-    @RegisterLanguage(cn = "各样板槽独立计算容量", en = "Each pattern slot has its own capacity")
-    public static final String ME_CAPACITY_PATTERN = "gtocore.machine.me.capacity_pattern";
-
-    private static final Component ME_CAPACITY_DEFAULT_TEXT = Component.translatable(ME_CAPACITY_DEFAULT);
-    private static final Component ME_CAPACITY_EXPERT_TEXT = Component.translatable(ME_CAPACITY_EXPERT);
-    private static final Component ME_CAPACITY_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_UPGRADE);
-    private static final Component ME_CAPACITY_NORMAL_UPGRADE_TEXT = Component.translatable(ME_CAPACITY_NORMAL_UPGRADE, MEStorageCapacity.NORMAL_HATCH_MULTIPLIER);
-
     private GTOMachineTooltips() {}
 
-    private static Component meBaseCapacityTooltip() {
-        return RuleManager.current().base() == RulePreset.EXPERT ? ME_CAPACITY_EXPERT_TEXT : ME_CAPACITY_DEFAULT_TEXT;
-    }
-
-    private static Component meCapacityUpgradeTooltip() {
-        return RuleManager.current().base() == RulePreset.NORMAL ? ME_CAPACITY_NORMAL_UPGRADE_TEXT : ME_CAPACITY_UPGRADE_TEXT;
-    }
-
     public static final TipSpec deprecatedMachineTooltips = GTOTips.of(t -> t.attention(Component.translatable("gtocore.item.deprecated")));
-    public static final TipSpec meCapacityTooltips = GTOTips.of(t -> {
-        if (GTORules.ME_CAPACITY_LIMIT.get()) {
-            t.heading(Component.translatable(ME_CAPACITY_HEADING));
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
-        }
-    });
-    public static final TipSpec mePatternCapacityTooltips = GTOTips.of(t -> {
-        if (GTORules.ME_CAPACITY_LIMIT.get()) {
-            t.heading(Component.translatable(ME_CAPACITY_HEADING));
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meBaseCapacityTooltip);
-            t.dynamic(TipRole.FEATURE, GTOMachineTooltips::meCapacityUpgradeTooltip);
-            t.feature(Component.translatable(ME_CAPACITY_PATTERN));
-        }
-    });
 
     public static final TipSpec deprecatedStructureTooltips = GTOTips.of(t -> t.warning(Component.translatable("gtocore.structure.deprecated")));
 
@@ -583,6 +537,10 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("新建网络需使用ME无线连接机", "New networks can only be created with an ME Wireless Connection Machine"));
         t.control(t.tr("[Shift + 放置] 自动加入已收藏的网络", "[Shift + Place] Join the favorited network automatically"));
         t.feature(t.tr("在网络列表中点击星标收藏网络", "Click the star in the network list to favorite a network"));
+    });
+
+    public static final TipSpec MEBufferCapacityTooltips = GTOTips.of("me_buffer_capacity", t -> {
+        t.feature(t.tr("单种资源缓冲上限随团队科技树解锁逐步提升，按 H 键在「AE研究」分支查看扩容节点", "Per-resource buffer capacity scales with team tech tree unlocks; press H to view expansion nodes under AE Research"));
     });
 
     public static final TipSpec MeWirelessConnectionMachineTooltips = GTOTips.of("me_wireless_connection_machine", t -> {
@@ -1626,6 +1584,7 @@ public final class GTOMachineTooltips {
     public static final TipSpec PHNeutralizationPurificationUnitTooltips = GTOTips.of("ph_neutralization_purification_unit", t -> {
         t.feature(ComponentSlang.PurifyLevel(4));
         t.heading(ComponentSlang.RunningRequirements);
+        t.feature(t.tr("三级水和盐酸需分槽输入，可共用一个多槽输入仓", "Use separate tanks for Grade 3 water and hydrochloric acid. A single multi-tank input hatch works."));
         t.feature(t.tr("每个周期的初始pH值在4.5至9.5之间变化", "The initial pH value of each cycle varies between 4.5 to 9.5."));
         t.supported(t.tr("机器工作时可使用pH传感器读取当前pH值并输出红石信号", "During operation, use pH sensor to read current pH and output redstone signal."));
         t.attention(t.tr("每秒消耗所有输入的§e氢氧化钠§r和§e盐酸§r", "Consumes all input Sodium Hydroxide and Hydrochloric Acid every second."));
@@ -1721,7 +1680,7 @@ public final class GTOMachineTooltips {
 
     public static final TipSpec ThePrimordialReconstructorTooltips = GTOTips.of("the_primordial_reconstructor", t -> {
         Component levelLimit = reconstructorLimit(ThePrimordialReconstructor::getEnchantmentLevelLimit);
-        t.heading(t.tr("通过电路选择工作模式", "Select the operating mode through the circuit"));
+        t.heading(t.tr("通过电路选择工作模式。电路 1～4 仅检查前 256 个输入项", "Select a mode with a circuit. Circuits 1–4 check only the first 256 input entries."));
         t.feature(t.tr("电路 1：物品解构", "Circuit 1: Item Deconstruction"));
         t.requirement(t.tr("需要输入 书 铭刻之布 摘除符石", "Requires input Book  Affix Canvas  Sigil of Withdrawal"));
         t.feature(t.tr("电路 2：物品 + 附魔 解构", "Circuit 2: Item + Enchantments Deconstruction"));
@@ -1729,30 +1688,30 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("电路 3：物品 + 刻印 解构", "Circuit 3: Item + Affixes Deconstruction"));
         t.requirement(t.tr("需要输入 书 摘除符石", "Requires input Book  Sigil of Withdrawal"));
         t.feature(t.tr("电路 4：物品 + 附魔 + 刻印 解构", "Circuit 4: Item + Enchantments + Affixes Deconstruction"));
-        t.requirement(t.tr("需要输入 摘除符石", "Requires input Sigil of Withdrawal"));
+        t.warning(t.tr("缺少摘除符石时，镶嵌的宝石会被销毁", "Without a Sigil of Withdrawal, socketed gems are destroyed"));
         t.feature(t.tr("电路 5：附魔精粹合成附魔书", "Circuit 5: Essence crafting Enchanted Book"));
         t.requirement(t.tr("精粹最多合成 %s 级附魔书", "Essence crafts enchanted books up to level %s",
                 reconstructorLimit(ThePrimordialReconstructor::getEssenceLevelCap)));
         t.feature(t.tr("电路 6：附魔书合并", "Circuit 6: Enchantment Enchanted Book Merge"));
         t.feature(t.tr("每次最多合并 16 本。附魔等级上限 %s", "Combines up to 16 books. Enchantment level cap %s", levelLimit));
         t.feature(t.tr("电路 7：刻印精粹合成铭刻之布", "Circuit 7: Affix Essence crafting Affix Canvas"));
-        t.requirement(t.tr("每张铭刻之布最多合成 3 种刻印", "Each Affix Canvas can contain at most 3 affixes"));
+        t.requirement(t.tr("每张铭刻之布最多合成 6 种刻印", "Each Affix Canvas can contain at most 6 affixes"));
         t.feature(t.tr("电路 8：宝石合并", "Circuit 8: Gem Merge"));
-        t.feature(t.tr("使用同级的珍宝材料和宝石粉合并宝石；每次最多产出 16 颗", "Use matching rarity materials and gem dust to merge gems; at most 16 output gems per operation"));
+        t.feature(t.tr("用同级珍宝材料和宝石粉合并前 16 堆中的宝石", "Merges gems in the first 16 input stacks using matching rarity materials and gem dust"));
         t.feature(t.tr("电路 9：宝石粉碎", "Circuit 9: Gem Crushing"));
-        t.feature(t.tr("将宝石粉碎得到宝石粉；每次最多处理 64 颗", "Crush gems into gem dust; at most 64 gems per operation"));
+        t.feature(t.tr("将前 64 堆中的宝石粉碎成宝石粉", "Crushes gems in the first 64 input stacks into gem dust"));
         t.feature(t.tr("电路 10：强行附魔", "Circuit 10: Forced enchantment"));
-        t.feature(t.tr("无视物品适用性和附魔冲突。每件种类上限 %s，等级上限 %s", "Ignores item restrictions and enchantment conflicts. Type cap %s. Level cap %s",
-                reconstructorLimit(ThePrimordialReconstructor::getEnchantmentTypeLimit), levelLimit));
+        t.feature(t.tr("无视物品适用性和附魔冲突。每件种类上限 %s", "Ignores item restrictions and enchantment conflicts. Type cap %s",
+                reconstructorLimit(ThePrimordialReconstructor::getEnchantmentTypeLimit)));
         t.feature(t.tr("电路 11：强行刻印", "Circuit 11: Forced add affixes"));
-        t.feature(t.tr("每件物品最多 3 种刻印", "At most 3 affixes per item"));
+        t.feature(t.tr("每件物品最多 6 种刻印", "At most 6 affixes per item"));
         t.feature(t.tr("电路 12：强行修改物品稀有度", "Circuit 12: Forcefully modify item rarity"));
         t.feature(t.tr("每次只能提升一个稀有度等级，不可降级或跳级", "Raises rarity by one tier per operation; downgrades and tier-skipping are disallowed"));
         t.feature(t.tr("电路 13：添加镶孔", "Circuit 13: Add a socket"));
-        t.feature(t.tr("每次消耗 512 魔力和一个镶孔符文。每件最多 %s 个镶孔", "Each operation costs 512 mana and one Sigil of Socketing. Up to %s sockets per item",
+        t.feature(t.tr("每次消耗 2560 魔力和一个镶孔符文。每件最多 %s 个镶孔", "Each operation costs 2560 mana and one Sigil of Socketing. Up to %s sockets per item",
                 reconstructorLimit(ThePrimordialReconstructor::getSocketLimit)));
         t.feature(t.tr("电路 14：强行镶嵌宝石", "Circuit 14: Forced gem inlay"));
-        t.feature(t.tr("每次最多镶嵌 3 颗，且不能超过物品已有镶孔数", "Inserts at most 3 gems per operation and never exceeds the item's existing socket count"));
+        t.feature(t.tr("一次可填满所有空镶孔", "Can fill all empty sockets in one operation"));
     });
 
     public static final TipSpec ResonanceFlowerTooltips = GTOTips.of("resonance_flower", t -> {

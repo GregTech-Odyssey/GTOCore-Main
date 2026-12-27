@@ -10,7 +10,7 @@ import com.gtolib.api.machine.multiblock.CoilMultiblockMachine;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
@@ -35,7 +35,7 @@ public final class DrawingTowerMachine extends CoilMultiblockMachine {
     public static final String LAYERS_NAME = "gtocore.multiblock.drawing_tower.layers";
     @RegisterLanguage(cn = "塔基与塔顶之间的拉丝段层数", en = "Number of drawing layers between the base and the top")
     public static final String LAYERS_DESC = "gtocore.multiblock.drawing_tower.layers.desc";
-    public static final ParamKey LAYERS = ParamKey.of(LAYERS_NAME, LAYERS_DESC);
+    public static final StructureParameterKey LAYERS = StructureParameterKey.of(LAYERS_NAME, LAYERS_DESC);
 
     private SpoolHatchPartMachine spoolHatchPartMachine;
 

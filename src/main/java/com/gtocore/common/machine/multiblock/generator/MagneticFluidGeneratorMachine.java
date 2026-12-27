@@ -14,7 +14,7 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.ITieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
@@ -31,7 +31,7 @@ public final class MagneticFluidGeneratorMachine extends TierCasingMultiblockMac
     public static final String EXTENSION_NAME = "gtocore.multiblock.magnetic_fluid_generator.extension";
     @RegisterLanguage(cn = "搭建后基础并行由 16 提高到 64，激光输出时每级并行倍率由 2 提高到 3，燃料效率翻倍", en = "When built, base parallel rises from 16 to 64, the per-tier parallel multiplier with laser output rises from 2 to 3, and fuel efficiency is doubled")
     public static final String EXTENSION_DESC = "gtocore.multiblock.magnetic_fluid_generator.extension.desc";
-    public static final ParamKey EXTENSION = ParamKey.of(EXTENSION_NAME, EXTENSION_DESC);
+    public static final StructureParameterKey EXTENSION = StructureParameterKey.of(EXTENSION_NAME, EXTENSION_DESC);
 
     public static final int BASE_FUEL_COST = 5;
     public static final int FUEL_COST_STEP = 2;

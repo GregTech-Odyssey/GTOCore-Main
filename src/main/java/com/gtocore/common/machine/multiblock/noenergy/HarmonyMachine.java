@@ -5,9 +5,9 @@ import com.gtocore.common.wireless.energy.WirelessIdle;
 import com.gtocore.data.IdleReason;
 
 import com.gtolib.api.machine.multiblock.NoEnergyMultiblockMachine;
-import com.gtolib.api.wireless.energy.EnergyAccount;
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.PortKind;
+import com.gtolib.api.wireless.energy.account.GridAccount;
+import com.gtolib.api.wireless.energy.endpoint.EndpointKind;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
@@ -46,7 +46,7 @@ public final class HarmonyMachine extends NoEnergyMultiblockMachine implements I
     static final Fluid HYDROGEN = GTMaterials.Hydrogen.getFluid();
     static final Fluid HELIUM = GTMaterials.Helium.getFluid();
     static final long FLUID_PER_RUN = 1024000000L;
-    private final EnergyPort port = new EnergyPort(PortKind.HARMONY, this, 0);
+    private final EnergyEndpoint port = new EnergyEndpoint(EndpointKind.HARMONY, this, 0);
     @SaveToDisk(defaultValue = "1")
     @SaveToItem
     private int tier = 1;
@@ -178,7 +178,7 @@ public final class HarmonyMachine extends NoEnergyMultiblockMachine implements I
         return port.settleThen(getRecipeEnergy(recipe), 0, recipe.duration, () -> super.handleRecipeInput(unit, recipe));
     }
 
-    EnergyAccount wirelessAccount() {
+    GridAccount wirelessAccount() {
         return port.account();
     }
 

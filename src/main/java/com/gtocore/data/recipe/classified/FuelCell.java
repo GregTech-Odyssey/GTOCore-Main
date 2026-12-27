@@ -90,7 +90,7 @@ public final class FuelCell {
                 .outputFluids(GTOMaterials.SupercriticalSteam, 4000)
                 .EUt(1L)
                 .duration(20)
-                .addData(GTORecipeDataKeys.CONVERTED_ENERGY, 1152 * 360000L)
+                .addData(GTORecipeDataKeys.CONVERTED_ENERGY, 1152 * 3_600_000L)
                 .save();
 
         registerFuelOxidationRecipes();

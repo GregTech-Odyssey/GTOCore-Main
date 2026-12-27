@@ -67,7 +67,7 @@ val resourcesMain: File = layout.buildDirectory.dir("resources/main").get().asFi
 
 val protectDir = file("GTOLib/protect")
 val sealPackagerJar = protectDir.resolve("gto-seal-packager.jar")
-val sealRuntimeLibsJar = file("libs/gto-seal-runtime-2.0.0.jar")
+val sealRuntimeLibsJar = file("libs/gto-seal-runtime-3.0.0.jar")
 val gtolibModStubClass = file("gradle/scripts/gtolib-mod-stub/GTOLibMod.class")
 val gtolibMixinConfig = file("GTOLib/src/main/resources/gtolib.mixins.json")
 val hasGtosealSources = file("GTOSeal/src/main/java/gto/native0").exists()
@@ -120,7 +120,7 @@ fun computeGtolibFingerprint(): String {
             md.update(0)
         }
     // GTOLib 按这些依赖编译，版本变了也要重建
-    listOf("gtceu_version", "ae2_version").forEach { md.update("$it=${property(it)}".toByteArray()); md.update(0) }
+    listOf("gtceu_version", "ae2_version", "botania_version").forEach { md.update("$it=${property(it)}".toByteArray()); md.update(0) }
     return md.digest().joinToString("") { "%02x".format(it) }
 }
 
@@ -990,7 +990,7 @@ fun verifyInterfaceMethodAccess(jar: File, label: String) {
     logger.lifecycle("$label: 接口方法访问标志合法（扫描 $scanned class）")
 }
 
-fun registerProguard(name: String, desc: String, input: File, output: File, srgInput: Boolean, mapping: File, enabled: Boolean, rules: () -> List<File>, verify: () -> Unit) =
+fun registerProguard(name: String, desc: String, input: File, output: File, srgInput: Boolean, mapping: File, enabled: Boolean, rules: () -> List<File>, verify: (Collection<File>) -> Unit) =
     tasks.register<JavaExec>(name) {
         group = "gtolib"
         description = desc
@@ -1000,17 +1000,19 @@ fun registerProguard(name: String, desc: String, input: File, output: File, srgI
         classpath = proguardCp
         mainClass = "proguard.ProGuard"
         val toolOutput = captureToolOutput()
+        var libs: Collection<File> = emptyList()
         doFirst {
             requireJar(input, "$name 输入")
             output.delete()
             val gtocoreLib = (if (srgInput) gtocoreSrgLibraryJar else gtocoreNamedLibraryJar).also { requireJar(it, "GTOLib ProGuard: 主工程类库（gtocore）", 1024) }
-            val extra = writeProguardExtraFile(name, proguardLibraryJars(srgInput) + gtocoreLib, mapping)
+            libs = proguardLibraryJars(srgInput) + gtocoreLib
+            val extra = writeProguardExtraFile(name, libs, mapping)
             setArgs((rules() + extra).map { "@${it.absolutePath}" } + listOf("-injars", input.absolutePath, "-outjars", output.absolutePath))
         }
         doLast {
             finishToolOutput(name, executionResult.get().exitValue, toolOutput)
             requireJar(output, "$name 输出", 1024)
-            verify()
+            verify(libs)
         }
     }
 
@@ -1018,7 +1020,7 @@ val proguardGtolibDev = registerProguard(
     "proguardGtolibDev", "dev 轨 ProGuard：named 输入，同样按发行规则改名，只做方法体内优化",
     unprotectedJar, proguardDevJar, srgInput = false, mapping = out("gtolib-dev-mapping.txt"), enabled = rebuildGtolibDev,
     rules = { listOf(protectDir.resolve("proguard-rules.pro"), writeKeepNameRules(unprotectedJar, out("keepname-dev.pro"))) },
-) {
+) { _ ->
     verifyMixinNamespace(proguardDevJar, true, "GTOLib dev 轨 ProGuard")
     verifyNoStaleGtolibRefs(proguardDevJar, out("gtolib-dev-mapping.txt"), "GTOLib dev 轨 ProGuard")
     logger.lifecycle("GTOLib dev ProGuard OK → ${proguardDevJar.name}")
@@ -1035,7 +1037,7 @@ val proguardGtolibRelease = registerProguard(
             out("proguard-release-keep.pro").also(::writeReleaseKeepFromGtocoreRefs),
         )
     },
-) {
+) { libs ->
     // SRG 输入必须配 SRG libraryjars，否则 Minecraft override 会被当普通方法改名（运行时 AbstractMethodError）
     val srgMethod = Regex("""\b(m_\d+_)\([^)]*\)\s+->\s+(\S+)\s*$""")
     val srgLines = releaseMappingFile.readLines().mapNotNull { srgMethod.find(it) }
@@ -1050,6 +1052,7 @@ val proguardGtolibRelease = registerProguard(
     if ((rel - dev).isEmpty() || hidden.isEmpty()) throw GradleException("proguardGtolibRelease: 类名改名未生效，检查 proguard-release-rules.pro 的 keep 面是否过宽")
     verifyNoStaleGtolibRefs(proguardReleaseJar, releaseMappingFile, "GTOLib 发行轨 ProGuard")
     verifyInterfaceMethodAccess(proguardReleaseJar, "GTOLib 发行轨 ProGuard")
+    verifyLibraryOverrides("GTOLib 发行轨 ProGuard", readClassNodes(srgJar), libs, parseGtolibReleaseMapping(releaseMappingFile))
     logger.lifecycle("GTOLib release ProGuard OK: ${rel.size} class，改名/隐藏 ${hidden.size}，保名 ${rel.size - (rel - dev).size}，SRG 方法 ${srgLines.size} 个保持原名")
 }
 proguardGtolibRelease { dependsOn(reobfGtolib, "classes", prepareForgeSrgLibrary, prepareGtocoreSrgLibrary) }
@@ -1690,8 +1693,8 @@ if (hasGtosealSources) {
     // 完整 Seal Runtime（含平台库）→ libs：改 gtolib 不必有 GTOSeal 源码，只在改了 Runtime 构建产物时从 GTOSeal/jni|dist 覆盖
     tasks.register("syncSealRuntimeToLibs") {
         group = "gtolib"
-        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-2.0.0.jar（目标被占用时自动跳过）"
-        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-2.0.0.jar"), file("GTOSeal/dist/gto-seal-runtime-2.0.0.jar"))
+        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-3.0.0.jar（目标被占用时自动跳过）"
+        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-3.0.0.jar"), file("GTOSeal/dist/gto-seal-runtime-3.0.0.jar"))
         // 本机已开着 runServer/runClient 时可手动跳过
         outputs.upToDateWhen { findProperty("skipSealSync") != "true" }
         doLast {
@@ -1724,8 +1727,8 @@ if (hasGtosealSources) {
                 return@doLast
             }
             throw GradleException(
-                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-2.0.0.jar（Main 公开预构建）\n" +
-                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-2.0.0.jar\n禁止用纯 Java stub 顶替。"
+                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-3.0.0.jar（Main 公开预构建）\n" +
+                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-3.0.0.jar\n禁止用纯 Java stub 顶替。"
             )
         }
     }
@@ -1735,7 +1738,7 @@ if (hasGtosealSources) {
         description = "确认 libs 中已有完整 Seal Runtime（无需 GTOSeal 权限）"
         doLast {
             if (sealRuntimeLibsJar.length() <= 100_000) {
-                throw GradleException("libs/gto-seal-runtime-2.0.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
+                throw GradleException("libs/gto-seal-runtime-3.0.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
             }
             logger.lifecycle("GTO Seal Runtime: 沿用 libs (${sealRuntimeLibsJar.length()} bytes) —— 改 gtolib 只需 GTOLib + Main libs Runtime")
         }
@@ -1832,11 +1835,11 @@ val installGtolibIntoModOutput = tasks.register("installGtolibIntoModOutput") {
             dir.listFiles()?.filter { f ->
                 f.name.endsWith(".jar") &&
                     f.name != "gtolib-protected.jar" &&
-                    f.name != "gto-seal-runtime-2.0.0.jar" &&
+                    f.name != "gto-seal-runtime-3.0.0.jar" &&
                     listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) }
             }?.forEach { it.delete() }
             syncJar(modJar, modSha, dir.resolve("gtolib-protected.jar"))
-            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-2.0.0.jar"))
+            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-3.0.0.jar"))
         }
         logger.lifecycle("GTOLib: 【加密】独立 gtolib 模组 + 独立 Seal Runtime → ${targetDirs.joinToString { it.parentFile.name }}")
     }
@@ -2225,7 +2228,7 @@ fun verifyNoSubscribeEvent(program: Map<String, ClassNode>) {
     logger.lifecycle("gtocore 代码保护: 无 @SubscribeEvent 用法 OK（扫描 ${program.size} class）")
 }
 
-fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collection<File>, mapping: GtolibReleaseMapping) {
+fun verifyLibraryOverrides(label: String, program: Map<String, ClassNode>, libs: Collection<File>, mapping: GtolibReleaseMapping) {
     val location = HashMap<String, File>()
     libs.filter { it.isFile && it.name.endsWith(".jar") }.forEach { jar ->
         ZipFile(jar).use { zf -> zf.entries().asSequence().filter { it.name.endsWith(".class") }.forEach { location.putIfAbsent(it.name.removeSuffix(".class"), jar) } }
@@ -2238,6 +2241,7 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
         ClassNode(Opcodes.ASM9).also { ClassReader(zf.getInputStream(zf.getEntry("$name.class")).readBytes()).accept(it, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) }
     }
     val broken = linkedSetOf<String>()
+    val missingParents = linkedSetOf<String>()
     var checked = 0
     try {
         program.values.forEach { cls ->
@@ -2256,7 +2260,14 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
             while (queue.isNotEmpty()) {
                 val name = queue.removeFirst()
                 if (!seen.add(name)) continue
-                val node = program[name] ?: libraryNode(name) ?: continue
+                val node = program[name] ?: libraryNode(name)
+                if (node == null) {
+                    val isJdk = name.startsWith("java/") || name.startsWith("javax/") || name.startsWith("jdk/") ||
+                        name.startsWith("sun/") || name.startsWith("com/sun/") || name.startsWith("org/w3c/") ||
+                        name.startsWith("org/xml/") || name.startsWith("org/ietf/") || name.startsWith("kotlin/")
+                    if (!isJdk) missingParents += "${cls.name} 继承/实现了 library 中缺失的类型 $name"
+                    continue
+                }
                 if (name !in program) {
                     node.methods.forEach { m ->
                         if (m.access and (Opcodes.ACC_PRIVATE or Opcodes.ACC_STATIC) == 0 && (m.name + m.desc) in renamed) broken += "${cls.name}.${m.name}${m.desc} 覆盖 library $name 却被改名"
@@ -2269,10 +2280,13 @@ fun verifyGtocoreLibraryOverrides(program: Map<String, ClassNode>, libs: Collect
     } finally {
         opened.values.forEach { it.close() }
     }
-    if (broken.isNotEmpty()) {
-        throw GradleException("gtocore 代码保护: ${broken.size} 个覆盖 library 的方法被改名（运行时会 AbstractMethodError）:\n" + broken.take(15).joinToString("\n") { "  - $it" })
+    if (missingParents.isNotEmpty()) {
+        throw GradleException("$label: ${missingParents.size} 处父类型不在 libraryjars 中（可能遗漏子模块依赖并导致运行时 AbstractMethodError）:\n" + missingParents.take(15).joinToString("\n") { "  - $it" })
     }
-    logger.lifecycle("gtocore 代码保护: library 覆盖校验 OK（改名方法 $checked 个，library 索引 ${location.size} class）")
+    if (broken.isNotEmpty()) {
+        throw GradleException("$label: ${broken.size} 个覆盖 library 的方法被改名（运行时会 AbstractMethodError）:\n" + broken.take(15).joinToString("\n") { "  - $it" })
+    }
+    logger.lifecycle("$label: library 覆盖校验 OK（改名方法 $checked 个，library 索引 ${location.size} class）")
 }
 
 fun internalPackage(name: String) = name.substringBeforeLast('/', "")
@@ -2442,7 +2456,7 @@ val obfuscateGtocoreRelease = tasks.register<JavaExec>("obfuscateGtocoreRelease"
         if (srgRenamed.isNotEmpty()) throw GradleException("gtocore 代码保护错误重命名了 Minecraft 成员:\n  " + srgRenamed.take(12).joinToString("\n  "))
         val keptBroken = keptClasses.filter { c -> mapping.classNames[c] != c || mapping.members[c].orEmpty().any { (key, obf) -> !memberKeptName(key, obf) } }
         if (keptBroken.isNotEmpty()) throw GradleException("gtocore 代码保护: GTOLib 引用的 gtocore 类被改名:\n  " + keptBroken.take(12).joinToString("\n  "))
-        verifyGtocoreLibraryOverrides(program, libs, mapping)
+        verifyLibraryOverrides("gtocore 代码保护", program, libs, mapping)
 
         val jar = gtocoreReleaseJar()
         val obfClasses = ZipFile(obfJar).use { zf -> zf.entries().asSequence().filter { it.name.endsWith(".class") }.associate { it.name to zf.getInputStream(it).readBytes() } }.toMutableMap()

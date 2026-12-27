@@ -52,7 +52,7 @@ import com.direwolf20.buildinggadgets2.setup.Registration;
 import com.hepdd.gtmthings.data.CustomItems;
 import de.maxhenkel.easyvillagers.items.ModItems;
 import dev.shadowsoffire.apotheosis.Apoth;
-import io.github.lounode.extrabotany.common.item.ExtraBotanyItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -787,7 +787,7 @@ public final class TipsChapter {
             .title("飞行模式")
             .subtitle("如何获取飞行?")
             .desc(d -> d
-                    .line("其中飞行护符，翅膀，喷气背包可以作为前期飞行手段")
+                    .line("其中飞行护符，飞行之板，翅膀，喷气背包可以作为前期飞行手段")
                     .line()
                     .line("沉浸式飞行是飞行载具，同样能让你在前期获得飞行能力")
                     .line()
@@ -801,7 +801,9 @@ public final class TipsChapter {
                     Task.item(GTOOrganItems.MANA_STEEL_WING).optional(),
                     Task.item(GTOOrganItems.MECHANICAL_WING).optional(),
                     Task.item(GTItems.LIQUID_FUEL_JETPACK).optional(),
-                    Task.item(QuestExternalRefs.ImmersiveAircraftItems.BIPLANE).optional(), Task.anyOf(1, GTOOrganItems.tierOrgan(OrganType.EYE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LUNG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.HEART, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LIVER, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.SPINE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.PROTOTYPE)))
+                    Task.item(QuestExternalRefs.ImmersiveAircraftItems.BIPLANE).optional(),
+                    Task.anyOf(1, GTOOrganItems.tierOrgan(OrganType.EYE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LUNG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.HEART, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LIVER, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.SPINE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.PROTOTYPE)),
+                    Task.item(QuestExternalRefs.RITUAL_FLIGHT).optional())
             .reward(Reward.item(GTOOrganItems.ORGAN_MODIFIER))
             .dependsOn(Q_79646E8E));
 

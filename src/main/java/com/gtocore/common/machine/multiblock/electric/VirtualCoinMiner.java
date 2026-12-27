@@ -25,6 +25,8 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
+import appeng.api.stacks.AEItemKey;
+
 import com.gto.datasynclib.annotations.SaveToDisk;
 
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
@@ -93,13 +95,15 @@ public class VirtualCoinMiner extends ElectricMultiblockMachine implements ICust
     @Override
     public void afterWorking() {
         super.afterWorking();
+        if (cwuBuffer == 0 && coinBuffer == 0) return;
         if (cwuBuffer > 0) {
             coinBuffer += VirtualCoinSavedData.accumulateCoinWork(getOwnerUUID(), cwuBuffer);
-            if (outputItem(ChemicalHelper.getItem(GTOTagPrefix.COIN, GTMaterials.Osmium), coinBuffer)) {
-                coinBuffer = 0L;
-            }
             cwuBuffer = 0L;
         }
+        if (coinBuffer > 0) {
+            coinBuffer -= outputUpTo(AEItemKey.of(ChemicalHelper.getItem(GTOTagPrefix.COIN, GTMaterials.Osmium)), coinBuffer);
+        }
+        onChanged();
     }
 
     @Override

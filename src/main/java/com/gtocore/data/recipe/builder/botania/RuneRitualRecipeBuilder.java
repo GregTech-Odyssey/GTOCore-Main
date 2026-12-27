@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 
-import mythicbotany.rune.RuneRitualRecipe;
+import vazkii.botania.mythicbotany.rune.RuneRitualRecipe;
 
 import java.util.ArrayList;
 import java.util.List;

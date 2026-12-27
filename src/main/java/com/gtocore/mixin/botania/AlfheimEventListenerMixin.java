@@ -13,19 +13,19 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
-import mythicbotany.alfheim.Alfheim;
-import mythicbotany.alfheim.teleporter.AlfheimPortalHandler;
-import mythicbotany.alfheim.teleporter.AlfheimTeleporter;
-import mythicbotany.config.MythicConfig;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import vazkii.botania.api.recipe.ElvenPortalUpdateEvent;
 import vazkii.botania.common.block.block_entity.AlfheimPortalBlockEntity;
+import vazkii.botania.mythicbotany.alfheim.Alfheim;
+import vazkii.botania.mythicbotany.alfheim.teleporter.AlfheimPortalHandler;
+import vazkii.botania.mythicbotany.alfheim.teleporter.AlfheimTeleporter;
+import vazkii.botania.mythicbotany.config.MythicConfig;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@Mixin(mythicbotany.EventListener.class)
+@Mixin(vazkii.botania.mythicbotany.EventListener.class)
 public abstract class AlfheimEventListenerMixin {
 
     /**

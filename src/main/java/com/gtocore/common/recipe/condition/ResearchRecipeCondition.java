@@ -50,7 +50,10 @@ public class ResearchRecipeCondition extends RecipeCondition {
 
     @Override
     public Component getTooltips() {
-        return Component.translatable("gtocore.recipe.require_technode", techNode.getDisplayName());
+        if (requiresNode) {
+            return Component.translatable("gtocore.recipe.require_technode", techNode.getDisplayName());
+        }
+        return Component.translatable("gtocore.recipe.require_research_data", techNode.getDisplayName());
     }
 
     /**

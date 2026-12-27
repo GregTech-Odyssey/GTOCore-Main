@@ -29,20 +29,13 @@ public class GTOTags {
 
     private final ResourceLocation RED_ALLOY_INGOT = RLUtils.parse("morered:red_alloy_ingot");
 
-    private boolean cache;
-
-    private TagEntry convert(ResourceLocation id, TagEntry tagEntry) {
-        if (TieredInterfaces.isLegacyId(tagEntry.getId())) return null;
-        if (cache) return tagEntry;
-        if (tagEntry.getId().equals(RED_ALLOY_INGOT)) {
-            cache = true;
-            return null;
-        }
+    private TagEntry convert(TagEntry tagEntry) {
+        var entryId = tagEntry.getId();
+        if (TieredInterfaces.isLegacyId(entryId) || entryId.equals(RED_ALLOY_INGOT)) return null;
         return tagEntry;
     }
 
     public O2OOpenCacheHashMap<ResourceLocation, List<TagLoader.EntryWithSource>> load(ResourceManager resourceManager, String directory) {
-        GTOTags.cache = false;
         var map = new O2OOpenCacheHashMap<ResourceLocation, List<TagLoader.EntryWithSource>>();
         FileToIdConverter filetoidconverter = FileToIdConverter.json(directory);
         filetoidconverter.listMatchingResourceStacks(resourceManager).forEach((resourceLocation, resources) -> {
@@ -58,7 +51,7 @@ public class GTOTags {
 
                     String s = resource.sourcePackId();
                     for (var e : tagfile.entries()) {
-                        e = GTOTags.convert(resourcelocation1, e);
+                        e = GTOTags.convert(e);
                         if (e == null) continue;
                         list.add(new TagLoader.EntryWithSource(e, s));
                     }

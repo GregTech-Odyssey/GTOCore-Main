@@ -1,6 +1,6 @@
 package com.gtocore.common.wireless.energy.map;
 
-import com.gtolib.api.wireless.energy.GridEquipmentNetwork;
+import com.gtolib.api.wireless.energy.equipment.GridEquipmentNetwork;
 
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.UIElement;
@@ -41,6 +41,7 @@ public final class GridNodeCard {
         var panel = new StatusPanel(LayoutStyle.AUTO);
         panel.addSentence(data::state).bindLevel(data::stateLevel);
         panel.addLine(GridMapLang.LOCATION, data::location);
+        panel.addLine(GridMapLang.PORTS, data::ports);
         return panel;
     }
 
@@ -49,12 +50,11 @@ public final class GridNodeCard {
         bar.bindClientColor(() -> GridSummaryPanel.barColor(bar));
         bar.bindDetail(data::storedDetail);
         var status = new StatusPanel(LayoutStyle.AUTO);
-        status.addLine(GridMapLang.TIER, data::tier);
+        status.addLine(GridMapLang.ENERGY_TOTAL, data::total);
         status.addLine(GridMapLang.TOWERS, data::towers);
         status.addLine(GridMapLang.NODE_LOSS, data::loss);
-        status.addLine(GridMapLang.PORTS, data::ports);
         status.addLine(GridMapLang.DELTA, data::delta);
-        status.addLine(GridMapLang.ETA, data::eta);
+        status.addLine(GridMapLang.STORAGE_ETA, data::eta);
         var block = UIElement.column(LayoutStyle.AUTO).layout(l -> l.gapAll(UISizes.GAP)).addChildren(bar, status);
         var note = new StatusPanel(LayoutStyle.AUTO);
         note.addChild(Label.of(NOTE_WIDTH, data::storageNote).bindClientColor(UITheme::panelText));
@@ -73,8 +73,8 @@ public final class GridNodeCard {
         var ctx = data.ctx;
         var status = new StatusPanel(LayoutStyle.AUTO);
         status.addLine(GridMapLang.NODE_INPUT, data::input);
-        status.addLine(GridMapLang.NODE_OUTPUT, data::output);
         status.addLine(GridMapLang.LOSS, data::lossRate);
+        status.addLine(GridMapLang.NODE_OUTPUT, data::output);
         return UIElement.section().addChildren(titleRow, GridSummaryPanel.windowGroup(ctx::getWindow, ctx::setWindow), status);
     }
 
