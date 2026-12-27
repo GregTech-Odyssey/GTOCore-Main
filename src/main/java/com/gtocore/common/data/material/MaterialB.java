@@ -5787,6 +5787,7 @@ public final class MaterialB {
                 .liquid()
                 .color(0xf6f75b)
                 .components(Hydrogen, 1, Gold, 1, Chlorine, 4, Silver, 1, Nitrogen, 1, Oxygen, 3)
+                .flags(DISABLE_DECOMPOSITION)
                 .iconSet(DULL)
                 .buildAndRegister().setFormula("HAuCl4·AgNO3");
 
