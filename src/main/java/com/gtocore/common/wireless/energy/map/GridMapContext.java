@@ -3,13 +3,13 @@ package com.gtocore.common.wireless.energy.map;
 import com.gtocore.common.machine.multiblock.storage.WirelessDimensionRepeaterMachine;
 
 import com.gtolib.api.scope.GTOScopes;
-import com.gtolib.api.wireless.energy.EnergyAccount;
-import com.gtolib.api.wireless.energy.GridClock;
-import com.gtolib.api.wireless.energy.GridEquipmentNetwork;
-import com.gtolib.api.wireless.energy.GridSampler;
-import com.gtolib.api.wireless.energy.GridView;
-import com.gtolib.api.wireless.energy.NodeDetail;
-import com.gtolib.api.wireless.energy.WirelessGrid;
+import com.gtolib.api.wireless.energy.account.GridAccount;
+import com.gtolib.api.wireless.energy.account.GridRegistry;
+import com.gtolib.api.wireless.energy.equipment.GridEquipmentNetwork;
+import com.gtolib.api.wireless.energy.scheduling.GridClock;
+import com.gtolib.api.wireless.energy.telemetry.GridSampler;
+import com.gtolib.api.wireless.energy.view.GridView;
+import com.gtolib.api.wireless.energy.view.NodeDetail;
 
 import com.gregtechceu.gtceu.api.gui.factory.MachineSubWindowFactory;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -19,7 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-import com.suried.gtoutils.schedule.OwnedScope;
+import com.suried.gtoutils.scope.OwnedScope;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -92,16 +92,16 @@ public final class GridMapContext {
     }
 
     @Nullable
-    private EnergyAccount account() {
-        var account = WirelessGrid.trackedAccount(player.getUUID());
+    private GridAccount account() {
+        var account = GridRegistry.trackedAccount(player.getUUID());
         return account.isNone() ? null : account;
     }
 
-    private void borrow(EnergyAccount account) {
+    private void borrow(GridAccount account) {
         sampler = GridSampler.acquire(account);
     }
 
-    private void giveBack(EnergyAccount account) {
+    private void giveBack(GridAccount account) {
         detail = NodeDetail.EMPTY;
         detailDimension = null;
         var held = sampler;

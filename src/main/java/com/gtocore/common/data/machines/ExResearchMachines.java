@@ -28,9 +28,9 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
@@ -87,8 +87,8 @@ public final class ExResearchMachines {
             .recipeTypes(GTRecipeTypes.DUMMY_RECIPES)
             .block(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING)
             .checkPriority(10000)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle(" BBB                   BBB  ", " BKB                   BKB  ", " BKB                   BKB  ", " BKB                   BKB  ", " BKB                   BKB  ", " BKBBBBBBBBBBBBBBBBBBBBBKB  ", " BKB                   BKB  ", " BKB                   BKB  ", " BKB                   BKB  ", " BKBBBBBBBBBBBBBBBBBBBBBKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB                   BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB                   BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB                   BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB                   BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB                   BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB                   BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB  U   H     H   U  BKB  ", " BKB   UUUUUUUUUUUUU   BKB  ", " BKB                   BKB  ", " BKBBBBBBBBBBBBBBBBBBBBBKB  ", " BKBBBBBBBBBBBBBBBBBBBBBKB  ", " BKB                   BKB  ", " BKB                   BKB  ", " BKBAAAAAAAAAAAAAAAAAAABKB  ", " BBB                   BBB  ", "                            ")
                             .aisle(" BIBAAAAAAAAAAAAAAAAAAABIBF ", " BLB   GG         GG   BLBF ", " BLB   GG         GG   BLBF ", " BLB   GG         GG   BLBF ", " BLBAAAAAAAAAAAAAAAAAAABLBF ", " BNNNNNNNNNNNNNNNNNNNNNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNFMVVVVVVVVVVVVVMFNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBNKKKKKKKKKKKKKKKKKNBLBF ", " BLBGGGGGGGGGGGGGGGGGGGBLB  ", " BBBGGGGGGGGGGGGGGGGGGGBBB  ", " BBBBBBBBBBBBBBBBBBBBBBBBB  ")
                             .aisle(" BJBJJJJJJJJJJJJJJJJJJJBIB  ", " BJBJJJJJJJJJJJJJJJJJJJBBB  ", " BJBJJJJJJJJJJJJJJJJJJJBBB  ", " BJBJJJJJJJJJJJJJJJJJJJBBBBB", " BJBJJJJJJJJJJJJJJJJJJJBBB  ", " BNBJJJJJJJJJJJJJJJJJJNBBB  ", " BBBJJJJJJJJJJJJJJJJJJJBBB  ", " BBBJJJJJJJJJJJJJJJJJJJBBBHH", " BBBJJJJJJJJJJJJJJJJJJJBBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBBF ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBQQQQQQQQQQQQQQQQQQQBBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBB                   BBB  ", " BBBGGGGGGGGGGGGGGGGGGGBBB  ", " BBBBBBBBBBBBBBBBBBBBBBBBB  ")
@@ -111,7 +111,7 @@ public final class ExResearchMachines {
                             .aisle(" BIBAAAAAAAAAAAAABBBRRRRRBBB", " BLB            ABLBRRWRRBLB", " BLB            ABLBRRRRRBLB", " BLB            ABLBRRRRRBLB", " BLBCCCCCCCCCCCCABLBIIIIIBLB", " BLBOOOOOOOOOOOOABLBBBBBBBLB", " BLBAAAAAAAAAAAAABLBBBBBBBLB", " BBBFFFFFFFFFFFFFBBBFFFFFBBB", " BBB             BBB     BBB", "                          BB", "                          B ", "                          B ", "                          H ", "                          H ", "                          X ", "                          X ", "                          Y ", "                          Y ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ")
                             .aisle(" BBB             BBB     BBB", " BBB             BBB     BBB", " BBB             BBB     BBB", " BBB             BBB     BBB", " BBBEEEEEEEEEEEEEBBBEEEEEBBB", " BBBEEEEEEEEEEEEEBBBEEEEEBBB", " BBBEEEEEEEEEEEEEBBBEEEEEBBB", " BBB             BBB     BBB", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ", "                            ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('B', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('C', GTOPredicates.frame(GTOMaterials.BabbittAlloy))
@@ -290,8 +290,8 @@ public final class ExResearchMachines {
             .nonYAxisRotation()
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("AAAAAAAAAAA AAA", "ACCCCCCCCCA ADA", "ACCCCCCCCCA ADA", "AAAAAAAAAAA ADA", "ADA         ADA", "ADA AAAAAAAAAAA", "ADA ACCCCCCCCCA", "ADA ACCCCCCCCCA", "AAA AAAAAAAAAAA")
                             .aisle("AEEEEEEEEEEEEEA", "DFFFFFFFFFEGEFC", "DFFFFFFFFFEGEFC", "DEEEEEEEEEEGEEA", "D EGGGGGGGGGE D", "AEEGEEEEEEEEEED", "CFEGEFFFFFFFF D", "CFEGEFFFFFFFF D", "AEEEEEEEEEEEEEA")
                             .aisle("AEAAAAAAAAA AEA", "AEAHHHHHHHA AFC", "AEAHHHHHHHA AFC", "AEAAAAIAIAA AEA", "AEA  A A A  AEA", "AEA AAIAIAAAAEA", "CFA AHHHHHHHAEA", "CFA AHHHHHHHAEA", "AEA AAAAAAAAAAA")
@@ -308,7 +308,7 @@ public final class ExResearchMachines {
                             .aisle("AEEEEEEEEEEEEEA", "CFEGEFFFFFFFFFD", "CFEGEFFFFFFFFFD", "AEEGEEEEEEEEEED", "D EGGGGGGGGGE D", "DEEEEEEEEEEGEEA", "DFFFFFFFFFEGEFC", "DFFFFFFFFFEGEFC", "AEEEEEEEEEEEEEA")
                             .aisle("AAA AAAAAAAAAAA", "ABA ACCCCCCCCCA", "ADA ACCCCCCCCCA", "ADA AAAAAAAAAAA", "ADA         ADA", "AAAAAAAAAAA ADA", "ACCCCCCCCCA ADA", "ACCCCCCCCCA ADA", "AAAAAAAAAAA AAA")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.COMPUTER_CASING.get()))
                             .where('B', controller(definition))
                             .where('C', abilities(PartAbility.DATA_ACCESS)
@@ -424,9 +424,9 @@ public final class ExResearchMachines {
             .tips(GTOMachineTooltipsA.ScanStationMachineTooltips)
             .recipeTypes(CRYSTAL_SCAN_RECIPES)
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("dataunit_scanning_station").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.COMPUTER_HEAT_VENT.get()))
                             .where('B', blocks(GTBlocks.COMPUTER_CASING.get()))
                             .wherePart('C', blocks(GTBlocks.COMPUTER_CASING.get())
@@ -450,8 +450,8 @@ public final class ExResearchMachines {
             .block(GTBlocks.HIGH_POWER_CASING)
             .tips(GTOMachineTooltipsA.DataFormTestingPlantMachineTooltips)
             .noTwist()
-            .structure(definition -> Structure
-                    .root(Piece.start(LEFT, UP, FRONT)
+            .structure(definition -> StructureDefinition
+                    .root(StructureShape.start(LEFT, UP, FRONT)
                             .aisle("           ", "    EEE    ", "    EGE    ", "    EEE    ", "           ")
                             .aisle("  A  A  A  ", "  A DDD A  ", "  B DDD B  ", "  A DDD A  ", "  A  A  A  ")
                             .aisle(" AA  A  AA ", " AD DDD DA ", " BBBBBBBBB ", " AD DDD DA ", " AA  A  AA ")
@@ -466,7 +466,7 @@ public final class ExResearchMachines {
                             .aisle("  A  A  A  ", "  A DDD A  ", "  B DDD B  ", "  A DDD A  ", "  A  A  A  ")
                             .aisle("           ", "    EEE    ", "    EFE    ", "    EEE    ", "           ")
                             .build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.COMPUTER_CASING.get()))
                             .where('B', blocks(GTBlocks.ADVANCED_COMPUTER_CASING.get()))
                             .where('C', blocks(GTOBlocks.HIGH_PRESSURE_RESISTANT_CASING.get()))
@@ -490,9 +490,9 @@ public final class ExResearchMachines {
             .tips(GTOMachineTooltipsA.ThermodynamicAnalysisPlatformMachineTooltips)
             .nonYAxisRotation()
             .noTwist()
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("thermodynamic_analysis_platform").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTBlocks.COMPUTER_CASING.get()))
                             .wherePart('B', blocks(GTOBlocks.STABLE_BASE_CASING.get())
                                     .or(abilities(PartAbility.INPUT_ENERGY).setMaxGlobalLimited(2).setPreviewCount(1))
@@ -528,9 +528,9 @@ public final class ExResearchMachines {
             .nonYAxisRotation()
             .noTwist()
             .block(GCYMBlocks.CASING_LASER_SAFE_ENGRAVING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("laser_computation_testing_platform").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GCYMBlocks.CASING_LASER_SAFE_ENGRAVING.get()))
                             .where('B', blocks(GTOMachines.BEAM_ACCESS_HATCH.get()))
                             .where('C', blocks(GTOBlocks.THREE_PROOF_COMPUTER_CASING.get()))
@@ -562,9 +562,9 @@ public final class ExResearchMachines {
             .nonYAxisRotation()
             .recipeModifier(RecipeModifier.overclocking(0.75, 1, 1))
             .block(GTOBlocks.NEUTRONIUM_STABLE_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("intelligent_scanning_management_platform").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTOMaterials.Photonium))
                             .where('B', blocks(GTOBlocks.GRAVITY_STABILIZATION_CASING.get()))
                             .where('C', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))

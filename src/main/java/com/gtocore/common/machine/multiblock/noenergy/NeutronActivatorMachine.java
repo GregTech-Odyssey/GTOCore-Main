@@ -20,7 +20,7 @@ import com.gregtechceu.gtceu.api.gui.fancy.FancyMachineUIWidget;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
 import com.gregtechceu.gtceu.api.machine.feature.IExplosionMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.misc.TickTimeMonitor;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
@@ -57,7 +57,7 @@ public class NeutronActivatorMachine extends NoEnergyMultiblockMachine implement
     public static final String LAYERS_NAME = "gtocore.multiblock.neutron_activator.layers";
     @RegisterLanguage(cn = "底座与顶盖之间的加速管层数", en = "Number of accelerator tube layers between the base and the top")
     public static final String LAYERS_DESC = "gtocore.multiblock.neutron_activator.layers.desc";
-    public static final ParamKey LAYERS = ParamKey.of(LAYERS_NAME, LAYERS_DESC);
+    public static final StructureParameterKey LAYERS = StructureParameterKey.of(LAYERS_NAME, LAYERS_DESC);
     /** tick 耗时监控（只有被 Jade 查看时才计时）。 */
     private TickTimeMonitor reactorHeatMonitor = holder.monitorTick(GTOTickTimeMonitors.REACTOR_HEAT, this::neutronEnergyUpdate);
 

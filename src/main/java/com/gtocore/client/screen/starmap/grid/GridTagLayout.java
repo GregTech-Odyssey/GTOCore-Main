@@ -4,7 +4,7 @@ import com.gtocore.client.screen.starmap.base.PixelPen;
 import com.gtocore.client.screen.starmap.base.StarCatalog;
 import com.gtocore.client.screen.starmap.base.StarGeometry;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.render.UISegments;
 

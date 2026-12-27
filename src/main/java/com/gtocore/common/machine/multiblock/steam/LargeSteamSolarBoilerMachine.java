@@ -14,13 +14,13 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IExplosionMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IDisplayUIMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Size;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSize;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureCellPredicate;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.handler.ICustomRecipeLogicHolder;
@@ -64,9 +64,9 @@ public class LargeSteamSolarBoilerMachine extends WorkableMultiblockMachine impl
     @RegisterLanguage(cn = "控制器向后连续的集热管数 + 1", en = "Consecutive heat collector pipes behind the controller, plus 1")
     private static final String BACK_DESC = "gtocore.multiblock.large_steam_solar_boiler.back.desc";
 
-    public static final ParamKey LEFT_EDGE = ParamKey.of(LEFT_NAME, LEFT_DESC);
-    public static final ParamKey RIGHT_EDGE = ParamKey.of(RIGHT_NAME, RIGHT_DESC);
-    public static final ParamKey BACK_EDGE = ParamKey.of(BACK_NAME, BACK_DESC);
+    public static final StructureParameterKey LEFT_EDGE = StructureParameterKey.of(LEFT_NAME, LEFT_DESC);
+    public static final StructureParameterKey RIGHT_EDGE = StructureParameterKey.of(RIGHT_NAME, RIGHT_DESC);
+    public static final StructureParameterKey BACK_EDGE = StructureParameterKey.of(BACK_NAME, BACK_DESC);
 
     private static final int MAX_LR_DIST = 14, MAX_B_DIST = 29;
     private static final int MIN_LR_DIST = 1, MIN_B_DIST = 3;
@@ -81,33 +81,33 @@ public class LargeSteamSolarBoilerMachine extends WorkableMultiblockMachine impl
         super(holder);
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
-        var symbols = Symbols.create()
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
+        var symbols = StructureConstraints.create()
                 .wherePart('a', blocks(GTBlocks.STEEL_HULL.get())
                         .or(abilities(EXPORT_FLUIDS))
                         .or(abilities(IMPORT_FLUIDS)))
                 .where('b', blocks(GTOBlocks.SOLAR_HEAT_COLLECTOR_PIPE_CASING.get()))
                 .where('~', controller(definition));
-        var rowEnd = new TraceabilityPredicate(state -> !isSolar(LoadedChunks.blockState(state.world, state.getPos().relative(state.controller.self().getFrontFacing().getOpposite()))), null, null);
-        var backEnd = new TraceabilityPredicate(state -> !isSolar(state.getBlockState()), null, null);
-        return Structure.root(Piece.sized(LargeSteamSolarBoilerMachine::body))
-                .symbols(symbols)
+        var rowEnd = new StructureCellPredicate(state -> !isSolar(LoadedChunks.blockState(state.world, state.getPos().relative(state.controller.self().getFrontFacing().getOpposite()))), null, null);
+        var backEnd = new StructureCellPredicate(state -> !isSolar(state.getBlockState()), null, null);
+        return StructureDefinition.root(StructureShape.sized(LargeSteamSolarBoilerMachine::body))
+                .constraints(symbols)
                 .measure(m -> m.param(LEFT_EDGE).toward(LEFT).until(rowEnd).range(MIN_LR_DIST + 1, MAX_LR_DIST + 1))
                 .measure(m -> m.param(RIGHT_EDGE).toward(RIGHT).until(rowEnd).range(MIN_LR_DIST + 1, MAX_LR_DIST + 1))
                 .measure(m -> m.param(BACK_EDGE).toward(BACK).until(backEnd).range(MIN_B_DIST + 1, MAX_B_DIST + 1))
                 .build();
     }
 
-    private static Piece body(Size size) {
+    private static StructureShape body(StructureSize size) {
         var dims = dimensions(size::get, false);
         int width = dims[0] + dims[1] + 3;
-        var builder = Piece.start(LEFT, UP, FRONT).aisle("a".repeat(width));
+        var builder = StructureShape.start(LEFT, UP, FRONT).aisle("a".repeat(width));
         var middle = "a" + "b".repeat(width - 2) + "a";
         for (int i = 0; i < dims[2]; i++) builder.aisle(middle);
         return builder.aisle("a".repeat(dims[1] + 1) + "~" + "a".repeat(dims[0] + 1)).build();
     }
 
-    public static int[] dimensions(ToIntFunction<ParamKey> values, boolean flipped) {
+    public static int[] dimensions(ToIntFunction<StructureParameterKey> values, boolean flipped) {
         int left = values.applyAsInt(LEFT_EDGE) - 1;
         int right = values.applyAsInt(RIGHT_EDGE) - 1;
         int back = values.applyAsInt(BACK_EDGE) - 1;
@@ -115,7 +115,7 @@ public class LargeSteamSolarBoilerMachine extends WorkableMultiblockMachine impl
     }
 
     @Nullable
-    public static int[] dimensions(@Nullable Assembly assembly, boolean flipped) {
+    public static int[] dimensions(@Nullable StructureAssembly assembly, boolean flipped) {
         if (assembly == null || !assembly.has(BACK_EDGE)) return null;
         return dimensions(assembly::get, flipped);
     }

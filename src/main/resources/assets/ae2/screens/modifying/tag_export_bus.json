@@ -17,42 +17,31 @@
     },
     "whitelist": {
       "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.whitelist"
+        "translate": "gui.expatternprovider.tag_editor.white"
       },
       "position": {
         "left": 8,
-        "top": 46
+        "top": 17
       },
       "align": "LEFT"
     },
     "blacklist": {
       "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.blacklist"
+        "translate": "gui.expatternprovider.tag_editor.black"
       },
       "position": {
-        "right": 34,
-        "top": 56
+        "left": 8,
+        "top": 55
       },
-      "align": "RIGHT"
+      "align": "LEFT"
     },
     "tooltip_01": {
-      "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.desc.01"
-      },
+      "text": { "translate": "gui.expatternprovider.tag_editor.guide" },
       "position": { "left": 8, "top": 94 },
       "align": "LEFT"
     },
     "tooltip_02": {
-      "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.desc.02"
-      },
-      "position": { "right": 8, "top": 94 },
-      "align": "RIGHT"
-    },
-    "tooltip_03": {
-      "text": {
-        "translate": "gui.expatternprovider.tag_storage_bus.desc.03"
-      },
+      "text": { "translate": "gui.expatternprovider.tag_editor.priority" },
       "position": { "left": 8, "top": 104 },
       "align": "LEFT"
     }
@@ -60,15 +49,15 @@
   "widgets": {
     "filter_input": {
       "left": 8,
-      "top": 18,
-      "width": 134,
-      "height": 26
+      "top": 28,
+      "width": 160,
+      "height": 22
     },
     "filter_input_2": {
       "left": 8,
       "top": 66,
-      "width": 134,
-      "height": 26
+      "width": 160,
+      "height": 22
     },
     "openPriority": {
       "left": 152,

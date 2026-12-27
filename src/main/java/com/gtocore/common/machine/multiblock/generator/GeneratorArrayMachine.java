@@ -13,10 +13,10 @@ import com.gtolib.api.machine.feature.multiblock.IArrayMachine;
 import com.gtolib.api.machine.feature.multiblock.IStorageMultiblock;
 import com.gtolib.api.machine.multiblock.StorageMultiblockMachine;
 import com.gtolib.api.scope.MachineScopeTrait;
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.EnergyPortTrait;
-import com.gtolib.api.wireless.energy.PortKind;
-import com.gtolib.api.wireless.energy.WirelessText;
+import com.gtolib.api.wireless.energy.endpoint.EndpointKind;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpointTrait;
+import com.gtolib.api.wireless.energy.view.WirelessText;
 import com.gtolib.utils.GTOUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
@@ -62,8 +62,8 @@ public final class GeneratorArrayMachine extends StorageMultiblockMachine implem
     private static final Component WIRELESS_OUTPUT = Component.translatable("gtocore.machine.generator_array.wireless_output");
 
     @SaveToDisk
-    private final EnergyPortTrait portTrait;
-    private final EnergyPort port;
+    private final EnergyEndpointTrait portTrait;
+    private final EnergyEndpoint port;
     private MachineDefinition machineDefinitionCache;
     @SaveToDisk(defaultValue = "false")
     private boolean isw;
@@ -76,7 +76,7 @@ public final class GeneratorArrayMachine extends StorageMultiblockMachine implem
 
     public GeneratorArrayMachine(MetaMachineBlockEntity holder) {
         super(holder, GTORules.GENERATOR_ARRAY_LIMIT.get(), GeneratorArrayMachine::filter);
-        this.portTrait = new EnergyPortTrait(this, PortKind.GENERATOR_ARRAY, 0, () -> this.isw);
+        this.portTrait = new EnergyEndpointTrait(this, EndpointKind.GENERATOR_ARRAY, 0, () -> this.isw);
         this.port = portTrait.port();
     }
 

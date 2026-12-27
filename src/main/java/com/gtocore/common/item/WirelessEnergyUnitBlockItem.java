@@ -4,7 +4,7 @@ import com.gtocore.common.block.WirelessEnergyTowerUnit;
 import com.gtocore.common.blockentity.WirelessEnergyUnitBlockEntity;
 import com.gtocore.common.machine.multiblock.storage.WirelessEnergySubstationMachine;
 
-import com.gtolib.api.wireless.energy.ProviderRegistry;
+import com.gtolib.api.wireless.energy.provider.EnergyProviderRegistry;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 
@@ -34,7 +34,7 @@ public class WirelessEnergyUnitBlockItem extends BlockItem {
             var substituted = machine.substituteBlocks(unit, stack.getCount(), serverPlayer);
             if (substituted > 0) {
                 var stored = WirelessEnergyUnitBlockEntity.stored(stack);
-                if (stored != null) ProviderRegistry.chargeTower(machine, stored.multiply(BigInteger.valueOf(substituted)));
+                if (stored != null) EnergyProviderRegistry.chargeTower(machine, stored.multiply(BigInteger.valueOf(substituted)));
                 stack.shrink(substituted);
                 return InteractionResult.SUCCESS;
             }

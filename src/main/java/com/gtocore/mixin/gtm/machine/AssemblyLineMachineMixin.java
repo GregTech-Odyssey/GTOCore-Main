@@ -14,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AssemblyLineMachine.class)
 public abstract class AssemblyLineMachineMixin {
 
-    // 有序装配线自行提交输入，不调用普通配方的输入扩展。
     @Inject(method = "handleRecipeInput", at = @At("RETURN"), remap = false)
     private void gto$commitRunLimit(RecipeHandlerUnit unit, GTRecipe recipe, CallbackInfoReturnable<Boolean> cir) {
         if (cir.getReturnValueZ()) RunLimitRecipeExtension.commitIfLimited((AssemblyLineMachine) (Object) this, recipe.definition);

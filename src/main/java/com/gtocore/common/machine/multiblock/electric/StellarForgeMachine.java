@@ -17,7 +17,7 @@ import com.gtolib.utils.explosion.LargeExplosion;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.IExplosionMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -45,7 +45,7 @@ public final class StellarForgeMachine extends TierCasingMultiblockMachine imple
     private static final String MAGIC_MODULE_NAME = "gtocore.multiblock.stellar_forge.magic_module";
     @RegisterLanguage(cn = "搭建后可运行产出魔力的配方，输出魔力仓只能安装在此结构上", en = "When built, mana-producing recipes can be run; output mana hatches can only be installed on this structure")
     private static final String MAGIC_MODULE_DESC = "gtocore.multiblock.stellar_forge.magic_module.desc";
-    public static final ParamKey MAGIC_MODULE = ParamKey.of(MAGIC_MODULE_NAME, MAGIC_MODULE_DESC);
+    public static final StructureParameterKey MAGIC_MODULE = StructureParameterKey.of(MAGIC_MODULE_NAME, MAGIC_MODULE_DESC);
 
     @SaveToDisk(defaultValue = "0")
     private int pressure;

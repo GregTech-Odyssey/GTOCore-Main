@@ -56,9 +56,19 @@ abstract class WaterPurificationUnitMachine extends NoEnergyCustomParallelMultib
     long eut;
     public final long multiple;
     private final ConditionalSubscriptionHandler tickSubs;
-    @SaveToDisk
+    @SaveToDisk(skipWhen = "isPendingFluidsEmpty", listener = "onPendingFluidsLoaded")
     @SaveToItem(saveOnClone = false)
     private KeyCounter pendingFluids = new KeyCounter();
+
+    private boolean isPendingFluidsEmpty(KeyCounter value) {
+        return value == null || value.isEmpty();
+    }
+
+    private void onPendingFluidsLoaded(KeyCounter value) {
+        if (value == null) {
+            pendingFluids = new KeyCounter();
+        }
+    }
 
     WaterPurificationUnitMachine(MetaMachineBlockEntity holder, long multiple) {
         super(holder, m -> IParallelMachine.MAX_PARALLEL, m -> MB_PER_PARALLEL);
@@ -121,7 +131,6 @@ abstract class WaterPurificationUnitMachine extends NoEnergyCustomParallelMultib
     }
 
     private void finishOutputs(GTRecipe recipe) {
-        // 前两级开工时已确定出水，其余单元在 afterWorking 结算。
         var outputs = recipe.fluidOutputs;
         if (outputs.isEmpty()) {
             handleRecipeOutput(recipe);
