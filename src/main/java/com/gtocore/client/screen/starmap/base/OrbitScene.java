@@ -4,6 +4,7 @@ import com.gtocore.common.data.StarMapDysonSync;
 
 import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.galaxy.OrbitCamera;
+import com.gtolib.api.galaxy.ProjectedOrbit;
 import com.gtolib.api.galaxy.UniversePosition;
 
 import com.gregtechceu.gtceu.uipro.animation.UIClock;
@@ -25,6 +26,12 @@ import java.util.List;
 import java.util.function.IntConsumer;
 
 final class OrbitScene implements CanvasLayer {
+
+    private static final float SYSTEM_SPAN = 12_000;
+    private final ProjectedOrbit[][] rings;
+    private final ProjectedOrbit moonRing = new ProjectedOrbit();
+    @Nullable
+    OrbitCanvas.OrbitMap[] orbits;
 
     private final OrbitCanvas canvas;
     private final OrbitCamera camera;
@@ -53,7 +60,10 @@ final class OrbitScene implements CanvasLayer {
         order = new int[nodes.length];
         labels = new int[nodes.length * 3];
         farFirst = (a, b) -> Float.compare(nodes[b].depth, nodes[a].depth);
+        rings = new ProjectedOrbit[catalog.systemCount()][];
         for (int s = 0; s < catalog.systemCount(); s++) {
+            rings[s] = new ProjectedOrbit[catalog.ringCount(s)];
+            for (int j = 0; j < rings[s].length; j++) rings[s][j] = new ProjectedOrbit();
             var pos = catalog.systemPosition(s);
             var star = new Node(-1, s, -1, pos.x(), pos.y(), pos.z());
             nodes[stars + s] = star;
@@ -114,10 +124,14 @@ final class OrbitScene implements CanvasLayer {
             var n = nodes[i];
             float scale = camera.project(n.x, n.y, n.z, point);
             boolean star = n.system >= 0, moon = n.moonRadius > 0;
-            if (scale == 0 || !star && (scale < (moon ? 0.42f : 0.018f) || camera.span() > 12_000)) continue;
+            if (scale == 0) {
+                n.depth = 0;
+                continue;
+            }
             n.sx = Math.round(point[0]);
             n.sy = Math.round(point[1]);
             n.depth = point[2];
+            if (!star && (scale < (moon ? 0.42f : 0.018f) || camera.span() > SYSTEM_SPAN)) continue;
             n.scale = scale;
             int base = star ? 24 : moon ? 10 : 18;
             n.size = Math.max(star ? 10 : moon ? 5 : 7, Math.round(base * Math.min(3, (float) Math.sqrt(scale))));
@@ -126,11 +140,47 @@ final class OrbitScene implements CanvasLayer {
             order[visible++] = i;
         }
         IntArrays.quickSort(order, 0, visible, farFirst);
+        if (camera.span() > SYSTEM_SPAN) return;
+        for (int s = 0; s < rings.length; s++) {
+            var star = nodes[stars + s];
+            for (int j = 0; j < rings[s].length; j++) {
+                rings[s][j].project(camera, star.x, star.y, star.z, catalog.ringRadius(s, j), canvas.viewportWidth(), canvas.viewportHeight());
+            }
+        }
     }
 
     @Override
     @Nullable
-    public Node pick(float x, float y) {
+    public CanvasItem pick(float x, float y) {
+        var node = pickNode(x, y);
+        if (node != null || orbits == null || camera.span() > SYSTEM_SPAN) return node;
+        float best = 25, closestBody = Float.POSITIVE_INFINITY;
+        OrbitCanvas.OrbitMap hit = null;
+        for (var orbit : orbits) {
+            if (orbit == null) continue;
+            int body = orbit.body();
+            if (catalog.isMoon(body) || catalog.isStellar(body)) continue;
+            float distance = rings[catalog.system(body)][catalog.order(body)].distanceSquared(x, y);
+            if (distance > best) continue;
+            var target = nodes[body];
+            float dx = x - target.sx, dy = y - target.sy;
+            float bodyDistance = target.depth == 0 ? Float.POSITIVE_INFINITY : dx * dx + dy * dy;
+            if (hit != null && distance == best && bodyDistance >= closestBody) continue;
+            hit = orbit;
+            best = distance;
+            closestBody = bodyDistance;
+        }
+        return hit;
+    }
+
+    void openOrbit(CanvasItem item) {
+        if (orbits == null || !(item instanceof Node node) || node.body < 0 || node.body >= orbits.length) return;
+        var orbit = orbits[node.body];
+        if (orbit != null) orbit.open().run();
+    }
+
+    @Nullable
+    private Node pickNode(float x, float y) {
         for (int k = visible - 1; k >= 0; k--) {
             var n = nodes[order[k]];
             float dx = x - n.sx, dy = y - n.sy, r = n.size * 0.5f;
@@ -150,7 +200,7 @@ final class OrbitScene implements CanvasLayer {
     }
 
     float depthAt(float x, float y) {
-        var n = pick(x, y);
+        var n = pickNode(x, y);
         return n == null ? 0 : n.depth;
     }
 
@@ -162,25 +212,25 @@ final class OrbitScene implements CanvasLayer {
         var level = Minecraft.getInstance().level;
         var galaxy = level == null ? null : GTODimensions.getGalaxy(level.dimension());
         int launched = level == null ? 0 : StarMapDysonSync.launched(level);
-        int highlight = hovered instanceof Node n ? n.body : -1;
+        int highlight = hovered instanceof Node n ? n.body : hovered instanceof OrbitCanvas.OrbitMap orbit ? orbit.body() : -1;
         if (hovered instanceof Node target && catalog.current() >= 0 && target != nodes[catalog.current()]) {
             var here = nodes[catalog.current()];
-            if (camera.span() > 12_000 && catalog.focusSystem() >= 0) here = nodes[stars + catalog.focusSystem()];
+            if (camera.span() > SYSTEM_SPAN && catalog.focusSystem() >= 0) here = nodes[stars + catalog.focusSystem()];
             if (here != target) sky.trajectory(camera, pen, here.x, here.y, here.z, target.x, target.y, target.z, UIClock.millis());
         }
-        if (camera.span() <= 12_000) {
+        if (camera.span() <= SYSTEM_SPAN) {
             for (int s = 0; s < catalog.systemCount(); s++) {
-                var star = nodes[stars + s];
                 for (int j = 0; j < catalog.ringCount(s); j++) {
                     boolean lit = catalog.system(highlight) == s && catalog.order(highlight) == j;
-                    sky.ring(camera, pen, star.x, star.y, star.z, catalog.ringRadius(s, j), lit ? catalog.systemColor(s) : 0x605580AE);
+                    sky.ring(rings[s][j], pen, lit ? catalog.systemColor(s) : 0x605580AE);
                 }
             }
             for (int k = 0; k < visible; k++) {
                 var n = nodes[order[k]];
                 if (n.moonRadius == 0) continue;
                 var body = catalog.bodies.get(n.body);
-                sky.ring(camera, pen, n.x - body.cos * n.moonRadius, n.y - body.sin * n.moonRadius, n.z, n.moonRadius, 0x535891A2);
+                moonRing.project(camera, n.x - body.cos * n.moonRadius, n.y - body.sin * n.moonRadius, n.z, n.moonRadius, canvas.viewportWidth(), canvas.viewportHeight());
+                sky.ring(moonRing, pen, 0x535891A2);
             }
             pen.graphics().flush();
         }
@@ -195,7 +245,7 @@ final class OrbitScene implements CanvasLayer {
                     dyson.prepare(launched, UIClock.millis());
                     dyson.draw(pen, x, y, n.size, true);
                 }
-                boolean locked = !n.detailed() && !catalog.isSystemUnlocked(n.system);
+                boolean locked = orbits == null && !n.detailed() && !catalog.isSystemUnlocked(n.system);
                 pen.sprite(StarSprites.system(catalog, n.system), x, y, n.size, locked ? 0xFF88889B : StarSprites.NO_TINT);
                 if (locked && camera.span() <= 100_000) pen.marker(StarSprites.MARKER_LOCK, x + r, y - r);
                 if (shell) dyson.draw(pen, x, y, n.size, false);
@@ -206,7 +256,7 @@ final class OrbitScene implements CanvasLayer {
             }
             if (n == hovered || selected) pen.outline(x - r - 2, y - r - 2, x + r + 2, y + r + 2, selected ? 0xFFFFFFFF : 0xFF80EEFF);
             if (n.body >= 0 && n.detailed()) decorator.drawAfter(pen.graphics(), n.body, x, y, n.size, n == hovered);
-            if (n.body >= 0 && n.body == catalog.current() || camera.span() > 12_000 && n.system >= 0 && n.system == catalog.focusSystem()) pen.marker(StarSprites.MARKER_HERE, x, y - r - 8);
+            if (n.body >= 0 && n.body == catalog.current() || camera.span() > SYSTEM_SPAN && n.system >= 0 && n.system == catalog.focusSystem()) pen.marker(StarSprites.MARKER_HERE, x, y - r - 8);
         }
         labelCount = 0;
         if (hovered instanceof Node n) n.label(true);
@@ -232,9 +282,13 @@ final class OrbitScene implements CanvasLayer {
             this.x = x;
             this.y = y;
             this.z = z;
-            systemTip = system < 0 ? Collections.emptyList() : List.of(catalog.systemName(system),
-                    Component.literal("X %d   Y %d   Z %d".formatted(Math.round(x), Math.round(y), Math.round(z))),
-                    decorator.systemSubtitle(system));
+            if (system < 0) {
+                systemTip = Collections.emptyList();
+            } else {
+                var coordinates = Component.literal("X %d   Y %d   Z %d".formatted(Math.round(x), Math.round(y), Math.round(z)));
+                var subtitle = decorator.systemSubtitle(system);
+                systemTip = subtitle == null ? List.of(catalog.systemName(system), coordinates) : List.of(catalog.systemName(system), coordinates, subtitle);
+            }
         }
 
         void focus(float span, boolean animated) {

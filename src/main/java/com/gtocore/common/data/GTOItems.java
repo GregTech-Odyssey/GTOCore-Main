@@ -32,6 +32,7 @@ import com.gtocore.integration.apotheosis.ApotheosisGemFilter;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.ae2.me2in1.Wireless;
+import com.gtolib.api.galaxy.SampleTubeItem;
 import com.gtolib.api.weather.WeatherForecastItem;
 import com.gtolib.quest.QuestBookItem;
 import com.gtolib.utils.RLUtils;
@@ -443,6 +444,12 @@ public final class GTOItems {
             .register();
 
     public static final ItemEntry<PlanetDataChipItem> PLANET_DATA_CHIP = item("planet_data_chip", "星球数据芯片", PlanetDataChipItem::new)
+            .register();
+
+    public static final ItemEntry<SampleTubeItem> SAMPLE_TUBE = item("sample_tube", "采样管", SampleTubeItem::new)
+            .lang("Sample Tube")
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), GTOCore.id("item/lunar_sample"))
+                    .texture("sample", RLUtils.mc("block/light_blue_stained_glass")))
             .register();
 
     public static final ItemEntry<Item> LUNAR_HIGHLAND_SAMPLE = fieldSample("lunar_highland_sample", "月球高地岩样", "Lunar Highlands Rock Sample", RLUtils.ad("block/moon_stone"));

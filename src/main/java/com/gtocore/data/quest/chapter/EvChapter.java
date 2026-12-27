@@ -203,9 +203,9 @@ public final class EvChapter {
                     .line()
                     .line("从火星上获得大量白钨矿，开始你的第一个产线挑战")
                     .line("去{火星河谷}找白钨矿脉的机会更大。", GOLD)
-                    .line("领上{3个玻璃瓶}，沿途可以勘探取样。", YELLOW))
+                    .line("领取{3支采样管}，沿途收集样本。", YELLOW))
             .task(Task.dimension(Dimension.MARS).title("{访问火星}", LIGHT_PURPLE).icon(ModItems.MARS_GLOBE.get()))
-            .reward(Reward.item(Items.GLASS_BOTTLE, 3))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE, 3))
             .dependsOn(TIER_2_ROCKET));
 
     public static final Quest MARTIAN_EXPEDITION = CHAPTER.quest("martian_expedition", q -> q
@@ -214,13 +214,12 @@ public final class EvChapter {
             .subtitle("从荒原到极冠")
             .icon(GTOItems.MARTIAN_ROCK_SAMPLE)
             .desc(d -> d
-                    .line("主手拿{玻璃瓶}，右键勘探。", GOLD)
-                    .line("把掉落物放在副手。")
-                    .line("对准同类方块，{潜行右键}取样。", YELLOW)
+                    .line("主手拿{采样管}，对准目标方块。", GOLD)
+                    .line("{长按右键一秒}取样。每次消耗一支采样管。", YELLOW)
                     .line()
-                    .line("{火星荒原}：采集火星沙。", GOLD)
-                    .line("{火星河谷}：对准火星石，副手拿火星圆石或火星石。", GOLD)
-                    .line("{火星极冠}：对准雪块，副手拿雪球或雪块。", GOLD)
+                    .line("在{火星荒原}采集火星沙。", GOLD)
+                    .line("在{火星河谷}采集火星石。", GOLD)
+                    .line("在{火星极冠}采集雪块。", GOLD)
                     .line()
                     .line("留好样本，日后和样本晶片一起放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
                     .line("每种样本首次扫描可得 2 点星际工程学识。"))

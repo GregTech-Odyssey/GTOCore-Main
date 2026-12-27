@@ -3,7 +3,9 @@ package com.gtocore.common.machine.electric;
 import com.gtocore.api.research.ExResearchManager;
 import com.gtocore.api.research.recipe.ScanningRecipeExtion;
 import com.gtocore.api.research.scanning.DataScanningManager;
+import com.gtocore.client.Message;
 import com.gtocore.common.item.DataCrystalItem;
+import com.gtocore.common.item.PlanetDataChipItem;
 import com.gtocore.config.GTORules;
 import com.gtocore.data.IdleReason;
 
@@ -96,9 +98,9 @@ public class ScannerMachine extends SimpleTieredMachine implements ICustomRecipe
         ObjHolder<AEItemKey> unlocked = new ObjHolder<>();
         long[] unlockedAmount = new long[1];
         forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
-            if (!(key instanceof AEItemKey itemKey)) return false;
+            if (!(key instanceof AEItemKey itemKey) || !(itemKey.getItem() instanceof PlanetDataChipItem)) return false;
             CompoundTag tag = itemKey.getTag();
-            if (tag != null) {
+            if (tag != null && tag.hasUUID("uuid")) {
                 String planet = tag.getString("planet");
                 if (!planet.isEmpty()) {
                     UUID uuid = tag.getUUID("uuid");
@@ -106,6 +108,7 @@ public class ScannerMachine extends SimpleTieredMachine implements ICustomRecipe
                     if (PlanetManagement.isUnlocked(uuid, dim)) return false;
                     PlanetManagement.unlock(uuid, dim);
                     ExResearchManager.triggerPlanetaryResearch(uuid, dim);
+                    Message.sendPlanetScanToast(uuid, dim);
                     unlocked.value = itemKey;
                     unlockedAmount[0] = amount;
                     return true;

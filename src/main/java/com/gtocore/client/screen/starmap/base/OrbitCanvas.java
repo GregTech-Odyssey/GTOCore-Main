@@ -3,12 +3,17 @@ package com.gtocore.client.screen.starmap.base;
 import com.gtolib.api.galaxy.OrbitCamera;
 
 import com.gregtechceu.gtceu.uipro.animation.UIClock;
+import com.gregtechceu.gtceu.uipro.canvas.CanvasItem;
+import com.gregtechceu.gtceu.uipro.canvas.CanvasPainter;
+import com.gregtechceu.gtceu.uipro.canvas.CanvasRect;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasView;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
+import java.util.List;
 import java.util.function.IntConsumer;
 
 /** Keep the UI canvas in screen pixels. All movement takes place in the 3D camera. */
@@ -36,10 +41,33 @@ public final class OrbitCanvas extends CanvasView {
             else fitContent(false);
         });
         setOnClientItemClick((item, button, x, y) -> {
-            if (button == 0) scene.activate(item, select, close);
+            if (button == 0 && item instanceof OrbitMap orbit) orbit.open().run();
+            else if (button == 0) scene.activate(item, select, close);
+            else if (button == 1) scene.openOrbit(item);
         });
         setOnClientBackgroundClick((x, y, button) -> {
             if (button == 0) close.run();
+        });
+    }
+
+    public record OrbitMap(int body, List<Component> tooltip, Runnable open) implements CanvasItem {
+
+        private static final CanvasRect EMPTY = CanvasRect.of(0, 0, 0, 0);
+
+        @Override
+        public CanvasRect bounds() {
+            return EMPTY;
+        }
+
+        @Override
+        public void drawShape(CanvasPainter painter, boolean hovered) {}
+    }
+
+    public void setOrbitMaps(OrbitMap[] orbits, int viewedBody) {
+        scene.orbits = orbits;
+        if (viewedBody >= 0) setInitialView(view -> {
+            setView(0, 0, 1, false);
+            scene.locate(viewedBody, false);
         });
     }
 

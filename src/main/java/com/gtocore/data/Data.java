@@ -16,6 +16,7 @@ import com.gtocore.data.recipe.gtm.configurable.RecipeAddition;
 import com.gtocore.data.recipe.gtm.misc.*;
 import com.gtocore.data.recipe.magic.*;
 import com.gtocore.data.recipe.misc.ComponentRecipes;
+import com.gtocore.data.recipe.misc.InterstellarEngineering;
 import com.gtocore.data.recipe.misc.SpaceStationRecipes;
 import com.gtocore.data.recipe.mod.*;
 import com.gtocore.data.recipe.processing.*;
@@ -130,6 +131,7 @@ public final class Data {
         MachineRecipe.init();
         MiscRecipe.init();
         SpaceStationRecipes.init();
+        InterstellarEngineering.init();
         OrganRecipes.init();
         BotaniaRecipes.init();
         ArsNouveauRecipes.init();

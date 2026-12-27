@@ -163,11 +163,11 @@ final class RocketDecorator implements BodyDecorator {
         var survey = surveys[body];
         if (unlocked && survey != null) {
             lines.add(survey.orbit.copy().withStyle(ChatFormatting.GRAY));
-            for (var surface : survey.surfaces) lines.add(Component.translatable(RocketLang.SURFACE_BIOME, surface).withStyle(ChatFormatting.AQUA));
+            for (var surface : survey.surfaces) lines.add(surface.copy().withStyle(ChatFormatting.AQUA));
             var destination = catalog.dimension(body);
             if (destination == GTODimensions.MOON || destination == GTODimensions.MARS) {
                 lines.add(Component.translatable(destination == GTODimensions.MARS ? "gtocore.mars.survey" : "gtocore.lunar.survey").withStyle(ChatFormatting.YELLOW));
-                lines.add(Component.translatable("gtocore.lunar.sample").withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable("gtocore.sample_tube.collect").withStyle(ChatFormatting.GRAY));
             }
         }
         if (catalog.current() == body) lines.add(RocketLang.CURRENT.copy().withStyle(ChatFormatting.GREEN));

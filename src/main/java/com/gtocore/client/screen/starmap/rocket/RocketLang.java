@@ -18,7 +18,7 @@ public final class RocketLang {
     public static final Component CURRENT = Component.translatable("gtocore.starmap.current");
     @RegisterLanguage(cn = "已解锁", en = "Unlocked")
     public static final Component UNLOCKED = Component.translatable("gtocore.starmap.unlocked");
-    @RegisterLanguage(cn = "未解锁：需要先用行星扫描卫星取得该星球的数据", en = "Locked: scan this planet with a planet scan satellite first")
+    @RegisterLanguage(cn = "先用行星扫描卫星获取星球数据。", en = "Use a Planet Scan Satellite to gather data first.")
     public static final Component LOCKED = Component.translatable("gtocore.starmap.locked");
     @RegisterLanguage(cn = "点击查看详情", en = "Click for details")
     public static final Component CLICK_FOR_DETAILS = Component.translatable("gtocore.starmap.click_for_details");
@@ -54,8 +54,6 @@ public final class RocketLang {
     public static final Component LABEL_SOLAR = Component.translatable("gtocore.starmap.label.solar");
     @RegisterLanguage(cn = "地表群系", en = "Surface biome")
     public static final Component LABEL_SURFACE = Component.translatable("gtocore.starmap.label.surface");
-    @RegisterLanguage(cn = "地表群系：%s", en = "Surface biome: %s")
-    public static final String SURFACE_BIOME = "gtocore.starmap.surface_biome";
     @RegisterLanguage(cn = "%s行星", en = "Planet in the %s")
     public static final String PLANET_IN = "gtocore.starmap.planet_in";
     @RegisterLanguage(cn = "发射的戴森球总数", en = "Total Dyson spheres launched")
@@ -78,7 +76,7 @@ public final class RocketLang {
     public static final Component HELP_KEYS = Component.translatable("gtocore.starmap.help_keys");
     @RegisterLanguage(cn = "需要 T%s 火箭", en = "Needs a T%s rocket")
     public static final String REQUIRED_ROCKET = "gtocore.starmap.required_rocket";
-    @RegisterLanguage(cn = "当前火箭：T%s", en = "Your rocket: T%s")
+    @RegisterLanguage(cn = "当前使用 T%s 火箭", en = "You have a T%s rocket.")
     public static final String CURRENT_ROCKET = "gtocore.starmap.current_rocket";
     @RegisterLanguage(cn = "当前火箭", en = "Your rocket")
     public static final Component LABEL_CURRENT_ROCKET = Component.translatable("gtocore.starmap.label.current_rocket");

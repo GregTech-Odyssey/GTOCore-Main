@@ -1,10 +1,12 @@
 package com.gtocore.common.data;
 
 import com.gtolib.GTOCore;
+import com.gtolib.api.galaxy.LunarSurvey;
 import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.StringIndex;
 import com.gtolib.utils.TagUtils;
 import com.gtolib.worldgen.CertusQuartzVeinGenerator;
+import com.gtolib.worldgen.LunarBauxiteOutcrop;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -102,16 +104,17 @@ public final class GTOOres {
             .biomeWeightModifier(new BiomeWeightModifier(() -> GTRegistries.builtinRegistry().lookupOrThrow(Registries.BIOME).getOrThrow(RICH_IN_BAUXITE), 20))
             .layer(ALL_LAYER)
             .dimensionFilter(dimensions(MOON, GANYMEDE, OTHERSIDE))
-            .heightRangeUniform(10, 80)
+            .heightRangeUniform(LunarSurvey.BAUXITE_MIN_Y, LunarSurvey.BAUXITE_MAX_Y)
             .layeredVeinGenerator(generator -> generator
                     .buildLayerPattern(config -> config
                             .layer(l -> l.weight(2).mat(Bauxite).size(1, 4))
                             .layer(l -> l.weight(1).mat(Ilmenite).size(1, 2))
                             .layer(l -> l.weight(1).mat(Aluminium).size(1, 1))
                             .build()))
-            .surfaceIndicatorGenerator(indicator -> indicator
-                    .surfaceRock(Bauxite)
-                    .placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE)));
+            .surfaceIndicatorGenerator(indicator -> {
+                indicator.surfaceRock(Bauxite).placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE);
+                vein.indicatorGenerators().add(LunarBauxiteOutcrop.INSTANCE);
+            }));
 
     private static final GTOreDefinition CHROMITE_VEIN = create("chromite_vein", vein -> vein
             .clusterSize(UniformInt.of(38, 44)).density(0.15f).weight(30)

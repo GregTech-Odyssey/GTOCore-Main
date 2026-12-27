@@ -25,6 +25,7 @@ import com.gtocore.integration.emi.mythicbotany.MythicBotanyEmi;
 import com.gtocore.integration.emi.oreprocessing.OreProcessingEmiCategory;
 import com.gtocore.integration.emi.primordial_reconstructor.PrimordialReconstructorDisassemblyEmiCategory;
 import com.gtocore.integration.emi.research.DataScanningEmiRecipe;
+import com.gtocore.integration.emi.research.PlanetarySamplingEmiRecipe;
 import com.gtocore.integration.emi.research.ResearchTagEmiStack;
 import com.gtocore.integration.emi.research.ResearchTagEmiStackSerializer;
 import com.gtocore.integration.emi.research.TechNodeEmiStack;
@@ -437,6 +438,7 @@ public final class GTEMIPlugin implements EmiPlugin {
         registerSection("programmed_circuit", () -> GTProgrammedCircuitCategory.registerDisplays(registry));
         registerSection("primordial_reconstructor", () -> PrimordialReconstructorDisassemblyEmiCategory.register(registry));
         registerSection("data_scanning", () -> DataScanningEmiRecipe.register(registry));
+        registerSection("planetary_sampling", () -> PlanetarySamplingEmiRecipe.register(registry));
         registerSection("tech_tree", () -> TechTreeEmiRecipe.register(registry));
         registerSection("satellite", () -> SatelliteEmiCategory.register(registry));
         registerSection("dimension_data_variants", () -> registerDimensionDataVariants(registry));

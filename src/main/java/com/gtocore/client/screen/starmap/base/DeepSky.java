@@ -1,6 +1,7 @@
 package com.gtocore.client.screen.starmap.base;
 
 import com.gtolib.api.galaxy.OrbitCamera;
+import com.gtolib.api.galaxy.ProjectedOrbit;
 
 import net.minecraft.client.renderer.RenderType;
 
@@ -11,18 +12,8 @@ final class DeepSky {
 
     static final int CORE_X = 13_000, CORE_Y = 6500;
     private static final int LOCAL = 6144, DUST = LOCAL + 48 * 96, COUNT = DUST + 4096;
-    private static final int STEPS = 384;
-    private static final float[] CIRCLE = new float[STEPS * 2];
     private final float[] points = new float[COUNT * 3], projected = new float[3];
     private final int[] colors = new int[COUNT];
-
-    static {
-        for (int i = 0; i < STEPS; i++) {
-            double angle = i * Math.PI * 2 / STEPS;
-            CIRCLE[2 * i] = (float) Math.cos(angle);
-            CIRCLE[2 * i + 1] = (float) Math.sin(angle);
-        }
-    }
 
     DeepSky() {
         var random = new Random(0xC05A05L);
@@ -83,16 +74,11 @@ final class DeepSky {
         pen.graphics().flush();
     }
 
-    void ring(OrbitCamera camera, PixelPen pen, float x, float y, float z, float radius, int color) {
+    void ring(ProjectedOrbit orbit, PixelPen pen, int color) {
         var buffer = pen.graphics().bufferSource().getBuffer(RenderType.gui());
         var matrix = pen.graphics().pose().last().pose();
-        int lastX = Integer.MIN_VALUE, lastY = Integer.MIN_VALUE;
-        for (int i = 0; i < CIRCLE.length; i += 2) {
-            if (camera.project(x + CIRCLE[i] * radius, y + CIRCLE[i + 1] * radius, z, projected) == 0) continue;
-            int sx = pen.x(projected[0]), sy = pen.y(projected[1]);
-            if (sx == lastX && sy == lastY || !pen.touches(sx, sy, sx + 1, sy + 1)) continue;
-            lastX = sx;
-            lastY = sy;
+        for (int i = 0; i < orbit.size(); i++) {
+            int sx = pen.x(orbit.x(i)), sy = pen.y(orbit.y(i));
             PixelEllipse.quad(buffer, matrix, sx, sy, sx + 1, sy + 1, color);
         }
     }
