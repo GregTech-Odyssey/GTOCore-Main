@@ -15,6 +15,7 @@ import com.gtocore.data.IdleReason;
 
 import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
 import com.gtolib.api.recipe.RecipeBuilder;
+import com.gtolib.api.recipe.extension.RunLimitRecipeExtension;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
@@ -437,7 +438,10 @@ public class ElectrochemicalMachine extends ElectricMultiblockMachine {
     @Override
     public void beforeWorking(RecipeHandlerUnit unit, GTRecipe recipe) {
         super.beforeWorking(unit, recipe);
-        if (recipe.data.getData(PairedReactionRecipeExtension.INSTANCE) != null) {
+        var inputs = recipe.data.getData(PairedReactionRecipeExtension.INSTANCE);
+        if (inputs != null) {
+            RunLimitRecipeExtension.commitIfLimited(this, inputs.left().definition);
+            if (inputs.left().definition != inputs.right().definition) RunLimitRecipeExtension.commitIfLimited(this, inputs.right().definition);
             consumeMembraneUses(membraneHatch.durabilityCost(recipe.parallels, false));
         }
     }

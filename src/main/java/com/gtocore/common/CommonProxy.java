@@ -54,10 +54,10 @@ import com.gtolib.api.ae2.me2in1.Wireless;
 import com.gtolib.api.ae2.me2in1.emi.CategoryMappingSubMenu;
 import com.gtolib.api.ae2.stacks.TagPrefixKeyType;
 import com.gtolib.api.capability.IWirelessChargerInteraction;
+import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.item.IItem;
 import com.gtolib.api.item.terminal.UnifiedTerminal;
-import com.gtolib.api.machine.trait.MEStorageCapacityPanel;
 import com.gtolib.api.migration.botania.BotaniaDev36Migration;
 import com.gtolib.api.player.IEnhancedPlayer;
 import com.gtolib.api.player.attribute.PlayerAttributes;
@@ -128,6 +128,7 @@ public class CommonProxy {
         GTONumberProviders.NUMBER_PROVIDERS.register(eventBus);
         eventBus.addListener(EventPriority.HIGHEST, CommonProxy::commonSetup);
         eventBus.addListener(CommonProxy::initMenu);
+        eventBus.addListener(MEHatchMigration::aliases);
         eventBus.addListener(SuperStorageMigration::aliases);
         eventBus.addListener(BotaniaDev36Migration::aliases);
         eventBus.addListener(Datagen::onGatherData);
@@ -220,7 +221,6 @@ public class CommonProxy {
         NumberExpressions.setEvaluator(AdvMathExpParser::parse);
         event.enqueueWork(() -> {
             MachineWindow.registerRightAccessory(GTOCore.id("heat_thermometer"), HeatThermometer::new);
-            MEStorageCapacityPanel.init();
         });
 
         FusionReactorMachine.registerFusionTier(GTValues.UHV, " (MKIV)");

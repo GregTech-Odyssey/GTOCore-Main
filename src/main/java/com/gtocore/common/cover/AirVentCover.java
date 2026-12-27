@@ -13,7 +13,7 @@ import net.minecraft.server.level.ServerLevel;
 
 import appeng.api.stacks.AEFluidKey;
 
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 
 import javax.annotation.ParametersAreNonnullByDefault;
@@ -39,7 +39,7 @@ public final class AirVentCover extends CoverBehavior {
     public void onLoad() {
         super.onLoad();
         if (coverHolder.getLevel() instanceof ServerLevel serverLevel) {
-            loadTask = Schedulers.of(serverLevel).schedule(0, coverHolder.holder(), () -> {
+            loadTask = SchedulerRegistry.of(serverLevel).schedule(0, coverHolder.holder(), () -> {
                 loadTask = null;
                 machine = MetaMachine.getMachine(coverHolder.holder());
                 subscription = coverHolder.subscribeServerTick(subscription, this::update, 20);

@@ -1,13 +1,15 @@
 package com.gtocore.mixin.ae2.menu;
 
+import com.gtocore.integration.ae.hooks.ICraftAmountMenu;
 import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
+import com.gtocore.integration.ae.hooks.ITemporaryCraftableService.TemporaryOrder;
 
 import com.gtolib.ae2.crafting2.logic.CraftingGraphCache;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-import appeng.api.crafting.IPatternDetails;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.crafting.CalculationStrategy;
 import appeng.api.networking.crafting.ICraftingPlan;
@@ -15,6 +17,9 @@ import appeng.api.networking.crafting.ICraftingService;
 import appeng.api.networking.crafting.ICraftingSimulationRequester;
 import appeng.api.networking.security.IActionHost;
 import appeng.api.stacks.AEKey;
+import appeng.api.stacks.GenericStack;
+import appeng.menu.MenuOpener;
+import appeng.menu.locator.MenuLocator;
 import appeng.menu.me.crafting.CraftConfirmMenu;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -28,6 +33,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.List;
 import java.util.concurrent.Future;
 
 @Mixin(CraftConfirmMenu.class)
@@ -39,15 +45,15 @@ public abstract class CraftConfirmMenuMixin implements ITemporaryCraftableServic
     private AEKey whatToCraft;
     @Shadow(remap = false)
     private long amount;
+    @Shadow(remap = false)
+    @Nullable
+    private List<GenericStack> autoCraftingQueue;
 
     @Shadow(remap = false)
     @Nullable
     private IGrid getGrid() {
         throw new AssertionError();
     }
-
-    @Shadow(remap = false)
-    public abstract void setAutoStart(boolean autoStart);
 
     @Shadow(remap = false)
     public abstract boolean planJob(AEKey what, long amount, CalculationStrategy strategy);
@@ -60,11 +66,23 @@ public abstract class CraftConfirmMenuMixin implements ITemporaryCraftableServic
 
     @Unique
     @Nullable
-    private IPatternDetails gto$tempPattern;
+    private TemporaryOrder gto$tempOrder;
 
     @Override
-    public void gto$setTempPattern(@Nullable IPatternDetails pattern) {
-        gto$tempPattern = pattern;
+    public void gto$setTempOrder(TemporaryOrder order) {
+        gto$tempOrder = order;
+    }
+
+    @WrapOperation(method = "goBack",
+                   at = @At(value = "INVOKE",
+                            target = "Lappeng/menu/me/crafting/CraftAmountMenu;open(Lnet/minecraft/server/level/ServerPlayer;Lappeng/menu/locator/MenuLocator;Lappeng/api/stacks/AEKey;J)V"),
+                   remap = false)
+    private void gto$returnToAmount(ServerPlayer player, MenuLocator locator, AEKey what, long amount, Operation<Void> original) {
+        if (gto$tempOrder == null) {
+            original.call(player, locator, what, amount);
+        } else {
+            ICraftAmountMenu.open(player, locator, gto$tempOrder.ingredients(), amount);
+        }
     }
 
     @WrapOperation(method = "planJob",
@@ -75,14 +93,16 @@ public abstract class CraftConfirmMenuMixin implements ITemporaryCraftableServic
     private Future<ICraftingPlan> gto$planWithTempPattern(ICraftingService service, Level level, ICraftingSimulationRequester requester,
                                                           AEKey what, long amount, CalculationStrategy strategy, Operation<Future<ICraftingPlan>> original) {
         gto$strategy = strategy;
-        if (gto$tempPattern != null && gto$tempPattern.getPrimaryOutput().what() != what) {
-            gto$tempPattern = null;
+        var pattern = gto$tempOrder == null ? null : gto$tempOrder.pattern();
+        if (pattern != null && pattern.getPrimaryOutput().what() != what) {
+            gto$tempOrder = null;
+            pattern = null;
         }
         var previous = ITemporaryCraftableService.peekPending();
-        if (previous == gto$tempPattern) {
+        if (previous == pattern) {
             return original.call(service, level, requester, what, amount, strategy);
         }
-        ITemporaryCraftableService.setPending(gto$tempPattern);
+        ITemporaryCraftableService.setPending(pattern);
         try {
             return original.call(service, level, requester, what, amount, strategy);
         } finally {
@@ -111,14 +131,31 @@ public abstract class CraftConfirmMenuMixin implements ITemporaryCraftableServic
         var grid = getGrid();
         if (grid != null && CraftingGraphCache.isCurrent(result, grid.getCraftingService())) return;
         ci.cancel();
-        // 玩家只确认了旧预览。即使原本勾选自动启动，缺料后手动确认的订单也要再次预览。
-        if (confirmed) setAutoStart(false);
-        if (!planJob(whatToCraft, amount, gto$strategy)) goBack();
+        var menu = (CraftConfirmMenu) (Object) this;
+        if (!confirmed && menu.getPlan() == null) {
+            if (!planJob(whatToCraft, amount, gto$strategy)) goBack();
+            return;
+        }
+
+        // AE2 按菜单 ID 分发开始请求。重开空白确认页，让旧预览的连点无法提交新计划。
+        var player = menu.getPlayer();
+        var locator = menu.getLocator();
+        var order = gto$tempOrder; // open 会同步关闭旧菜单并清空临时订单
+        result = null;
+        if (grid == null || locator == null || !MenuOpener.open(CraftConfirmMenu.TYPE, player, locator) ||
+                !(player.containerMenu instanceof CraftConfirmMenu next) || next.containerId == menu.containerId) {
+            menu.setValidMenu(false);
+            return;
+        }
+        var target = (CraftConfirmMenuMixin) (Object) next;
+        target.gto$tempOrder = order;
+        target.autoCraftingQueue = autoCraftingQueue;
+        if (!next.planJob(whatToCraft, amount, gto$strategy)) next.goBack();
     }
 
     @Inject(method = "removed", at = @At("HEAD"))
-    private void gto$clearTempPattern(Player player, CallbackInfo ci) {
-        gto$tempPattern = null;
+    private void gto$clearTempOrder(Player player, CallbackInfo ci) {
+        gto$tempOrder = null;
     }
 
     /**

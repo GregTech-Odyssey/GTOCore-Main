@@ -14,7 +14,7 @@
 
 ### `syncSealRuntimeToLibs` 报「另一个程序正在使用此文件」
 
-`libs/gto-seal-runtime-2.0.0.jar` 被别的进程持有（Gradle 守护进程、游戏、IDE 都可能），同步任务无法覆盖。
+`libs/gto-seal-runtime-3.0.0.jar` 被别的进程持有（Gradle 守护进程、游戏、IDE 都可能），同步任务无法覆盖。
 
 - 处理：`.\gradlew.bat --stop`，然后**单独**跑 `runData`（同一个命令里先跑别的 Gradle 任务会让新守护进程重新打开这个 jar，照样失败）。
 

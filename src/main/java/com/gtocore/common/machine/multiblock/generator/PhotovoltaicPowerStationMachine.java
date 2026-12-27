@@ -10,9 +10,9 @@ import com.gtolib.utils.MachineUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -32,7 +32,7 @@ import net.minecraft.world.level.block.state.properties.Property;
 
 import com.gto.registrate.util.entry.BlockEntry;
 
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
@@ -84,9 +84,9 @@ public final class PhotovoltaicPowerStationMachine extends AbstractPhotovoltaicM
         return buildGenerationRecipe(getRecipeBuilder().duration(20), eut);
     }
 
-    public static Structure getStructureCommon(MultiblockMachineDefinition definition, Supplier<? extends Block> casing, BlockEntry<?> photovoltaicBlock) {
-        return Structure
-                .root(Piece.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.LEFT)
+    public static StructureDefinition getStructureCommon(MultiblockMachineDefinition definition, Supplier<? extends Block> casing, BlockEntry<?> photovoltaicBlock) {
+        return StructureDefinition
+                .root(StructureShape.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.LEFT)
                         .aisle("       ", "       ", "       ", "       ", "AAAAAAA")
                         .aisle("       ", "       ", "       ", "       ", "ABBCBBA")
                         .aisle("   D   ", "       ", "       ", "       ", "ABBCBBA")
@@ -97,7 +97,7 @@ public final class PhotovoltaicPowerStationMachine extends AbstractPhotovoltaicM
                         .aisle("       ", "       ", "       ", "       ", "ABBCBBA")
                         .aisle("       ", "       ", "       ", "       ", "AAAAAAA")
                         .build())
-                .symbols(Symbols.create()
+                .constraints(StructureConstraints.create()
                         .where('A', frames(GTMaterials.Aluminium))
                         .where('B', blocks(photovoltaicBlock.get()))
                         .where('C', blocks(casing.get()))
@@ -116,7 +116,7 @@ public final class PhotovoltaicPowerStationMachine extends AbstractPhotovoltaicM
     public void onLoad() {
         super.onLoad();
         if (isInSpace() && getLevel() instanceof ServerLevel serverLevel) {
-            Schedulers.of(serverLevel).schedule(1, this::migrateToSailController);
+            SchedulerRegistry.of(serverLevel).schedule(1, this::migrateToSailController);
         }
     }
 

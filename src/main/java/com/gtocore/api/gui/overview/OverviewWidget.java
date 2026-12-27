@@ -10,10 +10,10 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineSubWindows;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.BuildUpload;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PlayerSupply;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureBuild;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBuildSupply;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBuildUpload;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBuilder;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.network.RequestThrottle;
 import com.gregtechceu.gtceu.uipro.data.RPC;
@@ -241,9 +241,9 @@ public final class OverviewWidget extends WidgetGroup implements UIChannel.Host 
         }
         var structure = definition.displayStructure();
         var layout = structure == null ? null : structure.layout(values);
-        var choices = layout == null ? null : BuildUpload.take(player, upload, definition, values, layout.cells().size());
+        var choices = layout == null ? null : StructureBuildUpload.take(player, upload, definition, values, layout.cells().size());
         if (choices == null) {
-            player.sendSystemMessage(StructureBuild.INVALID);
+            player.sendSystemMessage(StructureBuilder.INVALID);
             return;
         }
         if (OverviewCapture.occupied(level, anchor.cells())) {
@@ -255,11 +255,11 @@ public final class OverviewWidget extends WidgetGroup implements UIChannel.Host 
             return;
         }
         var controllerItem = definition.asItem();
-        if (network && !player.isCreative() && !PlayerSupply.hasNetwork(player)) {
-            player.sendSystemMessage(StructureBuild.NO_NETWORK);
+        if (network && !player.isCreative() && !StructureBuildSupply.hasNetwork(player)) {
+            player.sendSystemMessage(StructureBuilder.NO_NETWORK);
             network = false;
         }
-        var supply = player.isCreative() ? null : PlayerSupply.of(player, true, network);
+        var supply = player.isCreative() ? null : StructureBuildSupply.of(player, true, network);
         if (supply != null && available(supply, controllerItem) <= 0) {
             player.sendSystemMessage(Component.translatable(LANG_NO_CONTROLLER, definition.asStack().getHoverName()));
             return;
@@ -292,18 +292,18 @@ public final class OverviewWidget extends WidgetGroup implements UIChannel.Host 
         state.getBlock().setPlacedBy(level, port, state, player, new ItemStack(controllerItem));
         scan().invalidate();
         if (MetaMachine.getMachine(level, port) instanceof IMultiController controller) {
-            StructureBuild.build(player, controller, layout, choices,
-                    (controller.self().isFlipped() ? StructureBuild.FLAG_MIRROR : 0) | (network ? StructureBuild.FLAG_NETWORK : 0));
+            StructureBuilder.build(player, controller, layout, choices,
+                    (controller.self().isFlipped() ? StructureBuilder.FLAG_MIRROR : 0) | (network ? StructureBuilder.FLAG_NETWORK : 0));
         }
     }
 
-    private static long available(PlayerSupply supply, Item item) {
+    private static long available(StructureBuildSupply supply, Item item) {
         var counts = supply.count();
         supply.countNetwork(counts, Collections.singletonList(item));
         return counts.getLong(item);
     }
 
-    private static void restrictToCandidates(Layout layout, Item[] choices) {
+    private static void restrictToCandidates(StructureLayout layout, Item[] choices) {
         var cells = layout.cells();
         for (int i = 0; i < choices.length; i++) {
             var item = choices[i];

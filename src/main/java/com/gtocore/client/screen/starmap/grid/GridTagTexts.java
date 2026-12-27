@@ -4,8 +4,7 @@ import com.gtocore.client.screen.starmap.base.StarCatalog;
 import com.gtocore.common.wireless.energy.map.GridFormat;
 import com.gtocore.common.wireless.energy.map.GridMapLang;
 
-import com.gtolib.api.wireless.energy.GridView;
-import com.gtolib.api.wireless.energy.WirelessText;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.render.UIText;
 
@@ -23,7 +22,7 @@ final class GridTagTexts {
 
     static final Component RISE = Component.literal("▲");
     static final Component FALL = Component.literal("▼");
-    private static final String SEPARATOR = " · ";
+    private static final String SEPARATOR = "  ";
     private static final String BADGE = "+";
 
     private final GridModel model;
@@ -85,7 +84,7 @@ final class GridTagTexts {
             relayShortWidth[node] = UIText.width(relayShort[node]);
             return;
         }
-        rebuildStorage(node, info.tier(), info.unitTier());
+        rebuildStorage(node, info.tier());
     }
 
     Component parentTitle(int owner) {
@@ -120,13 +119,13 @@ final class GridTagTexts {
         return count;
     }
 
-    private void rebuildStorage(int node, int tierIndex, int unitTier) {
+    private void rebuildStorage(int node, int tierIndex) {
         float change = model.storageDelta(node);
         int direction = Math.abs(change) < GridStyle.STEADY ? 0 : change > 0 ? 1 : -1;
         trend[node] = direction;
-        stored[node] = Component.translatable(GridMapLang.TAG_STORED, GridFormat.energy(model.storage(node), unitTier));
+        stored[node] = Component.translatable(GridMapLang.TAG_STORED, GridFormat.compact(model.storage(node)) + " EU");
         storedWidth[node] = UIText.width(stored[node]);
-        var rate = direction == 0 ? WirelessText.ZERO_POWER : Component.literal(change > 0 ? "+" : "-").append(GridFormat.compactRate(change, unitTier));
+        var rate = GridFormat.balance(direction == 0 ? 0 : change);
         delta[node] = direction == 0 ? rate : (direction > 0 ? RISE : FALL).copy().append(" ").append(rate);
         deltaWidth[node] = UIText.width(delta[node]);
         percent[node] = Component.translatable(GridMapLang.PERCENT, Math.round(model.fill(node) * 100));

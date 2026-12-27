@@ -67,7 +67,7 @@ val resourcesMain: File = layout.buildDirectory.dir("resources/main").get().asFi
 
 val protectDir = file("GTOLib/protect")
 val sealPackagerJar = protectDir.resolve("gto-seal-packager.jar")
-val sealRuntimeLibsJar = file("libs/gto-seal-runtime-2.0.0.jar")
+val sealRuntimeLibsJar = file("libs/gto-seal-runtime-3.0.0.jar")
 val gtolibModStubClass = file("gradle/scripts/gtolib-mod-stub/GTOLibMod.class")
 val gtolibMixinConfig = file("GTOLib/src/main/resources/gtolib.mixins.json")
 val hasGtosealSources = file("GTOSeal/src/main/java/gto/native0").exists()
@@ -1693,8 +1693,8 @@ if (hasGtosealSources) {
     // 完整 Seal Runtime（含平台库）→ libs：改 gtolib 不必有 GTOSeal 源码，只在改了 Runtime 构建产物时从 GTOSeal/jni|dist 覆盖
     tasks.register("syncSealRuntimeToLibs") {
         group = "gtolib"
-        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-2.0.0.jar（目标被占用时自动跳过）"
-        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-2.0.0.jar"), file("GTOSeal/dist/gto-seal-runtime-2.0.0.jar"))
+        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-3.0.0.jar（目标被占用时自动跳过）"
+        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-3.0.0.jar"), file("GTOSeal/dist/gto-seal-runtime-3.0.0.jar"))
         // 本机已开着 runServer/runClient 时可手动跳过
         outputs.upToDateWhen { findProperty("skipSealSync") != "true" }
         doLast {
@@ -1727,8 +1727,8 @@ if (hasGtosealSources) {
                 return@doLast
             }
             throw GradleException(
-                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-2.0.0.jar（Main 公开预构建）\n" +
-                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-2.0.0.jar\n禁止用纯 Java stub 顶替。"
+                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-3.0.0.jar（Main 公开预构建）\n" +
+                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-3.0.0.jar\n禁止用纯 Java stub 顶替。"
             )
         }
     }
@@ -1738,7 +1738,7 @@ if (hasGtosealSources) {
         description = "确认 libs 中已有完整 Seal Runtime（无需 GTOSeal 权限）"
         doLast {
             if (sealRuntimeLibsJar.length() <= 100_000) {
-                throw GradleException("libs/gto-seal-runtime-2.0.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
+                throw GradleException("libs/gto-seal-runtime-3.0.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
             }
             logger.lifecycle("GTO Seal Runtime: 沿用 libs (${sealRuntimeLibsJar.length()} bytes) —— 改 gtolib 只需 GTOLib + Main libs Runtime")
         }
@@ -1835,11 +1835,11 @@ val installGtolibIntoModOutput = tasks.register("installGtolibIntoModOutput") {
             dir.listFiles()?.filter { f ->
                 f.name.endsWith(".jar") &&
                     f.name != "gtolib-protected.jar" &&
-                    f.name != "gto-seal-runtime-2.0.0.jar" &&
+                    f.name != "gto-seal-runtime-3.0.0.jar" &&
                     listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) }
             }?.forEach { it.delete() }
             syncJar(modJar, modSha, dir.resolve("gtolib-protected.jar"))
-            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-2.0.0.jar"))
+            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-3.0.0.jar"))
         }
         logger.lifecycle("GTOLib: 【加密】独立 gtolib 模组 + 独立 Seal Runtime → ${targetDirs.joinToString { it.parentFile.name }}")
     }

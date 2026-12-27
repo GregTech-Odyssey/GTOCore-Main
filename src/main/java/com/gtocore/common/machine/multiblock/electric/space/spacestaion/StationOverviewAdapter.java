@@ -15,9 +15,9 @@ import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Assembly;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.MachineProtocol;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureAssembly;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.connection.StructureConnection;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -62,7 +62,7 @@ public final class StationOverviewAdapter implements OverviewAdapter {
     private static final int RING_SIZE = 4;
     private static final float MARKER_OFFSET = 1.5f;
     private static final List<Kind> KINDS = List.of(new Kind(ANCHOR_CYAN, LANG_ANCHOR_DOCKING), new Kind(ANCHOR_AMBER, LANG_ANCHOR_JUNCTION));
-    private static final MachineProtocol[] PROTOCOLS = { GTOMachineProtocols.STATION_DOCKING, GTOMachineProtocols.STATION_JUNCTION };
+    private static final StructureConnection[] PROTOCOLS = { GTOMachineProtocols.STATION_DOCKING, GTOMachineProtocols.STATION_JUNCTION };
     private static final OverviewDocking.CellRule RULE = (pos, existing, wanted, depth) -> existing.isAir() ? depth >= 0 :
             existing.getBlock() == wanted.getBlock() && Math.abs(depth) <= 1;
 
@@ -130,7 +130,7 @@ public final class StationOverviewAdapter implements OverviewAdapter {
     }
 
     @Override
-    public void anchors(MultiblockControllerMachine machine, Assembly assembly, Layout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out) {
+    public void anchors(MultiblockControllerMachine machine, StructureAssembly assembly, StructureLayout layout, double[] centroid, Level level, Consumer<OverviewSnapshot.Anchor> out) {
         for (int kind = 0; kind < PROTOCOLS.length; kind++) {
             for (var ring : OverviewDocking.rings(assembly.ports(PROTOCOLS[kind]))) {
                 var outward = outward(ring, centroid);
@@ -143,7 +143,7 @@ public final class StationOverviewAdapter implements OverviewAdapter {
     }
 
     @Override
-    public List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, Layout layout, Item[] items, OverviewSnapshot.Anchor anchor,
+    public List<OverviewDocking.DockPose> orientations(MultiblockMachineDefinition definition, StructureLayout layout, Item[] items, OverviewSnapshot.Anchor anchor,
                                                        BlockGetter world) {
         var ring = anchor.cells();
         if (ring.size() != RING_SIZE) return Collections.emptyList();

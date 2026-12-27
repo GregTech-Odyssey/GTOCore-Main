@@ -218,7 +218,7 @@ public final class WaterPurificationPlantMachine extends ElectricMultiblockMachi
                     if (logic.getLastRecipe() != null) logic.onRecipeFinish();
                     else logic.resetRecipeLogic();
                 }
-                if (logic.isIdle()) {
+                if (logic.isIdle() && machine.flushPendingFluids()) {
                     for (var u : machine.getInputUnits()) {
                         long eu = machine.prepareRecipe(u);
                         if (eu > 0) {

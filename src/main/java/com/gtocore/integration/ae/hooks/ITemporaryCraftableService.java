@@ -1,6 +1,7 @@
 package com.gtocore.integration.ae.hooks;
 
 import appeng.api.crafting.IPatternDetails;
+import appeng.api.stacks.KeyCounter;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -10,9 +11,11 @@ import org.jetbrains.annotations.Nullable;
  */
 public interface ITemporaryCraftableService {
 
+    record TemporaryOrder(@Nullable IPatternDetails pattern, KeyCounter ingredients) {}
+
     interface ConfirmMenu {
 
-        void gto$setTempPattern(@Nullable IPatternDetails pattern);
+        void gto$setTempOrder(TemporaryOrder order);
     }
 
     ThreadLocal<IPatternDetails> PENDING_TEMP_PATTERN = new ThreadLocal<>();

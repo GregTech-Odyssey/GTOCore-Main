@@ -19,8 +19,8 @@ import com.gtolib.utils.MultiBlockFileReader;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.common.data.*;
@@ -47,9 +47,9 @@ public final class MultiBlockF {
             .recipeTypes(GTRecipeTypes.BLAST_RECIPES)
             .recipeTypes(GCYMRecipeTypes.ALLOY_BLAST_RECIPES)
             .block(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("super_blast_smelter").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GCYMBlocks.CASING_HIGH_TEMPERATURE_SMELTING.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
@@ -85,9 +85,9 @@ public final class MultiBlockF {
             .recipeTypes(GTORecipeTypes.SUPER_PARTICLE_COLLIDER_RECIPES)
             .parallelizableOverclock()
             .block(GTOBlocks.LAFIUM_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("super_particle_collider").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('a', controller(definition))
                             .wherePart('b', blocks(GTOBlocks.LAFIUM_MECHANICAL_CASING.get())
                                     .or(GTOPredicates.autoLaserAbilities(definition.getRecipeTypes()))
@@ -124,9 +124,9 @@ public final class MultiBlockF {
             .recipeTypes(GTRecipeTypes.DISTILLATION_RECIPES)
             .recipeTypes(GTORecipeTypes.EVAPORATION_RECIPES)
             .block(GTOBlocks.STRENGTHEN_THE_BASE_BLOCK)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("compound_distillation_fractionator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.STRENGTHEN_THE_BASE_BLOCK.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
@@ -157,9 +157,9 @@ public final class MultiBlockF {
             .recipeTypes(GTRecipeTypes.POLARIZER_RECIPES)
             .recipeTypes(GTRecipeTypes.ELECTROMAGNETIC_SEPARATOR_RECIPES)
             .block(GTOBlocks.LAFIUM_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("superconducting_electromagnetism").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.LAFIUM_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTBlocks.CASING_TEMPERED_GLASS.get()))
                             .where('C', blocks(GTOBlocks.IMPROVED_SUPERCONDUCTOR_COIL.get()))
@@ -184,9 +184,9 @@ public final class MultiBlockF {
             .recipeTypes(GTRecipeTypes.AUTOCLAVE_RECIPES)
             .recipeTypes(GTORecipeTypes.CRYSTALLIZATION_RECIPES)
             .block(GTOBlocks.MOLECULAR_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("crystal_builder").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.HIGH_STRENGTH_CONCRETE.get()))
                             .where('B', blocks(GTOBlocks.MOLECULAR_CASING.get()))
                             .where('C', blocks(GTBlocks.HIGH_POWER_CASING.get()))
@@ -220,9 +220,9 @@ public final class MultiBlockF {
             .multipleRecipesTooltips()
             .recipeTypes(GTRecipeTypes.CENTRIFUGE_RECIPES)
             .block(GTOBlocks.MOLECULAR_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("holy_separator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.HIGH_STRENGTH_CONCRETE.get()))
                             .where('B', blocks(GTOBlocks.STRENGTHEN_THE_BASE_BLOCK.get()))
                             .wherePart('C', blocks(GTOBlocks.MOLECULAR_CASING.get())
@@ -255,9 +255,9 @@ public final class MultiBlockF {
             .multipleRecipesTooltips()
             .recipeTypes(GTRecipeTypes.EXTRUDER_RECIPES)
             .block(GTBlocks.HIGH_POWER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("field_extruder_factory").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.HIGH_PRESSURE_RESISTANT_CASING.get()))
                             .wherePart('B', blocks(GTBlocks.HIGH_POWER_CASING.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
@@ -287,9 +287,9 @@ public final class MultiBlockF {
             .recipeTypes(GTORecipeTypes.NANO_FORGE_RECIPES)
             .recipeModifiers(GTORecipeModifiers.POWER_AMPLIFIER, GTORecipeModifiers.PARALLEL, RecipeModifier.overclocking(0.5, 1, 0.05))
             .block(GTOBlocks.NAQUADAH_ALLOY_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("swarm_core").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTOMaterials.Amprosium))
                             .where('B', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('C', blocks(GTOBlocks.CONTAINMENT_FIELD_GENERATOR.get()))

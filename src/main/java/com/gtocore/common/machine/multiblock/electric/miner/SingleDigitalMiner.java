@@ -46,7 +46,7 @@ import com.gto.datasynclib.annotations.SyncToClient;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.syncdata.ISubscription;
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
-import com.suried.gtoutils.schedule.Schedulers;
+import com.suried.gtoutils.schedule.SchedulerRegistry;
 import com.suried.gtoutils.schedule.Task;
 import lombok.Getter;
 import lombok.Setter;
@@ -159,7 +159,7 @@ public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalM
         if (!isRemote()) {
             filterChange();
             if (getLevel() instanceof ServerLevel serverLevel) {
-                Schedulers.of(serverLevel).schedule(this::updateAutoOutputSubscription);
+                SchedulerRegistry.of(serverLevel).schedule(this::updateAutoOutputSubscription);
             }
             exportItemSubs = exportItems.addChangedListener(this::updateAutoOutputSubscription);
         }

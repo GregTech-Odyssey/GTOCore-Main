@@ -196,6 +196,7 @@
     "gtm.item.TagPrefixItemMixin",
     "gtm.machine.ActiveTransformerMachineMixin",
     "gtm.machine.AirScrubberMachineMixin",
+    "gtm.machine.AssemblyLineMachineMixin",
     "gtm.machine.DataAccessHatchMachineMixin",
     "gtm.machine.DualHatchPartMachineMixin",
     "gtm.machine.EnergyHatchPartMachineMixin",

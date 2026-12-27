@@ -4,7 +4,7 @@ import com.gtocore.client.screen.starmap.base.StarCatalog;
 import com.gtocore.client.screen.starmap.base.StarGeometry;
 import com.gtocore.common.wireless.energy.map.GridMapView;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
