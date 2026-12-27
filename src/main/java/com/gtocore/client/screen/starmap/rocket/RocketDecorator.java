@@ -161,12 +161,18 @@ final class RocketDecorator implements BodyDecorator {
             return lines;
         }
         var survey = surveys[body];
-        if (unlocked && survey != null) {
-            lines.add(survey.orbit.copy().withStyle(ChatFormatting.GRAY));
-            for (var surface : survey.surfaces) lines.add(surface.copy().withStyle(ChatFormatting.AQUA));
+        if (unlocked) {
+            if (survey != null) {
+                lines.add(survey.orbit.copy().withStyle(ChatFormatting.GRAY));
+                for (var surface : survey.surfaces) lines.add(surface.copy().withStyle(ChatFormatting.AQUA));
+            }
             var destination = catalog.dimension(body);
-            if (destination == GTODimensions.MOON || destination == GTODimensions.MARS) {
-                lines.add(Component.translatable(destination == GTODimensions.MARS ? "gtocore.mars.survey" : "gtocore.lunar.survey").withStyle(ChatFormatting.YELLOW));
+            String sampling = null;
+            if (destination == GTODimensions.OVERWORLD) sampling = "gtocore.earth.survey";
+            else if (destination == GTODimensions.MOON) sampling = "gtocore.lunar.survey";
+            else if (destination == GTODimensions.MARS) sampling = "gtocore.mars.survey";
+            if (sampling != null) {
+                lines.add(Component.translatable(sampling).withStyle(ChatFormatting.YELLOW));
                 lines.add(Component.translatable("gtocore.sample_tube.collect").withStyle(ChatFormatting.GRAY));
             }
         }

@@ -1,5 +1,7 @@
 package com.gtocore.data.recipe.gtm.chemistry;
 
+import com.gtocore.data.techtree.SpaceNodes;
+
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
@@ -12,6 +14,14 @@ final class AcidRecipes {
         sulfuricAcidRecipes();
         nitricAcidRecipes();
         phosphoricAcidRecipes();
+
+        CHEMICAL_RECIPES.recipeBuilder("martian_scheelite_leaching")
+                .researchNode(SpaceNodes.MartianScheelite, true)
+                .inputItems(dust, Scheelite, 6)
+                .inputFluids(HydrochloricAcid, 2000)
+                .outputItems(dust, TungsticAcid, 7)
+                .outputItems(dust, CalciumChloride, 3)
+                .duration(140).EUt(960).save();
     }
 
     private static void sulfuricAcidRecipes() {

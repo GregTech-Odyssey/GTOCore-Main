@@ -269,6 +269,7 @@ public final class LangHandler {
         addCNEN("gtocore.recipe.frheat", "配方基础产热：%s K/s", "Base Recipe Heat: %s K/s");
         addCNEN("gtocore.recipe.grindball", "研磨球材质：%s", "macerator Ball Material: %s");
         addCNEN("gtocore.recipe.spool", "线轴类型：%s", "Spool Type: %s");
+        addCNEN("gtocore.emi.recipe_detail.recipe_data", "配方数据：%s", "Recipe Data: %s");
         addCNEN("gtocore.emi.recipe_detail.research_node", "科技节点：%s", "Tech Node: %s");
         addCNEN("gtocore.emi.recipe_detail.catalysts", "所需催化剂", "Required Catalysts");
         addCNEN("gtocore.emi.recipe_detail.galaxy", "星系：%s", "Galaxy: %s");
@@ -409,6 +410,8 @@ public final class LangHandler {
         addCNEN("biome.gtocore.extrasolar.chromatic", "炫彩星", "Chromatic");
         addCNEN("biome.gtocore.extrasolar.penumbra", "半影星", "Penumbra");
         addCNEN("biome.gtocore.extrasolar.icewaste", "冰冻荒原", "Ice Wastes");
+        addCNEN("biome.gtocore.extrasolar.desertwastes", "红色荒漠", "Red Desert");
+        addCNEN("biome.gtocore.extrasolar.dryriverbed", "干涸河床", "Dry Riverbed");
         addCNEN("gtocore.planet_scan.unlocked", "星球已解锁", "Planet unlocked");
         addCNEN("gtocore.sample_tube.collect", "对准目标方块长按右键取样", "Aim at the target block and hold right-click");
         addCNEN("emi.category.gtocore.planetary_sampling", "星球取样", "Planetary Sampling");
@@ -417,6 +420,7 @@ public final class LangHandler {
         addCNEN("gtocore.sampling.martian_wastelands", "火星荒原", "Martian Wastelands");
         addCNEN("gtocore.sampling.martian_canyon", "火星河谷", "Martian Canyon Creek");
         addCNEN("gtocore.sampling.martian_poles", "火星极冠", "Martian Polar Caps");
+        addCNEN("gtocore.earth.survey", "用采样管对草方块取样。", "Use a Sample Tube on a Grass Block.");
         addCNEN("gtocore.lunar.survey", "用采样管采集月石、月沙和月球深板岩。", "Use a Sample Tube on Moon Stone, Moon Sand or Moon Deepslate.");
         addCNEN("gtocore.mars.survey", "用采样管采集火星沙、火星石和雪块。", "Use a Sample Tube on Mars Sand, Mars Stone or snow blocks.");
         addCNEN("biome.gtocore.pluto_biome", "冥王星", "Pluto");

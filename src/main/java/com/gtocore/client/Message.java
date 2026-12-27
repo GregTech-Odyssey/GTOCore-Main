@@ -164,6 +164,10 @@ public final class Message {
     });
 
     public static void sendResearchToast(UUID teamid, TechNode node, boolean isUnlock) {
+        if (!Mods.FTB_TEAMS.isLoaded() || !FTBTeamsAPI.api().isManagerLoaded()) {
+            sendResearchToastTo(teamid, node, isUnlock);
+            return;
+        }
         var teamManager = FTBTeamsAPI.api().getManager();
         var team = teamManager.getTeamByID(teamid).orElse(teamManager.getTeamForPlayerID(teamid).orElse(null));
         if (team == null) {

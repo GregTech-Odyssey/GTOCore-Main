@@ -1,6 +1,7 @@
 package com.gtocore.common.data;
 
 import com.gtolib.api.galaxy.ExtrasolarChart;
+import com.gtolib.api.galaxy.ExtrasolarWorlds;
 import com.gtolib.api.galaxy.GalaxyCatalog;
 import com.gtolib.api.galaxy.OrbitSlot;
 import com.gtolib.api.galaxy.PlanetLayer;
@@ -26,6 +27,35 @@ class SolarSystemDefinitionsTest {
     private static final ResourceLocation EARTH = ResourceLocation.fromNamespaceAndPath("minecraft", "overworld");
     private static final ResourceLocation MOON = ResourceLocation.fromNamespaceAndPath("ad_astra", "moon");
     private final GalaxyCatalog catalog = SolarSystemDefinitions.create(SYSTEM, EARTH, MOON);
+
+    @Test
+    void redDesertSeparatesSurfaceRolesWithoutClaimingAnOrbit() {
+        var desert = ResourceLocation.parse("gtocore:extrasolar/desertwastes");
+        var river = ResourceLocation.parse("gtocore:extrasolar/dryriverbed");
+        assertEquals(desert, ExtrasolarWorlds.RED_DESERT.id());
+        assertEquals(List.of(desert), catalog.biomes(desert, PlanetLayer.SURFACE, RegionRole.PRIMARY).entries());
+        assertEquals(List.of(river), catalog.biomes(desert, PlanetLayer.SURFACE, RegionRole.SECONDARY).entries());
+        assertFalse(catalog.biomes(desert, PlanetLayer.SURFACE, RegionRole.SECONDARY).complete());
+        assertEquals(List.of(new GalaxyCatalog.BiomeHost(desert, PlanetLayer.SURFACE, RegionRole.SECONDARY)), catalog.knownHosts(river));
+        assertEquals(UNKNOWN, catalog.biomes(desert, PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(river));
+        for (var star : ExtrasolarChart.Star.values()) {
+            for (String slot : List.of("inner", "outer")) {
+                var orbit = new OrbitSlot(ResourceLocation.parse("gtocore:extrasolar/" + slot), OrbitSlot.BodyRole.PRIMARY);
+                assertEquals(ABSENT, catalog.planetCandidate(star.id, orbit, desert));
+            }
+        }
+    }
+
+    @Test
+    void registeredWorldsKeepExistingV1SeriesAddresses() {
+        String[] inner = { "penumbra", "chromatic", "chromatic", "chromatic", "chromatic", "penumbra" };
+        String[] outer = { "icewaste", "icewaste", "penumbra", "icewaste", "penumbra", "icewaste" };
+        for (int i = 0; i < inner.length; i++) {
+            var system = ExtrasolarChart.generate(42, i + 1);
+            assertEquals("gtocore:extrasolar/v1/" + inner[i], system.inner().series.toString());
+            assertEquals("gtocore:extrasolar/v1/" + outer[i], system.outer().series.toString());
+        }
+    }
 
     @Test
     void extrasolarOrbitsResolveOnlyTheirDeclaredSurfaces() {

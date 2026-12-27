@@ -51,6 +51,7 @@ import com.gtolib.api.lang.GTOAttributes;
 import com.gtolib.api.machine.SimpleNoEnergyMachine;
 import com.gtolib.api.machine.feature.multiblock.IParallelMachine;
 import com.gtolib.api.machine.impl.CraftingStationMachine;
+import com.gtolib.api.machine.impl.HumusSoilAcceleratorMachine;
 import com.gtolib.api.machine.impl.WorldAcceleratorMachine;
 import com.gtolib.api.machine.impl.part.*;
 import com.gtolib.api.machine.part.ItemPartMachine;
@@ -191,6 +192,19 @@ public final class GTOMachines {
                     .tips(GTMachineUtils.workableTiered(tier, V[tier], V[tier] << 6, GTORecipeTypes.VACUUM_PUMP_RECIPES, GTMachineUtils.defaultTankSizeFunction.apply(tier), true))
                     .register(),
             LV, MV, HV);
+
+    public static final MachineDefinition HUMUS_SOIL_ACCELERATOR = machine("humus_soil_accelerator", "腐殖土加速器", HumusSoilAcceleratorMachine::new)
+            .langValue("Humus Soil Accelerator")
+            .tier(LV)
+            .noneRotation()
+            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+            .tieredHullRenderer(GTOCore.id("block/machine/humus_soil_accelerator"))
+            .tip(TipRole.FEATURE, "每秒让相邻的有机堆肥熟化一个阶段，直至变成沃土", "Advances adjacent Organic Compost one stage per second until it becomes Rich Soil")
+            .tip(TipRole.STAT, "每次消耗 %s EU", "Uses %s EU per cycle", HumusSoilAcceleratorMachine.EU_PER_CYCLE)
+            .tips(Tips.stat(StatKind.VOLTAGE_IN, ElectricText.voltage(V[LV], LV)),
+                    Tips.energy(StatKind.ENERGY_CAPACITY, V[LV] * 64L, LV))
+            .register();
+
     public static final MachineDefinition[] WORLD_ACCELERATOR = GTMachineUtils.registerTieredMachines("world_accelerator",
             WorldAcceleratorMachine::new,
             (tier, builder) -> builder

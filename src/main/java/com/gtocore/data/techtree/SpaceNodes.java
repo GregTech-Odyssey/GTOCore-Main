@@ -3,12 +3,14 @@ package com.gtocore.data.techtree;
 import com.gtocore.api.research.ResearchRequirements;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.common.data.GTOBlocks;
+import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMaterials;
 import com.gtocore.common.data.machines.MultiBlockD;
 
 import com.gregtechceu.gtceu.common.data.GTItems;
 
 import net.celsiusqc.ad_astra_rocketed.common.registry.ModItems;
+import net.minecraft.world.level.ItemLike;
 
 import static com.gtocore.api.research.ResearchTag.INTERSTELLAR_ENGINEERING;
 import static com.gtocore.api.research.ResearchTag.MECHANICS;
@@ -107,7 +109,73 @@ public final class SpaceNodes {
             .tier(4)
             .build();
 
+    public static final TechNode HumusSoilAccelerator = sampleResearch("humus_soil_accelerator", "腐殖土加速器", "Humus Soil Accelerator",
+            "扫描地球地质样本，解锁腐殖土加速器的组装配方。",
+            "Scan an Earth Geological Sample to unlock the Humus Soil Accelerator recipe in the Assembler.",
+            GTOItems.EARTH_GEOLOGICAL_SAMPLE);
+
+    public static final TechNode LunarBauxite = sampleResearch("lunar_bauxite_cracking", "铝土浆液快速裂化", "Rapid Bauxite Slurry Cracking",
+            "裂化机设为 25 号电路，铝土浆液裂化耗时减半。",
+            "Use circuit 25 in the cracking unit to halve the time needed to crack bauxite slurry.",
+            GTOItems.LUNAR_HIGHLAND_SAMPLE);
+
+    public static final TechNode LunarGlass = sampleResearch("lunar_borosilicate", "硼硅玻璃快速混合", "Rapid Borosilicate Mixing",
+            "搅拌机设为 25 号电路，混合硼硅玻璃粉耗时减半。",
+            "Use circuit 25 in the mixer to halve the mixing time for borosilicate glass dust.",
+            GTOItems.LUNAR_WASTELAND_SAMPLE);
+
+    public static final TechNode LunarRutile = sampleResearch("lunar_ilmenite_reduction", "焦煤还原钛铁矿", "Ilmenite Reduction with Coke",
+            "反应炉用焦煤粉代替碳粉，加快钛铁矿还原。",
+            "Use coke dust in place of carbon dust to reduce ilmenite faster in the reaction furnace.",
+            GTOItems.LUNAR_DEEPSLATE_SAMPLE);
+
+    public static final TechNode MartianFluorochemistry = sampleResearch("martian_fluorochemistry", "四氟乙烯直接合成", "Direct Tetrafluoroethylene Synthesis",
+            "大型化学反应釜设为 25 号电路，用甲烷一步合成四氟乙烯。",
+            "Use circuit 25 in a large chemical reactor to make tetrafluoroethylene from methane in one step at EV voltage.",
+            GTOItems.MARTIAN_SAND_SAMPLE);
+
+    public static final TechNode MartianScheelite = sampleResearch("martian_scheelite_leaching", "白钨矿快速浸出", "Rapid Scheelite Leaching",
+            "化学反应釜用盐酸浸出白钨矿粉，比化学浸洗机省时三分之一。",
+            "Leach scheelite dust with hydrochloric acid in a chemical reactor in two thirds of the chemical bath time.",
+            GTOItems.MARTIAN_ROCK_SAMPLE);
+
+    public static final TechNode MartianCryogenics = sampleResearch("martian_cryogenics", "常压气体液化", "Direct Gas Liquefaction",
+            "真空冷冻机可直接液化氮气和氧气，无需压缩。",
+            "Liquefy nitrogen and oxygen in a vacuum freezer without compressing them first.",
+            GTOItems.MARTIAN_SNOW_SAMPLE);
+
+    public static final TechNode OrbitalPTFE = sampleResearch("orbital_ptfe", "四氟乙烯快速聚合", "Rapid Tetrafluoroethylene Polymerization",
+            "聚合反应器设为 25 号电路。用氧气聚合四氟乙烯，耗时减半。",
+            "Use circuit 25 in the polymerization reactor to halve the time needed to make PTFE with oxygen.",
+            GTOItems.ORBITAL_PTFE_SAMPLE);
+
+    public static final TechNode OrbitalTrichlorosilane = sampleResearch("orbital_trichlorosilane", "高纯三氯硅烷快速合成", "Rapid High-Purity Trichlorosilane Synthesis",
+            "化学反应釜设为 25 号电路，合成高纯三氯硅烷耗时减半。",
+            "Use circuit 25 in the chemical reactor to halve the time needed to make high-purity trichlorosilane.",
+            GTOItems.ORBITAL_TRICHLOROSILANE_SAMPLE);
+
+    public static final TechNode OrbitalYttrium = sampleResearch("orbital_yttrium", "选择性分离氧化钇", "Selective Yttrium Oxide Separation",
+            "化学反应釜设为 25 号电路。用草酸分离铽-钬氧化物溶液，固定产出 5 份氧化钇粉。",
+            "Use circuit 25 in the chemical reactor. Oxalic acid extracts five units of yttrium oxide dust per batch of Tb-Ho oxides solution.",
+            GTOItems.ORBITAL_YTTRIUM_SAMPLE);
+
+    public static final TechNode OrbitalYBCO = sampleResearch("orbital_ybco", "钇钡铜氧快速烧结", "Rapid YBCO Sintering",
+            "电弧炉改用液氧，烧结钇钡铜氧化物耗时减半。",
+            "Use liquid oxygen in the arc furnace to halve the sintering time for yttrium barium cuprate.",
+            GTOItems.ORBITAL_YBCO_SAMPLE);
+
     private SpaceNodes() {}
+
+    private static TechNode sampleResearch(String id, String cn, String en, String cnDesc, String enDesc, ItemLike sample) {
+        return BaseNodes.SpaceTree.builder(id, cn, en)
+                .description(cnDesc, enDesc)
+                .icon(sample)
+                .requirements(new ResearchRequirements.Builder()
+                        .setCWUNeeded(32 * 20 * 120L)
+                        .setEureka(sample, 1.0f)
+                        .build())
+                .build();
+    }
 
     public static void init() {}
 }

@@ -816,7 +816,12 @@ public final class HvChapter {
                     .line("在{月球荒原}采集月沙。", GOLD)
                     .line("在{Y 0 以下}采集月球深板岩。", GOLD)
                     .line()
-                    .line("留好样本，日后和样本晶片一起放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("将样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("扫描会{消耗样本}，为全队解锁对应工艺。", YELLOW)
+                    .line("高地岩样解锁铝土浆液快速裂化。")
+                    .line("荒原砂样解锁硼硅玻璃快速混合。")
+                    .line("两种工艺都使用 25 号电路，耗时减半。")
+                    .line("深板岩样本解锁焦煤还原钛铁矿。")
                     .line("首次扫描岩样和砂样各得 1 点星际工程学识。")
                     .line("深板岩样本首次扫描可得 2 点。"))
             .task(Task.item(GTOItems.LUNAR_HIGHLAND_SAMPLE).consume(false),

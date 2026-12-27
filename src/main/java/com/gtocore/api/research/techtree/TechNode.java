@@ -14,12 +14,14 @@ import com.gregtechceu.gtceu.api.transfer.key.Keys;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 
 import appeng.api.identity.IdentityKey;
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
+import appeng.api.stacks.AEKeyObjectMap;
 
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
@@ -60,8 +62,7 @@ public final class TechNode extends IdentityKey {
     private final int tier;
     @Getter
     private final Set<GTRecipeDefinition> recipes = new ReferenceOpenHashSet<>();
-    @Getter
-    private final Set<AEKey> recipePrimaryOutputs = new ReferenceOpenHashSet<>();
+    private final AEKeyObjectMap<AEKey, ResourceLocation> rewardRecipes = new AEKeyObjectMap<>();
     @Getter
     private final List<Component> rewardLines = new ArrayList<>();
     @Getter
@@ -101,11 +102,20 @@ public final class TechNode extends IdentityKey {
         RECIPE_NODE.put(recipe, this);
         var mainOutput = getMainOutput(recipe);
         if (mainOutput != null) {
-            recipePrimaryOutputs.add(mainOutput);
+            rewardRecipes.putIfAbsent(mainOutput, recipe.id);
         }
         rewardLines.add(
                 RECIPE_REWARD_LABEL.copy().withStyle(net.minecraft.ChatFormatting.DARK_PURPLE)
                         .append(getMainOutputText(recipe).withStyle(net.minecraft.ChatFormatting.GRAY)));
+    }
+
+    public Set<AEKey> getRecipePrimaryOutputs() {
+        return rewardRecipes.keySet();
+    }
+
+    @Nullable
+    public ResourceLocation getRewardRecipeId(AEKey output) {
+        return rewardRecipes.get(output);
     }
 
     @Nullable

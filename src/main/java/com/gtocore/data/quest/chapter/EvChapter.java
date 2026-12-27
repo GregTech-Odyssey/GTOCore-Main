@@ -221,7 +221,15 @@ public final class EvChapter {
                     .line("在{火星河谷}采集火星石。", GOLD)
                     .line("在{火星极冠}采集雪块。", GOLD)
                     .line()
-                    .line("留好样本，日后和样本晶片一起放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("河谷更容易找到{白钨矿脉}。", GOLD)
+                    .line("留意两端为黑石的白色矿带，沿露头向下勘探。")
+                    .line()
+                    .line("将样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("扫描会{消耗样本}，为全队解锁对应工艺。", YELLOW)
+                    .line("荒原砂样解锁四氟乙烯直接合成。")
+                    .line("大型化学反应釜使用 25 号电路。")
+                    .line("河谷岩样解锁白钨矿快速浸出。")
+                    .line("极冠雪样解锁氮气和氧气直接液化。")
                     .line("每种样本首次扫描可得 2 点星际工程学识。"))
             .task(Task.item(GTOItems.MARTIAN_SAND_SAMPLE).consume(false),
                     Task.item(GTOItems.MARTIAN_ROCK_SAMPLE).consume(false),
@@ -282,6 +290,30 @@ public final class EvChapter {
             .icon(GTMaterials.Radon.getBucket())
             .task(Task.item(GTMaterials.Radon.getBucket()).optional(), Task.checkmark())
             .dependsOn(VISIT_MARS));
+
+    public static final Quest EARTH_ORBIT_EXPERIMENTS = CHAPTER.quest("earth_orbit_experiments", q -> q
+            .at(-3.5, 2)
+            .title("地球轨道实验")
+            .subtitle("微重力下的腐蚀与合成")
+            .icon(GTOItems.ORBITAL_PTFE_SAMPLE)
+            .desc(d -> d
+                    .line("在{地球轨道空间站}内放置 EV 化学反应釜。", GOLD)
+                    .line("每次实验放入一支{采样管}，无需电路。", YELLOW)
+                    .line()
+                    .line("用 1000 mB 王水浸泡{聚四氟乙烯板}，测试耐蚀性。", GOLD)
+                    .line("用{酸洗后的电子级硅粉}和 1000 mB 盐酸合成三氯硅烷。", GOLD)
+                    .line()
+                    .line("将试样和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("扫描消耗试样，为全队解锁对应工艺。")
+                    .line("每种试样首次扫描可得 2 点星际工程学识。")
+                    .line()
+                    .line("解锁后，在工厂使用{25 号电路}。", YELLOW)
+                    .line("聚合反应器用氧气聚合四氟乙烯，耗时减半。")
+                    .line("化学反应釜合成高纯三氯硅烷，耗时减半。"))
+            .task(Task.item(GTOItems.ORBITAL_PTFE_SAMPLE).consume(false),
+                    Task.item(GTOItems.ORBITAL_TRICHLOROSILANE_SAMPLE).consume(false))
+            .dependsOn(SpaceStationChapter.WE_NEED_A_HOUSE_IN_SPACE)
+            .optional());
 
     public static final Quest QUANTUM_EYE = CHAPTER.quest("quantum_eye", q -> q
             .at(-2, -1)

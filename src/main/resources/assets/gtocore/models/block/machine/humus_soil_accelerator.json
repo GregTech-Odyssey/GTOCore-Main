@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/lv/side",
+    "side": "gtceu:block/casings/voltage/lv/side",
+    "top": "gtceu:block/casings/voltage/lv/top",
+    "bottom": "gtceu:block/casings/voltage/lv/bottom",
+    "display": "gtocore:block/machines/humus_soil_accelerator/overlay_front",
+    "intake": "gtocore:block/machines/humus_soil_accelerator/overlay_side",
+    "fan": "gtocore:block/machines/humus_soil_accelerator/overlay_top"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "up": { "texture": "#top", "cullface": "up", "tintindex": 1 },
+        "down": { "texture": "#bottom", "cullface": "down", "tintindex": 1 },
+        "north": { "texture": "#side", "cullface": "north", "tintindex": 1 },
+        "south": { "texture": "#side", "cullface": "south", "tintindex": 1 },
+        "west": { "texture": "#side", "cullface": "west", "tintindex": 1 },
+        "east": { "texture": "#side", "cullface": "east", "tintindex": 1 }
+      }
+    },
+    {
+      "from": [-0.032, 0, -0.032],
+      "to": [16.032, 16.032, 16.032],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#display",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#display",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#intake",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#intake",
+          "cullface": "east"
+        },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#fan", "cullface": "up" }
+      }
+    }
+  ]
+}

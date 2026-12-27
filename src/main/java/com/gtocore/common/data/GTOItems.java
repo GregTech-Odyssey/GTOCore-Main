@@ -452,12 +452,18 @@ public final class GTOItems {
                     .texture("sample", RLUtils.mc("block/light_blue_stained_glass")))
             .register();
 
+    public static final ItemEntry<Item> EARTH_GEOLOGICAL_SAMPLE = fieldSample("earth_geological_sample", "地球地质样本", "Earth Geological Sample", RLUtils.mc("block/dirt"));
     public static final ItemEntry<Item> LUNAR_HIGHLAND_SAMPLE = fieldSample("lunar_highland_sample", "月球高地岩样", "Lunar Highlands Rock Sample", RLUtils.ad("block/moon_stone"));
     public static final ItemEntry<Item> LUNAR_WASTELAND_SAMPLE = fieldSample("lunar_wasteland_sample", "月球荒原砂样", "Lunar Wastelands Sand Sample", RLUtils.ad("block/moon_sand"));
     public static final ItemEntry<Item> LUNAR_DEEPSLATE_SAMPLE = fieldSample("lunar_deepslate_sample", "月球深板岩样本", "Lunar Deepslate Sample", RLUtils.ad("block/moon_deepslate"));
     public static final ItemEntry<Item> MARTIAN_SAND_SAMPLE = fieldSample("martian_sand_sample", "火星荒原砂样", "Martian Wastelands Sand Sample", RLUtils.ad("block/mars_sand"));
     public static final ItemEntry<Item> MARTIAN_ROCK_SAMPLE = fieldSample("martian_rock_sample", "火星河谷岩样", "Martian Canyon Rock Sample", RLUtils.ad("block/mars_stone"));
     public static final ItemEntry<Item> MARTIAN_SNOW_SAMPLE = fieldSample("martian_snow_sample", "火星极冠雪样", "Martian Polar Snow Sample", RLUtils.mc("block/snow"));
+    public static final ItemEntry<Item> ORBITAL_PTFE_SAMPLE = fieldSample("orbital_ptfe_sample", "轨道聚四氟乙烯试样", "Orbital PTFE Test Sample", RLUtils.mc("block/white_concrete"));
+    public static final ItemEntry<Item> ORBITAL_TRICHLOROSILANE_SAMPLE = fieldSample("orbital_trichlorosilane_sample", "轨道三氯硅烷样本", "Orbital Trichlorosilane Sample", RLUtils.mc("block/cyan_stained_glass"));
+    public static final ItemEntry<Item> ORBITAL_YTTRIUM_SAMPLE = fieldSample("orbital_yttrium_sample", "轨道富钇样本", "Yttrium-Rich Orbital Sample", RLUtils.mc("block/yellow_stained_glass"));
+    public static final ItemEntry<Item> ORBITAL_HOT_YBCO_SAMPLE = fieldSample("orbital_hot_ybco_sample", "轨道钇钡铜氧热样", "Hot Orbital YBCO Sample", RLUtils.mc("block/magma"));
+    public static final ItemEntry<Item> ORBITAL_YBCO_SAMPLE = fieldSample("orbital_ybco_sample", "钇钡铜氧淬冷试样", "Quenched YBCO Sample", RLUtils.mc("block/amethyst_block"));
 
     private static ItemEntry<Item> fieldSample(String id, String cn, String en, ResourceLocation texture) {
         return item(id, cn).lang(en)

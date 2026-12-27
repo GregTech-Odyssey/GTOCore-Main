@@ -48,6 +48,7 @@ public final class SpaceStationChapter {
                     .line("因此，你需要为机器建造一个{真正的房子}来让机器得以正常工作", GOLD)
                     .line()
                     .line("你现在可以去{穹宇居所}章节看看了", link(SpaceStationChapter.WE_NEED_A_HOUSE_IN_SPACE))
+                    .line("带上两支{采样管}，试试 EV 章节的地球轨道实验。", YELLOW)
                     .line()
                     .line("{注意，地球空间站所需的材料相比其他空间站更便宜，你可以通过emi来查看具体需要的材料}", YELLOW)
                     .page()
@@ -66,7 +67,7 @@ public final class SpaceStationChapter {
             .task(
                     Task.dimension(Planet.EARTH_ORBIT).title("造访轨道空间站").icon(GTOItems.SPACE_PROBE_MK1),
                     Task.item(SpaceMultiblock.SPACE_STATION))
-            .reward(Reward.item(ModItems.EARTH_GLOBE.get()))
+            .reward(Reward.item(ModItems.EARTH_GLOBE.get()), Reward.item(GTOItems.SAMPLE_TUBE, 2))
             .dependsOn(HvChapter.HEAD_TO_THE_MOON));
 
     public static final Quest SPACE_STATION_MECHANISM_EXPLAINED = CHAPTER.quest("space_station_mechanism_explained", q -> q

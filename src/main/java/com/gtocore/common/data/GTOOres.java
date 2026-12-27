@@ -7,6 +7,7 @@ import com.gtolib.utils.StringIndex;
 import com.gtolib.utils.TagUtils;
 import com.gtolib.worldgen.CertusQuartzVeinGenerator;
 import com.gtolib.worldgen.LunarBauxiteOutcrop;
+import com.gtolib.worldgen.MartianScheeliteOutcrop;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -182,9 +183,10 @@ public final class GTOOres {
                     .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Scheelite, 3, 20, 60))
                     .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Tungstate, 2, 35, 55))
                     .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Lithium, 1, 20, 40)))
-            .surfaceIndicatorGenerator(indicator -> indicator
-                    .surfaceRock(Scheelite)
-                    .placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE)));
+            .surfaceIndicatorGenerator(indicator -> {
+                indicator.surfaceRock(Scheelite).placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE);
+                vein.indicatorGenerators().add(MartianScheeliteOutcrop.INSTANCE);
+            }));
 
     private static final GTOreDefinition SHELDONITE_VEIN = create("sheldonite_vein", vein -> vein
             .clusterSize(UniformInt.of(25, 29)).density(0.2f).weight(10)

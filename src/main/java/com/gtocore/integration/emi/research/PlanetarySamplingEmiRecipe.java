@@ -3,6 +3,7 @@ package com.gtocore.integration.emi.research;
 import com.gtocore.common.data.GTOItems;
 
 import com.gtolib.GTOCore;
+import com.gtolib.api.galaxy.EarthSurvey;
 
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
@@ -46,6 +47,7 @@ public final class PlanetarySamplingEmiRecipe extends BasicEmiRecipe {
 
     public static void register(EmiRegistry registry) {
         registry.addCategory(CATEGORY);
+        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.EARTH, "gtocore.dimension.overworld", EarthSurvey.TARGET, GTOItems.EARTH_GEOLOGICAL_SAMPLE));
         registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MOON, "biome.gtocore.lunar_highlands", ModBlocks.MOON_STONE.get(), GTOItems.LUNAR_HIGHLAND_SAMPLE));
         registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MOON, "gtocore.sampling.lunar_wastelands", ModBlocks.MOON_SAND.get(), GTOItems.LUNAR_WASTELAND_SAMPLE));
         registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MOON, "gtocore.sampling.lunar_deep", ModBlocks.MOON_DEEPSLATE.get(), GTOItems.LUNAR_DEEPSLATE_SAMPLE));
@@ -110,6 +112,8 @@ public final class PlanetarySamplingEmiRecipe extends BasicEmiRecipe {
 
     private enum Landscape {
 
+        EARTH(0xFFB2E997, 0xFF6EAD61, 0xFF604731,
+                8, 9, 10, 10, 9, 8, 6, 6, 5, 4, 4, 5, 6, 7, 8, 8, 7, 6, 6, 5, 5, 6, 8, 9, 10, 11, 10, 9, 8, 7),
         MOON(0xFF90E2F2, 0xFF647D91, 0xFF394F63,
                 9, 8, 6, 5, 5, 6, 8, 10, 9, 7, 5, 4, 4, 5, 6, 5, 4, 4, 5, 7, 10, 11, 9, 7, 6, 5, 5, 6, 8, 9),
         MARS(0xFFFFB476, 0xFFAA6046, 0xFF693E38,
