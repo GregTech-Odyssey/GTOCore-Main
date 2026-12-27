@@ -1,7 +1,7 @@
 package com.gtocore.common.wireless.energy;
 
 import com.gtolib.api.data.Dimension;
-import com.gtolib.api.wireless.energy.GridBody;
+import com.gtolib.api.wireless.energy.topology.GridBody;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;

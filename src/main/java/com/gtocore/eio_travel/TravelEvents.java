@@ -21,8 +21,8 @@ import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 
-import com.suried.gtoutils.schedule.Scope;
-import com.suried.gtoutils.schedule.ScopeKey;
+import com.suried.gtoutils.scope.Scope;
+import com.suried.gtoutils.scope.ScopeKey;
 
 public class TravelEvents {
 

@@ -33,8 +33,8 @@ import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
 import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
@@ -59,9 +59,9 @@ public final class MultiBlockH {
             .langValue("Large Hadron Collider")
             .recipeTypes(GTORecipeTypes.DUMMY_RECIPES)
             .block(GTOBlocks.IRIDIUM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("lhc").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('B', blocks(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING.get()))
                             .where('C', GTOPredicates.frame(GTMaterials.NaquadahAlloy))
@@ -99,9 +99,9 @@ public final class MultiBlockH {
             .parallelizableTooltips()
             .laserTooltips()
             .block(GTOBlocks.NAQUADAH_REINFORCED_PLANT_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("encapsulator_execution_module").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.STRENGTHEN_THE_BASE_BLOCK.get()))
                             .wherePart('B', blocks(GTOBlocks.NAQUADAH_REINFORCED_PLANT_CASING.get())
                                     .or(abilities(GTOPartAbility.ACCELERATE_HATCH).setMaxGlobalLimited(1))
@@ -120,9 +120,9 @@ public final class MultiBlockH {
             .nonYAxisRotation()
             .recipeTypes(GTRecipeTypes.DUMMY_RECIPES)
             .block(GCYMBlocks.CASING_ATOMIC)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("processing_encapsulator").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.MOLECULAR_CASING.get()))
                             .where('B', blocks(GTOBlocks.DIMENSIONALLY_TRANSCENDENT_CASING.get()))
                             .where('C', blocks(GTOBlocks.GRAVITY_STABILIZATION_CASING.get()))
@@ -164,9 +164,9 @@ public final class MultiBlockH {
             .multipleRecipesTooltips()
             .recipeTypes(GTORecipeTypes.FLOTATING_BENEFICIATION_RECIPES)
             .block(GTOBlocks.HASTELLOY_N_75_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("giant_flotation_tank").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.HASTELLOY_N_75_CASING.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
                                     .or(abilities(PARALLEL_HATCH).setMaxGlobalLimited(1))
@@ -197,9 +197,9 @@ public final class MultiBlockH {
             .multipleRecipesTooltips()
             .recipeTypes(GTORecipeTypes.DECAY_HASTENER_RECIPES)
             .block(GTOBlocks.GRAVITON_FIELD_CONSTRAINT_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("entropy_flux_engine").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.FUSION_CASING_MK5.get()))
                             .where('B', blocks(GTOBlocks.FISSION_REACTOR_CASING.get()))
                             .where('C', blocks(GTOBlocks.PBI_RADIATION_RESISTANT_MECHANICAL_ENCLOSURE.get()))
@@ -229,9 +229,9 @@ public final class MultiBlockH {
             .recipeTypes(GTORecipeTypes.GREENHOUSE_RECIPES)
             .recipeTypes(GTORecipeTypes.TREE_GROWTH_SIMULATOR_RECIPES)
             .block(GTOBlocks.BIOACTIVE_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("transliminal_oasis").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.STRENGTHEN_THE_BASE_BLOCK.get()))
                             .where('B', blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
                             .where('C', blocks(GTOBlocks.CHEMICAL_GRADE_GLASS.get()))
@@ -270,9 +270,9 @@ public final class MultiBlockH {
             .recipeTypes(GTRecipeTypes.FORGE_HAMMER_RECIPES)
             .recipeTypes(GTORecipeTypes.ISOSTATIC_PRESSING_RECIPES)
             .block(GTOBlocks.HYPER_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("neutron_forging_anvil").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.HYPER_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTOBlocks.RED_STEEL_CASING.get()))
                             .where('C', blocks(GTOBlocks.COMPRESSOR_CONTROLLER_CASING.get()))
@@ -311,9 +311,9 @@ public final class MultiBlockH {
             .multipleRecipesTooltips()
             .recipeTypes(GTORecipeTypes.DISSOLUTION_TREATMENT_RECIPES, GTORecipeTypes.DIGESTION_TREATMENT_RECIPES)
             .block(GTOBlocks.HYPER_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("dissolution_core").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.BORON_CARBIDE_CERAMIC_RADIATION_RESISTANT_MECHANICAL_CUBE.get()))
                             .where('B', blocks(GCYMBlocks.ELECTROLYTIC_CELL.get()))
                             .where('C', blocks(GTOBlocks.STABILIZED_NAQUADAH_WATER_PLANT_CASING.get()))
@@ -349,9 +349,9 @@ public final class MultiBlockH {
             .recipeTypes(GTORecipeTypes.FAST_NEUTRON_BREEDER_REACTOR_RECIPES)
             .block(GTOBlocks.BORON_CARBIDE_CERAMIC_RADIATION_RESISTANT_MECHANICAL_CUBE)
             .recipeModifiers(RecipeModifier.NO_MODIFIER)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("fast_neutron_breeder_reactor").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.ABS_GREY_CASING.get()))
                             .where('B', blocks(GTOBlocks.HIGH_STRENGTH_SUPPORT_SPINDLE.get()))
                             .where('C', blocks(GTBlocks.FUSION_GLASS.get()))
@@ -389,9 +389,9 @@ public final class MultiBlockH {
             .recipeTypes(GTORecipeTypes.DUMMY_RECIPES)
             .block(GTOBlocks.BORON_CARBIDE_CERAMIC_RADIATION_RESISTANT_MECHANICAL_CUBE)
             .tips(GTOMachineTooltipsA.NeutronIrradiationChamberTooltips)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("neutron_irradiation_chamber").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.HIGH_PRESSURE_PIPE_CASING.get()))
                             .where('B', blocks(GTOBlocks.FISSION_REACTOR_CASING.get()))
                             .wherePart('C', blocks(GTOBlocks.BORON_CARBIDE_CERAMIC_RADIATION_RESISTANT_MECHANICAL_CUBE.get())
@@ -421,9 +421,9 @@ public final class MultiBlockH {
             .multipleRecipesTooltips()
             .recipeTypes(BIOCHEMICAL_EXTRACTION_RECIPES, BIOCHEMICAL_REACTION_RECIPES)
             .block(GTOBlocks.SPS_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("life_forge").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.SPS_CASING.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
                                     .or(abilities(MAINTENANCE).setExactLimit(1)))
@@ -455,9 +455,9 @@ public final class MultiBlockH {
             .multipleRecipesTooltips()
             .recipeTypes(GTORecipeTypes.PACKER_RECIPES, GTORecipeTypes.UNPACKER_RECIPES)
             .block(GTOBlocks.IRIDIUM_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("gemini_containment_system").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.ABS_GREEN_CASING.get()))
                             .where('B', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('C', blocks(GTOBlocks.ABS_RED_CASING.get()))
@@ -494,9 +494,9 @@ public final class MultiBlockH {
             // .multipleRecipesTooltips()
             .recipeTypes(GTORecipeTypes.MIXER_RECIPES)
             .block(GTOBlocks.DIMENSION_INJECTION_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("kerr_newman_homogenizer").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.ENHANCE_HYPER_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTOBlocks.IRIDIUM_CASING.get()))
                             .where('C', blocks(GTOBlocks.HYPER_MECHANICAL_CASING.get()))
@@ -559,9 +559,9 @@ public final class MultiBlockH {
             .multipleRecipesTooltips()
             .recipeTypes(GTORecipeTypes.CRUSHER_RECIPES, GTRecipeTypes.ROCK_BREAKER_RECIPES)
             .block(GTOBlocks.NAQUADAH_ALLOY_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mantle_crusher").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.STRENGTHEN_THE_BASE_BLOCK.get()))
                             .where('B', GTOPredicates.frame(GTMaterials.Naquadah))
                             .wherePart('C', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get())
@@ -594,9 +594,9 @@ public final class MultiBlockH {
             .laserTooltips()
             .recipeTypes(GTORecipeTypes.SINTERING_FURNACE_RECIPES)
             .block(GTOBlocks.NAQUADAH_ALLOY_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("giant_sintering_array").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('B', blocks(GTOBlocks.COBALT_OXIDE_CERAMIC_STRONG_THERMALLY_CONDUCTIVE_MECHANICAL_BLOCK.get()))
                             .where('C', blocks(GTBlocks.CASING_GRATE.get()))
@@ -626,9 +626,9 @@ public final class MultiBlockH {
             .attribute(GTOAttributes.ORDER_PARALLEL_NUMBER, Tips.stat(StatKind.PARALLEL, GTOTips.global("8^(动力模块等级-1)", "8^(Power Module tier - 1)")))
             .recipeTypes(GTORecipeTypes.MINER_MODULE_RECIPES, GTORecipeTypes.DRILLING_MODULE_RECIPES)
             .block(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mega_se_mining").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.MODULE_CONNECTOR.get()))
                             .where('B', blocks(GTOBlocks.SPACE_ELEVATOR_MODULE_BASE.get()))
                             .wherePart('C', blocks(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING.get())
@@ -655,9 +655,9 @@ public final class MultiBlockH {
             .laserTooltips()
             .recipeTypes(GTORecipeTypes.ASSEMBLER_MODULE_RECIPES)
             .block(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mega_se_assembler").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.MODULE_CONNECTOR.get()))
                             .where('B', blocks(GTOBlocks.SPACE_ELEVATOR_MODULE_BASE.get()))
                             .wherePart('C', blocks(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING.get())
@@ -686,9 +686,9 @@ public final class MultiBlockH {
             .laserTooltips()
             .recipeTypes(GTORecipeTypes.DUMMY_RECIPES)
             .block(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("mega_se_assembly_line").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.MODULE_CONNECTOR.get()))
                             .where('B', blocks(GTOBlocks.SPACE_ELEVATOR_MODULE_BASE.get()))
                             .wherePart('C', blocks(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING.get())
@@ -715,9 +715,9 @@ public final class MultiBlockH {
             .glassParallelTooltips()
             .recipeTypes(GTORecipeTypes.SIFTER_RECIPES)
             .block(GTOBlocks.NAQUADAH_ALLOY_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("smart_siftering_hub").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.OXIDATION_RESISTANT_HASTELLOY_N_MECHANICAL_CASING.get()))
                             .where('B', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get()))
                             .where('C', GTOPredicates.glass())
@@ -749,9 +749,9 @@ public final class MultiBlockH {
             .tips(GTOMachineTooltips.electroplatingBathTooltips)
             .block(GTBlocks.CASING_PTFE_INERT)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("electroplating_bath").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTBlocks.CASING_PTFE_INERT.get())
                                     .or(abilities(INPUT_ENERGY))
                                     .or(abilities(MAINTENANCE).setExactLimit(1))
@@ -783,9 +783,9 @@ public final class MultiBlockH {
             .recipeTypes(GTORecipeTypes.ELECTROPLATING_RECIPES, GTORecipeTypes.ELECTROLYZER_RECIPES)
             .block(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING)
             .recipeModifier(GTORecipeModifiers.UPGRADE_GCYM_OVERCLOCKING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("giant_electrochemical_workstation").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', blocks(GTOBlocks.HYPER_MECHANICAL_CASING.get()))
                             .wherePart('B', blocks(GTOBlocks.SPACE_ELEVATOR_MECHANICAL_CASING.get())
                                     .or(GTOPredicates.autoThreadLaserAbilities(definition.getRecipeTypes()))
@@ -817,9 +817,9 @@ public final class MultiBlockH {
             .parallelizableOverclock()
             .block(GTBlocks.CASING_ALUMINIUM_FROSTPROOF)
             .attribute(GTOAttributes.ORDER_PARALLEL_NUMBER, Tips.stat(StatKind.PARALLEL, GTOTips.global("(密封机械方块等级)×4", "(Hermetic Mechanical Casing tier)×4")))
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("atomizing_condenser").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTMaterials.StainlessSteel))
                             .wherePart('B', blocks(GTBlocks.CASING_ALUMINIUM_FROSTPROOF.get())
                                     .or(autoAbilities(definition.getRecipeTypes()))
@@ -846,9 +846,9 @@ public final class MultiBlockH {
                 return GTORecipeModifiers.UPGRADE_PARALLELIZABLE_OVERCLOCK.applyModifier(m, u, r);
             })
             .block(GTOBlocks.COMPRESSOR_CONTROLLER_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("thermo_press").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('A', GTOPredicates.frame(GTMaterials.BlueSteel))
                             .where('B', blocks(GTBlocks.CASING_TITANIUM_STABLE.get()))
                             .where('C', blocks(GTBlocks.CASING_STAINLESS_STEEL_GEARBOX.get()))
@@ -871,9 +871,9 @@ public final class MultiBlockH {
             .recipeTypes(GTORecipeTypes.FIBER_EXTRUSION_RECIPES)
             .parallelizableOverclock()
             .block(GTOBlocks.STAINLESS_STEEL_CORROSION_RESISTANT_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("fiber_extruder").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTOBlocks.STAINLESS_STEEL_CORROSION_RESISTANT_CASING.get())
                                     .or(autoAbilities(definition.getRecipeTypes()))
                                     .or(abilities(MAINTENANCE).setExactLimit(1)))
@@ -896,9 +896,9 @@ public final class MultiBlockH {
             .recipeModifiers(RecipeModifier.accurateParallel(8))
             .recipeTypes(GTORecipeTypes.BRICK_FURNACE_RECIPES)
             .block(GTBlocks.CASING_PRIMITIVE_BRICKS)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("brick_kiln").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .wherePart('A', blocks(GTBlocks.CASING_PRIMITIVE_BRICKS.get())
                                     .or(abilities(IMPORT_FLUIDS, IMPORT_ITEMS, EXPORT_ITEMS, STEAM_IMPORT_ITEMS, STEAM_EXPORT_ITEMS)))
                             .where('B', blocks(Blocks.BRICKS))

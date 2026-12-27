@@ -33,7 +33,7 @@ import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.Nullable;
-import vazkii.botania.api.mana.ManaContainer;
+import vazkii.botania.api.mana.ManaEndpoint;
 
 import java.util.UUID;
 
@@ -63,6 +63,7 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
 
     @SaveToDisk
     private final NotifiableManaContainer manaContainer;
+    private final ManaEndpoint manaEndpoint;
     private final long energyPerTick;
     private final long manaPerTick;
     @SaveToDisk(defaultValue = "true")
@@ -76,6 +77,7 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
         energyPerTick = GTValues.V[tier];
         manaPerTick = manaPerTick(tier);
         manaContainer = new NotifiableManaContainer(this, IO.OUT, MANA_CAPACITY, MANA_CAPACITY);
+        manaEndpoint = ManaUnification.of(manaContainer, 20);
     }
 
     /** 某档次的每 tick 魔力产出（= 该档位电压 × 换算比）。 */
@@ -141,15 +143,15 @@ public final class ManaGeneratorMachine extends TieredEnergyMachine implements I
         long mana = manaContainer.getCurrentMana();
         if (mana < 1) return;
         var facing = getFrontFacing();
-        var receiver = findManaContainer(facing, null);
+        var receiver = findManaReceiver(facing, null);
         if (receiver != null && !receiver.isFull()) {
-            ManaContainer.transfer(manaContainer, receiver, manaContainer.getMaxTransfer(20));
+            ManaEndpoint.transfer(manaEndpoint, receiver, mana);
         }
         mana = manaContainer.getCurrentMana();
         if (mana < 1) return;
         var jarTile = findSourceJar(facing);
         if (jarTile == null || !jarTile.canAcceptSource()) return;
-        ManaContainer.transfer(manaContainer, ManaUnification.of(jarTile), manaContainer.getMaxTransfer(20));
+        ManaEndpoint.transfer(manaEndpoint, ManaUnification.of(jarTile), mana);
     }
 
     private void generateMana() {

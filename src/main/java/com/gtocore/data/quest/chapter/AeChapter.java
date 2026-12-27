@@ -43,7 +43,7 @@ import com.hollingsworth.arsnouveau.common.compat.ae2.ArsAE2;
 import com.ultramega.ae2insertexportcard.registry.ModItems;
 import de.mari_023.ae2wtlib.AE2wtlib;
 import io.github.lapis256.ae2_toggleable_view_cell.AE2ToggleableViewCell;
-import vazkii.botania.common.BotaniaItems;
+import vazkii.botania.forge.integration.ae2.BotaniaAE2;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -310,7 +310,7 @@ public final class AeChapter {
 
     public static final Quest MANA_CELL_HOUSING = CHAPTER.quest("mana_cell_housing", q -> q
             .at(1.5, 8.5)
-            .task(Task.item(BotaniaItems.MANA_CELL_HOUSING.get()))
+            .task(Task.item(BotaniaAE2.manaCellHousing))
             .hiddenDependsOn(DRIVE));
 
     public static final Quest THE_SECOND_PIECE_OF_THE_AUTO = CHAPTER.quest("the_second_piece_of_the_auto", q -> q
@@ -1124,15 +1124,8 @@ public final class AeChapter {
             .desc(d -> d
                     .line("不存在总成版本")
                     .line()
-                    .line("{装入存储组件}", GOLD)
-                    .line("开启ME仓容量限制时，在右侧面板装入一枚存储组件。也可手持组件右键仓室，换下的组件会退回。")
-                    .line("普通难度每种物品可缓冲1000个，每种流体可缓冲1000桶。专家难度的基础容量为0，使用前请先装入组件。")
-                    .line("简单难度默认关闭容量限制。")
-                    .line("1k组件为每种物品增加1024个容量，为每种流体增加1024桶容量。无限存储组件解除容量上限。")
-                    .line("普通难度下，V2 ME 仓的组件容量按 8 倍计入总容量。装入 1k 组件后，每种资源可缓冲 9192 个物品或 9192 桶流体。")
-                    .line()
-                    .line("在面板的选项中设定放置默认组件。放置空仓时，有库存就会自动装入一枚。")
-                    .line("要批量更换，可从面板打开Xaero地图，在ME仓容量组件图层选中多个仓室。"))
+                    .line("常规 ME 输入与输出仓室的单种缓存上限随团队科技树逐步提升，按 H 键在「AE研究」分支中解锁扩容节点，全基地仓室自动生效。")
+                    .line("未解锁时单种上限为 4,096 物品 / 64,000 mB 流体（简单难度为 8 倍），EV 与 IV 阶段可直接在扫描仪中扫描 256k / 1M 存储组件触发灵光解锁，ZPM 阶段可解除上限。"))
             .task(Task.item(GTAEMachines.ITEM_IMPORT_BUS_ME), Task.item(GTAEMachines.FLUID_IMPORT_HATCH_ME))
             .dependsOn(EvChapter.WELCOME_TO_THE_EXTREME_VOLTAGE_STAGE)
             .hiddenDependsOn(SPEED_CARD));
@@ -1146,7 +1139,7 @@ public final class AeChapter {
                     .line()
                     .line("该类仓可以让机器使用异步输出，让配方输出完全不占用TPS")
                     .line()
-                    .line("输出缓冲也支持扩容。装入方法见{存储组件说明}。", link(ME_IMPORT_BUS_AND_ME_IMPORT)))
+                    .line("单种输出缓冲上限同样受「AE研究」中的缓冲扩容科技控制，可在仓室界面查看当前上限与下一档节点。"))
             .task(Task.item(GTAEMachines.FLUID_EXPORT_HATCH_ME), Task.item(GTAEMachines.ITEM_EXPORT_BUS_ME))
             .dependsOn(EvChapter.WELCOME_TO_THE_EXTREME_VOLTAGE_STAGE)
             .hiddenDependsOn(SPEED_CARD));
@@ -1157,7 +1150,7 @@ public final class AeChapter {
             .desc(d -> d
                     .line("和普通输出总成类似，能够同时输出物品和流体")
                     .line()
-                    .line("装入方法见{存储组件说明}。", link(ME_IMPORT_BUS_AND_ME_IMPORT)))
+                    .line("单种输出缓冲上限与 ME 输出总线、ME 输出仓共用团队科技树扩容进度。"))
             .task(Task.item(CustomMachines.ME_EXPORT_BUFFER))
             .dependsOn(ME_EXPORT_BUS_AND_ME_EXPORT, LuvChapter.LUV_ASSEMBLER, ME_IMPORT_BUS_AND_ME_IMPORT));
 
@@ -1393,27 +1386,27 @@ public final class AeChapter {
 
     public static final Quest MANA_STORAGE_CELL_1K = CHAPTER.quest("mana_storage_cell_1k", q -> q
             .at(2.5, 8.5)
-            .task(Task.item(BotaniaItems.MANA_STORAGE_CELL_1K.get()))
+            .task(Task.item(BotaniaAE2.MANA_CELLS.get(0)))
             .dependsOn(CELL_COMPONENT_1K));
 
     public static final Quest MANA_STORAGE_CELL_4K = CHAPTER.quest("mana_storage_cell_4k", q -> q
             .at(3.5, 8.5)
-            .task(Task.item(BotaniaItems.MANA_STORAGE_CELL_4K.get()))
+            .task(Task.item(BotaniaAE2.MANA_CELLS.get(1)))
             .dependsOn(CELL_COMPONENT_4K));
 
     public static final Quest MANA_STORAGE_CELL_16K = CHAPTER.quest("mana_storage_cell_16k", q -> q
             .at(4.5, 8.5)
-            .task(Task.item(BotaniaItems.MANA_STORAGE_CELL_16K.get()))
+            .task(Task.item(BotaniaAE2.MANA_CELLS.get(2)))
             .dependsOn(CELL_COMPONENT_16K));
 
     public static final Quest MANA_STORAGE_CELL_64K = CHAPTER.quest("mana_storage_cell_64k", q -> q
             .at(5.5, 8.5)
-            .task(Task.item(BotaniaItems.MANA_STORAGE_CELL_64K.get()))
+            .task(Task.item(BotaniaAE2.MANA_CELLS.get(3)))
             .dependsOn(CELL_COMPONENT_64K));
 
     public static final Quest MANA_STORAGE_CELL_256K = CHAPTER.quest("mana_storage_cell_256k", q -> q
             .at(6.5, 8.5)
-            .task(Task.item(BotaniaItems.MANA_STORAGE_CELL_256K.get()))
+            .task(Task.item(BotaniaAE2.MANA_CELLS.get(4)))
             .dependsOn(CELL_COMPONENT_256K));
 
     public static final Quest T1_ME_STORAGE_CORE = CHAPTER.quest("t1_me_storage_core", q -> q

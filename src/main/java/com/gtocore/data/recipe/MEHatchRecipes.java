@@ -22,7 +22,6 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
-import com.gregtechceu.gtceu.data.recipe.GTCraftingComponents;
 import com.gregtechceu.gtceu.data.recipe.VanillaRecipeHelper;
 
 import net.minecraft.world.item.Item;
@@ -56,66 +55,60 @@ public final class MEHatchRecipes {
 
     Item meInterface = AEParts.INTERFACE.asItem();
     Item accelerationCard = AEItems.SPEED_CARD.asItem();
-    int basicMEHullTier = GTORules.RECIPE_TIER.isExpert() ? EV : MV;
-    int advancedMEHullTier = GTORules.RECIPE_TIER.isExpert() ? LuV : HV;
 
     public void registerInputOutputAndMuffler() {
         ASSEMBLER_RECIPES.recipeBuilder("me_import_bus")
-                .inputItems(ITEM_IMPORT_BUS[basicMEHullTier])
+                .inputItems(ITEM_IMPORT_BUS[EV])
                 .inputItems(meInterface)
                 .inputItems(accelerationCard)
-                .inputItems(GTCraftingComponents.FIELD_GENERATOR.get(basicMEHullTier))
                 .outputItems(GTAEMachines.ITEM_IMPORT_BUS_ME)
-                .duration(600).EUt(VA[basicMEHullTier])
+                .duration(300).EUt(VA[HV])
                 .save();
 
         ASSEMBLER_RECIPES.recipeBuilder("me_import_hatch")
-                .inputItems(FLUID_IMPORT_HATCH[basicMEHullTier])
+                .inputItems(FLUID_IMPORT_HATCH[EV])
                 .inputItems(meInterface)
                 .inputItems(accelerationCard)
-                .inputItems(GTCraftingComponents.FIELD_GENERATOR.get(basicMEHullTier))
                 .outputItems(GTAEMachines.FLUID_IMPORT_HATCH_ME)
-                .duration(600).EUt(VA[basicMEHullTier])
+                .duration(300).EUt(VA[HV])
                 .save();
 
         ASSEMBLER_RECIPES.recipeBuilder("me_export_bus")
-                .inputItems(ITEM_EXPORT_BUS[basicMEHullTier])
+                .inputItems(ITEM_EXPORT_BUS[EV])
                 .inputItems(meInterface)
                 .inputItems(accelerationCard)
-                .inputItems(GTCraftingComponents.FIELD_GENERATOR.get(basicMEHullTier))
                 .outputItems(GTAEMachines.ITEM_EXPORT_BUS_ME)
-                .duration(600).EUt(VA[basicMEHullTier])
+                .duration(300).EUt(VA[HV])
                 .save();
 
         ASSEMBLER_RECIPES.recipeBuilder("me_export_hatch")
-                .inputItems(FLUID_EXPORT_HATCH[basicMEHullTier])
+                .inputItems(FLUID_EXPORT_HATCH[EV])
                 .inputItems(meInterface)
                 .inputItems(accelerationCard)
-                .inputItems(GTCraftingComponents.FIELD_GENERATOR.get(basicMEHullTier))
                 .outputItems(GTAEMachines.FLUID_EXPORT_HATCH_ME)
-                .duration(600).EUt(VA[basicMEHullTier])
+                .duration(300).EUt(VA[HV])
                 .save();
 
         ASSEMBLER_RECIPES.recipeBuilder("me_stocking_import_bus")
-                .inputItems(ITEM_IMPORT_BUS[advancedMEHullTier])
+                .inputItems(ITEM_IMPORT_BUS[LuV])
                 .inputItems(GTAEMachines.ITEM_IMPORT_BUS_ME)
                 .inputItems(meInterface, 4)
-                .inputItems(GTCraftingComponents.CONVEYOR.get(advancedMEHullTier))
-                .inputItems(GTCraftingComponents.SENSOR.get(advancedMEHullTier))
+                .inputItems(GTItems.CONVEYOR_MODULE_LuV)
+                .inputItems(SENSOR_LuV)
                 .inputItems(accelerationCard, 4)
                 .outputItems(GTAEMachines.STOCKING_IMPORT_BUS_ME)
-                .duration(300).EUt(VA[advancedMEHullTier])
+                .duration(300).EUt(VA[LuV])
                 .save();
 
         ASSEMBLER_RECIPES.recipeBuilder("me_stocking_import_hatch")
-                .inputItems(FLUID_IMPORT_HATCH[advancedMEHullTier])
+                .inputItems(FLUID_IMPORT_HATCH[LuV])
                 .inputItems(GTAEMachines.FLUID_IMPORT_HATCH_ME)
                 .inputItems(meInterface, 4)
-                .inputItems(GTCraftingComponents.PUMP.get(advancedMEHullTier))
-                .inputItems(GTCraftingComponents.SENSOR.get(advancedMEHullTier))
+                .inputItems(GTItems.ELECTRIC_PUMP_LuV)
+                .inputItems(SENSOR_LuV)
                 .inputItems(accelerationCard, 4)
                 .outputItems(GTAEMachines.STOCKING_IMPORT_HATCH_ME)
-                .duration(300).EUt(VA[advancedMEHullTier])
+                .duration(300).EUt(VA[LuV])
                 .save();
 
         ASSEMBLY_LINE_RECIPES.builder("me_muffler_hatch")
@@ -133,14 +126,16 @@ public final class MEHatchRecipes {
                 .duration(400)
                 .save();
 
-        ASSEMBLER_RECIPES.builder("huge_item_import_bus")
-                .inputItems(GTMachines.ITEM_IMPORT_BUS[basicMEHullTier].asItem())
-                .inputItems(GTCraftingComponents.ROBOT_ARM.get(basicMEHullTier), (GTORules.RECIPE_TIER.isExpert() ? 16 : 4))
-                .inputItems(GTMachines.SUPER_CHEST[basicMEHullTier].asItem(), (GTORules.RECIPE_TIER.isExpert() ? 16 : 4))
-                .inputFluids((GTORules.RECIPE_TIER.isExpert() ? GTMaterials.RhodiumPlatedPalladium : GTOMaterials.StainlessSteel155Ph), 144 * (GTORules.RECIPE_TIER.isExpert() ? 15 : 2))
+        PRECISION_ASSEMBLER_RECIPES.builder("huge_item_import_bus")
+                .inputItems(GTMachines.ITEM_IMPORT_BUS[GTValues.ZPM].asItem())
+                .inputItems(GTItems.ROBOT_ARM_ZPM, 4)
+                .inputItems(GTMachines.QUANTUM_CHEST[GTValues.LuV].asItem(), 4)
+                .inputItems(GTORules.RECIPE_TIER.isExpert() ? GTOItems.CELL_COMPONENT_256M : GTOItems.CELL_COMPONENT_64M)
+                .inputFluids(GTMaterials.SolderingAlloy, 144 * 16)
+                .inputFluids(GTMaterials.Duranium, 144 * (GTORules.RECIPE_TIER.isExpert() ? 5 : 2))
                 .outputItems(GTOMachines.HUGE_ITEM_IMPORT_BUS.asItem())
-                .EUt(VA[basicMEHullTier])
-                .duration(600)
+                .EUt(122880)
+                .duration(300)
                 .save();
     }
 
@@ -161,14 +156,13 @@ public final class MEHatchRecipes {
 
     public void registerExportBuffer() {
         ASSEMBLER_RECIPES.recipeBuilder("me_export_buffer")
-                .inputItems(GTMachines.BUFFER[advancedMEHullTier].asItem())
+                .inputItems(GTMachines.BUFFER[LuV].asItem())
                 .inputItems(GTAEMachines.ITEM_EXPORT_BUS_ME.asItem())
                 .inputItems(GTAEMachines.FLUID_EXPORT_HATCH_ME.asItem())
                 .inputFluids(GTMaterials.SolderingAlloy, 576)
-                .inputItems(GTCraftingComponents.FIELD_GENERATOR.get(basicMEHullTier))
                 .outputItems(CustomMachines.ME_EXPORT_BUFFER.asItem())
                 .duration(400)
-                .EUt(GTValues.VA[advancedMEHullTier])
+                .EUt(GTValues.VA[LuV])
                 .save();
     }
 
@@ -177,7 +171,6 @@ public final class MEHatchRecipes {
                 .inputItems(GTAEMachines.STOCKING_IMPORT_BUS_ME.asItem())
                 .inputItems(GTItems.TAG_FILTER, 16)
                 .inputItems(GTItems.SMART_ITEM_FILTER, 16)
-                .inputItems(GTCraftingComponents.ROBOT_ARM.get(basicMEHullTier))
                 .outputItems(GTAEMachines.ME_TAG_FILTER_STOCK_BUS.asItem())
                 .inputFluids(GTMaterials.SolderingAlloy, 576)
                 .EUt(480)
@@ -187,7 +180,6 @@ public final class MEHatchRecipes {
         ASSEMBLER_RECIPES.builder("me_tag_filter_stock_hatch_part_machine")
                 .inputItems(GTAEMachines.STOCKING_IMPORT_HATCH_ME.asItem())
                 .inputItems(GTItems.FLUID_FILTER, 16)
-                .inputItems(GTCraftingComponents.ROBOT_ARM.get(basicMEHullTier))
                 .inputItems(GTItems.SMART_ITEM_FILTER, 16)
                 .outputItems(GTAEMachines.ME_TAG_FILTER_STOCK_HATCH.asItem())
                 .inputFluids(GTMaterials.SolderingAlloy, 576)
@@ -199,7 +191,6 @@ public final class MEHatchRecipes {
                 .inputItems(GTAEMachines.ITEM_IMPORT_BUS_ME.asItem())
                 .inputItems(GTItems.TAG_FILTER, 16)
                 .inputItems(GTItems.SMART_ITEM_FILTER, 16)
-                .inputItems(GTCraftingComponents.ROBOT_ARM.get(basicMEHullTier))
                 .outputItems(GTAEMachines.ME_TAG_FILTER_INPUT_BUS.asItem())
                 .inputFluids(GTMaterials.SolderingAlloy, 576)
                 .EUt(480)
@@ -209,7 +200,6 @@ public final class MEHatchRecipes {
         ASSEMBLER_RECIPES.builder("me_tag_filter_input_hatch_part_machine")
                 .inputItems(GTAEMachines.FLUID_IMPORT_HATCH_ME.asItem())
                 .inputItems(GTItems.FLUID_FILTER, 16)
-                .inputItems(GTCraftingComponents.ROBOT_ARM.get(basicMEHullTier))
                 .inputItems(GTItems.SMART_ITEM_FILTER, 16)
                 .outputItems(GTAEMachines.ME_TAG_FILTER_INPUT_HATCH.asItem())
                 .inputFluids(GTMaterials.SolderingAlloy, 576)

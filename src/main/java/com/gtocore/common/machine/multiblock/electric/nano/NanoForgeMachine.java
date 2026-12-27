@@ -19,12 +19,12 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.chemical.material.stack.MaterialStack;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -78,12 +78,12 @@ public final class NanoForgeMachine extends StorageMultiblockMachine implements 
     @RegisterLanguage(cn = "与进阶装配线内芯的主扩展模块同时搭建时结构等级为 3", en = "Structure tier 3 together with a primary extension module using the advanced core")
     private static final String LEFT_DESC = "gtocore.multiblock.nano_forge.left_module.desc";
 
-    public static final ParamKey RIGHT_MODULE = ParamKey.of(RIGHT_NAME, RIGHT_DESC);
-    public static final ParamKey BASIC_RIGHT_MODULE = ParamKey.of(BASIC_RIGHT_NAME, BASIC_RIGHT_DESC);
-    public static final ParamKey ADVANCED_RIGHT_MODULE = ParamKey.of(ADVANCED_RIGHT_NAME, ADVANCED_RIGHT_DESC);
-    public static final ParamKey LEFT_MODULE = ParamKey.of(LEFT_NAME, LEFT_DESC);
-    private static final PortKey RIGHT_OUT = PortKey.of("right_out");
-    private static final PortKey LEFT_OUT = PortKey.of("left_out");
+    public static final StructureParameterKey RIGHT_MODULE = StructureParameterKey.of(RIGHT_NAME, RIGHT_DESC);
+    public static final StructureParameterKey BASIC_RIGHT_MODULE = StructureParameterKey.of(BASIC_RIGHT_NAME, BASIC_RIGHT_DESC);
+    public static final StructureParameterKey ADVANCED_RIGHT_MODULE = StructureParameterKey.of(ADVANCED_RIGHT_NAME, ADVANCED_RIGHT_DESC);
+    public static final StructureParameterKey LEFT_MODULE = StructureParameterKey.of(LEFT_NAME, LEFT_DESC);
+    private static final StructurePortKey RIGHT_OUT = StructurePortKey.of("right_out");
+    private static final StructurePortKey LEFT_OUT = StructurePortKey.of("left_out");
 
     @SaveToDisk(defaultValue = "0")
     @SyncToClient
@@ -162,9 +162,9 @@ public final class NanoForgeMachine extends StorageMultiblockMachine implements 
         page.addReading(EFFECTIVE_TIER, MultiblockPage.numberText(this::getEffectiveTier, ""));
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
-        return Structure.root(mainPiece())
-                .symbols(Symbols.create()
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
+        return StructureDefinition.root(mainPiece())
+                .constraints(StructureConstraints.create()
                         .where('@', any())
                         .where('~', controller(definition))
                         .wherePart('A', blocks(GTOBlocks.NAQUADAH_ALLOY_CASING.get())
@@ -176,16 +176,16 @@ public final class NanoForgeMachine extends StorageMultiblockMachine implements 
                         .where('C', GTOPredicates.frame(GTMaterials.Ruridit))
                         .where('D', blocks(GTBlocks.CASING_ASSEMBLY_LINE.get()))
                         .where('E', blocks(GTOBlocks.ADVANCED_ASSEMBLY_LINE_UNIT.get())))
-                .atPort(RIGHT_OUT, Slot.choice(
-                        Slot.one(advancedRightPiece(), StructureModuleKeys.MODULE_IN).count(ADVANCED_RIGHT_MODULE),
-                        Slot.one(rightPiece(), StructureModuleKeys.MODULE_IN).count(BASIC_RIGHT_MODULE))
+                .atPort(RIGHT_OUT, StructureSlot.choice(
+                        StructureSlot.one(advancedRightPiece(), StructureModuleKeys.MODULE_IN).count(ADVANCED_RIGHT_MODULE),
+                        StructureSlot.one(rightPiece(), StructureModuleKeys.MODULE_IN).count(BASIC_RIGHT_MODULE))
                         .optional().count(RIGHT_MODULE))
-                .atPort(LEFT_OUT, Slot.optional(leftPiece(), StructureModuleKeys.MODULE_IN).count(LEFT_MODULE))
+                .atPort(LEFT_OUT, StructureSlot.optional(leftPiece(), StructureModuleKeys.MODULE_IN).count(LEFT_MODULE))
                 .build();
     }
 
-    private static Piece mainPiece() {
-        return Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    private static StructureShape mainPiece() {
+        return StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                 .aisle("         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "    B    ", "    B    ", "    B    ", "    B    ", "    B    ", "    B    ", "    B    ", "    B    ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ")
                 .aisle("  AAAAA  ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ", "         ")
                 .aisle(" ABBBBBA ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "  CB BC  ", "  CB BC  ", "  CB BC  ", "  CB BC  ", "  BB BB  ", "  BB BB  ", "  BB BB  ", "  BB BB  ", "  BB BB  ", "  BB BB  ", "  BB BB  ", "  BB BB  ", "  CB BC  ", "  CB BC  ", "  CB BC  ", "  CB BC  ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "   CBC   ", "    C    ", "    C    ", "    C    ", "    C    ", "    C    ")
@@ -200,8 +200,8 @@ public final class NanoForgeMachine extends StorageMultiblockMachine implements 
                 .build();
     }
 
-    private static Piece rightPiece() {
-        return Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    private static StructureShape rightPiece() {
+        return StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                 .aisle("        BBBBBB ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
                 .aisle("       BBBBBBBB", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
                 .aisle("@      BBBBBBBB", "               ", "               ", "               ", "               ", "          BB   ", "          DD   ", "          BB   ", "               ", "               ", "               ", "               ", "          BB   ", "          DD   ", "          BB   ", "               ", "               ", "               ", "               ", "               ")
@@ -214,8 +214,8 @@ public final class NanoForgeMachine extends StorageMultiblockMachine implements 
                 .build();
     }
 
-    private static Piece advancedRightPiece() {
-        return Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    private static StructureShape advancedRightPiece() {
+        return StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                 .aisle("        BBBBBB ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
                 .aisle("       BBBBBBBB", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ")
                 .aisle("@      BBBBBBBB", "               ", "               ", "               ", "               ", "          BB   ", "          EE   ", "          BB   ", "               ", "               ", "               ", "               ", "          BB   ", "          EE   ", "          BB   ", "               ", "               ", "               ", "               ", "               ")
@@ -228,8 +228,8 @@ public final class NanoForgeMachine extends StorageMultiblockMachine implements 
                 .build();
     }
 
-    private static Piece leftPiece() {
-        return Piece.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
+    private static StructureShape leftPiece() {
+        return StructureShape.start(RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT)
                 .aisle(" BBBBBB        ", "               ", "    CC         ", "  CC           ", "               ", "               ", "               ", "               ", "    CC         ", "  CC           ", "               ", "               ", "               ", "               ", "    CC         ", "  CC           ", "               ", "               ", "               ", "               ", "    CC         ", "  CC           ", "               ", "               ", "               ", "               ", "               ")
                 .aisle("BBBBBBBB       ", "      C        ", "               ", "               ", " C             ", "               ", "               ", "      C        ", "               ", "               ", " C             ", "               ", "               ", "      C        ", "               ", "               ", " C             ", "               ", "               ", "      C        ", "               ", "               ", " C             ", "               ", "               ", "               ", "               ")
                 .aisle("BBBBBBBB      @", "               ", "               ", "               ", "   BB          ", "C  EE          ", "   BB  C       ", "               ", "               ", "               ", "               ", "C              ", "       C       ", "               ", "   BB          ", "   BB          ", "   BB          ", "C  BB          ", "       C       ", "               ", "               ", "               ", "               ", "C              ", "   BB  C       ", "   EECC        ", "   BB          ")

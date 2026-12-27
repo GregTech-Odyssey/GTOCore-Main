@@ -12,12 +12,12 @@ import com.gtolib.utils.MachineUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -58,9 +58,9 @@ public final class CompoundExtremeCoolingMachine extends CrossRecipeMultiblockMa
     private static final Component BUILT_TEXT = Component.translatable(WINGS_BUILT_VALUE);
     private static final Component MISSING_TEXT = Component.translatable(WINGS_MISSING_VALUE);
 
-    public static final ParamKey PLASMA_WINGS = ParamKey.of(WINGS_NAME, WINGS_DESC);
-    private static final PortKey WING_OUT = PortKey.of("wing_out");
-    private static final PortKey WING_IN = PortKey.of("wing_in");
+    public static final StructureParameterKey PLASMA_WINGS = StructureParameterKey.of(WINGS_NAME, WINGS_DESC);
+    private static final StructurePortKey WING_OUT = StructurePortKey.of("wing_out");
+    private static final StructurePortKey WING_IN = StructurePortKey.of("wing_in");
 
     public CompoundExtremeCoolingMachine(MetaMachineBlockEntity holder) {
         super(holder, false, true, MachineUtils::getHatchParallel);
@@ -94,9 +94,9 @@ public final class CompoundExtremeCoolingMachine extends CrossRecipeMultiblockMa
         return getRecipeType() == GTORecipeTypes.PLASMA_CONDENSER_RECIPES ? Level.WARNING : Level.NORMAL;
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
-        return Structure.root(mainPiece())
-                .symbols(Symbols.create()
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
+        return StructureDefinition.root(mainPiece())
+                .constraints(StructureConstraints.create()
                         .where('@', any())
                         .where('A', blocks(GTBlocks.CASING_ALUMINIUM_FROSTPROOF.get()))
                         .where('B', GTOPredicates.frame(GTMaterials.WatertightSteel))
@@ -120,12 +120,12 @@ public final class CompoundExtremeCoolingMachine extends CrossRecipeMultiblockMa
                         .where('Q', blocks(GTBlocks.SUPERCONDUCTING_COIL.get()))
                         .where('R', blocks(GTOBlocks.OPTICAL_RESONANCE_CHAMBER.get()))
                         .where('S', blocks(GTBlocks.BATTERY_ULTIMATE_UHV.get())))
-                .atPort(WING_OUT, Slot.optional(wingPiece(), WING_IN).count(PLASMA_WINGS))
+                .atPort(WING_OUT, StructureSlot.optional(wingPiece(), WING_IN).count(PLASMA_WINGS))
                 .build();
     }
 
-    private static Piece mainPiece() {
-        return Piece.start(RelativeDirection.RIGHT, RelativeDirection.UP, RelativeDirection.BACK)
+    private static StructureShape mainPiece() {
+        return StructureShape.start(RelativeDirection.RIGHT, RelativeDirection.UP, RelativeDirection.BACK)
                 .aisle("   GG     GG       GG     GG   ", "   GGIIIIIGG       GGIIIIIGG   ", "   GGJJJJJGG       GGJJJJJGG   ", "   GGIIIIIGG LLLLL GGIIIIIGG   ", "   GGKKKKKGG LLOLL GGKKKKKGG   ", "   GGIIIIIGG LLLLL GGIIIIIGG   ", "   GGJJJJJGG       GGJJJJJGG   ", "   GGIIIIIGG       GGIIIIIGG   ", "   GG     GG       GG     GG   ")
                 .aisle(" AAGGAAAAAGGLLLLLLLGGAAAAAGGAA ", " AAAAAAAAAAAAMMMMMAAAAAAAAAAAA ", " AAAAAAAAAAAAAAAAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAAAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAAAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAAAAAAAAAAAAAAAA ", " AAAAAAAAAAAAAAAAAAAAAAAAAAAAA ", " AAAAAAAAAAAAMMMMMAAAAAAAAAAAA ", " AAGGAAAAAGGLLLLLLLGGAAAAAGGAA ")
                 .aisle(" AAAAAAAAAAAAAAAAAAAAAAAAAAAAA ", " A FF     FF       FF     FF A ", " A FF     FF       FF     FF A ", " A FF     FF       FF     FF A ", " A FF     FF       FF     FF A ", " A FF     FF       FF     FF A ", " A FF     FF       FF     FF A ", " A FF     FF       FF     FF A ", " AAAAAAAAAAAAAAAAAAAAAAAAAAAAA ")
@@ -143,8 +143,8 @@ public final class CompoundExtremeCoolingMachine extends CrossRecipeMultiblockMa
                 .build();
     }
 
-    private static Piece wingPiece() {
-        return Piece.start(RelativeDirection.RIGHT, RelativeDirection.UP, RelativeDirection.BACK)
+    private static StructureShape wingPiece() {
+        return StructureShape.start(RelativeDirection.RIGHT, RelativeDirection.UP, RelativeDirection.BACK)
                 .aisle("                                                               ", "                                                               ", "                                                               ", "                                                               ", "                               @                               ", "                                                               ", "                                                               ", "                                                               ", "                                                               ")
                 .aisle("                                                               ", "                                                               ", "  Q    Q    Q                                     Q    Q    Q  ", "  Q    Q    Q                                     Q    Q    Q  ", "  Q    Q    Q                                     Q    Q    Q  ", "  Q    Q    Q                                     Q    Q    Q  ", "  Q    Q    Q                                     Q    Q    Q  ", "                                                               ", "                                                               ")
                 .aisle("                                                               ", "  Q    Q    Q                                     Q    Q    Q  ", " PPPPPPPPPPPPP                                   PPPPPPPPPPPPP ", " PPPPPPPPPPPPP                                   PPPPPPPPPPPPP ", " PPPPPPPPPPPPP                                   PPPPPPPPPPPPP ", " PPPPPPPPPPPPP                                   PPPPPPPPPPPPP ", " PPPPPPPPPPPPP                                   PPPPPPPPPPPPP ", "  Q    Q    Q                                     Q    Q    Q  ", "                                                               ")

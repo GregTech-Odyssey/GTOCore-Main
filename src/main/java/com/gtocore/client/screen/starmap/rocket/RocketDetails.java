@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.uipro.UIElement;
 import com.gregtechceu.gtceu.uipro.data.SyncValue;
 import com.gregtechceu.gtceu.uipro.elements.Button;
 import com.gregtechceu.gtceu.uipro.elements.TextLine;
-import com.gregtechceu.gtceu.uipro.render.UIDraw;
 import com.gregtechceu.gtceu.uipro.render.UIText;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
@@ -207,8 +206,7 @@ final class RocketDetails {
             boolean open = decorator.unlocked(body);
             var status = catalog.current() == body ? here : open ? unlocked : locked;
             int statusY = y + 21;
-            UIDraw.lamp(graphics, textX, statusY, 6, open ? UITheme.STATUS_ONLINE : UITheme.STATUS_OFFLINE);
-            UIText.drawLeft(graphics, status, textX + 9, statusY - 1, open ? UITheme.STATUS_TEXT_GOOD : UITheme.STATUS_TEXT_ERROR);
+            UIText.drawLeft(graphics, status, textX, statusY - 1, open ? UITheme.STATUS_TEXT_GOOD : UITheme.STATUS_TEXT_ERROR);
         }
     }
 
@@ -234,8 +232,7 @@ final class RocketDetails {
             graphics.drawString(UIText.font(), title, textX, y + 7, UITheme.MAP_REALM, true);
             boolean here = catalog.current() == realm;
             int statusY = y + 21;
-            UIDraw.lamp(graphics, textX, statusY, 6, here ? UITheme.STATUS_ONLINE : UITheme.STATUS_OFFLINE);
-            UIText.drawLeft(graphics, status, textX + 9, statusY - 1, here ? UITheme.STATUS_TEXT_GOOD : UITheme.PANEL_TEXT);
+            UIText.drawLeft(graphics, status, textX, statusY - 1, here ? UITheme.STATUS_TEXT_GOOD : UITheme.PANEL_TEXT);
         }
     }
 

@@ -61,27 +61,27 @@ public final class GridMapLang {
     public static final String STORED_DETAIL = "gtocore.wireless_grid_map.stored.detail";
     @RegisterLanguage(cn = "折叠或展开", en = "Collapse or expand")
     public static final Component COLLAPSE = Component.translatable("gtocore.wireless_grid_map.collapse");
-    @RegisterLanguage(cn = "现在", en = "Now")
+    @RegisterLanguage(cn = "1 秒", en = "1 s")
     public static final Component WINDOW_NOW = Component.translatable("gtocore.wireless_grid_map.window.now");
-    @RegisterLanguage(cn = "分钟", en = "Min")
+    @RegisterLanguage(cn = "1 分", en = "1 min")
     public static final Component WINDOW_MINUTE = Component.translatable("gtocore.wireless_grid_map.window.minute");
-    @RegisterLanguage(cn = "小时", en = "Hour")
+    @RegisterLanguage(cn = "1 小时", en = "1 h")
     public static final Component WINDOW_HOUR = Component.translatable("gtocore.wireless_grid_map.window.hour");
-    @RegisterLanguage(cn = "天", en = "Day")
+    @RegisterLanguage(cn = "1 天", en = "1 d")
     public static final Component WINDOW_DAY = Component.translatable("gtocore.wireless_grid_map.window.day");
-    @RegisterLanguage(cn = "当前速率", en = "Current rate")
+    @RegisterLanguage(cn = "最近完成的 20 tick 平均功率", en = "Average power over the last completed 20 ticks")
     public static final Component WINDOW_NOW_TIP = Component.translatable("gtocore.wireless_grid_map.window.now.tooltip");
-    @RegisterLanguage(cn = "最近 1 分钟平均", en = "Average over the last minute")
+    @RegisterLanguage(cn = "最近 60 秒均值，记录不足时按实际时长计算", en = "Last 60 seconds or time recorded if shorter")
     public static final Component WINDOW_MINUTE_TIP = Component.translatable("gtocore.wireless_grid_map.window.minute.tooltip");
-    @RegisterLanguage(cn = "最近 1 小时平均", en = "Average over the last hour")
+    @RegisterLanguage(cn = "最近 60 个分钟段的均值，首尾按实际时长计算", en = "Last 60 minute buckets, weighted by elapsed time")
     public static final Component WINDOW_HOUR_TIP = Component.translatable("gtocore.wireless_grid_map.window.hour.tooltip");
-    @RegisterLanguage(cn = "最近 1 天平均", en = "Average over the last day")
+    @RegisterLanguage(cn = "最近 24 个小时段的均值，首尾按实际时长计算", en = "Last 24 hourly buckets, weighted by elapsed time")
     public static final Component WINDOW_DAY_TIP = Component.translatable("gtocore.wireless_grid_map.window.day.tooltip");
-    @RegisterLanguage(cn = "净流量", en = "Net")
+    @RegisterLanguage(cn = "净功率", en = "Net power")
     public static final Component NET = Component.translatable("gtocore.wireless_grid_map.net");
     @RegisterLanguage(cn = "损耗", en = "Loss")
     public static final Component LOSS = Component.translatable("gtocore.wireless_grid_map.loss");
-    @RegisterLanguage(cn = "充满/耗尽", en = "Fill / Drain")
+    @RegisterLanguage(cn = "按净功率预计", en = "At this rate")
     public static final Component ETA = Component.translatable("gtocore.wireless_grid_map.eta");
     @RegisterLanguage(cn = "约 %s后充满", en = "Full in about %s")
     public static final String ETA_FILL = "gtocore.wireless_grid_map.eta.fill";
@@ -109,7 +109,7 @@ public final class GridMapLang {
     public static final String TIME_YEARS = "gtocore.wireless_grid_map.time.years";
     @RegisterLanguage(cn = "规模", en = "Scale")
     public static final Component SCALE = Component.translatable("gtocore.wireless_grid_map.scale");
-    @RegisterLanguage(cn = "%s 个节点 · %s 条线路（%s 条在用）", en = "%s nodes · %s lines (%s active)")
+    @RegisterLanguage(cn = "%s 个节点   %s 条线路（%s 条在用）", en = "%s nodes   %s lines (%s active)")
     public static final String SCALE_VALUE = "gtocore.wireless_grid_map.scale.value";
     @RegisterLanguage(cn = "显示范围", en = "Coverage")
     public static final Component COVERAGE = Component.translatable("gtocore.wireless_grid_map.coverage");
@@ -123,28 +123,28 @@ public final class GridMapLang {
     public static final Component EMPTY_STEP_2 = Component.translatable("gtocore.wireless_grid_map.empty.step_2");
     @RegisterLanguage(cn = "建造维度中继器并选择目标，将电网延伸到其他星球或异界维度。", en = "Build a dimension repeater and choose a target to extend the grid to other bodies or realms.")
     public static final Component EMPTY_STEP_3 = Component.translatable("gtocore.wireless_grid_map.empty.step_3");
-    @RegisterLanguage(cn = "储能最低", en = "Lowest storage")
+    @RegisterLanguage(cn = "按节点剩余电量百分比从低到高排列", en = "Charge percentage, lowest first")
     public static final Component RANK_LOW = Component.translatable("gtocore.wireless_grid_map.rank.low");
-    @RegisterLanguage(cn = "最忙线路", en = "Busiest lines")
+    @RegisterLanguage(cn = "按线路两个方向中较高的负载率排列，含预约", en = "Higher directional utilization first, including reservations")
     public static final Component RANK_BUSY = Component.translatable("gtocore.wireless_grid_map.rank.busy");
-    @RegisterLanguage(cn = "储能最多", en = "Most storage")
+    @RegisterLanguage(cn = "按节点储能量从高到低排列", en = "Stored energy, highest first")
     public static final Component RANK_MOST = Component.translatable("gtocore.wireless_grid_map.rank.most");
-    @RegisterLanguage(cn = "%s · %s%%", en = "%s · %s%%")
+    @RegisterLanguage(cn = "%s  %s%%", en = "%s  %s%%")
     public static final String RANK_STORED_VALUE = "gtocore.wireless_grid_map.rank.stored_value";
-    @RegisterLanguage(cn = "最多", en = "Most")
+    @RegisterLanguage(cn = "存量高", en = "Stored")
     public static final Component RANK_TAB_MOST = Component.translatable("gtocore.wireless_grid_map.rank.tab.most");
-    @RegisterLanguage(cn = "最低", en = "Lowest")
+    @RegisterLanguage(cn = "余量低", en = "Low %")
     public static final Component RANK_TAB_LOW = Component.translatable("gtocore.wireless_grid_map.rank.tab.low");
-    @RegisterLanguage(cn = "最忙", en = "Busiest")
+    @RegisterLanguage(cn = "负载高", en = "Busy")
     public static final Component RANK_TAB_BUSY = Component.translatable("gtocore.wireless_grid_map.rank.tab.busy");
-    @RegisterLanguage(cn = "满载 · %s", en = "Full · %s")
+    @RegisterLanguage(cn = "满载  %s", en = "Full  %s")
     public static final String RANK_SATURATED = "gtocore.wireless_grid_map.rank.saturated";
     @RegisterLanguage(cn = "点击：定位到该天体或线路并查看详情", en = "Click: locate this body or line and show details")
     public static final Component RANK_CLICK = Component.translatable("gtocore.wireless_grid_map.rank.click");
 
-    @RegisterLanguage(cn = "电网节点 · %s", en = "Grid node · %s")
+    @RegisterLanguage(cn = "电网节点  %s 级", en = "Grid node  %s tier")
     public static final String STATE_NODE = "gtocore.wireless_grid_map.state.node";
-    @RegisterLanguage(cn = "无储能节点 · 线路最高 %s", en = "No-storage node · lines up to %s")
+    @RegisterLanguage(cn = "无储能节点  线路最高 %s", en = "No-storage node  lines up to %s")
     public static final String STATE_LINE_ONLY = "gtocore.wireless_grid_map.state.line_only";
     @RegisterLanguage(cn = "未接入电网", en = "Not connected")
     public static final Component STATE_OUTSIDE = Component.translatable("gtocore.wireless_grid_map.state.outside");
@@ -152,7 +152,7 @@ public final class GridMapLang {
     public static final Component LOCATION = Component.translatable("gtocore.wireless_grid_map.location");
     @RegisterLanguage(cn = "异界维度", en = "Realm")
     public static final Component REALM = Component.translatable("gtocore.wireless_grid_map.realm");
-    @RegisterLanguage(cn = "%s · %s", en = "%s · %s")
+    @RegisterLanguage(cn = "%s  /  %s", en = "%s  /  %s")
     public static final String LOCATION_VALUE = "gtocore.wireless_grid_map.location.value";
     @RegisterLanguage(cn = "无储能节点：本地无能源塔，设备经线路取用", en = "No-storage node: no local towers; devices draw through lines")
     public static final Component RELAY_ONLY = Component.translatable("gtocore.wireless_grid_map.relay_only");
@@ -162,31 +162,31 @@ public final class GridMapLang {
     public static final Component TIER = Component.translatable("gtocore.wireless_grid_map.tier");
     @RegisterLanguage(cn = "能源塔", en = "Towers")
     public static final Component TOWERS = Component.translatable("gtocore.wireless_grid_map.towers");
-    @RegisterLanguage(cn = "%s 座 · 最高 %s", en = "%s · up to %s")
+    @RegisterLanguage(cn = "%s 座  最高 %s 级", en = "%s  up to %s")
     public static final String TOWERS_VALUE = "gtocore.wireless_grid_map.towers.value";
     @RegisterLanguage(cn = "无", en = "None")
     public static final Component NONE = Component.translatable("gtocore.wireless_grid_map.none");
-    @RegisterLanguage(cn = "入网损耗", en = "Input loss")
+    @RegisterLanguage(cn = "入网损耗率", en = "Loss rate")
     public static final Component NODE_LOSS = Component.translatable("gtocore.wireless_grid_map.node_loss");
     @RegisterLanguage(cn = "%s%%", en = "%s%%")
     public static final String PERCENT = "gtocore.wireless_grid_map.percent";
-    @RegisterLanguage(cn = "设备", en = "Devices")
+    @RegisterLanguage(cn = "接入端口", en = "Ports")
     public static final Component PORTS = Component.translatable("gtocore.wireless_grid_map.ports");
-    @RegisterLanguage(cn = "%s 台", en = "%s")
+    @RegisterLanguage(cn = "%s 个", en = "%s")
     public static final String PORTS_VALUE = "gtocore.wireless_grid_map.ports.value";
-    @RegisterLanguage(cn = "净流量", en = "Net")
+    @RegisterLanguage(cn = "储能趋势", en = "Storage trend")
     public static final Component DELTA = Component.translatable("gtocore.wireless_grid_map.delta");
-    @RegisterLanguage(cn = "流量", en = "Flow")
+    @RegisterLanguage(cn = "本节点收支", en = "Local activity")
     public static final Component FLOW = Component.translatable("gtocore.wireless_grid_map.flow");
-    @RegisterLanguage(cn = "存入：存进本节点的能量，含经线路送来的部分；取用：本节点设备与整笔结算取走的能量，含经线路从其他节点调来的部分；中继流入、流出：经本节点线路转发的能量。三者口径不同，相加不等于净流量。无储能节点的取用全部来自线路，中继流入减流出的差额即本地取用与损耗", en = "Stored in: energy stored at this node, including what arrives by line; Drawn: energy taken by devices and settlements here, including what lines bring from other nodes; Relay in/out: energy passing through this node's lines. These are measured differently and do not add up to the net flow. At a no-storage node everything drawn comes through lines, so relay in minus relay out equals local drawing plus loss")
+    @RegisterLanguage(cn = "入网和取电按发起节点统计，入网为扣损前功率。储能趋势按本地存量变化平滑计算，包含跨节点调度。线路负载含预约，每 20 tick 更新一次，不随时间窗切换。", en = "Activity is attributed to the requesting node before loss. Smoothed storage change includes transfers. Line loads include reservations and refresh every 20 ticks independently of the selected window.")
     public static final Component FLOW_INFO = Component.translatable("gtocore.wireless_grid_map.flow.info");
-    @RegisterLanguage(cn = "存入", en = "Stored in")
+    @RegisterLanguage(cn = "扣损前入网", en = "Gross input")
     public static final Component NODE_INPUT = Component.translatable("gtocore.wireless_grid_map.node_input");
-    @RegisterLanguage(cn = "取用", en = "Drawn")
+    @RegisterLanguage(cn = "取电", en = "Draw")
     public static final Component NODE_OUTPUT = Component.translatable("gtocore.wireless_grid_map.node_output");
-    @RegisterLanguage(cn = "中继流入", en = "Relay in")
+    @RegisterLanguage(cn = "接收负载", en = "Inbound load")
     public static final Component RELAY_IN = Component.translatable("gtocore.wireless_grid_map.relay_in");
-    @RegisterLanguage(cn = "中继流出", en = "Relay out")
+    @RegisterLanguage(cn = "送出负载", en = "Outbound load")
     public static final Component RELAY_OUT = Component.translatable("gtocore.wireless_grid_map.relay_out");
     @RegisterLanguage(cn = "线路 %s 条", en = "Lines: %s")
     public static final String LINES = "gtocore.wireless_grid_map.lines";
@@ -194,9 +194,9 @@ public final class GridMapLang {
     public static final Component LINES_EMPTY = Component.translatable("gtocore.wireless_grid_map.lines.empty");
     @RegisterLanguage(cn = "%s", en = "%s")
     public static final String LINE_TIER = "gtocore.wireless_grid_map.line.tier";
-    @RegisterLanguage(cn = "送出 %s · 接收 %s", en = "Out %s · In %s")
+    @RegisterLanguage(cn = "送出 %s   接收 %s", en = "Out %s   In %s")
     public static final String LINE_FLOW = "gtocore.wireless_grid_map.line.flow";
-    @RegisterLanguage(cn = "利用率", en = "Usage")
+    @RegisterLanguage(cn = "单向最高负载", en = "Peak load")
     public static final Component LINE_USAGE = Component.translatable("gtocore.wireless_grid_map.line.usage");
     @RegisterLanguage(cn = "点击：将视图移到该线路", en = "Click: move the view to this line")
     public static final Component LINE_CLICK = Component.translatable("gtocore.wireless_grid_map.line.click");
@@ -206,11 +206,11 @@ public final class GridMapLang {
     public static final Component DEVICE_MAP_HINT = Component.translatable("gtocore.wireless_grid_map.device_map.hint");
     @RegisterLanguage(cn = "Xaero 世界地图尚未就绪", en = "Xaero's World Map is not ready")
     public static final Component DEVICE_MAP_UNAVAILABLE = Component.translatable("gtocore.wireless_grid_map.device_map.unavailable");
-    @RegisterLanguage(cn = "发电", en = "Generation")
+    @RegisterLanguage(cn = "入网（扣损前）", en = "Gross input")
     public static final Component GENERATION = Component.translatable("gtocore.wireless_grid_map.device.generation");
-    @RegisterLanguage(cn = "耗电", en = "Consumption")
+    @RegisterLanguage(cn = "取电", en = "Draw")
     public static final Component CONSUMPTION = Component.translatable("gtocore.wireless_grid_map.device.consumption");
-    @RegisterLanguage(cn = "绿色：发电 · 橙色：耗电 · 电量越大颜色越深", en = "Green: generation · Orange: consumption · Darker: more power")
+    @RegisterLanguage(cn = "绿为净送电，橙为净取电，灰为持平或待采样", en = "Green sends, orange draws, grey balanced or pending")
     public static final Component DEVICE_LEGEND = Component.translatable("gtocore.wireless_grid_map.device.legend");
     @RegisterLanguage(cn = "坐标：%s, %s, %s", en = "Position: %s, %s, %s")
     public static final String DEVICE_POSITION = "gtocore.wireless_grid_map.device.position";
@@ -243,7 +243,7 @@ public final class GridMapLang {
     public static final Component LEGEND_GUIDE = Component.translatable("gtocore.wireless_grid_map.legend.guide");
     @RegisterLanguage(cn = "最大输送路径", en = "Maximum transfer path")
     public static final Component LEGEND_PATH = Component.translatable("gtocore.wireless_grid_map.legend.path");
-    @RegisterLanguage(cn = "净流量为正 / 为负", en = "Net flow positive / negative")
+    @RegisterLanguage(cn = "本地储能增加 / 减少", en = "Local storage rising / falling")
     public static final Component LEGEND_TREND = Component.translatable("gtocore.wireless_grid_map.legend.trend");
     @RegisterLanguage(cn = "图例", en = "Legend")
     public static final Component LEGEND_TITLE = Component.translatable("gtocore.wireless_grid_map.legend.title");
@@ -264,20 +264,20 @@ public final class GridMapLang {
 
     @RegisterLanguage(cn = "%s", en = "%s")
     public static final String TAG_STORED = "gtocore.wireless_grid_map.tag.stored";
-    @RegisterLanguage(cn = "无储能节点 · 线路最高 %s", en = "No-storage node · lines up to %s")
+    @RegisterLanguage(cn = "无储能节点  线路最高 %s", en = "No-storage node  lines up to %s")
     public static final String TAG_RELAY = "gtocore.wireless_grid_map.tag.relay";
-    @RegisterLanguage(cn = "无储能 · %s", en = "No storage · %s")
+    @RegisterLanguage(cn = "无储能  %s", en = "No storage  %s")
     public static final String TAG_RELAY_SHORT = "gtocore.wireless_grid_map.tag.relay_short";
 
     @RegisterLanguage(cn = "单击查看设备地图，右键查看节点详情", en = "Click for equipment map; right-click for node details")
     public static final Component TIP_DETAILS = Component.translatable("gtocore.wireless_grid_map.tip.details");
-    @RegisterLanguage(cn = "净流量 %s", en = "Net %s")
+    @RegisterLanguage(cn = "储能趋势 %s", en = "Storage trend %s")
     public static final String TIP_DELTA = "gtocore.wireless_grid_map.tip.delta";
     @RegisterLanguage(cn = "%s 颗卫星在电网中", en = "%s moons in the grid")
     public static final String TIP_ANCHOR_MOONS = "gtocore.wireless_grid_map.tip.anchor_moons";
     @RegisterLanguage(cn = "%s → %s：最大 %s", en = "%s → %s: up to %s")
     public static final String TIP_PAIR_MAX = "gtocore.wireless_grid_map.tip.pair_max";
-    @RegisterLanguage(cn = "途经 %s 段线路 · 最高 %s", en = "Via %s lines · up to %s")
+    @RegisterLanguage(cn = "途经 %s 段线路  最高 %s", en = "Via %s lines  up to %s")
     public static final String TIP_PAIR_ROUTE = "gtocore.wireless_grid_map.tip.pair_route";
     @RegisterLanguage(cn = "无法经线路到达", en = "Not reachable through lines")
     public static final Component TIP_UNREACHABLE = Component.translatable("gtocore.wireless_grid_map.tip.unreachable");
@@ -293,6 +293,34 @@ public final class GridMapLang {
     public static final Component TIP_PICK_SELF = Component.translatable("gtocore.wireless_grid_map.tip.pick_self");
     @RegisterLanguage(cn = "不在线路目标范围内", en = "Not a valid line target")
     public static final Component TIP_PICK_INVALID = Component.translatable("gtocore.wireless_grid_map.tip.pick_invalid");
+
+    @RegisterLanguage(cn = "全网   %s", en = "Grid   %s")
+    public static final String GRID_OWNER = "gtocore.wireless_grid_map.grid_owner";
+    @RegisterLanguage(cn = "存量 / 容量", en = "Stored / max")
+    public static final Component ENERGY_TOTAL = Component.translatable("gtocore.wireless_grid_map.energy_total");
+    @RegisterLanguage(cn = "按趋势预计", en = "At this trend")
+    public static final Component STORAGE_ETA = Component.translatable("gtocore.wireless_grid_map.storage_eta");
+    @RegisterLanguage(cn = "采样时长", en = "Sample")
+    public static final Component SAMPLE = Component.translatable("gtocore.wireless_grid_map.sample");
+    @RegisterLanguage(cn = "待采样", en = "Pending")
+    public static final Component SAMPLE_WAIT = Component.translatable("gtocore.wireless_grid_map.sample_wait");
+    @RegisterLanguage(cn = "各端口独立", en = "Per port")
+    public static final Component SAMPLE_MIXED = Component.translatable("gtocore.wireless_grid_map.sample_mixed");
+    @RegisterLanguage(cn = "额定规格", en = "Rating")
+    public static final Component RATING = Component.translatable("gtocore.wireless_grid_map.rating");
+    @RegisterLanguage(cn = "缓存分批传输，短时功率可超额定值", en = "Batched transfers can briefly exceed the rating")
+    public static final Component BATCH_HINT = Component.translatable("gtocore.wireless_grid_map.batch_hint");
+    @RegisterLanguage(cn = "仓内缓存   %s / %s EU", en = "Buffer   %s / %s EU")
+    public static final String BUFFER = "gtocore.wireless_grid_map.buffer";
+    @RegisterLanguage(cn = "额定   %s A %s   %s EU/t", en = "Rated   %s A %s   %s EU/t")
+    public static final String RATED_VALUE = "gtocore.wireless_grid_map.rated_value";
+    @RegisterLanguage(cn = "%s   %s   (%s)", en = "%s   %s   (%s)")
+    public static final String GRID_SAMPLE = "gtocore.wireless_grid_map.grid_sample";
+    @RegisterLanguage(cn = "未接入电网", en = "Disconnected")
+    public static final Component GRID_UNBOUND = Component.translatable("gtocore.wireless_grid_map.grid_unbound");
+
+    @RegisterLanguage(cn = "节点储能   %s", en = "Node storage   %s")
+    public static final String LOCAL_STOCK = "gtocore.wireless_grid_map.local_stock";
 
     private GridMapLang() {}
 }

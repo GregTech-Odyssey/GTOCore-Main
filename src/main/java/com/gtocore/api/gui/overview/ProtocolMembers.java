@@ -1,7 +1,7 @@
 package com.gtocore.api.gui.overview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.MachineProtocol;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.connection.StructureConnection;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -12,11 +12,11 @@ final class ProtocolMembers {
 
     private record Entry(int source, List<MultiblockMachineDefinition> members) {}
 
-    private static final ConcurrentHashMap<MachineProtocol, Entry> CACHE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<StructureConnection, Entry> CACHE = new ConcurrentHashMap<>();
 
     private ProtocolMembers() {}
 
-    static List<MultiblockMachineDefinition> of(MachineProtocol protocol) {
+    static List<MultiblockMachineDefinition> of(StructureConnection protocol) {
         var source = protocol.getMembers();
         var cached = CACHE.get(protocol);
         if (cached != null && cached.source == source.size()) return cached.members;

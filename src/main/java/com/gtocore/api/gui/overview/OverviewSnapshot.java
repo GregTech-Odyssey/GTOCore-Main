@@ -1,7 +1,7 @@
 package com.gtocore.api.gui.overview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 
 import net.minecraft.core.BlockPos;
@@ -54,7 +54,7 @@ public record OverviewSnapshot(List<Module> modules, List<Anchor> anchors, byte 
         }
 
         @Nullable
-        public Layout layout() {
+        public StructureLayout layout() {
             var definition = definition();
             var structure = definition == null ? null : definition.displayStructure();
             return structure == null ? null : structure.layout(values);
@@ -64,7 +64,7 @@ public record OverviewSnapshot(List<Module> modules, List<Anchor> anchors, byte 
             collect(layout(), into);
         }
 
-        public void collect(@Nullable Layout layout, Long2ObjectOpenHashMap<BlockState> into) {
+        public void collect(@Nullable StructureLayout layout, Long2ObjectOpenHashMap<BlockState> into) {
             if (layout == null) return;
             var cursor = new BlockPos.MutableBlockPos();
             int n = Math.min(blocks.length, layout.cells().size());

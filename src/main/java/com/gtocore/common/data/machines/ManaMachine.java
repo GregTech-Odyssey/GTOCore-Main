@@ -1,31 +1,23 @@
 package com.gtocore.common.data.machines;
 
 import com.gtocore.api.machine.part.GTOPartAbility;
-import com.gtocore.client.renderer.block.BotaniaMachineRenderer;
 import com.gtocore.client.renderer.machine.CelestialCondenserRenderer;
 import com.gtocore.client.renderer.machine.CompositeMachineRenderer;
 import com.gtocore.client.renderer.machine.ManaHeaterRenderer;
 import com.gtocore.client.renderer.machine.OverlayManaTieredMachineRenderer;
-import com.gtocore.common.blockentity.AlfheimPortalBlockEntity;
 import com.gtocore.common.cover.HeatInterfaceCover;
 import com.gtocore.common.data.GTORecipeTypes;
 import com.gtocore.common.data.translation.GTOMachineTooltips;
 import com.gtocore.common.machine.generator.MagicEnergyMachine;
 import com.gtocore.common.machine.generator.ManaGeneratorMachine;
-import com.gtocore.common.machine.generator.MechanizedEndoflameMachine;
 import com.gtocore.common.machine.mana.*;
-import com.gtocore.common.machine.mana.AlfheimPortalMachine;
 import com.gtocore.common.machine.mana.part.*;
 import com.gtocore.config.GTORules;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.GTOValues;
-import com.gtolib.api.blockentity.ManaMachineBlockEntity;
 import com.gtolib.api.machine.SimpleNoEnergyMachine;
 import com.gtolib.api.machine.mana.ManaAmplifierPartMachine;
-import com.gtolib.api.recipe.GTORecipeModifiers;
-import com.gtolib.api.registries.GTORegistration;
-import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
@@ -44,11 +36,6 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gtocore.utils.register.MachineRegisterUtils.*;
@@ -89,18 +76,6 @@ public final class ManaMachine {
                     .tips(Tips.energy(StatKind.ENERGY_CAPACITY, V[tier] << 8, tier))
                     .register(),
             LV, MV);
-
-    public static final MachineDefinition MECHANIZED_ENDOFLAME = manaMachine("mechanized_endoflame", "机械化火红莲",
-            holder -> new MechanizedEndoflameMachine(holder, LV))
-            .tier(ULV)
-            .nonYAxisRotation()
-            .renderer(() -> new CompositeMachineRenderer(GTOCore.id("block/machine/magic/frame"),
-                    RLUtils.bot("block/floating_endoflame")))
-            .blockProp(p -> p.noOcclusion().isViewBlocking((state, level, pos) -> false))
-            .tips(Tips.stat(MechanizedEndoflameMachine.TIP))
-            .tips(Tips.stat(MechanizedEndoflameMachine.TIP_FUEL))
-            .tips(Tips.stat(MechanizedEndoflameMachine.TIP_OUTPUT))
-            .register();
 
     public static final MachineDefinition[] MANA_GENERATOR = registerTieredManaMachines(
             "mana_generator", tier -> "%s%s".formatted(MANACN[tier], "魔力发生器"),
@@ -281,7 +256,7 @@ public final class ManaMachine {
                 .nonYAxisRotation()
                 .editableUI(SimpleNoEnergyMachine.EDITABLE_UI_CREATOR.apply(GTOCore.id(name), recipeType))
                 .recipeType(recipeType)
-                .recipeModifier(GTORecipeModifiers.MANA_OVERCLOCKING)
+                .noRecipeModifier()
                 .renderer(() -> new CompositeMachineRenderer(GTOCore.id("block/machine/magic/frame"),
                         GTOCore.id("block/machine/magic/inner/" + name)))
                 .blockProp(p -> p.noOcclusion().isViewBlocking((state, level, pos) -> false))
@@ -289,70 +264,21 @@ public final class ManaMachine {
     }
 
     // 白雏菊：MANAt 1
-    public static final MachineDefinition PURE_DAISY_STATION = manaStation("mechanized_pure_daisy", "机械化白雏菊", EV, GTORecipeTypes.PURE_DAISY_RECIPES);
+    public static final MachineDefinition PURE_DAISY_STATION = manaStation("pure_daisy", "白雏菊", LV, GTORecipeTypes.PURE_DAISY_RECIPES);
     // 魔力池：最高 MANAt 1000（生命精华），需要 MANA >= 1024
-    public static final MachineDefinition MANA_POOL_STATION = manaStation("mechanized_mana_pool", "机械化魔力池", UIV, GTORecipeTypes.MANA_POOL_RECIPES);
+    public static final MachineDefinition MANA_POOL_STATION = manaStation("mana_pool", "魔力池", ZPM, GTORecipeTypes.MANA_POOL_RECIPES);
     // 花药台：MANAt 32
-    public static final MachineDefinition PETAL_APOTHECARY_STATION = manaStation("mechanized_petal_apothecary", "机械化花药台", IV, GTORecipeTypes.PETAL_APOTHECARY_RECIPES);
+    public static final MachineDefinition PETAL_APOTHECARY_STATION = manaStation("petal_apothecary", "花药台", LV, GTORecipeTypes.PETAL_APOTHECARY_RECIPES);
     // 符文祭坛：最高 MANAt 40000（嬗变催化剂），需要 MANA >= 40000
-    public static final MachineDefinition RUNIC_ALTAR_STATION = manaStation("mechanized_runic_altar", "机械化符文祭坛", ZPM, GTORecipeTypes.RUNIC_ALTAR_RECIPES);
-    // 凝聚板：暂无配方，先按 UV 注册
-    public static final MachineDefinition TERRA_PLATE_STATION = manaStation("mechanized_terra_plate", "机械化凝聚板", UV, GTORecipeTypes.TERRA_PLATE_RECIPES);
+    public static final MachineDefinition RUNIC_ALTAR_STATION = manaStation("runic_altar", "符文祭坛", HV, GTORecipeTypes.RUNIC_ALTAR_RECIPES);
+    // 凝聚板：暂无配方，先按 EV 注册
+    public static final MachineDefinition TERRA_PLATE_STATION = manaStation("terra_plate", "凝聚板", EV, GTORecipeTypes.TERRA_PLATE_RECIPES);
     // 锻造祭坛：最高 MANAt 360（英雄之魂）
-    public static final MachineDefinition PEDESTAL_STATION = manaStation("mechanized_pedestal", "机械化锻造祭坛", LuV, GTORecipeTypes.PEDESTAL_RECIPES);
+    public static final MachineDefinition PEDESTAL_STATION = manaStation("pedestal", "锻造祭坛", MV, GTORecipeTypes.PEDESTAL_RECIPES);
     // 精灵门：最高 MANAt 20000（潘多拉魔盒等兑换袋）
-    public static final MachineDefinition ELVEN_PORTAL_STATION = manaStation("mechanized_elven_portal", "机械化精灵门", UIV, GTORecipeTypes.ELVEN_PORTAL_RECIPES);
+    public static final MachineDefinition ELVEN_PORTAL_STATION = manaStation("elven_portal", "精灵门", ZPM, GTORecipeTypes.ELVEN_PORTAL_RECIPES);
     // 灌注室：最高 MANAt 400（魔源 10000 / 25）
-    public static final MachineDefinition IMBUEMENT_CHAMBER_STATION = manaStation("mechanized_imbuement_chamber", "机械化灌注室", EV, GTORecipeTypes.IMBUEMENT_CHAMBER_RECIPES);
+    public static final MachineDefinition IMBUEMENT_CHAMBER_STATION = manaStation("imbuement_chamber", "灌注室", LV, GTORecipeTypes.IMBUEMENT_CHAMBER_RECIPES);
     // 附魔核心：最高 MANAt 400（魔源 10000 / 25）
-    public static final MachineDefinition ENCHANTING_APPARATUS_STATION = manaStation("mechanized_enchanting_apparatus", "机械化附魔核心", ZPM, GTORecipeTypes.ENCHANTING_APPARATUS_RECIPES);
-
-    private static final VoxelShape APOTHECARY_SHAPE = Shapes.join(
-            Shapes.or(Block.box(2, 0, 2, 14, 2, 14), Block.box(4, 2, 4, 12, 11, 12), Block.box(2, 11, 2, 14, 16, 14)),
-            Block.box(3, 12, 3, 13, 16, 13), BooleanOp.ONLY_FIRST);
-    private static final VoxelShape RUNIC_ALTAR_SHAPE = Shapes.or(
-            Block.box(0, 6, 0, 16, 12, 16), Block.box(2, 0, 2, 14, 6, 14));
-    private static final VoxelShape MANA_POOL_SHAPE = Shapes.join(
-            Block.box(0, 0, 0, 16, 8, 16), Block.box(2, 2, 2, 14, 16, 14), BooleanOp.ONLY_FIRST);
-    private static final VoxelShape TERRA_PLATE_SHAPE = Block.box(0, 0, 0, 16, 3, 16);
-
-    /// 植物魔法方块自身的单方块机器：与原站点同电压注册在植物魔法命名空间，站点保留为高四档的升级版。
-    /// 渲染只绘制方块原有模型，不叠加机器的输出面；碰撞箱也使用原方块的形状。
-    private static MachineDefinition botaniaManaStation(GTORegistration registrate, String name, ResourceLocation model,
-                                                        ResourceLocation itemModel, int tier, GTRecipeType recipeType,
-                                                        VoxelShape shape, boolean noCollision) {
-        return registrate.machine(name, holder -> new SimpleManaStationMachine(holder, tier, t -> 16000), ManaMachineBlockEntity::createBlockEntity)
-                .tier(tier)
-                .nonYAxisRotation()
-                .editableUI(SimpleNoEnergyMachine.EDITABLE_UI_CREATOR.apply(GTOCore.id(name), recipeType))
-                .recipeType(recipeType)
-                .recipeModifier(GTORecipeModifiers.MANA_OVERCLOCKING)
-                .shape(shape)
-                .renderer(() -> new BotaniaMachineRenderer(model, itemModel))
-                .blockProp(p -> {
-                    var properties = p.noOcclusion().isViewBlocking((state, level, pos) -> false);
-                    return noCollision ? properties.noCollission() : properties;
-                })
-                .register();
-    }
-
-    public static final MachineDefinition BOTANIA_PETAL_APOTHECARY = botaniaManaStation(GTORegistration.BOTANIA, "apothecary_default", RLUtils.bot("block/apothecary_default"), RLUtils.bot("item/apothecary_default"), ULV, GTORecipeTypes.PETAL_APOTHECARY_RECIPES, APOTHECARY_SHAPE, false);
-    public static final MachineDefinition BOTANIA_RUNIC_ALTAR = botaniaManaStation(GTORegistration.BOTANIA, "runic_altar", RLUtils.bot("block/runic_altar"), RLUtils.bot("item/runic_altar"), HV, GTORecipeTypes.RUNIC_ALTAR_RECIPES, RUNIC_ALTAR_SHAPE, false);
-    public static final MachineDefinition BOTANIA_TERRA_PLATE = botaniaManaStation(GTORegistration.BOTANIA, "terra_plate", RLUtils.bot("block/terra_plate"), RLUtils.bot("item/terra_plate"), EV, GTORecipeTypes.TERRA_PLATE_RECIPES, TERRA_PLATE_SHAPE, false);
-    public static final MachineDefinition BOTANIA_PURE_DAISY = botaniaManaStation(GTORegistration.BOTANIA, "pure_daisy", RLUtils.bot("block/pure_daisy"), RLUtils.bot("item/pure_daisy"), LV, GTORecipeTypes.PURE_DAISY_RECIPES, Shapes.block(), true);
-    public static final MachineDefinition BOTANIA_PEDESTAL = botaniaManaStation(GTORegistration.EXTRABOTANY, "pedestal_livingrock", RLUtils.exbot("block/pedestal_livingrock"), RLUtils.exbot("item/pedestal_livingrock"), MV, GTORecipeTypes.PEDESTAL_RECIPES, Shapes.block(), false);
-    public static final MachineDefinition BOTANIA_MANA_POOL = botaniaManaStation(GTORegistration.BOTANIA, "mana_pool", RLUtils.bot("block/mana_pool"), RLUtils.bot("item/mana_pool"), ZPM, GTORecipeTypes.MANA_POOL_RECIPES, MANA_POOL_SHAPE, false);
-    public static final MachineDefinition BOTANIA_ALFHEIM_PORTAL = GTORegistration.BOTANIA.machine("alfheim_portal",
-            holder -> new AlfheimPortalMachine(holder, ZPM, t -> 16000),
-            AlfheimPortalBlockEntity::createBlockEntity)
-            .tier(ZPM)
-            .nonYAxisRotation()
-            .editableUI(SimpleNoEnergyMachine.EDITABLE_UI_CREATOR.apply(GTOCore.id("alfheim_portal"), GTORecipeTypes.ELVEN_PORTAL_RECIPES))
-            .recipeType(GTORecipeTypes.ELVEN_PORTAL_RECIPES)
-            .recipeModifier(GTORecipeModifiers.MANA_OVERCLOCKING)
-            .shape(Shapes.block())
-            .renderer(() -> new BotaniaMachineRenderer(RLUtils.bot("block/alfheim_portal"),
-                    RLUtils.bot("item/alfheim_portal")))
-            .blockProp(p -> p.noOcclusion().isViewBlocking((state, level, pos) -> false))
-            .register();
+    public static final MachineDefinition ENCHANTING_APPARATUS_STATION = manaStation("enchanting_apparatus", "附魔核心", HV, GTORecipeTypes.ENCHANTING_APPARATUS_RECIPES);
 }

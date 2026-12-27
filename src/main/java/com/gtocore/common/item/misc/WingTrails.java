@@ -22,7 +22,7 @@ import com.suried.gtorenders.effect.BodyEffects;
 import com.suried.gtorenders.effect.MoteLook;
 import com.suried.gtorenders.effect.MoteParticles;
 import com.suried.gtorenders.effect.PixelSheet;
-import com.suried.gtoutils.schedule.ScopeKey;
+import com.suried.gtoutils.scope.ScopeKey;
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;

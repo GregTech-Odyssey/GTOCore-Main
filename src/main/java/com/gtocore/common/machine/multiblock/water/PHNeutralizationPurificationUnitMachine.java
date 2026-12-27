@@ -96,7 +96,7 @@ public final class PHNeutralizationPurificationUnitMachine extends WaterPurifica
     @Override
     public void afterWorking() {
         super.afterWorking();
-        if (isNeutral()) outputFluid(WaterPurificationPlantMachine.GradePurifiedWater4, inputCount * 9 / 10);
+        if (isNeutral()) finishFluid(WaterPurificationPlantMachine.GradePurifiedWater4, inputCount * 9 / 10);
     }
 
     @Override

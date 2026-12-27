@@ -1,12 +1,13 @@
 package com.gtocore.common.wireless.energy.map;
 
 import com.gtolib.api.data.Dimension;
-import com.gtolib.api.wireless.energy.WirelessText;
+import com.gtolib.api.wireless.energy.view.WirelessText;
 import com.gtolib.utils.NumberUtils;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.uipro.Level;
+import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -25,7 +26,7 @@ public final class GridFormat {
     static final Component[] WINDOW_KEYS = { GridMapLang.WINDOW_NOW, GridMapLang.WINDOW_MINUTE, GridMapLang.WINDOW_HOUR, GridMapLang.WINDOW_DAY };
     static final Component[] WINDOW_TIPS = { GridMapLang.WINDOW_NOW_TIP, GridMapLang.WINDOW_MINUTE_TIP, GridMapLang.WINDOW_HOUR_TIP,
             GridMapLang.WINDOW_DAY_TIP };
-    private static final double STEADY = 1;
+    private static final double STEADY = 0.000001;
     private static final double TICKS_PER_SECOND = 20;
     private static final double MINUTE = 60, HOUR = 3600, DAY = 86_400, YEAR = 365 * DAY;
     private static final long MAX_YEARS = 999;
@@ -53,6 +54,40 @@ public final class GridFormat {
         String digits = abs < 9.995 ? String.format(Locale.ROOT, "%.2f", abs) : abs < 99.95 ? String.format(Locale.ROOT, "%.1f", abs) :
                 String.format(Locale.ROOT, "%.0f", abs);
         return (value < 0 ? "-" : "") + (unit == 0 ? String.valueOf(Math.round(abs)) : digits + UNITS[unit]);
+    }
+
+    public static String utilization(double ratio) {
+        if (!(ratio > 0)) return "0";
+        if (ratio >= 1) return "100";
+        if (ratio < 0.0001) return "<0.01";
+        if (ratio > 0.9999) return ">99.99";
+        return amount(ratio * 100);
+    }
+
+    public static String powerDigits(double value) {
+        return Math.abs(value) >= 1e21 ? compact(value) : FormattingUtil.formatNumberReadable2F(value, false);
+    }
+
+    public static Component power(double value) {
+        if (!Double.isFinite(value)) return NO_VALUE;
+        var digits = powerDigits(value);
+        if (value != 0 && Math.abs(value) < 0.01) digits = value < 0 ? ">-0.01" : "<0.01";
+        return Component.literal(digits + " EU/t");
+    }
+
+    public static Component storage(double stored, double capacity) {
+        return Component.literal(compact(stored) + " / " + compact(capacity) + " EU");
+    }
+
+    public static Component balance(double value) {
+        if (value == 0) return power(0);
+        return Component.literal(value > 0 ? "+" : "").append(power(value))
+                .withStyle(value > 0 ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.GOLD);
+    }
+
+    public static Component sample(int ticks) {
+        if (ticks == 0) return GridMapLang.SAMPLE_WAIT;
+        return ticks < 0 ? GridMapLang.SAMPLE_MIXED : Component.literal(ticks + " tick");
     }
 
     public static Component rate(double perTick, int tier) {
@@ -133,7 +168,7 @@ public final class GridFormat {
         };
     }
 
-    static Component storedDetail(double stored, double capacity) {
+    public static Component storedDetail(double stored, double capacity) {
         return Component.translatable(GridMapLang.STORED_DETAIL, ElectricText.chargeExact(stored, capacity));
     }
 

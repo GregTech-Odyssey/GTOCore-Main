@@ -1,17 +1,21 @@
 package com.gtocore.common.machine.multiblock.part.ae;
 
+import com.gtolib.api.machine.trait.NotifiableNotConsumableItemHandler;
+import com.gtolib.api.recipe.extension.CatalystRecipeExtension;
+
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 
-/** Legacy machine ID; existing machines retain unlimited capacity. */
-@Deprecated
-public final class MECatalystPatternBufferPartMachine extends MECatalystPatternBufferPartMachineV2 {
+import org.jetbrains.annotations.NotNull;
+
+public class MECatalystPatternBufferPartMachine extends MEPatternBufferPartMachine {
 
     public MECatalystPatternBufferPartMachine(MetaMachineBlockEntity holder, PatternBufferType type) {
         super(holder, type);
     }
 
     @Override
-    protected boolean isCapacityLimited() {
-        return false;
+    @NotNull
+    NotifiableNotConsumableItemHandler createShareInventory() {
+        return CatalystRecipeExtension.createSharedInventory(this, SHARE_SLOTS);
     }
 }

@@ -67,7 +67,7 @@ val resourcesMain: File = layout.buildDirectory.dir("resources/main").get().asFi
 
 val protectDir = file("GTOLib/protect")
 val sealPackagerJar = protectDir.resolve("gto-seal-packager.jar")
-val sealRuntimeLibsJar = file("libs/gto-seal-runtime-2.0.0.jar")
+val sealRuntimeLibsJar = file("libs/gto-seal-runtime-3.0.0.jar")
 val gtolibModStubClass = file("gradle/scripts/gtolib-mod-stub/GTOLibMod.class")
 val gtolibMixinConfig = file("GTOLib/src/main/resources/gtolib.mixins.json")
 val hasGtosealSources = file("GTOSeal/src/main/java/gto/native0").exists()
@@ -107,7 +107,7 @@ fun sha256(f: File): String {
 
 fun computeGtolibFingerprint(): String {
     val md = MessageDigest.getInstance("SHA-256")
-    listOf(file("GTOLib/src"), protectDir, file("gradle/scripts/gtolib-pipeline.gradle.kts"), file("Botania/src/main/java/vazkii/botania/api")).filter { it.exists() }
+    listOf(file("GTOLib/src"), protectDir, file("gradle/scripts/gtolib-pipeline.gradle.kts")).filter { it.exists() }
         .flatMap { root -> root.walkTopDown().filter { it.isFile }.toList() }
         .filterNot { it.name.endsWith(".jks") || it.name.endsWith(".cert") || it.name.endsWith(".jar") && it.name.contains("seal") }
         .sortedBy { it.absolutePath }
@@ -649,20 +649,11 @@ fun runArtInProcess(args: List<String>) {
 }
 
 /** ART 继承库：Forge named + 编译和运行时依赖的全部 jar（includeOwnClasses 时含主工程自己的 class 输出）。客户端专属依赖也必须参与。 */
-val hasBotaniaSubmodule = file("Botania/src/main/java/vazkii/botania/Botania.java").isFile
-val botaniaBaseJarName = "botania-forge-${property("minecraft_version")}-${property("botania_version")}"
-val botaniaDevJar: File = layout.buildDirectory.file("botania/$botaniaBaseJarName-dev.jar").get().asFile
-val botaniaReleaseJar: File = layout.buildDirectory.file("libs/$botaniaBaseJarName.jar").get().asFile
-
 fun artInheritanceLibs(includeOwnClasses: Boolean): List<File> {
     val libs = mutableListOf(namedForgeJar)
     if (includeOwnClasses) {
         libs += classesJava
         libs += classesKotlin
-    }
-    if (hasBotaniaSubmodule) {
-        requireJar(botaniaDevJar, "ART 继承库: Botania named 库（先运行 buildBotaniaMod）", 1024)
-        libs += botaniaDevJar
     }
     (configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
         .filter { it.name.lowercase().endsWith(".jar") }
@@ -719,13 +710,7 @@ fun verifyInheritedMinecraftMembersReobfed(jar: File) {
             }
         }
     }
-    val botaniaClasspath = if (hasBotaniaSubmodule) {
-        requireJar(botaniaDevJar, "reobfGtolib 校验: Botania named 库（先运行 buildBotaniaMod）", 1024)
-        listOf(botaniaDevJar)
-    } else {
-        emptyList()
-    }
-    val classpath = (listOf(namedForgeJar) + botaniaClasspath + configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
+    val classpath = (listOf(namedForgeJar) + configurations["compileClasspath"].files + configurations["runtimeClasspath"].files)
         .filter { it.isFile && it.name.lowercase().endsWith(".jar") }.distinct()
     val zips = classpath.map { ZipFile(it) }
     try {
@@ -878,12 +863,6 @@ fun proguardLibraryJars(srgInput: Boolean): LinkedHashSet<File> {
             // 自家 build/gtolib 产物（如测试编译用的 dev 轨 jar）不能当库，否则会读到上一轮的旧 gtolib 或不存在的文件
             if (f.name.endsWith(".jar") && !(srgInput && f.name == namedForgeJar.name) && !f.canonicalFile.startsWith(gtolibOut.canonicalFile)) libs += f.canonicalFile
         }
-    }
-    if (hasBotaniaSubmodule) {
-        val botaniaLib = if (srgInput) botaniaReleaseJar else botaniaDevJar
-        val expectedTask = if (srgInput) "reobfBotaniaMod" else "buildBotaniaMod"
-        requireJar(botaniaLib, "ProGuard: Botania ${if (srgInput) "SRG" else "named"} 库（先运行 $expectedTask）", 1024)
-        libs += botaniaLib.canonicalFile
     }
     return libs
 }
@@ -1714,8 +1693,8 @@ if (hasGtosealSources) {
     // 完整 Seal Runtime（含平台库）→ libs：改 gtolib 不必有 GTOSeal 源码，只在改了 Runtime 构建产物时从 GTOSeal/jni|dist 覆盖
     tasks.register("syncSealRuntimeToLibs") {
         group = "gtolib"
-        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-2.0.0.jar（目标被占用时自动跳过）"
-        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-2.0.0.jar"), file("GTOSeal/dist/gto-seal-runtime-2.0.0.jar"))
+        description = "同步完整 GTO Seal Runtime → libs/gto-seal-runtime-3.0.0.jar（目标被占用时自动跳过）"
+        val candidates = listOf(file("GTOSeal/jni/gto-seal-runtime-3.0.0.jar"), file("GTOSeal/dist/gto-seal-runtime-3.0.0.jar"))
         // 本机已开着 runServer/runClient 时可手动跳过
         outputs.upToDateWhen { findProperty("skipSealSync") != "true" }
         doLast {
@@ -1748,8 +1727,8 @@ if (hasGtosealSources) {
                 return@doLast
             }
             throw GradleException(
-                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-2.0.0.jar（Main 公开预构建）\n" +
-                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-2.0.0.jar\n禁止用纯 Java stub 顶替。"
+                "缺少完整 GTO Seal Runtime（通常 >100KB，含平台库）。\n优先: libs/gto-seal-runtime-3.0.0.jar（Main 公开预构建）\n" +
+                    "或有 GTOSeal 权限时: GTOSeal/jni/gto-seal-runtime-3.0.0.jar\n禁止用纯 Java stub 顶替。"
             )
         }
     }
@@ -1759,7 +1738,7 @@ if (hasGtosealSources) {
         description = "确认 libs 中已有完整 Seal Runtime（无需 GTOSeal 权限）"
         doLast {
             if (sealRuntimeLibsJar.length() <= 100_000) {
-                throw GradleException("libs/gto-seal-runtime-2.0.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
+                throw GradleException("libs/gto-seal-runtime-3.0.0.jar 缺失或过小。\n改 gtolib 不需要 GTOSeal 权限，但 Main 仓库必须带完整 Runtime 预构建。")
             }
             logger.lifecycle("GTO Seal Runtime: 沿用 libs (${sealRuntimeLibsJar.length()} bytes) —— 改 gtolib 只需 GTOLib + Main libs Runtime")
         }
@@ -1856,11 +1835,11 @@ val installGtolibIntoModOutput = tasks.register("installGtolibIntoModOutput") {
             dir.listFiles()?.filter { f ->
                 f.name.endsWith(".jar") &&
                     f.name != "gtolib-protected.jar" &&
-                    f.name != "gto-seal-runtime-2.0.0.jar" &&
+                    f.name != "gto-seal-runtime-3.0.0.jar" &&
                     listOf("gtolib", "gto-seal-runtime", "gtonativelib").any { f.name.startsWith(it) }
             }?.forEach { it.delete() }
             syncJar(modJar, modSha, dir.resolve("gtolib-protected.jar"))
-            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-2.0.0.jar"))
+            syncJar(sealRuntimeLibsJar, sealSha, dir.resolve("gto-seal-runtime-3.0.0.jar"))
         }
         logger.lifecycle("GTOLib: 【加密】独立 gtolib 模组 + 独立 Seal Runtime → ${targetDirs.joinToString { it.parentFile.name }}")
     }

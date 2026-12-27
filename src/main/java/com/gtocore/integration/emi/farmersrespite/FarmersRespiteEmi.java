@@ -1,7 +1,5 @@
 package com.gtocore.integration.emi.farmersrespite;
 
-import com.gtolib.utils.RLUtils;
-
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.Slot;
@@ -34,9 +32,9 @@ import java.util.List;
 // Farmer's Respite（Umpaz、Probleyes）水壶冲泡页的 EMI 实现，布局参照原模组，代码独立编写
 public final class FarmersRespiteEmi implements EmiPlugin {
 
-    private static final ResourceLocation TEXTURE = RLUtils.fr("textures/gui/jei/kettle_jei.png");
+    private static final ResourceLocation TEXTURE = new ResourceLocation("farmersrespite", "textures/gui/jei/kettle_jei.png");
 
-    public static final EmiRecipeCategory BREWING = new EmiRecipeCategory(RLUtils.fr("brewing"), EmiStack.of(FRItems.KETTLE.get())) {
+    public static final EmiRecipeCategory BREWING = new EmiRecipeCategory(new ResourceLocation("farmersrespite", "brewing"), EmiStack.of(FRItems.KETTLE.get())) {
 
         @Override
         public Component getName() {

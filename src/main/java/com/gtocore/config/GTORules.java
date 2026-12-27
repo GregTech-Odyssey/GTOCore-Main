@@ -338,11 +338,6 @@ public final class GTORules {
             .name("gtocore.rule.me.simple_pattern_buffer_slots", "ME简单样板总成插槽数", "ME Simple Pattern Buffer Slots")
             .desc("gtocore.rule.me.simple_pattern_buffer_slots.desc", "为 0 时不提供 ME 简单样板总成。", "The ME Simple Pattern Buffer is unavailable when this is 0.")
             .register();
-    public static final BoolRule ME_CAPACITY_LIMIT = Rules.boolRule("me.capacity_limit").group(ME)
-            .defaults(false, true, true)
-            .name("gtocore.rule.me.capacity_limit", "ME仓容量限制", "ME Hatch Capacity Limit")
-            .desc("gtocore.rule.me.capacity_limit.desc", "基础容量取决于难度。存储组件为每种资源增加容量。各样板槽独立计算容量。", "Difficulty determines base capacity. Storage components add capacity per type. Each pattern slot has its own limit.")
-            .register();
 
     public static final IntRule ME_MUFFLER_MAX = Rules.intRule("me.muffler_amplifier_max").group(ME)
             .defaults(4, 16, 64).range(1, 64)
@@ -358,6 +353,11 @@ public final class GTORules {
             .defaults(32, 64, 96).range(0, 100000)
             .name("gtocore.rule.gtm.me_hatch_energy", "ME仓室耗能", "ME Hatch Energy Usage")
             .desc("gtocore.rule.gtm.me_hatch_energy.desc", "ME 输入/输出仓室与总线每刻消耗的 AE 能量。", "AE energy consumed per tick by ME hatches and buses.")
+            .register();
+    public static final IntRule ME_BUFFER_MULTIPLIER = Rules.intRule("me.buffer_multiplier").group(ME)
+            .defaults(8, 1, 1).range(0, 1024)
+            .name("gtocore.rule.me.buffer_multiplier", "ME仓缓冲容量倍率", "ME Hatch Buffer Capacity Multiplier")
+            .desc("gtocore.rule.me.buffer_multiplier.desc", "ME 输入与输出仓室单种资源缓冲上限的倍率，设为 0 表示不限制容量。", "Multiplier for per-resource buffer limits of ME input and output hatches. Set to 0 for unlimited capacity.")
             .register();
 
     public static final IntRule SCAN_DURATION = Rules.intRule("research.scan_duration").group(RESEARCH)

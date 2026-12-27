@@ -52,7 +52,7 @@ import com.direwolf20.buildinggadgets2.setup.Registration;
 import com.hepdd.gtmthings.data.CustomItems;
 import de.maxhenkel.easyvillagers.items.ModItems;
 import dev.shadowsoffire.apotheosis.Apoth;
-import vazkii.botania.common.ExtraBotanyItems;
+import vazkii.botania.common.item.ExtraBotanyItems;
 
 import static com.gtolib.api.quest.QuestStyle.*;
 
@@ -787,7 +787,7 @@ public final class TipsChapter {
             .title("飞行模式")
             .subtitle("如何获取飞行?")
             .desc(d -> d
-                    .line("其中飞行护符，翅膀，喷气背包可以作为前期飞行手段")
+                    .line("其中飞行护符，飞行之板，翅膀，喷气背包可以作为前期飞行手段")
                     .line()
                     .line("沉浸式飞行是飞行载具，同样能让你在前期获得飞行能力")
                     .line()
@@ -801,7 +801,9 @@ public final class TipsChapter {
                     Task.item(GTOOrganItems.MANA_STEEL_WING).optional(),
                     Task.item(GTOOrganItems.MECHANICAL_WING).optional(),
                     Task.item(GTItems.LIQUID_FUEL_JETPACK).optional(),
-                    Task.item(QuestExternalRefs.ImmersiveAircraftItems.BIPLANE).optional(), Task.anyOf(1, GTOOrganItems.tierOrgan(OrganType.EYE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LUNG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.HEART, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LIVER, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.SPINE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.PROTOTYPE)))
+                    Task.item(QuestExternalRefs.ImmersiveAircraftItems.BIPLANE).optional(),
+                    Task.anyOf(1, GTOOrganItems.tierOrgan(OrganType.EYE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LUNG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.HEART, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LIVER, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.SPINE, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_ARM, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.LEFT_LEG, OrganTier.PROTOTYPE), GTOOrganItems.tierOrgan(OrganType.RIGHT_LEG, OrganTier.PROTOTYPE)),
+                    Task.item(QuestExternalRefs.RITUAL_FLIGHT).optional())
             .reward(Reward.item(GTOOrganItems.ORGAN_MODIFIER))
             .dependsOn(Q_79646E8E));
 
@@ -1100,7 +1102,7 @@ public final class TipsChapter {
             .hiddenDependsOn(EATING_AND_GETTING_SICK, TANGIBLE_SMALL_BOARD, WHAT_ARE_THESE_KEYS, DIFFICULTY_AND_MODES, SELF_DISCIPLINE_MODE, FTB_UTIMINE, EMI_MULTIBLOCK_SPECIAL, Q_567EBE02, ORES_AND_VEINS, WE_NEED_TO_COMMUNICATE, EASY_NORMAL_EXPERT_MODE_FEATURE_GUIDE, CHUNK_LOADING, DETECTION_DELAY, GT_TOOL_USER_MANUAL, BUILDING_TIPS, THE_NETHER_THE_END_AND_OTHER, FLIGHT_MODE, ALL_BUTTONS, MAXIMUM_POWER_AND_MAXIMUM_RECIPE_TIER, SINGLE_BLOCK_CONFIG, CHARACTERISTICS_OF_WIRES, BOOST_MECHANISM, OVERCLOCKING, OVERCLOCKING_OVERLOAD, SUPER_OVERCLOCKING, MAGIC_S_LOSSLESS_OVERCLOCKING, FUNCTIONAL_BLOCK_VOLTAGE, MEANS_OF_ACCELERATION, CONFIGURABLE_MAINTENANCE_HATCH, PATCH_SERIES, ACCELERATION_HATCH, THREADING_HATCH, PARALLEL_CONTROL_HATCH, HEATING_COILS_GLASS, SPACE_ELEVATOR_POWER_MODULE, CAN_T_FIT, ALL_TURNED_INTO_WIRELESS_ENERGY_HATCHES, THE_MYSTERIES_OF_RESEARCH, Q_113BFE54)
             .optional()
             .disableToast()
-            .reward(Reward.item(ExtraBotanyItems.HERO_MEDAL.get(), 1))
+            .reward(Reward.item(ExtraBotanyItems.heroMedal, 1))
             .hideUntilDepsComplete());
 
     public static final Quest RUBBER_GLOVES = CHAPTER.quest("rubber_gloves", q -> q
