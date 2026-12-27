@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.gui.fancy.IFancyTooltip;
 import com.gregtechceu.gtceu.api.gui.fancy.TooltipsPanel;
 import com.gregtechceu.gtceu.api.machine.ConditionalSubscriptionHandler;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IWorkableMultiPart;
 import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableInventory;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
@@ -22,6 +23,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 import com.gregtechceu.gtceu.api.recipe.handler.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
+import com.gregtechceu.gtceu.api.recipe.handler.IRecipeHandler;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.api.transfer.key.IKeyHandler;
@@ -41,6 +43,9 @@ import appeng.api.stacks.AEItemKey;
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
 
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongArrays;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -68,11 +73,18 @@ public final class CombustionEngineMachine extends ElectricMultiblockMachine {
     private int lubricantTicks = -1;
     @SaveToDisk(defaultValue = "0")
     private int oxygenTicks;
+    // 每对值为部件坐标、部件内部槽号。旧档缺少此字段，空数组表示已确认无法定位原槽。
+    @SaveToDisk
+    @Nullable
+    private long[] inputSlots;
+    // 旧版按同色、同部件分组计数。迁移前保留坐标和序号，防止缺仓时存档丢失约束。
     @SaveToDisk
     @Nullable
     private BlockPos inputPart;
     @SaveToDisk(defaultValue = "-1")
     private int inputIndex = -1;
+    @Nullable
+    private RecipeHandlerUnit fluidInput;
     private boolean waitingForFluid;
     @SaveToDisk
     private final NotifiableInventory<AEFluidKey> tank;
@@ -179,7 +191,7 @@ public final class CombustionEngineMachine extends ElectricMultiblockMachine {
 
     @Override
     public void beforeWorking(RecipeHandlerUnit unit, GTRecipe recipe) {
-        rememberInput(unit);
+        if (unit != fluidInput) bindInput(unit);
         isOxygenBoosted = isBoostedRecipe(recipe);
         if (lubricantTicks < 0) lubricantTicks = 0;
         super.beforeWorking(unit, recipe);
@@ -195,40 +207,120 @@ public final class CombustionEngineMachine extends ElectricMultiblockMachine {
         return recipe.getOutputEUt() > recipe.definition.getOutputEUt() * recipe.parallels;
     }
 
-    private void rememberInput(RecipeHandlerUnit unit) {
-        inputPart = unit.part == null ? null : unit.part.self().getPos();
-        inputIndex = 0;
+    @Override
+    public void arrangeHandlerList() {
+        fluidInput = null;
+        super.arrangeHandlerList();
+        // 读档后首次分组就固定来源，避免在下一次补液前重新染色导致选错槽。
+        var recipe = recipeLogic.getLastRecipe();
+        if (inputSlots == null && recipe != null) migrateInput(recipe.outputColor);
+    }
+
+    @Override
+    public void onStructureInvalid() {
+        fluidInput = null;
+        inputSlots = null;
+        inputPart = null;
+        inputIndex = -1;
+        super.onStructureInvalid();
+    }
+
+    @Override
+    public void onUnload() {
+        fluidInput = null;
+        super.onUnload();
+    }
+
+    private void bindInput(RecipeHandlerUnit unit) {
+        inputSlots = rememberInput(unit);
+        fluidInput = inputSlots.length == 0 ? null : unit;
+        inputPart = null;
+        inputIndex = -1;
+    }
+
+    private void migrateInput(int color) {
+        // 组内序号不是物理槽号。非首项必有同组前项，不能按当前顺序推断。
+        if (inputIndex > 0) return;
+        RecipeHandlerUnit match = null;
         for (var input : getInputUnits()) {
-            if (input == unit) break;
-            if (input.color == unit.color && input.part == unit.part) inputIndex++;
+            if (input.color != color) continue;
+            // 更早的存档只记录颜色。带序号但无坐标的存档来自包装组。
+            if (inputPart != null) {
+                if (input.part == null || !inputPart.equals(input.part.self().getPos())) continue;
+            } else if (inputIndex == 0 && input.part != null) continue;
+            if (match != null) {
+                // 已有多个候选，之后移走一个也无法证明剩下的是原槽。
+                inputSlots = LongArrays.EMPTY_ARRAY;
+                onChanged();
+                return;
+            }
+            match = input;
         }
+        // 仅有旧坐标时才能等原仓恢复。否则后续染成同色的新仓不能接管本轮配方。
+        if (match == null && inputPart != null) return;
+        if (match == null) inputSlots = LongArrays.EMPTY_ARRAY;
+        else bindInput(match);
+        onChanged();
+    }
+
+    private static int slotOf(RecipeHandlerUnit source) {
+        if (!(source.part instanceof IWorkableMultiPart part) || part.getRecipeHandlerUnit() == source) return 0;
+        return part.getRecipeHandlers().indexOf(source);
+    }
+
+    private long sourcePosition(RecipeHandlerUnit source) {
+        return (source.part == null ? getPos() : source.part.self().getPos()).asLong();
+    }
+
+    private static boolean containsHandlers(ReferenceOpenHashSet<IRecipeHandler> handlers, RecipeHandlerUnit source) {
+        for (var handler : source.allHandlers) {
+            if (!handlers.contains(handler)) return false;
+        }
+        return true;
+    }
+
+    private long[] rememberInput(RecipeHandlerUnit unit) {
+        // 染色后的包装组没有部件引用，但仍持有原槽的处理器。共享槽本身不足以确定样板槽号。
+        var handlers = new ReferenceOpenHashSet<>(unit.allHandlers);
+        var slots = new LongArrayList(4);
+        for (var source : getCapabilitiesProxy(IO.IN)) {
+            if (!containsHandlers(handlers, source)) continue;
+            int slot = slotOf(source);
+            if (slot < 0) return LongArrays.EMPTY_ARRAY;
+            slots.add(sourcePosition(source));
+            slots.add(slot);
+            for (var handler : source.allHandlers) handlers.remove(handler);
+            if (handlers.isEmpty()) return slots.toLongArray();
+        }
+        return LongArrays.EMPTY_ARRAY;
     }
 
     @Nullable
-    private RecipeHandlerUnit workingInput(GTRecipe recipe) {
-        var unit = recipeLogic.getLastOriginUnit();
-        if (unit != null) return unit;
-        // 读档或输入组变化后，配方逻辑会清除原输入组引用。同色同仓还可能有多个独立槽。
-        int index = inputIndex;
-        var inputs = getInputUnits();
-        for (int i = 0; i < inputs.size(); i++) {
-            var input = inputs.get(i);
-            if (input.color != recipe.outputColor) continue;
-            if (inputIndex < 0) {
-                // 旧存档只有颜色，只有对应唯一输入组时才能确定供液来源。
-                if (unit != null) {
-                    setIdleReason(ActionResult.FAIL_NO_CAPABILITIES);
-                    return null;
-                }
-                unit = input;
-                continue;
+    private RecipeHandlerUnit restoreInput(int color) {
+        if (inputSlots == null || inputSlots.length == 0 || inputSlots.length % 2 != 0) return null;
+        var sources = getCapabilitiesProxy(IO.IN);
+        var handlers = new ReferenceOpenHashSet<IRecipeHandler>();
+        for (int i = 0; i < inputSlots.length; i += 2) {
+            RecipeHandlerUnit member = null;
+            for (var source : sources) {
+                if (sourcePosition(source) != inputSlots[i] || slotOf(source) != inputSlots[i + 1]) continue;
+                member = source;
+                break;
             }
-            if (inputPart == null ? input.part != null : input.part == null || !inputPart.equals(input.part.self().getPos())) continue;
-            if (index-- == 0) return input;
+            if (member == null) return null;
+            for (var handler : member.allHandlers) handlers.add(handler);
         }
-        if (unit != null) rememberInput(unit);
-        else setIdleReason(ActionResult.FAIL_NO_CAPABILITIES);
-        return unit;
+        for (var input : getInputUnits()) {
+            if (input.color != color || input.allHandlers.length < handlers.size()) continue;
+            int matched = 0;
+            for (var handler : input.allHandlers) {
+                if (handlers.contains(handler)) matched++;
+            }
+            if (matched != handlers.size()) continue;
+            // 新加入的同色仓不能替原槽供液，即使它恰好有足量氧气。
+            return input.allHandlers.length == handlers.size() ? input : RecipeHandlerUnit.of(IO.IN, handlers);
+        }
+        return null;
     }
 
     @Override
@@ -242,8 +334,9 @@ public final class CombustionEngineMachine extends ElectricMultiblockMachine {
         boolean needOxygen = isOxygenBoosted && oxygenTicks == 0;
         if (needOxygen || lubricantTicks == 0) {
             if (!matchTickRecipe(recipe)) return false;
-            var unit = workingInput(recipe);
-            if (unit == null || !consumeWorkingFluids(unit, needOxygen)) {
+            if (fluidInput == null) fluidInput = restoreInput(recipe.outputColor);
+            if (fluidInput == null) setIdleReason(ActionResult.FAIL_NO_CAPABILITIES);
+            if (fluidInput == null || !consumeWorkingFluids(fluidInput, needOxygen)) {
                 waitingForFluid = true;
                 return false;
             }
