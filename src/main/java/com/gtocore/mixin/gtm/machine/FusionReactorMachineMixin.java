@@ -30,6 +30,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FusionReactorMachine.class)
 public abstract class FusionReactorMachineMixin extends WorkableElectricMultiblockMachine implements AdvancedFusionReactorMachine.PlasmaState {
 
+    @Unique
+    private static final boolean GTOCORE_NATIVE_STARTUP_CHECK = gtocore$hasNativeStartupCheck();
+
+    @Unique
+    private static boolean gtocore$hasNativeStartupCheck() {
+        // 旧版 GTM 继承通用耗电逻辑，新版普通聚变堆在运行耗电成功后自行补热。
+        try {
+            FusionReactorMachine.class.getDeclaredMethod("handleTickRecipe", GTRecipe.class);
+            return true;
+        } catch (NoSuchMethodException ignored) {
+            return false;
+        }
+    }
+
     @Shadow(remap = false)
     protected long heat;
 
@@ -78,7 +92,7 @@ public abstract class FusionReactorMachineMixin extends WorkableElectricMultiblo
 
     @Override
     public boolean gtocore$ensureStartupHeat(GTRecipe recipe) {
-        if (!recipe.data.containsKey(GTRecipeDataKeys.EU_TO_START)) return true;
+        if (GTOCORE_NATIVE_STARTUP_CHECK || !recipe.data.containsKey(GTRecipeDataKeys.EU_TO_START)) return true;
         long heatDiff = recipe.data.getLong(GTRecipeDataKeys.EU_TO_START) - this.heat;
         if (heatDiff <= 0) return true;
         long stored = this.energyContainer.getEnergyStored();
