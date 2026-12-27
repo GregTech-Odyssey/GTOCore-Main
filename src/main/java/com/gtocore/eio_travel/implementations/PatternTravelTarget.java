@@ -7,8 +7,6 @@ import com.gtocore.eio_travel.api.TravelTargetType;
 
 import com.gtolib.GTOCore;
 
-import com.gregtechceu.gtceu.utils.GTUtil;
-
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -30,7 +28,6 @@ import com.lowdragmc.lowdraglib.LDLib;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
-import java.util.Optional;
 
 import static com.gtolib.utils.ServerUtils.getServer;
 
@@ -54,10 +51,11 @@ public class PatternTravelTarget extends AbstractTravelTarget {
                 getPlayerCustomName(host),
                 getAdjacentMachineIcon(),
                 host.isVisibleInTerminal());
-        this.patternProviderLogicHost = host;
+        var level = host.getBlockEntity().getLevel();
+        this.isClient = !(level instanceof ServerLevel);
+        this.patternProviderLogicHost = isClient ? null : host;
         this.patternBufferHost = null;
-        this.isClient = !(host.getBlockEntity().getLevel() instanceof ServerLevel);
-        this.dimension = Optional.ofNullable(host.getBlockEntity().getLevel()).map(Level::dimension).orElse(null);
+        this.dimension = isClient ? null : level.dimension();
     }
 
     public PatternTravelTarget(MEPatternPartMachine<?> host) {
@@ -65,10 +63,11 @@ public class PatternTravelTarget extends AbstractTravelTarget {
                 getPlayerCustomName(host),
                 getAdjacentMachineIcon(),
                 host.getShowInTravelNetwork());
-        this.patternBufferHost = host;
+        var level = host.getHolder().getLevel();
+        this.isClient = !(level instanceof ServerLevel);
+        this.patternBufferHost = isClient ? null : host;
         this.patternProviderLogicHost = null;
-        this.isClient = !(host.getHolder().getLevel() instanceof ServerLevel);
-        this.dimension = Optional.ofNullable(host.getHolder().getLevel()).map(Level::dimension).orElse(null);
+        this.dimension = isClient ? null : level.dimension();
     }
 
     private PatternTravelTarget(BlockPos pos, String name, Item icon, boolean visible) {
@@ -76,7 +75,7 @@ public class PatternTravelTarget extends AbstractTravelTarget {
         this.patternProviderLogicHost = null;
         this.patternBufferHost = null;
         this.isClient = true;
-        this.dimension = GTUtil.getClientLevel().dimension();
+        this.dimension = null;
     }
 
     private static String getPlayerCustomName(Object host) {
@@ -115,9 +114,7 @@ public class PatternTravelTarget extends AbstractTravelTarget {
     @Override
     public String getName() {
         if (isClient || (dimension != null && !Objects.requireNonNull(getServer().getLevel(dimension)).isLoaded(getPos()))) {
-            // on client side the patternProviderLogicHost is not available in some cases (e.g. when coming from a world
-            // load)
-            // so we fall back to the name stored in the parent class
+            // 客户端只保留快照，避免旅行目标通过机器持有旧世界。
             return super.getName();
         }
         return patternBufferHost != null ? getPlayerCustomName(patternBufferHost) :
