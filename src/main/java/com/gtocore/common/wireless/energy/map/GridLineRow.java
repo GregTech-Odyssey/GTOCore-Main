@@ -1,13 +1,14 @@
 package com.gtocore.common.wireless.energy.map;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.tooltip.ElectricText;
 import com.gregtechceu.gtceu.uipro.Horizontal;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
+import com.gregtechceu.gtceu.uipro.Level;
 import com.gregtechceu.gtceu.uipro.UIElement;
-import com.gregtechceu.gtceu.uipro.elements.ProgressBar;
+import com.gregtechceu.gtceu.uipro.elements.StatusLine;
 import com.gregtechceu.gtceu.uipro.elements.TextLine;
 import com.gregtechceu.gtceu.uipro.render.UIDraw;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
@@ -23,10 +24,9 @@ import org.jetbrains.annotations.Nullable;
 
 final class GridLineRow extends UIElement {
 
-    static final int HEIGHT = 2 * TextLine.HEIGHT + ProgressBar.HEIGHT + 2 * UISizes.GAP + 2;
+    static final int HEIGHT = 2 * TextLine.HEIGHT + StatusLine.HEIGHT + 2 * UISizes.GAP + 2;
     private static final int TIER_WIDTH = 64;
     private static final float SATURATED = 0.95f;
-    private static final ProgressBar.Progress EMPTY_USAGE = new ProgressBar.Progress(0, 1000, 0);
 
     private final GridCardData data;
     private final int line;
@@ -35,7 +35,8 @@ final class GridLineRow extends UIElement {
     @Nullable
     private GridView.LiveView shownLive;
     private Component peer = GridFormat.NO_VALUE, tier = GridFormat.NO_VALUE, flow = GridFormat.NO_VALUE;
-    private ProgressBar.Progress usage = EMPTY_USAGE;
+    private Component usage = GridFormat.NO_VALUE;
+    private Level loadLevel = Level.NORMAL;
 
     GridLineRow(GridCardData data, int line) {
         this.data = data;
@@ -44,10 +45,9 @@ final class GridLineRow extends UIElement {
         var peerText = TextLine.of(0, this::peer).bindClientColor(UITheme::panelText);
         var tierText = TextLine.of(TIER_WIDTH, this::tier).styled().setTextAlign(Horizontal.RIGHT);
         var flowText = TextLine.of(LayoutStyle.AUTO, this::flow).bindClientColor(UITheme::textSecondary);
-        var bar = ProgressBar.of(LayoutStyle.AUTO, GridMapLang.LINE_USAGE, 0, this::usage).percent();
-        bar.bindClientColor(() -> bar.getProgress().ratio() >= SATURATED ? UITheme.MAP_SATURATED : UITheme.MAP_LINK_HIGH);
+        var load = StatusLine.of(LayoutStyle.AUTO, GridMapLang.LINE_USAGE, this::usage).bindLevel(() -> loadLevel);
         addChildren(UIElement.row(TextLine.HEIGHT).addChildren(peerText.layout(l -> l.flex(1)), tierText), flowText,
-                bar);
+                load);
         tooltips(GridMapLang.LINE_CLICK);
     }
 
@@ -61,7 +61,7 @@ final class GridLineRow extends UIElement {
         return tier;
     }
 
-    private ProgressBar.Progress usage() {
+    private Component usage() {
         refresh();
         return usage;
     }
@@ -82,7 +82,8 @@ final class GridLineRow extends UIElement {
         int node = data.nodeIndex();
         if (line >= lines.size() || node < 0) {
             peer = tier = flow = GridFormat.NO_VALUE;
-            usage = EMPTY_USAGE;
+            usage = GridFormat.NO_VALUE;
+            loadLevel = Level.NORMAL;
             return;
         }
         var info = lines.get(line);
@@ -93,8 +94,10 @@ final class GridLineRow extends UIElement {
         }
         boolean current = live.topologyRevision() == topology.revision();
         float ab = current ? live.flowAB(line) : 0, ba = current ? live.flowBA(line) : 0;
-        flow = Component.translatable(GridMapLang.LINE_FLOW, GridFormat.rate(forward ? ab : ba, info.tier()), GridFormat.rate(forward ? ba : ab, info.tier()));
-        usage = new ProgressBar.Progress(Math.round(GridCardLines.usage(topology, live, line) * 1000), 1000, 0);
+        flow = Component.translatable(GridMapLang.LINE_FLOW, GridFormat.power(forward ? ab : ba), GridFormat.power(forward ? ba : ab));
+        double ratio = GridCardLines.usage(topology, live, line);
+        usage = Component.translatable(GridMapLang.PERCENT, GridFormat.utilization(ratio));
+        loadLevel = ratio >= SATURATED ? Level.WARNING : Level.NORMAL;
     }
 
     private static long amps(GridView.LineInfo info) {

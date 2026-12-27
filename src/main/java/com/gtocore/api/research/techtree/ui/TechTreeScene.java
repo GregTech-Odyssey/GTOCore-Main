@@ -7,7 +7,7 @@ import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
 import com.gtocore.integration.emi.research.TechNodeEmiStack;
 
-import com.gtolib.GTOCore;
+import com.gtolib.api.client.ResearchTagIcons;
 
 import com.gregtechceu.gtceu.uipro.animation.ColorMath;
 import com.gregtechceu.gtceu.uipro.animation.UIClock;
@@ -27,9 +27,7 @@ import com.gregtechceu.gtceu.utils.FormattingUtil;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -37,13 +35,10 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 import appeng.api.client.AEKeyRendering;
 import appeng.api.identity.IdentityKeyIntMap;
 
-import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
 import org.jetbrains.annotations.Nullable;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -70,7 +65,6 @@ final class TechTreeScene {
     private static final int TAG_ICON_SIZE = 16;
     private static final int TAG_ICON_GAP = 2;
     private static final int MAX_VISIBLE_TAGS = 3;
-    private static final Reference2ObjectOpenHashMap<ResearchTag, ResourceLocation> INVERTED_TAG_TEXTURES = new Reference2ObjectOpenHashMap<>();
     private static final float LINE_WIDTH = 2;
     private static final float BORDER_WIDTH = 1;
     private static final float TIER_MARGIN = 20;
@@ -79,41 +73,6 @@ final class TechTreeScene {
     private static final int TIER_CROSS_ARM = 3;
 
     private TechTreeScene() {}
-
-    static void clearInvertedTagTextures() {
-        INVERTED_TAG_TEXTURES.clear();
-    }
-
-    @OnlyIn(Dist.CLIENT)
-    private static ResourceLocation invertedTagTexture(ResearchTag tag, ResourceLocation fallback) {
-        var cached = INVERTED_TAG_TEXTURES.get(tag);
-        if (cached != null) return cached;
-        var mc = Minecraft.getInstance();
-        var resource = mc.getResourceManager().getResource(fallback).orElse(null);
-        if (resource == null) {
-            INVERTED_TAG_TEXTURES.put(tag, fallback);
-            return fallback;
-        }
-        try (var stream = resource.open()) {
-            var image = NativeImage.read(stream);
-            int width = image.getWidth(), height = image.getHeight();
-            for (int y = 0; y < height; y++) {
-                for (int x = 0; x < width; x++) {
-                    int px = image.getPixelRGBA(x, y);
-                    if ((px >>> 24) != 0) {
-                        image.setPixelRGBA(x, y, (px & 0xFF000000) | (~px & 0x00FFFFFF));
-                    }
-                }
-            }
-            var dynamicId = GTOCore.id("dynamic/researchtag_inv/" + tag.getName());
-            mc.getTextureManager().register(dynamicId, new DynamicTexture(image));
-            INVERTED_TAG_TEXTURES.put(tag, dynamicId);
-            return dynamicId;
-        } catch (IOException ignored) {
-            INVERTED_TAG_TEXTURES.put(tag, fallback);
-            return fallback;
-        }
-    }
 
     /** 节点在世界坐标里的范围。 */
     static CanvasRect nodeRect(TechTreeManager manager, TechNode node) {
@@ -409,7 +368,6 @@ final class TechTreeScene {
         @Nullable
         private final String cwuLabel;
         private final ResearchTag[] requiredTags;
-        private final ResourceLocation[] requiredTagTextures;
         private final long[] requiredTagAmounts;
         @Nullable
         private final String extraTagsLabel;
@@ -437,7 +395,6 @@ final class TechTreeScene {
             this.cwuLabel = cwu > 0L ? FormattingUtil.formatNumberReadable(cwu) + " CWU" : null;
             if (req == null || req.getMaterialNeeded().isEmpty()) {
                 this.requiredTags = new ResearchTag[0];
-                this.requiredTagTextures = new ResourceLocation[0];
                 this.requiredTagAmounts = new long[0];
                 this.extraTagsLabel = null;
             } else {
@@ -445,12 +402,10 @@ final class TechTreeScene {
                 sorted.sort(Comparator.comparing(ResearchTag::getName));
                 int shown = Math.min(sorted.size(), MAX_VISIBLE_TAGS);
                 this.requiredTags = new ResearchTag[shown];
-                this.requiredTagTextures = new ResourceLocation[shown];
                 this.requiredTagAmounts = new long[shown];
                 for (int i = 0; i < shown; i++) {
                     var tag = sorted.get(i);
                     this.requiredTags[i] = tag;
-                    this.requiredTagTextures[i] = GTOCore.id("textures/gui/researchtags/" + tag.getName() + ".png");
                     this.requiredTagAmounts[i] = req.getMaterialNeeded().getLong(tag);
                 }
                 int extra = sorted.size() - shown;
@@ -593,14 +548,11 @@ final class TechTreeScene {
                 var ctx = player == null ? null : TeamResearchSavedData.getOrCreateContext(player);
                 int iconY = footerTop + 1;
                 int cursorX = x0 + NODE_WIDTH - 4;
-                RenderSystem.enableBlend();
-                RenderSystem.defaultBlendFunc();
                 for (int i = requiredTags.length - 1; i >= 0; i--) {
                     boolean met = state == TechTreeView.UNLOCKED || (ctx != null && ctx.researchPoints().getOrDefault(requiredTags[i], 0L) >= requiredTagAmounts[i]);
                     int tx = cursorX - TAG_ICON_SIZE;
-                    var tex = invertedTagTexture(requiredTags[i], requiredTagTextures[i]);
                     if (!met) RenderSystem.setShaderColor(0.70f, 0.70f, 0.70f, 0.92f);
-                    graphics.blit(tex, tx, iconY, 0, 0, TAG_ICON_SIZE, TAG_ICON_SIZE, TAG_ICON_SIZE, TAG_ICON_SIZE);
+                    ResearchTagIcons.draw(graphics, requiredTags[i], tx, iconY, TAG_ICON_SIZE);
                     if (!met) RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
                     cursorX = tx - TAG_ICON_GAP;
                 }

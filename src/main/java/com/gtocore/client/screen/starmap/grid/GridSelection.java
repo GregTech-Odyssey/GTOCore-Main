@@ -3,7 +3,7 @@ package com.gtocore.client.screen.starmap.grid;
 import com.gtocore.client.screen.starmap.base.StarCatalog;
 import com.gtocore.common.wireless.energy.map.GridMapView;
 
-import com.gtolib.api.wireless.energy.GridView;
+import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.animation.UIClock;
 

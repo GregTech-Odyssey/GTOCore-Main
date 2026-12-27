@@ -17,7 +17,7 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 import com.hepdd.gtmthings.utils.TeamUtil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.suried.gtoutils.schedule.Signal;
+import com.suried.gtoutils.scope.Signal;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;

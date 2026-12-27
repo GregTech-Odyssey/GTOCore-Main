@@ -2,8 +2,8 @@ package com.gtocore.api.gui.overview;
 
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Layout;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureBlocks;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.assembly.StructureLayout;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.construction.StructureBlockPlacement;
 import com.gregtechceu.gtceu.api.pattern.ControllerPredicate;
 
 import net.minecraft.core.BlockPos;
@@ -100,13 +100,13 @@ public final class OverviewDocking {
         return state;
     }
 
-    public static Long2ObjectOpenHashMap<BlockState> worldBlocks(MultiblockMachineDefinition definition, Layout layout, Item[] items, DockPose pose) {
-        var blocks = StructureBlocks.worldBlocks(layout, items, pose.port, pose.front, pose.up, false);
+    public static Long2ObjectOpenHashMap<BlockState> worldBlocks(MultiblockMachineDefinition definition, StructureLayout layout, Item[] items, DockPose pose) {
+        var blocks = StructureBlockPlacement.worldBlocks(layout, items, pose.port, pose.front, pose.up, false);
         blocks.put(pose.port.asLong(), controllerState(definition, pose.front, pose.up));
         return blocks;
     }
 
-    public static List<DockPose> mount(MultiblockMachineDefinition definition, Layout layout, Item[] items, List<BlockPos> ports, Function<BlockPos, Direction[]> fronts,
+    public static List<DockPose> mount(MultiblockMachineDefinition definition, StructureLayout layout, Item[] items, List<BlockPos> ports, Function<BlockPos, Direction[]> fronts,
                                        Direction[] ups, BlockGetter world, @Nullable Direction outward, @Nullable double[] reference, CellRule rule) {
         var result = new ArrayList<DockPose>();
         var block = (MetaMachineBlock) definition.get();
@@ -127,7 +127,7 @@ public final class OverviewDocking {
                     int count = 0;
                     for (int i = 0; i < cells.size() && !bad; i++) {
                         if (items[i] == null || cells.get(i).predicate() instanceof ControllerPredicate) continue;
-                        var state = StructureBlocks.stateOf(items[i]);
+                        var state = StructureBlockPlacement.stateOf(items[i]);
                         if (state == null || state.isAir() || state.is(Blocks.BARRIER)) continue;
                         layout.worldPos(port, i, front, up, false, cursor);
                         positions.add(cursor.asLong());

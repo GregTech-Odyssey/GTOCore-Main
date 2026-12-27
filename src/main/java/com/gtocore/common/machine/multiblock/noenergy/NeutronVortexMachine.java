@@ -16,12 +16,12 @@ import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.IElectricMachine;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.ParamKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Piece;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.PortKey;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Slot;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureParameterKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.composition.StructureSlot;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructurePortKey;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.shape.StructureShape;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
@@ -52,9 +52,9 @@ public final class NeutronVortexMachine extends NeutronActivatorMachine implemen
     @RegisterLanguage(cn = "能源接收段：未搭建，能源接收器不可用", en = "Energy Acceptor Section: Not built; the Energy Acceptor is unavailable")
     private static final String RECEIVER_MISSING = "gtocore.multiblock.neutron_vortex.energy_receiver.missing";
 
-    public static final ParamKey ENERGY_RECEIVER = ParamKey.of(RECEIVER_NAME, RECEIVER_DESC);
-    private static final PortKey RECEIVER_OUT = PortKey.of("receiver_out");
-    private static final PortKey RECEIVER_IN = PortKey.of("receiver_in");
+    public static final StructureParameterKey ENERGY_RECEIVER = StructureParameterKey.of(RECEIVER_NAME, RECEIVER_DESC);
+    private static final StructurePortKey RECEIVER_OUT = StructurePortKey.of("receiver_out");
+    private static final StructurePortKey RECEIVER_IN = StructurePortKey.of("receiver_in");
 
     @SaveToDisk(defaultValue = "false")
     @SyncToClient
@@ -141,9 +141,9 @@ public final class NeutronVortexMachine extends NeutronActivatorMachine implemen
         textList.add(Component.translatable(hasEnergyReceiver() ? RECEIVER_BUILT : RECEIVER_MISSING));
     }
 
-    public static Structure structure(MultiblockMachineDefinition definition) {
-        return Structure.root(mainPiece())
-                .symbols(Symbols.create()
+    public static StructureDefinition structure(MultiblockMachineDefinition definition) {
+        return StructureDefinition.root(mainPiece())
+                .constraints(StructureConstraints.create()
                         .where('@', any())
                         .where('$', any())
                         .where('A', blocks(GTOBlocks.NAQUADAH_REINFORCED_PLANT_CASING.get()))
@@ -171,12 +171,12 @@ public final class NeutronVortexMachine extends NeutronActivatorMachine implemen
                         .where('Q', blocks(GTOBlocks.DEGENERATE_RHENIUM_CONSTRAINED_CASING.get()))
                         .where('R', blocks(GTBlocks.HIGH_POWER_CASING.get()))
                         .where('S', blocks(GTOBlocks.TITANIUM_BOROSILICATE_GLASS.get())))
-                .atPort(RECEIVER_OUT, Slot.optional(receiverPiece(), RECEIVER_IN).count(ENERGY_RECEIVER))
+                .atPort(RECEIVER_OUT, StructureSlot.optional(receiverPiece(), RECEIVER_IN).count(ENERGY_RECEIVER))
                 .build();
     }
 
-    private static Piece mainPiece() {
-        return Piece.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.LEFT)
+    private static StructureShape mainPiece() {
+        return StructureShape.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.LEFT)
                 .aisle("    AHHHHHA    ", "    AHHHHHA    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    A     A    ", "    AAAAAAA    ", "    AAAAAAA    ")
                 .aisle("   ABBBBBBBA   ", "   A       A   ", "               ", "         D     ", "        D      ", "       D       ", "      D        ", "     D         ", "               ", "               ", "         C     ", "        C      ", "       C       ", "      C        ", "     C         ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "               ", "         D     ", "        D      ", "       D       ", "      D        ", "     D         ", "               ", "               ", "         C     ", "        C      ", "       C       ", "      C        ", "     C         ", "               ", "   A       A   ", "   ABBBBBBBA   ")
                 .aisle("   ABEEEEEBA   ", "   A FFFFF A   ", "     FFFFFD    ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "    DFFFFF     ", "     FFFFFC    ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "    CFFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFFD    ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "    DFFFFF     ", "     FFFFFC    ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "     FFFFF     ", "    CFFFFF     ", "   A FFFFF A   ", "   ABEEEEEBA   ")
@@ -202,8 +202,8 @@ public final class NeutronVortexMachine extends NeutronActivatorMachine implemen
                 .build();
     }
 
-    private static Piece receiverPiece() {
-        return Piece.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.LEFT)
+    private static StructureShape receiverPiece() {
+        return StructureShape.start(RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.LEFT)
                 .aisle(" BBBBB    ", " BRRRB    ", " BRRRB    ", " BRRRB    ", " BBBBB    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " B   B    ", " BBBBB    ", " BRRRB    ", " BRRRB    ", " BRRRB    ", " BBBBB    ")
                 .aisle("BBBBBBB   ", "M RRR M   ", "B RRR B   ", "M RRR M   ", "BBBBBBB   ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "BBBBBBB   ", "M RRR M   ", "B RRR B   ", "M RRR M   ", "BBBBBBB   ")
                 .aisle("BBBBBBBB  ", "MM    MM  ", "BB    BB  ", "MM    MM  ", "BBBLBLBB  ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "          ", "BBBLBLBB  ", "MM    MM  ", "BB    BB  ", "MM    MM  ", "BBBBBBBB  ")

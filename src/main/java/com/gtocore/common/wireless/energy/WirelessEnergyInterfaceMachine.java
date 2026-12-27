@@ -1,11 +1,11 @@
 package com.gtocore.common.wireless.energy;
 
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.EnergyPortTrait;
-import com.gtolib.api.wireless.energy.GridBinding;
-import com.gtolib.api.wireless.energy.IEnergyPortHolder;
-import com.gtolib.api.wireless.energy.PortKind;
-import com.gtolib.api.wireless.energy.WirelessText;
+import com.gtolib.api.wireless.energy.account.GridBinding;
+import com.gtolib.api.wireless.energy.endpoint.EndpointKind;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpointTrait;
+import com.gtolib.api.wireless.energy.endpoint.IEnergyEndpointHolder;
+import com.gtolib.api.wireless.energy.view.WirelessText;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -41,16 +41,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.UUID;
 
-public final class WirelessEnergyInterfaceMachine extends TieredIOPartMachine implements IInteractedMachine, IMachineLife, IBindable, IEnergyPortHolder {
+public final class WirelessEnergyInterfaceMachine extends TieredIOPartMachine implements IInteractedMachine, IMachineLife, IBindable, IEnergyEndpointHolder {
 
     @SaveToDisk
-    private final EnergyPortTrait portTrait;
-    private final EnergyPort port;
+    private final EnergyEndpointTrait portTrait;
+    private final EnergyEndpoint port;
     public final NotifiableEnergyContainer energyContainer;
 
     public WirelessEnergyInterfaceMachine(MetaMachineBlockEntity holder) {
         super(holder, GTValues.MAX, IO.IN);
-        this.portTrait = new EnergyPortTrait(this, PortKind.INTERFACE, GTValues.MAX);
+        this.portTrait = new EnergyEndpointTrait(this, EndpointKind.INTERFACE, GTValues.MAX);
         this.port = portTrait.port();
         this.energyContainer = new Interface(this);
     }
@@ -104,7 +104,7 @@ public final class WirelessEnergyInterfaceMachine extends TieredIOPartMachine im
     }
 
     @Override
-    public EnergyPort getEnergyPort() {
+    public EnergyEndpoint getEnergyEndpoint() {
         return port;
     }
 

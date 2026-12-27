@@ -16,8 +16,8 @@ import com.gtolib.utils.MultiBlockFileReader;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.handler.ICustomRecipeLogicHolder;
@@ -172,9 +172,9 @@ public final class GodForgeMachine extends NoEnergyMultiblockMachine implements 
         return true;
     }
 
-    public static Structure getStructure(MultiblockMachineDefinition definition) {
-        return Structure.root(MultiBlockFileReader.piece("god_forge").build())
-                .symbols(Symbols.create()
+    public static StructureDefinition getStructure(MultiblockMachineDefinition definition) {
+        return StructureDefinition.root(MultiBlockFileReader.piece("god_forge").build())
+                .constraints(StructureConstraints.create()
                         .where('~', Predicates.controller(definition))
                         .wherePart('A', Predicates.blocks(GTOBlocks.TRANSCENDENTALLY_AMPLIFIED_MAGNETIC_CONFINEMENT_CASING.get())
                                 .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMaxGlobalLimited(1)))

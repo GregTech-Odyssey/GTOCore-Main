@@ -31,7 +31,7 @@ import net.minecraftforge.event.server.ServerStoppingEvent
 import com.gto.datasynclib.util.holder.ObjHolder
 import com.gtolib.api.annotation.DataGeneratorScanned
 import com.suried.gtoutils.schedule.Cadence
-import com.suried.gtoutils.schedule.Schedulers
+import com.suried.gtoutils.schedule.SchedulerRegistry
 import com.suried.gtoutils.schedule.Task
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet
@@ -157,7 +157,7 @@ object AnimalsRevengeEvent {
 
             val tick = intArrayOf(0)
             val holder = ObjHolder<Task>()
-            holder.value = Schedulers.of(serverLevel).repeat(Cadence.EVERY_TICK, {
+            holder.value = SchedulerRegistry.of(serverLevel).repeat(Cadence.EVERY_TICK, {
                 tick[0]++
                 if (tick[0] >= preTicks) {
                     if (mob.isAlive) {
@@ -204,7 +204,7 @@ object AnimalsRevengeEvent {
 
         return suspendCancellableCoroutine { cont ->
             val subHolder = ObjHolder<Task>()
-            subHolder.value = Schedulers.of(level).repeat(Cadence.EVERY_TICK, {
+            subHolder.value = SchedulerRegistry.of(level).repeat(Cadence.EVERY_TICK, {
                 var processed = 0
                 try {
                     while (processed < 12 && types.hasNext()) {

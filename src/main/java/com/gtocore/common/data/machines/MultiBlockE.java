@@ -12,8 +12,8 @@ import com.gtolib.utils.MultiBlockFileReader;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Structure;
-import com.gregtechceu.gtceu.api.machine.multiblockpro.Symbols;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.StructureDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblockpro.constraint.StructureConstraints;
 import com.gregtechceu.gtceu.common.data.GCYMBlocks;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 
@@ -34,9 +34,9 @@ public final class MultiBlockE {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GCYMBlocks.CASING_LASER_SAFE_ENGRAVING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("dimensional_focus_engraving_array").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('I', controller(definition))
                             .where('A', blocks(GTOBlocks.DIMENSIONALLY_TRANSCENDENT_CASING.get()))
                             .where('B', blocks(GTBlocks.FUSION_GLASS.get()))
@@ -62,9 +62,9 @@ public final class MultiBlockE {
             .laserTooltips()
             .multipleRecipesTooltips()
             .block(GTOBlocks.MOLECULAR_CASING)
-            .structure(definition -> Structure
+            .structure(definition -> StructureDefinition
                     .root(MultiBlockFileReader.piece("star_ultimate_material_forge_factory").build())
-                    .symbols(Symbols.create()
+                    .constraints(StructureConstraints.create()
                             .where('~', controller(definition))
                             .where('A', blocks(GTOBlocks.MOLECULAR_CASING.get()))
                             .wherePart('I', blocks(GTOBlocks.MOLECULAR_CASING.get())

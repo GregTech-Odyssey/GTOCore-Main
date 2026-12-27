@@ -20,7 +20,7 @@ import com.gto.datasynclib.util.ByteBufCodecExtends;
 import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
 import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 
-import com.suried.gtoutils.schedule.ScopeKey;
+import com.suried.gtoutils.scope.ScopeKey;
 import io.netty.buffer.Unpooled;
 import org.jetbrains.annotations.Nullable;
 

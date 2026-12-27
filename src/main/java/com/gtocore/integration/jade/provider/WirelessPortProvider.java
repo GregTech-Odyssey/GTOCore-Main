@@ -3,8 +3,8 @@ package com.gtocore.integration.jade.provider;
 import com.gtolib.GTOCore;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
-import com.gtolib.api.wireless.energy.EnergyPort;
-import com.gtolib.api.wireless.energy.IEnergyPortHolder;
+import com.gtolib.api.wireless.energy.endpoint.EnergyEndpoint;
+import com.gtolib.api.wireless.energy.endpoint.IEnergyEndpointHolder;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.integration.jade.provider.CapabilityBlockProvider;
@@ -24,7 +24,7 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
 @DataGeneratorScanned
-public final class WirelessPortProvider extends CapabilityBlockProvider<EnergyPort> {
+public final class WirelessPortProvider extends CapabilityBlockProvider<EnergyEndpoint> {
 
     @RegisterLanguage(cn = "所在维度未接入电网，%s 秒后重新搜索", en = "No grid in this dimension; searching again in %s s")
     private static final String RETRY = "gtocore.jade.wireless_port.retry";
@@ -36,12 +36,12 @@ public final class WirelessPortProvider extends CapabilityBlockProvider<EnergyPo
     }
 
     @Override
-    protected @Nullable EnergyPort getCapability(Level level, BlockPos pos, BlockEntity blockEntity, @Nullable Direction side) {
-        return side == null && MetaMachine.getMachine(blockEntity) instanceof IEnergyPortHolder holder ? holder.getEnergyPort() : null;
+    protected @Nullable EnergyEndpoint getCapability(Level level, BlockPos pos, BlockEntity blockEntity, @Nullable Direction side) {
+        return side == null && MetaMachine.getMachine(blockEntity) instanceof IEnergyEndpointHolder holder ? holder.getEnergyEndpoint() : null;
     }
 
     @Override
-    protected void write(CompoundTag data, EnergyPort port) {
+    protected void write(CompoundTag data, EnergyEndpoint port) {
         if (port.isSearching()) data.putInt("retry", port.retrySeconds());
     }
 
