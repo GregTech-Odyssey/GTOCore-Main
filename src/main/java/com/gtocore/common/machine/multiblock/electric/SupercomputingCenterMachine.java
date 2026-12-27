@@ -374,7 +374,11 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
             allocatedCWUt = 0;
         }
         long available = getAdjustedMaxCWU() - allocatedCWUt;
-        if (available <= 0) return 0;
+        if (available <= 0) {
+            // 导热剂和首次倍率更新都可能在本刻稍后增加容量，不能让上游缓存为耗尽。
+            if (machineTier > 1 || maxCWUtModification < 10000) context.markUnavailable();
+            return 0;
+        }
         long toAllocate = Math.min(cwu, available);
         this.allocatedCWUt += toAllocate;
         return toAllocate;
