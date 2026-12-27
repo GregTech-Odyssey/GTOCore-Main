@@ -46,7 +46,6 @@ import com.lowdragmc.lowdraglib.gui.util.ClickData;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.mojang.blaze3d.MethodsReturnNonnullByDefault;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -67,17 +66,14 @@ public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalM
     private final long energyPerTick;
     // miner property
     @Getter
-    @Setter
     @SaveToDisk(defaultValue = "0")
     @SyncToClient
     private int minerRadius;
     @Getter
-    @Setter
     @SaveToDisk(defaultValue = "0")
     @SyncToClient
     private int minHeight;
     @Getter
-    @Setter
     @SaveToDisk(defaultValue = "0")
     @SyncToClient
     private int maxHeight;
@@ -182,14 +178,26 @@ public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalM
 
     private void addControls(ControlPanel controls) {
         controls.add(MinerControls.filterAndSilk(this, filterInventory, () -> silkLevel != 0, this::setSilk));
-        controls.addInt(MinerControls.RADIUS, this::getMinerRadius, value -> {
-            minerRadius = value;
-            getRecipeLogic().resetArea(true);
-        }, 1, maximumRadius);
+        controls.addInt(MinerControls.RADIUS, this::getMinerRadius, this::setMinerRadius, 1, maximumRadius);
         controls.add(MinerControls.pair(MinerControls.cell(this, MIN_HEIGHT, this::getMinHeight, this::setMinHeight, this::minBuildHeight, this::maxBuildHeight),
                 MinerControls.cell(this, MAX_HEIGHT, this::getMaxHeight, this::setMaxHeight, this::minBuildHeight, this::maxBuildHeight)));
         var reset = MinerControls.resetButton(this, this::resetRecipe);
         controls.add(UIElement.row(UISizes.CONTROL_HEIGHT).addChild(reset));
+    }
+
+    public void setMinerRadius(int radius) {
+        minerRadius = radius;
+        getRecipeLogic().resetArea(true);
+    }
+
+    public void setMinHeight(int height) {
+        minHeight = height;
+        getRecipeLogic().resetArea(true);
+    }
+
+    public void setMaxHeight(int height) {
+        maxHeight = height;
+        getRecipeLogic().resetArea(true);
     }
 
     private int minBuildHeight() {
@@ -243,15 +251,10 @@ public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalM
         if (isRemote()) return InteractionResult.SUCCESS;
 
         if (!this.isActive()) {
-            int currentRadius = minerRadius;
-            if (currentRadius == 1)
-                minerRadius = this.maximumRadius;
-            else if (playerIn.isShiftKeyDown())
-                minerRadius = Math.max(1, Math.round(currentRadius / 2.0f));
-            else
-                minerRadius = Math.max(1, currentRadius - 1);
-
-            getRecipeLogic().resetArea(true);
+            if (minerRadius == 1) setMinerRadius(maximumRadius);
+            else if (playerIn.isShiftKeyDown()) setMinerRadius(Math.round(minerRadius / 2.0f));
+            else setMinerRadius(minerRadius - 1);
+            onChanged();
 
             int workingArea = minerRadius;
             playerIn.sendSystemMessage(
