@@ -5926,7 +5926,7 @@ public final class MaterialB {
                 .flags(GENERATE_CATALYST)
                 .buildAndRegister().setFormula("Pt-Sn/Al2O3");
 
-        ReverseOsmosisWater = material("ro_water", "RO 水")
+        ReverseOsmosisWater = material("ro_water", "RO Water", "RO 水")
                 .fluid()
                 .components(Hydrogen, 2, Oxygen, 1)
                 .color(0x0058cd)
@@ -5934,7 +5934,7 @@ public final class MaterialB {
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
-        ElectrodeionizationWater = material("edi_water", "EDI 水")
+        ElectrodeionizationWater = material("edi_water", "EDI Water", "EDI 水")
                 .fluid()
                 .components(Hydrogen, 2, Oxygen, 1)
                 .color(0x0058cd)
@@ -5942,7 +5942,7 @@ public final class MaterialB {
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
-        UltravioletWater = material("uv_water", "UV 水")
+        UltravioletWater = material("uv_water", "UV Water", "UV 水")
                 .fluid()
                 .components(Hydrogen, 2, Oxygen, 1)
                 .color(0x0058cd)
@@ -5950,7 +5950,7 @@ public final class MaterialB {
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
-        MixedBedPolishingWater = material("mbp_water", "混床抛光水")
+        MixedBedPolishingWater = material("mbp_water", "MBP Water", "混床抛光水")
                 .fluid()
                 .components(Hydrogen, 2, Oxygen, 1)
                 .color(0x0058cd)
