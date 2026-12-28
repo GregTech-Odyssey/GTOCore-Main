@@ -241,7 +241,7 @@ public final class MaterialA {
                 .iconSet(EMERALD)
                 .buildAndRegister().setFormula("?", false);
 
-        BismuthTellurite = material("bismuth_tellurite", "亚碲酸铋")
+        BismuthTellurite = material("bismuth_tellurite", "Bismuth Telluride", "碲化铋")
                 .dust()
                 .components(Bismuth, 2, Tellurium, 3)
                 .flags(DISABLE_DECOMPOSITION)
@@ -1424,7 +1424,7 @@ public final class MaterialA {
         Polyetheretherketone = material("polyetheretherketone", "聚醚醚酮")
                 .polymer()
                 .fluid()
-                .components(Carbon, 20, Hydrogen, 12, Oxygen, 3)
+                .components(Carbon, 19, Hydrogen, 12, Oxygen, 3)
                 .color(0x33334d)
                 .iconSet(DULL)
                 .flags(GENERATE_FINE_WIRE)

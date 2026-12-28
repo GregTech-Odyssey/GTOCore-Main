@@ -1,6 +1,5 @@
 package com.gtocore.common.machine.multiblock.electric;
 
-import com.gtocore.common.data.GTOBlocks;
 import com.gtocore.common.data.GTORecipeDataKeys;
 import com.gtocore.data.IdleReason;
 import com.gtocore.integration.ae.SolarStormHandler;
@@ -25,7 +24,6 @@ import com.gregtechceu.gtceu.api.recipe.modifier.RecipeModifier;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 
@@ -33,7 +31,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Map;
 
 @DataGeneratorScanned
 public final class StellarForgeMachine extends TierCasingMultiblockMachine implements IExplosionMachine, IManaMultiblock {
@@ -129,13 +126,5 @@ public final class StellarForgeMachine extends TierCasingMultiblockMachine imple
     @Override
     public boolean isGeneratorMana() {
         return true;
-    }
-
-    private static final class Wrapper {
-
-        private static final Map<Item, Integer> BOMB = Map.of(GTOBlocks.NUKE_BOMB.asItem(), 1,
-                GTOBlocks.NAQUADRIA_CHARGE.asItem(), 4,
-                GTOBlocks.LEPTONIC_CHARGE.asItem(), 16,
-                GTOBlocks.QUANTUM_CHROMODYNAMIC_CHARGE.asItem(), 64);
     }
 }

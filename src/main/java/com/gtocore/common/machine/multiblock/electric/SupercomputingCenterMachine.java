@@ -395,6 +395,7 @@ public final class SupercomputingCenterMachine extends StorageMultiblockMachine 
         if (!incompatible && runRecipe != null && isFormed) {
             var logic = getRecipeLogic();
             if (!logic.isSuspend()) {
+                // 模拟只预估算力，不能启动待机配方。实扣时再确认供电和输入能否让机器运行。
                 if (simulate || logic.isWorking()) return requestCWUt(simulate, cwu, context);
                 for (var u : getInputUnits()) {
                     if (logic.checkMatchedRecipeAvailable(u, runRecipe) && logic.isWorking()) {

@@ -63,7 +63,7 @@ public class SuperStorageAdditionalRecipe {
             VanillaRecipeHelper.addShapedRecipe(GTOCore.id("wd_super_chest"), WoodenSuperStorageRegistration.CHEST.asStack(),
                     "PIP", "ICI", "PIP", 'P', ItemTags.PLANKS, 'I', new MaterialEntry(TagPrefix.plate, GTMaterials.Iron), 'C', GTMachines.WOODEN_CRATE.asItem());
             VanillaRecipeHelper.addShapedRecipe(GTOCore.id("wd_super_tank"), WoodenSuperStorageRegistration.TANK.asStack(),
-                    "PIP", "IBI", "PIG", 'P', ItemTags.PLANKS, 'I', new MaterialEntry(TagPrefix.plate, GTMaterials.Iron), 'B', GTMachines.WOODEN_DRUM.asItem(), 'G', new MaterialEntry(TagPrefix.pipeHugeFluid, GTMaterials.Lead));
+                    "IPI", "PBP", "IGI", 'P', ItemTags.PLANKS, 'I', new MaterialEntry(TagPrefix.plate, GTMaterials.Iron), 'B', GTMachines.WOODEN_DRUM.asItem(), 'G', new MaterialEntry(TagPrefix.pipeHugeFluid, GTMaterials.Lead));
         }
         VanillaRecipeHelper.addShapedRecipe(GTOCore.id("ulv_super_tank"), GTMachines.SUPER_TANK[GTValues.ULV].asItem(),
                 "ABA",
