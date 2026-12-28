@@ -6,6 +6,8 @@ import com.gtocore.client.screen.starmap.base.StarSprites;
 import com.gtocore.common.data.GTOGalaxyCatalog;
 import com.gtocore.common.data.SolarSystemDefinitions;
 
+import com.gtolib.api.adastra.PlanetTravel;
+import com.gtolib.api.adastra.TravelSource;
 import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.misc.PlanetManagement;
 
@@ -52,7 +54,15 @@ final class RocketDecorator implements BodyDecorator {
         requiredTier = new int[catalog.bodyCount()];
         stations = new int[catalog.bodyCount()];
         surveys = new Survey[catalog.bodyCount()];
+        var travel = PlanetTravel.of(menu);
         for (int i = 0; i < catalog.bodyCount(); i++) {
+            var surface = catalog.observation(i);
+            if (surface != null) {
+                if (surface.waterSystem != 0 && travel != null && travel.source() == TravelSource.ROCKET &&
+                        !menu.disabledPlanets().contains(surface.id))
+                    requiredTier[i] = PlanetTravel.WATER_ROCKET_TIER;
+                continue;
+            }
             var planet = catalog.planet(i);
             var dimension = catalog.dimension(i);
             if (planet == null || dimension == null) continue;
@@ -74,9 +84,11 @@ final class RocketDecorator implements BodyDecorator {
         }
         subtitles = new Component[catalog.systemCount()];
         for (int s = 0; s < subtitles.length; s++) {
-            subtitles[s] = catalog.systemBodyCount(s) > 0 && catalog.observation(catalog.systemBody(s, 0)) != null ?
-                    Component.translatable("gtocore.extrasolar.remote") :
-                    Component.translatable(RocketLang.REACHABLE, reachableCount(s), catalog.systemBodyCount(s));
+            int count = catalog.systemBodyCount(s);
+            subtitles[s] = count > 0 && catalog.observation(catalog.systemBody(s, 0)) != null &&
+                    requiredTier[catalog.systemBody(s, count - 1)] == 0 ?
+                            Component.translatable("gtocore.extrasolar.remote") :
+                            Component.translatable(RocketLang.REACHABLE, reachableCount(s), count);
         }
         tips = new Tip[catalog.size()];
         for (int a = 0; a < catalog.anchorCount(); a++) {
@@ -100,7 +112,7 @@ final class RocketDecorator implements BodyDecorator {
     }
 
     boolean reachable(int body) {
-        return catalog.planet(body) != null && rocketTier >= requiredTier[body];
+        return (catalog.planet(body) != null || requiredTier[body] > 0) && rocketTier >= requiredTier[body];
     }
 
     boolean unlocked(int body) {
@@ -157,7 +169,8 @@ final class RocketDecorator implements BodyDecorator {
         lines.add(catalog.name(body).copy().withStyle(ChatFormatting.WHITE));
         if (catalog.observation(body) != null) {
             lines.add(catalog.systemName(catalog.system(body)).copy().withStyle(ChatFormatting.AQUA));
-            lines.add(Component.translatable("gtocore.extrasolar.remote").withStyle(ChatFormatting.GRAY));
+            lines.add(requiredTier[body] == 0 ? Component.translatable("gtocore.extrasolar.remote").withStyle(ChatFormatting.GRAY) :
+                    Component.translatable(RocketLang.TIER_VALUE, requiredTier[body]).withStyle(reachable(body) ? ChatFormatting.GREEN : ChatFormatting.RED));
             return lines;
         }
         var survey = surveys[body];

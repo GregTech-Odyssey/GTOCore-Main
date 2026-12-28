@@ -1,5 +1,6 @@
 package com.gtocore.common.data;
 
+import com.gtolib.api.dimension.DimensionTemplate;
 import com.gtolib.api.galaxy.ExtrasolarChart;
 import com.gtolib.api.galaxy.ExtrasolarWorlds;
 import com.gtolib.api.galaxy.GalaxyCatalog;
@@ -600,6 +601,35 @@ class SolarSystemDefinitionsTest {
     }
 
     @Test
+    void waterRoutesAreStableAndOnlyUseApprovedWaterTemplates() {
+        var worlds = List.of(ExtrasolarWorlds.BOG, ExtrasolarWorlds.STRANGE_SEA, ExtrasolarWorlds.ATROPUS_SEA,
+                ExtrasolarWorlds.DARK_ARCTIC, ExtrasolarWorlds.TIDEWATER);
+        var slot = new OrbitSlot(ResourceLocation.parse("gtocore:extrasolar/water"), OrbitSlot.BodyRole.PRIMARY);
+        for (long seed : new long[] { 42, -1, Long.MIN_VALUE, Long.MAX_VALUE }) {
+            for (int i = 0; i < worlds.size(); i++) {
+                var chart = ExtrasolarChart.generate(seed, i + 1);
+                var world = worlds.get(i);
+                assertEquals(3, chart.orbitCount());
+                var destination = chart.surface(3);
+                assertEquals(world.id(), destination.id);
+                assertEquals(i + 1, destination.waterSystem);
+                assertEquals("gtocore:extrasolar/water/v1/" + world.id().getPath().substring("extrasolar/".length()), destination.series.toString());
+                assertEquals(DimensionTemplate.SpawnPolicy.WATER_SURFACE, world.spawnPolicy());
+                assertTrue(world.version() > 1, "The test-only v1 template used SURFACE");
+                assertEquals(PRESENT, catalog.planetCandidate(chart.star().id, slot, world.id()));
+                assertEquals(0, chart.inner().waterSystem);
+                assertEquals(0, chart.outer().waterSystem);
+            }
+        }
+        for (var world : List.of(ExtrasolarWorlds.NITROGEN_SEA, ExtrasolarWorlds.AETHER_WORLD, ExtrasolarWorlds.DARK_MAGMA,
+                ExtrasolarWorlds.GAS_GIANT, ExtrasolarWorlds.PROTO_GIANT, ExtrasolarWorlds.FLAME_GIANT,
+                ExtrasolarWorlds.ICE_GIANT, ExtrasolarWorlds.TOXIC_GIANT)) {
+            assertNotEquals(DimensionTemplate.SpawnPolicy.WATER_SURFACE, world.spawnPolicy());
+            for (var star : ExtrasolarChart.Star.values()) assertEquals(ABSENT, catalog.planetCandidate(star.id, slot, world.id()));
+        }
+    }
+
+    @Test
     void chartIsIndependentOfDiscoveryOrderAndRejectsUnknownAddresses() {
         var first = ExtrasolarChart.generate(42, 1);
         var last = ExtrasolarChart.generate(42, ExtrasolarChart.SYSTEMS);
@@ -609,7 +639,8 @@ class SolarSystemDefinitionsTest {
         assertNotEquals(first.index(1), first.index(2));
         assertEquals(0x100000002L, first.index(2));
         assertThrows(IllegalArgumentException.class, () -> ExtrasolarChart.generate(42, 0));
-        assertThrows(IllegalArgumentException.class, () -> first.surface(3));
+        assertThrows(IllegalArgumentException.class, () -> first.surface(4));
+        assertThrows(IllegalArgumentException.class, () -> last.surface(3));
     }
 
     @Test

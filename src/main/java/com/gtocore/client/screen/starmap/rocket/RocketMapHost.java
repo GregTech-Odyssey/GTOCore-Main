@@ -103,6 +103,11 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     }
 
     void land(int body) {
+        var surface = catalog.observation(body);
+        if (surface != null) {
+            if (surface.waterSystem != 0 && decorator.reachable(body)) PlanetTravel.requestWaterLanding(surface.waterSystem);
+            return;
+        }
         ResourceKey<Level> dimension = catalog.dimension(body);
         if (dimension == null) return;
         if (!GTCEu.isDev()) {

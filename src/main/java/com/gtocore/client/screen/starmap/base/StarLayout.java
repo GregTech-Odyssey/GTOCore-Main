@@ -98,7 +98,7 @@ final class StarLayout {
             var chart = ExtrasolarChart.generate(seed, n);
             var system = new SystemEntry(systems.size(), chart);
             systems.add(system);
-            for (int orbit = 1; orbit <= ExtrasolarChart.ORBITS; orbit++) {
+            for (int orbit = 1; orbit <= chart.orbitCount(); orbit++) {
                 var surface = chart.surface(orbit);
                 float radius = (RING_BASE + (orbit - 1) * RING_STEP) * SPREAD;
                 system.rings.add(orbit);
@@ -106,7 +106,9 @@ final class StarLayout {
                 system.orderRadii.add(radius);
                 system.radius = radius + SYSTEM_GAP / 4;
                 var icon = RLUtils.ad(switch (surface) {
-                    case ICE_WASTE -> "textures/environment/glacio.png";
+                    case ICE_WASTE, DARK_ARCTIC -> "textures/environment/glacio.png";
+                    case BOG, STRANGE_SEA, TIDEWATER -> "textures/environment/earth.png";
+                    case ATROPUS_SEA -> "textures/environment/mars.png";
                     case CHROMATIC -> "textures/environment/venus.png";
                     case PENUMBRA -> "textures/environment/mercury.png";
                 });

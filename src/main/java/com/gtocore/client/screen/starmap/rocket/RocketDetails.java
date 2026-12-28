@@ -67,8 +67,19 @@ final class RocketDetails {
             info.addChild(row(RocketLang.LABEL_ATMOSPHERE, environment.oxygen() ? RocketLang.BREATHABLE : RocketLang.NO_OXYGEN));
             info.addChild(row(RocketLang.LABEL_TEMPERATURE, Component.translatable(RocketLang.TEMPERATURE_VALUE, Math.round(environment.temperature() - 273.15))));
             info.addChild(row(RocketLang.LABEL_SOLAR, Component.literal(String.valueOf(environment.solarPower()))));
-            info.addChild(row(Component.empty(), Component.translatable("gtocore.extrasolar.remote")));
+            int tier = decorator.requiredTier(body);
+            if (tier == 0) {
+                info.addChild(row(Component.empty(), Component.translatable("gtocore.extrasolar.remote")));
+            } else {
+                info.addChild(row(RocketLang.LABEL_TIER, Component.translatable(RocketLang.TIER_VALUE, tier)));
+            }
             column.addChild(info);
+            if (tier != 0) {
+                column.addChild(Button.text(LayoutStyle.AUTO, RocketLang.LAND)
+                        .setVariant(UITheme.ButtonVariant.CONFIRM)
+                        .disabled(() -> !decorator.reachable(body), RocketLang.ROCKET_TOO_LOW)
+                        .setOnClientClick(() -> host.land(body)));
+            }
             return;
         }
         var planet = catalog.planet(body);
