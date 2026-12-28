@@ -92,14 +92,18 @@ public abstract class FusionReactorMachineMixin extends WorkableElectricMultiblo
 
     @Override
     public boolean gtocore$ensureStartupHeat(GTRecipe recipe) {
-        if (GTOCORE_NATIVE_STARTUP_CHECK || !recipe.data.containsKey(GTRecipeDataKeys.EU_TO_START)) return true;
+        if (!recipe.data.containsKey(GTRecipeDataKeys.EU_TO_START)) return true;
         long heatDiff = recipe.data.getLong(GTRecipeDataKeys.EU_TO_START) - this.heat;
         if (heatDiff <= 0) return true;
         long stored = this.energyContainer.getEnergyStored();
         if (stored < heatDiff) {
-            recipeLogic.setWaiting(IdleReason.START_ENERGY_SHORT.reason(ElectricText.energyExact(heatDiff), ElectricText.energyExact(stored)));
+            // 补热不足不能触发跳电回退。新版达标后会主动唤醒，旧版仍需逐刻检查。
+            var reason = IdleReason.START_ENERGY_SHORT.reason(ElectricText.energyExact(heatDiff), ElectricText.energyExact(stored));
+            if (GTOCORE_NATIVE_STARTUP_CHECK) recipeLogic.interruptRecipe(reason);
+            else recipeLogic.setWaiting(reason);
             return false;
         }
+        if (GTOCORE_NATIVE_STARTUP_CHECK) return true;
         this.energyContainer.removeEnergy(heatDiff);
         this.heat += heatDiff;
         this.updatePreHeatSubscription();
