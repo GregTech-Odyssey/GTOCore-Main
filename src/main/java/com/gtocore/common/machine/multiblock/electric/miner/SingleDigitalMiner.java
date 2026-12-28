@@ -187,17 +187,24 @@ public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalM
 
     public void setMinerRadius(int radius) {
         minerRadius = radius;
-        getRecipeLogic().resetArea(true);
+        resetMiningArea();
     }
 
     public void setMinHeight(int height) {
         minHeight = height;
-        getRecipeLogic().resetArea(true);
+        resetMiningArea();
     }
 
     public void setMaxHeight(int height) {
         maxHeight = height;
-        getRecipeLogic().resetArea(true);
+        resetMiningArea();
+    }
+
+    private void resetMiningArea() {
+        var logic = getRecipeLogic();
+        // 立即丢弃旧范围，等工作刻检查启用状态和供电后再扫描。
+        logic.resetArea(false);
+        logic.updateTickSubscription();
     }
 
     private int minBuildHeight() {
