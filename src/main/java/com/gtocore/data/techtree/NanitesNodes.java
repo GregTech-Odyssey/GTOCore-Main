@@ -65,7 +65,7 @@ public final class NanitesNodes {
             .build();
 
     public static final TechNode NanitesMassiveProduction = BaseNodes.NanitesTree.builder("nanites_massive_production", "纳米蜂群批量复制技术", "Nanites Massive Production Technology")
-            .description("以惊人的速度像水龙头一样源源不断的喷出纳米蜂群！", "Spray out nanite swarms continuously like a faucet at an amazing speed!")
+            .description("以惊人的速度像水龙头一样源源不断地喷出纳米蜂群！", "Spray out nanite swarms continuously like a faucet at an amazing speed!")
             .icon(MultiBlockF.SWARM_CORE)
             .prerequisites(NanitesTech)
             .requirements(
