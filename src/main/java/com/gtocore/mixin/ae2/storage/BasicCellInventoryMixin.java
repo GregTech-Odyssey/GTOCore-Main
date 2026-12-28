@@ -16,6 +16,7 @@ import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.KeyCounter;
+import appeng.api.stacks.KeyVisitor;
 import appeng.api.storage.StorageCells;
 import appeng.api.storage.cells.IBasicCellItem;
 import appeng.api.storage.cells.ISaveProvider;
@@ -218,6 +219,16 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     }
 
     /**
+     * @author GTO
+     * @reason 多掉落预检与实际插入共用精确余量，避免先截断已用字节的小数部分。
+     */
+    @Overwrite(remap = false)
+    public long getRemainingItemCount() {
+        double usedBytes = GTCEu.isClientThread() ? getUsedBytes() : gtolib$getCellStorage().getBytes();
+        return Math.max(0L, gtolib$totalAmount - (long) (usedBytes * keyType.getAmountPerByte()));
+    }
+
+    /**
      * @author .
      * @reason .
      */
@@ -294,6 +305,15 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     }
 
     /**
+     * @author GTO
+     * @reason 遍历实际存储，避免从物品 NBT 初始化另一份库存并干扰破坏面板的容量预检。
+     */
+    @Overwrite(remap = false)
+    public boolean forEachKey(KeyVisitor visitor) {
+        return gtolib$getCellStoredMap().forEachKey(visitor);
+    }
+
+    /**
      * @author .
      * @reason .
      */
@@ -332,7 +352,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         var data = gtolib$getCellStorage();
         if (data == CellDataStorage.EMPTY) return 0;
         var map = gtolib$getCellStoredMap();
-        amount = Math.min(gtolib$totalAmount - (long) (data.getBytes() * keyType.getAmountPerByte()), amount);
+        amount = Math.min(getRemainingItemCount(), amount);
         if (amount < 1) return 0;
         if (mode == Actionable.MODULATE) {
             amount = map.insert(what, amount, maxItemsPerType);
