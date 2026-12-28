@@ -68,14 +68,37 @@ final class GTOCrystalClusters {
     }
 
     private static void register(Material material, Cut cut) {
-        var model = GTOCore.id("block/crystal/" + cut.model + "_cluster");
-        GTO.block(CRYSTAL_CLUSTER.idPattern().formatted(material.getName()), properties -> new AmethystClusterBlock(cut.height, 2, properties) {
+        final class CrystalClusterBlock extends AmethystClusterBlock {
+
+            CrystalClusterBlock(Properties properties) {
+                super(cut.height, 2, properties);
+            }
 
             @Override
             public MutableComponent getName() {
                 return CRYSTAL_CLUSTER.getLocalizedName(material);
             }
-        })
+        }
+
+        final class CrystalClusterItem extends BlockItem {
+
+            CrystalClusterItem(CrystalClusterBlock block, Properties properties) {
+                super(block, properties);
+            }
+
+            @Override
+            public Component getDescription() {
+                return getBlock().getName();
+            }
+
+            @Override
+            public Component getName(ItemStack stack) {
+                return getDescription();
+            }
+        }
+
+        var model = GTOCore.id("block/crystal/" + cut.model + "_cluster");
+        GTO.block(CRYSTAL_CLUSTER.idPattern().formatted(material.getName()), CrystalClusterBlock::new)
                 .initialProperties(() -> Blocks.AMETHYST_CLUSTER)
                 .properties(p -> p.requiresCorrectToolForDrops())
                 .transform(GTBlocks.unificationBlock(CRYSTAL_CLUSTER, material))
@@ -84,18 +107,7 @@ final class GTOCrystalClusters {
                 .color(() -> () -> (state, level, pos, tint) -> material.getLayerARGB(tint))
                 .blockstate((ctx, provider) -> provider.directionalBlock(ctx.get(), provider.models().getExistingFile(model)))
                 .loot((tables, block) -> tables.add(block, tables.createOreDrop(block, ChemicalHelper.getItem(TagPrefix.gem, material))))
-                .item((block, properties) -> new BlockItem(block, properties) {
-
-                    @Override
-                    public Component getDescription() {
-                        return getBlock().getName();
-                    }
-
-                    @Override
-                    public Component getName(ItemStack stack) {
-                        return getDescription();
-                    }
-                })
+                .item(CrystalClusterItem::new)
                 .color(() -> () -> ITagPrefixItem.tintColor(material))
                 .model((ctx, provider) -> provider.withExistingParent(ctx.getName(), model))
                 .build()
