@@ -23,6 +23,7 @@ import com.mojang.blaze3d.vertex.*;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 @OnlyIn(Dist.CLIENT)
 public final class RenderHelper {
@@ -320,6 +321,53 @@ public final class RenderHelper {
     private static final BufferBuilder HIGHLIGHT_FACES = new BufferBuilder(8192);
     private static final BufferBuilder HIGHLIGHT_LINES = new BufferBuilder(8192);
     private static float highlightLineWidth;
+    private static final Matrix4f HIGHLIGHT_TRANSFORM = new Matrix4f();
+    private static final Vector4f HIGHLIGHT_CORNER = new Vector4f();
+    private static final HighlightBounds PENDING_LINES = new HighlightBounds();
+    private static final HighlightBounds CURRENT_BOX = new HighlightBounds();
+
+    private static final class HighlightBounds {
+
+        private float left, right, bottom, top;
+
+        private void project(PoseStack poseStack, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+            var projection = RenderSystem.getProjectionMatrix();
+            HIGHLIGHT_TRANSFORM.set(projection).mul(RenderSystem.getModelViewMatrix()).mul(poseStack.last().pose());
+            left = bottom = Float.POSITIVE_INFINITY;
+            right = top = Float.NEGATIVE_INFINITY;
+            for (int i = 0; i < 8; i++) {
+                var point = HIGHLIGHT_CORNER.set((i & 1) == 0 ? minX : maxX, (i & 2) == 0 ? minY : maxY, (i & 4) == 0 ? minZ : maxZ, 1);
+                HIGHLIGHT_TRANSFORM.transform(point);
+                // 透视除法跨过相机平面，或非标准投影下线着色器的视图缩放可能改变轮廓。
+                if (point.w <= 0 || projection.m33() != 0 || projection.m30() != 0 || projection.m31() != 0) {
+                    left = bottom = Float.NEGATIVE_INFINITY;
+                    right = top = Float.POSITIVE_INFINITY;
+                    return;
+                }
+                float x = point.x / point.w;
+                float y = point.y / point.w;
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+                bottom = Math.min(bottom, y);
+                top = Math.max(top, y);
+            }
+        }
+
+        private boolean overlaps(HighlightBounds box) {
+            return left <= box.right && right >= box.left && bottom <= box.top && top >= box.bottom;
+        }
+
+        private void includeLines(HighlightBounds box, float lineWidth, boolean first) {
+            var window = Minecraft.getInstance().getWindow();
+            // NDC 跨度为 2，按半线宽向外扩展并留一像素余量。
+            float dx = (lineWidth + 2) / window.getWidth();
+            float dy = (lineWidth + 2) / window.getHeight();
+            left = first ? box.left - dx : Math.min(left, box.left - dx);
+            right = first ? box.right + dx : Math.max(right, box.right + dx);
+            bottom = first ? box.bottom - dy : Math.min(bottom, box.bottom - dy);
+            top = first ? box.top + dy : Math.max(top, box.top + dy);
+        }
+    }
 
     public static void queueHighlightBox(Camera camera, PoseStack poseStack,
                                          float fillR, float fillG, float fillB, float fillAlpha,
@@ -335,7 +383,12 @@ public final class RenderHelper {
         maxX -= pos.x;
         maxY -= pos.y;
         maxZ -= pos.z;
-        if (HIGHLIGHT_LINES.building() && highlightLineWidth != lineWidth) flushHighlights();
+        // 即使两个框配色相同，前一个框的线也不能越过后一个框的浅色填充。
+        CURRENT_BOX.project(poseStack, (float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ);
+        if (HIGHLIGHT_LINES.building() && (highlightLineWidth != lineWidth || (fillAlpha > 0 && PENDING_LINES.overlaps(CURRENT_BOX)))) {
+            flushHighlights();
+        }
+        PENDING_LINES.includeLines(CURRENT_BOX, lineWidth, !HIGHLIGHT_LINES.building());
         if (fillAlpha > 0) {
             if (!HIGHLIGHT_FACES.building()) HIGHLIGHT_FACES.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
             RenderBufferUtils.renderCubeFace(poseStack, HIGHLIGHT_FACES, (float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, fillR, fillG, fillB, fillAlpha, fillInside);
