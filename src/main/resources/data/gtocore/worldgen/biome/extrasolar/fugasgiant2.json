@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": -1,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 5291184,
+    "fog_color": 11397044,
+    "water_color": 5018759,
+    "water_fog_color": 1657694
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/proto_giant_nodules"],
+    [],
+    [],
+    []
+  ]
+}

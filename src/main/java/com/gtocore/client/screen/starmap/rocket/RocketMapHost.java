@@ -12,14 +12,6 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.uipro.ILayoutHost;
 import com.gregtechceu.gtceu.uipro.ILocalUI;
 import com.gregtechceu.gtceu.uipro.UIElement;
-import com.gregtechceu.gtceu.uipro.elements.Button;
-import com.gregtechceu.gtceu.uipro.elements.Dock;
-import com.gregtechceu.gtceu.uipro.elements.InfoIcon;
-import com.gregtechceu.gtceu.uipro.elements.TextLine;
-import com.gregtechceu.gtceu.uipro.render.UIText;
-import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
-import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
-import com.gregtechceu.gtceu.uipro.view.ZoomBar;
 import com.gregtechceu.gtceu.uipro.window.CardHost;
 import com.gregtechceu.gtceu.uipro.window.Popup;
 
@@ -48,6 +40,7 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     private final StarCatalog catalog;
     private final RocketDecorator decorator;
     private final OrbitCanvas canvas;
+    private final RocketMapDock dock;
     private final CardHost details;
     private final StarSky sky = new StarSky();
     @Nullable
@@ -63,26 +56,8 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
         details = new CardHost("starmap.details", this::createDetails);
         decorator = new RocketDecorator(catalog, planets, details::getArgument);
         canvas = new OrbitCanvas(width, height, catalog, decorator, this::select, details::close);
-        var row = ZoomBar.dockRow();
-        row.addChild(Button.text(54, UISizes.DOCK_BUTTON_SIZE, RocketLang.GALAXY).setOnClientClick(() -> {
-            details.close();
-            canvas.galaxy();
-        }));
-        for (int s = 0; s < catalog.systemCount(); s++) {
-            int system = s;
-            var button = Button.text(64, UISizes.DOCK_BUTTON_SIZE, catalog.systemName(s)).setOnClientClick(() -> {
-                details.close();
-                canvas.system(system);
-            });
-            button.tooltips(decorator.systemSubtitle(s));
-            row.addChild(button);
-        }
         canvas.addFloatingCard(details);
-        var rocketText = rocketText();
-        var rocket = TextLine.constant(UIText.width(rocketText) + 2, rocketText).bindClientColor(UITheme::panelText);
-        var dock = new Dock().addGroup(row).addGroup(ZoomBar.of(canvas, true).zoom(false).fit(RocketLang.UNIVERSE).build());
-        if (width >= 390 + rocket.getSizeWidth()) dock.addGroup(rocket);
-        dock.addGroup(InfoIcon.info(rocketText, RocketLang.HELP, RocketLang.ORBIT, RocketLang.HELP_KEYS));
+        dock = new RocketMapDock(this, canvas, details, rocketText(), width);
         canvas.addOverlay(dock);
         addChild(canvas);
     }
@@ -94,6 +69,7 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     void resize(int width, int height) {
         layout(l -> l.size(width, height));
         canvas.setPreferredSize(width, height);
+        dock.resize(width);
     }
 
     StarCatalog catalog() {

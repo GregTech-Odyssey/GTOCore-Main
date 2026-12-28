@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:add",
+    "argument1": -0.45,
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": -1,
+      "argument2": "gtocore:extrasolar/lunar_mineral_belts"
+    }
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": -4,
+    "argument2": {
+      "type": "minecraft:abs",
+      "argument": {
+        "type": "minecraft:add",
+        "argument1": -0.3125,
+        "argument2": {
+          "type": "minecraft:abs",
+          "argument": "gtocore:extrasolar/gas_giant_island_offset"
+        }
+      }
+    }
+  }
+}

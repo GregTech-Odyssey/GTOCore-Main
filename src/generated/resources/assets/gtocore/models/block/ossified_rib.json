@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "gtocore:block/extrasolar/ossified_rib_top",
+    "side": "gtocore:block/extrasolar/ossified_rib"
+  }
+}

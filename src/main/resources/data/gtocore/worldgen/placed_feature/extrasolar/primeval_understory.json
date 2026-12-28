@@ -1,0 +1,60 @@
+{
+  "feature": "gtocore:extrasolar/primeval_understory",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 32
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 7
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "down",
+      "max_steps": 32,
+      "allowed_search_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "minecraft:air",
+          "minecraft:jungle_leaves",
+          "gtocore:primeval_leaves",
+          "minecraft:birch_leaves",
+          "minecraft:spruce_leaves"
+        ]
+      },
+      "target_condition": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 0],
+            "blocks": [
+              "minecraft:moss_block",
+              "gtocore:primeval_moss",
+              "minecraft:rooted_dirt",
+              "gtocore:rootbound_loam",
+              "minecraft:grass_block",
+              "gtocore:bog_peat",
+              "minecraft:podzol"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

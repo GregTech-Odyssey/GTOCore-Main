@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:max",
+  "argument1": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:y_clamped_gradient",
+      "from_y": -64,
+      "to_y": 320,
+      "from_value": 1.375,
+      "to_value": -4.625
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": 0.125,
+      "argument2": "gtocore:extrasolar/aether_shelf"
+    }
+  },
+  "argument2": {
+    "type": "minecraft:add",
+    "argument1": {
+      "type": "minecraft:add",
+      "argument1": -0.65,
+      "argument2": "gtocore:extrasolar/lunar_mineral_belts"
+    },
+    "argument2": {
+      "type": "minecraft:mul",
+      "argument1": -1,
+      "argument2": {
+        "type": "minecraft:abs",
+        "argument": {
+          "type": "minecraft:y_clamped_gradient",
+          "from_y": -64,
+          "to_y": 320,
+          "from_value": -8,
+          "to_value": 16
+        }
+      }
+    }
+  }
+}

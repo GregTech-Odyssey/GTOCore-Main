@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.7,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 2503241,
+    "fog_color": 2633013,
+    "water_color": 3230042,
+    "water_fog_color": 1581360
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/buried_ruin_floor"],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

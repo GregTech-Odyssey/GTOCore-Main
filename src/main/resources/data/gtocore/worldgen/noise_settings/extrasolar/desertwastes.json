@@ -22,9 +22,25 @@
     "fluid_level_spread": 0,
     "lava": 0,
     "temperature": 0,
-    "vegetation": 0,
+    "vegetation": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:noise",
+        "noise": "gtocore:extrasolar/arid_vegetation",
+        "xz_scale": 1.0,
+        "y_scale": 0
+      }
+    },
     "continents": 0,
-    "erosion": 0,
+    "erosion": {
+      "type": "minecraft:cache_2d",
+      "argument": {
+        "type": "minecraft:noise",
+        "noise": "gtocore:extrasolar/mineral_belts",
+        "xz_scale": 1.0,
+        "y_scale": 0
+      }
+    },
     "depth": 0,
     "ridges": "gtocore:extrasolar/dry_river_distance",
     "initial_density_without_jaggedness": "gtocore:extrasolar/desertwastes",
@@ -77,8 +93,107 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:terracotta"
+                  "Name": "gtocore:cracked_silt"
                 }
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": ["gtocore:extrasolar/cactiplace"]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:noise_threshold",
+                      "noise": "minecraft:gravel",
+                      "min_threshold": 0.12,
+                      "max_threshold": 100
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "gtocore:ferric_sand"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:block",
+                    "result_state": {
+                      "Name": "minecraft:sand"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": ["gtocore:extrasolar/calichefield"]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:noise_threshold",
+                      "noise": "minecraft:gravel",
+                      "min_threshold": 0.15,
+                      "max_threshold": 100
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "gtocore:caliche"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:block",
+                    "result_state": {
+                      "Name": "minecraft:calcite"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": {
+                "type": "minecraft:biome",
+                "biome_is": ["gtocore:extrasolar/crystaldesert"]
+              },
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:noise_threshold",
+                      "noise": "minecraft:gravel",
+                      "min_threshold": -0.05,
+                      "max_threshold": 100
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": {
+                        "Name": "gtocore:chromatic_stone"
+                      }
+                    }
+                  },
+                  {
+                    "type": "minecraft:block",
+                    "result_state": {
+                      "Name": "gtocore:crystal_crust"
+                    }
+                  }
+                ]
               }
             },
             {
@@ -92,14 +207,14 @@
               "then_run": {
                 "type": "minecraft:block",
                 "result_state": {
-                  "Name": "minecraft:orange_terracotta"
+                  "Name": "gtocore:desert_hardpan"
                 }
               }
             },
             {
               "type": "minecraft:block",
               "result_state": {
-                "Name": "minecraft:red_sand"
+                "Name": "gtocore:ferric_sand"
               }
             }
           ]

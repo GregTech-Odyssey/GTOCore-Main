@@ -67,10 +67,17 @@ public final class MaterialC {
                 .buildAndRegister();
 
         LiquidNitrogen = material("liquid_nitrogen", "液态氮")
-                .liquid(new FluidBuilder().temperature(77))
+                .liquid(new FluidBuilder().temperature(77).customStill().block())
                 .color(0x057A99)
                 .iconSet(FLUID)
                 .components(Nitrogen, 1)
+                .flags(DISABLE_DECOMPOSITION)
+                .buildAndRegister();
+
+        RawAether = material("raw_aether", "以太原液")
+                .liquid(new FluidBuilder().temperature(185).customStill().block())
+                .color(0xAB79E3)
+                .iconSet(FLUID)
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 

@@ -1,0 +1,32 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 11185851,
+    "fog_color": 13682349,
+    "water_color": 6848096,
+    "water_fog_color": 2900026,
+    "grass_color": 9734487,
+    "foliage_color": 9734487
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/bog_stump",
+      "gtocore:extrasolar/bracken_cover",
+      "gtocore:extrasolar/fungal_understory"
+    ]
+  ]
+}

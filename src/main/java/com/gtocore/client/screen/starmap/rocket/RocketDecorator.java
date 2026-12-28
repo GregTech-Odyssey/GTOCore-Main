@@ -171,6 +171,7 @@ final class RocketDecorator implements BodyDecorator {
             if (destination == GTODimensions.OVERWORLD) sampling = "gtocore.earth.survey";
             else if (destination == GTODimensions.MOON) sampling = "gtocore.lunar.survey";
             else if (destination == GTODimensions.MARS) sampling = "gtocore.mars.survey";
+            else if (destination == GTODimensions.IO) sampling = "gtocore.io.survey";
             if (sampling != null) {
                 lines.add(Component.translatable(sampling).withStyle(ChatFormatting.YELLOW));
                 lines.add(Component.translatable("gtocore.sample_tube.collect").withStyle(ChatFormatting.GRAY));

@@ -1,0 +1,188 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "particle": "#shard",
+    "shard": "gtocore:block/crystal/blade_cluster"
+  },
+  "elements": [
+    {
+      "from": [5, 1, 6],
+      "to": [10, 9, 8],
+      "rotation": { "origin": [7.5, 1, 7], "axis": "z", "angle": 22.5 },
+      "faces": {
+        "north": { "uv": [0, 3, 8, 16], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 3, 16, 16], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 3, 8, 16], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 3, 16, 16], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 },
+        "down": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 1 }
+      }
+    },
+    {
+      "from": [6, 9, 6.5],
+      "to": [9, 10, 7.5],
+      "rotation": { "origin": [7.5, 1, 7], "axis": "z", "angle": 22.5 },
+      "faces": {
+        "north": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [6.75, 10, 6.5],
+      "to": [8.25, 11, 7.5],
+      "rotation": { "origin": [7.5, 1, 7], "axis": "z", "angle": 22.5 },
+      "faces": {
+        "north": { "uv": [0, 0, 8, 2], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 0, 16, 2], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 0, 8, 2], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 0, 16, 2], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [8, 0.8, 8],
+      "to": [12, 7.8, 10],
+      "rotation": { "origin": [10, 0.8, 9], "axis": "z", "angle": -22.5 },
+      "faces": {
+        "north": { "uv": [0, 3, 8, 16], "texture": "#shard", "tintindex": 1 },
+        "east": { "uv": [8, 3, 16, 16], "texture": "#shard", "tintindex": 1 },
+        "south": { "uv": [0, 3, 8, 16], "texture": "#shard", "tintindex": 1 },
+        "west": { "uv": [8, 3, 16, 16], "texture": "#shard", "tintindex": 1 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 1 },
+        "down": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 1 }
+      }
+    },
+    {
+      "from": [8.5, 7.8, 8.5],
+      "to": [11.5, 8.8, 9.5],
+      "rotation": { "origin": [10, 0.8, 9], "axis": "z", "angle": -22.5 },
+      "faces": {
+        "north": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [9.5, 8.8, 8.5],
+      "to": [10.5, 9.8, 9.5],
+      "rotation": { "origin": [10, 0.8, 9], "axis": "z", "angle": -22.5 },
+      "faces": {
+        "north": { "uv": [0, 0, 8, 2], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 0, 16, 2], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 0, 8, 2], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 0, 16, 2], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [3.5, 1.5, 9],
+      "to": [7.5, 6.5, 11],
+      "rotation": { "origin": [5.5, 1.5, 10], "axis": "z", "angle": 45 },
+      "faces": {
+        "north": { "uv": [0, 6, 8, 16], "texture": "#shard", "tintindex": 1 },
+        "east": { "uv": [8, 6, 16, 16], "texture": "#shard", "tintindex": 1 },
+        "south": { "uv": [0, 6, 8, 16], "texture": "#shard", "tintindex": 1 },
+        "west": { "uv": [8, 6, 16, 16], "texture": "#shard", "tintindex": 1 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 1 },
+        "down": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 1 }
+      }
+    },
+    {
+      "from": [4, 6.5, 9.5],
+      "to": [7, 7.5, 10.5],
+      "rotation": { "origin": [5.5, 1.5, 10], "axis": "z", "angle": 45 },
+      "faces": {
+        "north": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [5, 7.5, 9.5],
+      "to": [6, 8.5, 10.5],
+      "rotation": { "origin": [5.5, 1.5, 10], "axis": "z", "angle": 45 },
+      "faces": {
+        "north": { "uv": [0, 0, 8, 2], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 0, 16, 2], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 0, 8, 2], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 0, 16, 2], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [8, 0.6, 3.5],
+      "to": [10, 5.6, 6.5],
+      "rotation": { "origin": [9, 0.6, 5], "axis": "x", "angle": -22.5 },
+      "faces": {
+        "north": { "uv": [0, 6, 8, 16], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 6, 16, 16], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 6, 8, 16], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 6, 16, 16], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 },
+        "down": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 1 }
+      }
+    },
+    {
+      "from": [8.5, 5.6, 4],
+      "to": [9.5, 6.6, 6],
+      "rotation": { "origin": [9, 0.6, 5], "axis": "x", "angle": -22.5 },
+      "faces": {
+        "north": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    },
+    {
+      "from": [6, 0.4, 10],
+      "to": [10, 3.4, 12],
+      "rotation": { "origin": [8, 0.4, 11], "axis": "x", "angle": 22.5 },
+      "faces": {
+        "north": { "uv": [0, 6, 8, 16], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 6, 16, 16], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 6, 8, 16], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 6, 16, 16], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 },
+        "down": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 1 }
+      }
+    },
+    {
+      "from": [6.5, 3.4, 10.5],
+      "to": [9.5, 4.4, 11.5],
+      "rotation": { "origin": [8, 0.4, 11], "axis": "x", "angle": 22.5 },
+      "faces": {
+        "north": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "east": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "south": { "uv": [0, 1, 8, 3], "texture": "#shard", "tintindex": 0 },
+        "west": { "uv": [8, 1, 16, 3], "texture": "#shard", "tintindex": 0 },
+        "up": { "uv": [0, 0, 4, 4], "texture": "#shard", "tintindex": 0 }
+      }
+    }
+  ],
+  "display": {
+    "gui": {
+      "rotation": [26, 225, 0],
+      "translation": [0, 2.2, 0],
+      "scale": [0.94, 0.94, 0.94]
+    },
+    "ground": {
+      "translation": [0, 3, 0],
+      "scale": [0.45, 0.45, 0.45]
+    },
+    "fixed": {
+      "rotation": [0, 180, 0],
+      "translation": [0, 2, 0],
+      "scale": [0.82, 0.82, 0.82]
+    }
+  }
+}

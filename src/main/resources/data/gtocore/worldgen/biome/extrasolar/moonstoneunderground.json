@@ -1,0 +1,42 @@
+{
+  "has_precipitation": false,
+  "temperature": 0,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1053475,
+    "fog_color": 2105394,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {
+    "monster": [
+      {
+        "type": "ad_astra:star_crawler",
+        "weight": 100,
+        "minCount": 1,
+        "maxCount": 2
+      }
+    ]
+  },
+  "spawn_costs": {
+    "ad_astra:star_crawler": {
+      "charge": 0.4,
+      "energy_budget": 0.015
+    }
+  },
+  "carvers": {
+    "air": ["gtocore:extrasolar/lunar_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/lunar_pitchblende", "gtocore:lunar_deepslate"],
+    [],
+    [],
+    []
+  ]
+}

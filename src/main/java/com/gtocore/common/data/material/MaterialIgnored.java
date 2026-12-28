@@ -5,6 +5,9 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.OreProperty;
 import com.gregtechceu.gtceu.api.data.chemical.material.properties.PropertyKey;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
+import com.gregtechceu.gtceu.utils.memoization.GTMemoizer;
+
+import net.minecraft.world.level.block.Blocks;
 
 import appeng.core.definitions.AEBlocks;
 import appeng.core.definitions.AEItems;
@@ -70,12 +73,15 @@ public final class MaterialIgnored {
         oreProp.setWashedIn(Undine, 500);
 
         TagPrefix.gem.setIgnored(Fluix, () -> AEItems.FLUIX_CRYSTAL);
-        TagPrefix.block.setIgnored(Fluix, AEBlocks.FLUIX_BLOCK::block);
+        TagPrefix.block.setIgnored(Fluix, GTMemoizer.memoizeBlockSupplier(AEBlocks.FLUIX_BLOCK::block));
         TagPrefix.dust.setIgnored(Fluix, () -> AEItems.FLUIX_DUST);
 
         TagPrefix.gem.setIgnored(CertusQuartz, () -> AEItems.CERTUS_QUARTZ_CRYSTAL);
-        TagPrefix.block.setIgnored(CertusQuartz, AEBlocks.QUARTZ_BLOCK::block);
+        TagPrefix.block.setIgnored(CertusQuartz, GTMemoizer.memoizeBlockSupplier(AEBlocks.QUARTZ_BLOCK::block));
         TagPrefix.dust.setIgnored(CertusQuartz, () -> AEItems.CERTUS_QUARTZ_DUST);
+
+        CRYSTAL_CLUSTER.setIgnoredBlock(Amethyst, Blocks.AMETHYST_CLUSTER);
+        CRYSTAL_CLUSTER.setIgnored(CertusQuartz, GTMemoizer.memoizeBlockSupplier(AEBlocks.QUARTZ_CLUSTER::block));
 
         TagPrefix.dust.setIgnored(EnderPearl, () -> AEItems.ENDER_DUST);
 
@@ -123,11 +129,11 @@ public final class MaterialIgnored {
         TagPrefix.block.setIgnored(Elementium, () -> BotaniaBlocks.elementiumBlock);
         TagPrefix.ingot.setIgnored(Gaia, () -> () -> BotaniaItems.gaiaIngot);
         TagPrefix.gem.setIgnored(ManaDiamond, () -> () -> BotaniaItems.manaDiamond);
-        TagPrefix.block.setIgnored(ManaDiamond, () -> BotaniaBlocks.manaDiamondBlock);
+        TagPrefix.block.setIgnored(ManaDiamond, GTMemoizer.memoizeBlockSupplier(() -> BotaniaBlocks.manaDiamondBlock));
         TagPrefix.gem.setIgnored(Dragonstone, () -> () -> BotaniaItems.dragonstone);
-        TagPrefix.block.setIgnored(Dragonstone, () -> BotaniaBlocks.dragonstoneBlock);
+        TagPrefix.block.setIgnored(Dragonstone, GTMemoizer.memoizeBlockSupplier(() -> BotaniaBlocks.dragonstoneBlock));
         TagPrefix.gem.setIgnored(SourceGem, () -> ItemsRegistry.SOURCE_GEM);
-        TagPrefix.block.setIgnored(SourceGem, () -> BlockRegistry.SOURCE_GEM_BLOCK);
+        TagPrefix.block.setIgnored(SourceGem, GTMemoizer.memoizeBlockSupplier(BlockRegistry.SOURCE_GEM_BLOCK::get));
 
         TagPrefix.nugget.setIgnored(Orichalcos, () -> ExtraBotanyItems.orichalcosNugget);
         TagPrefix.ingot.setIgnored(Orichalcos, () -> ExtraBotanyItems.orichalcos);

@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.5,
+  "effects": {
+    "sky_color": 8691199,
+    "fog_color": 13297146,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 9293916,
+    "foliage_color": 6396498
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/tabularasa_orchard",
+      "gtocore:extrasolar/tabularasa_garden"
+    ]
+  ]
+}

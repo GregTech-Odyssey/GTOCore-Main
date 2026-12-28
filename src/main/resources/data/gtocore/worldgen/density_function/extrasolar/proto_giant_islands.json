@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": 0.31,
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": -1,
+        "argument2": {
+          "type": "minecraft:abs",
+          "argument": {
+            "type": "minecraft:add",
+            "argument1": -0.63,
+            "argument2": "gtocore:extrasolar/lunar_mineral_belts"
+          }
+        }
+      }
+    }
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": -1.25,
+    "argument2": {
+      "type": "minecraft:abs",
+      "argument": "gtocore:extrasolar/gas_giant_island_offset"
+    }
+  }
+}

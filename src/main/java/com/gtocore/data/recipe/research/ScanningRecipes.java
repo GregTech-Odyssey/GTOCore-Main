@@ -6,6 +6,7 @@ import com.gtocore.api.research.scanning.DataScanningManager;
 
 import com.gtolib.api.galaxy.EarthOrbitExperiments;
 import com.gtolib.api.galaxy.EarthSurvey;
+import com.gtolib.api.galaxy.IoSurvey;
 import com.gtolib.api.galaxy.LunarSurvey;
 import com.gtolib.api.galaxy.MartianSurvey;
 import com.gtolib.api.galaxy.PlanetResearchPlan;
@@ -87,6 +88,8 @@ public final class ScanningRecipes {
         registerSample(EarthOrbitExperiments.TRICHLOROSILANE, 2);
         registerSample(EarthOrbitExperiments.YTTRIUM, 3);
         registerSample(EarthOrbitExperiments.YBCO, 3);
+        registerSample(IoSurvey.WASTE, 4);
+        registerSample(EarthOrbitExperiments.CRYSTAL, 4);
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("ad_astra:tier_1_rocket"), ResearchPoints.of(ResearchTag.INTERSTELLAR_ENGINEERING, 2L));
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("ad_astra:tier_2_rocket"), ResearchPoints.of(ResearchTag.INTERSTELLAR_ENGINEERING, 6L));
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("ad_astra:tier_3_rocket"), ResearchPoints.of(ResearchTag.INTERSTELLAR_ENGINEERING, 12L));

@@ -18,6 +18,7 @@ public final class GTOMaterials {
     public static Material HighPressureHydrogen;
     public static Material HighPressureOxygen;
     public static Material LiquidNitrogen;
+    public static Material RawAether;
     public static Material HighPressureNitrogen;
     public static Material HighPressureSteam;
     public static Material HighPressureHelium;

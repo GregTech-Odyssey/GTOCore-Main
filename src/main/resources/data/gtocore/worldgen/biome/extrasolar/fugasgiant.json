@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": -1,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 9019350,
+    "fog_color": 15915969,
+    "water_color": 5467045,
+    "water_fog_color": 2831193
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/gas_giant_blue_ice"],
+    [],
+    [],
+    []
+  ]
+}

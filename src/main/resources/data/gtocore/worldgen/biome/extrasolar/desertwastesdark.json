@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1772580,
+    "fog_color": 5973302,
+    "water_color": 3575442,
+    "water_fog_color": 1397085
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/dark_desert_scrub"]
+  ]
+}

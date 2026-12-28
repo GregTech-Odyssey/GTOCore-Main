@@ -164,6 +164,16 @@ public final class SpaceNodes {
             "Use liquid oxygen in the arc furnace to halve the sintering time for yttrium barium cuprate.",
             GTOItems.ORBITAL_YBCO_SAMPLE);
 
+    public static final TechNode IoWasteRecovery = sampleResearch("io_waste_recovery", "核废料批量回收", "Bulk Nuclear Waste Recovery",
+            "将 9 份核废料压成一块，再用离心机回收 6 种金属粉各 1 份。",
+            "Compress nine units of nuclear waste into a block. Centrifuge it to recover one full dust of each of six elements.",
+            GTOItems.IO_WASTE_SAMPLE);
+
+    public static final TechNode OrbitalCrystalGrowth = sampleResearch("orbital_crystal_growth", "晶种快速生长", "Rapid Seeded Crystal Growth",
+            "洁净室内的高压釜改用铕粒和絮凝水，晶体芯片原料的生长时间减半。",
+            "Use a europium nugget and flocculent water in a cleanroom autoclave to grow a raw crystal chip in half the time.",
+            GTOItems.ORBITAL_CRYSTAL_SAMPLE);
+
     private SpaceNodes() {}
 
     private static TechNode sampleResearch(String id, String cn, String en, String cnDesc, String enDesc, ItemLike sample) {

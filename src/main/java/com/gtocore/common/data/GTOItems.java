@@ -464,6 +464,10 @@ public final class GTOItems {
     public static final ItemEntry<Item> ORBITAL_YTTRIUM_SAMPLE = fieldSample("orbital_yttrium_sample", "轨道富钇样本", "Yttrium-Rich Orbital Sample", RLUtils.mc("block/yellow_stained_glass"));
     public static final ItemEntry<Item> ORBITAL_HOT_YBCO_SAMPLE = fieldSample("orbital_hot_ybco_sample", "轨道钇钡铜氧热样", "Hot Orbital YBCO Sample", RLUtils.mc("block/magma"));
     public static final ItemEntry<Item> ORBITAL_YBCO_SAMPLE = fieldSample("orbital_ybco_sample", "钇钡铜氧淬冷试样", "Quenched YBCO Sample", RLUtils.mc("block/amethyst_block"));
+    public static final ItemEntry<Item> IO_ROCK_SAMPLE = fieldSample("io_rock_sample", "木卫一岩样", "Io Rock Sample", GTOCore.id("block/stone/io_stone"));
+    public static final ItemEntry<Item> IO_WASTE_SAMPLE = fieldSample("io_waste_sample", "木卫一核废料对照样本", "Io Nuclear Waste Comparison Sample", RLUtils.mc("block/lime_stained_glass"));
+    public static final ItemEntry<Item> SEALED_CRYSTAL_SEED = fieldSample("sealed_crystal_seed", "密封晶种", "Sealed Crystal Seed", RLUtils.mc("block/prismarine"));
+    public static final ItemEntry<Item> ORBITAL_CRYSTAL_SAMPLE = fieldSample("orbital_crystal_sample", "轨道晶种样本", "Orbital Seed Crystal Sample", RLUtils.mc("block/diamond_block"));
 
     private static ItemEntry<Item> fieldSample(String id, String cn, String en, ResourceLocation texture) {
         return item(id, cn).lang(en)
@@ -755,6 +759,9 @@ public final class GTOItems {
     public static final ItemEntry<Item> SCRAP = register("scrap", "废料");
     public static final ItemEntry<Item> SCRAP_BOX = register("scrap_box", "废料盒");
     public static final ItemEntry<Item> NUCLEAR_WASTE = register("nuclear_waste", "核废料");
+    public static final ItemEntry<Item> COMPACTED_NUCLEAR_WASTE = item("compacted_nuclear_waste", "核废料压块").lang("Compacted Nuclear Waste")
+            .model((ctx, prov) -> prov.generated(ctx, RLUtils.mc("block/iron_block"), GTOCore.id("item/nuclear_waste")))
+            .register();
     public static final ItemEntry<Item> RESONATING_GEM = register("resonating_gem", "共振宝石");
     public static final ItemEntry<Item> PLASMA_CONTAINMENT_CELL = register("plasma_containment_cell", "等离子体密闭容器");
     public static final ItemEntry<Item> RHENIUM_PLASMA_CONTAINMENT_CELL = register("rhenium_plasma_containment_cell", "铼等离子体密闭容器");

@@ -1,0 +1,19 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.9,
+  "effects": {
+    "sky_color": 6667689,
+    "fog_color": 7506549,
+    "water_color": 4559484,
+    "water_fog_color": 1264966,
+    "grass_color": 6462040,
+    "foliage_color": 6462040
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/fungal_caves"]
+  },
+  "features": []
+}

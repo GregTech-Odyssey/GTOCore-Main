@@ -45,6 +45,8 @@ public class InterstellarEngineering {
         martianProcessing();
         earthOrbitExperiments();
         orbitalMaterialsResearch();
+        ioWasteRecovery();
+        orbitalCrystalGrowth();
     }
 
     private static void lunarProcessing() {
@@ -172,5 +174,67 @@ public class InterstellarEngineering {
                 .inputFluids(Oxygen.getFluid(FluidStorageKeys.LIQUID, 1000))
                 .outputItems(ingotHot, YttriumBariumCuprate, 13)
                 .duration(1290).EUt(VA[EV]).save();
+    }
+
+    private static void ioWasteRecovery() {
+        CANNER_RECIPES.builder("io_waste_sample")
+                .inputItems(GTOItems.IO_ROCK_SAMPLE)
+                .inputItems(GTOItems.NUCLEAR_WASTE)
+                .outputItems(GTOItems.IO_WASTE_SAMPLE)
+                .duration(200).EUt(VA[IV]).save();
+
+        COMPRESSOR_RECIPES.builder("compacted_nuclear_waste")
+                .researchNode(SpaceNodes.IoWasteRecovery, true)
+                .inputItems(GTOItems.NUCLEAR_WASTE, 9)
+                .outputItems(GTOItems.COMPACTED_NUCLEAR_WASTE)
+                .duration(100).EUt(VA[EV]).save();
+
+        CENTRIFUGE_RECIPES.builder("io_waste_recovery")
+                .researchNode(SpaceNodes.IoWasteRecovery, true)
+                .inputItems(GTOItems.COMPACTED_NUCLEAR_WASTE)
+                .outputItems(dust, Plutonium239)
+                .outputItems(dust, Polonium)
+                .outputItems(dust, Uranium238)
+                .outputItems(dust, Thorium)
+                .outputItems(dust, Protactinium)
+                .outputItems(dust, Neptunium)
+                .duration(800).EUt(2048).save();
+    }
+
+    private static void orbitalCrystalGrowth() {
+        ASSEMBLER_RECIPES.builder("crystal_growth_terminal")
+                .inputItems(GTMachines.HULL[IV])
+                .inputItems(GTItems.SENSOR_IV)
+                .inputItems(GTItems.COVER_SCREEN)
+                .inputFluids(SolderingAlloy, 144)
+                .outputItems(GTOMachines.CRYSTAL_GROWTH_TERMINAL)
+                .duration(200).EUt(VA[IV]).save();
+
+        ASSEMBLER_RECIPES.builder("orbital_crystal_chamber")
+                .inputItems(GTMachines.HULL[IV])
+                .inputItems(GTItems.ELECTRIC_MOTOR_IV, 2)
+                .inputItems(GTItems.SENSOR_IV)
+                .inputItems(GTItems.ELECTRIC_PUMP_IV)
+                .inputItems(ingot, BorosilicateGlass, 4)
+                .inputFluids(SolderingAlloy, 288)
+                .outputItems(GTOMachines.ORBITAL_CRYSTAL_CHAMBER)
+                .duration(600).EUt(VA[IV]).save();
+
+        AUTOCLAVE_RECIPES.builder("orbital_crystal_sample")
+                .dimension(Dimension.OVERWORLD.getOrbit())
+                .inputItems(GTOItems.SAMPLE_TUBE)
+                .inputItems(GTItems.RAW_CRYSTAL_CHIP_PART)
+                .inputFluids(GTOMaterials.FlocculentWater, 1000)
+                .outputItems(GTOItems.SEALED_CRYSTAL_SEED)
+                .duration(400).EUt(VA[IV]).save();
+
+        AUTOCLAVE_RECIPES.builder("orbital_crystal_growth")
+                .researchNode(SpaceNodes.OrbitalCrystalGrowth, true)
+                .inputItems(GTItems.RAW_CRYSTAL_CHIP_PART)
+                .inputItems(nugget, Europium)
+                .inputFluids(GTOMaterials.FlocculentWater, 1000)
+                .outputItems(GTItems.RAW_CRYSTAL_CHIP)
+                .cleanroom(1)
+                .duration(6000).EUt(VA[HV]).save();
     }
 }

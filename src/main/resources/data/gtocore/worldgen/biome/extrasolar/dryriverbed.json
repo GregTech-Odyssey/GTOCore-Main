@@ -11,5 +11,16 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/gypsum_lens"],
+    [],
+    [],
+    ["gtocore:extrasolar/desert_scrub"]
+  ]
 }

@@ -57,6 +57,9 @@ final class ItemLang {
         addCNEN("tagprefix.flake", "%s薄片", "%s Flake");
         addCNEN("tagprefix.catalyst", "%s催化剂", "%s Catalyst");
         addCNEN("tagprefix.artificial_gem", "人造%s", "Artificial %s");
+        addCNEN("tagprefix.crystal_cluster", "%s晶簇", "%s Crystal Cluster");
+        addCNEN("item.gtocore.magneto_resonatic_crystal_cluster", "%s簇", "%s Crystal Cluster");
+        addCNEN("item.gtocore.soul_crystal_crystal_cluster", "%s簇", "%s Cluster");
         addCNEN("tagprefix.crystal_seed", "%s晶种", "%s Crystal Seed");
         addCNEN("tagprefix.superconductor_base", "%s超导粗坯", "%s Superconductor Base");
         addCNEN("tagprefix.coin", "%s币", "%s Coin");

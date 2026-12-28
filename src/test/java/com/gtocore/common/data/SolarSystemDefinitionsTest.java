@@ -5,11 +5,15 @@ import com.gtolib.api.galaxy.ExtrasolarWorlds;
 import com.gtolib.api.galaxy.GalaxyCatalog;
 import com.gtolib.api.galaxy.OrbitSlot;
 import com.gtolib.api.galaxy.PlanetLayer;
+import com.gtolib.api.galaxy.PlanetWorldDefinition;
 import com.gtolib.api.galaxy.RegionRole;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Climate;
 
 import com.google.gson.JsonParser;
+import com.mojang.datafixers.util.Pair;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -34,7 +38,9 @@ class SolarSystemDefinitionsTest {
         var river = ResourceLocation.parse("gtocore:extrasolar/dryriverbed");
         assertEquals(desert, ExtrasolarWorlds.RED_DESERT.id());
         assertEquals(List.of(desert), catalog.biomes(desert, PlanetLayer.SURFACE, RegionRole.PRIMARY).entries());
-        assertEquals(List.of(river), catalog.biomes(desert, PlanetLayer.SURFACE, RegionRole.SECONDARY).entries());
+        assertEquals(List.of(river, ResourceLocation.parse("gtocore:extrasolar/cactiplace"),
+                ResourceLocation.parse("gtocore:extrasolar/calichefield"), ResourceLocation.parse("gtocore:extrasolar/crystaldesert")),
+                catalog.biomes(desert, PlanetLayer.SURFACE, RegionRole.SECONDARY).entries());
         assertFalse(catalog.biomes(desert, PlanetLayer.SURFACE, RegionRole.SECONDARY).complete());
         assertEquals(List.of(new GalaxyCatalog.BiomeHost(desert, PlanetLayer.SURFACE, RegionRole.SECONDARY)), catalog.knownHosts(river));
         assertEquals(UNKNOWN, catalog.biomes(desert, PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(river));
@@ -42,6 +48,523 @@ class SolarSystemDefinitionsTest {
             for (String slot : List.of("inner", "outer")) {
                 var orbit = new OrbitSlot(ResourceLocation.parse("gtocore:extrasolar/" + slot), OrbitSlot.BodyRole.PRIMARY);
                 assertEquals(ABSENT, catalog.planetCandidate(star.id, orbit, desert));
+            }
+        }
+    }
+
+    private static Climate.ParameterList<ResourceLocation> climateSource(PlanetWorldDefinition world) {
+        var points = new ObjectArrayList<Pair<Climate.ParameterPoint, ResourceLocation>>();
+        for (var entry : world.primary()) points.add(Pair.of(entry.climate(), entry.biome()));
+        for (var entry : world.secondary()) points.add(Pair.of(entry.climate(), entry.biome()));
+        for (var entry : world.subsurface()) points.add(Pair.of(entry.climate(), entry.biome()));
+        for (var entry : world.subsurfaceSecondary()) points.add(Pair.of(entry.climate(), entry.biome()));
+        return new Climate.ParameterList<>(points);
+    }
+
+    @Test
+    void rockyMoonSeparatesBothSurfaceRegionsFromTheShallowLayer() {
+        var moon = ResourceLocation.parse("gtocore:extrasolar/moon_stone");
+        var crystals = ResourceLocation.parse("gtocore:extrasolar/supermatterzonemoon");
+        var waste = ResourceLocation.parse("gtocore:extrasolar/wastelandminimoon");
+        var rock = ResourceLocation.parse("gtocore:extrasolar/moonstoneunderground");
+        var secondary = catalog.biomes(moon, PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertTrue(secondary.complete());
+        assertEquals(List.of(crystals, waste), secondary.entries());
+        assertEquals(ABSENT, secondary.membership(rock));
+        assertEquals(PRESENT, catalog.biomes(moon, PlanetLayer.SURFACE, RegionRole.PRIMARY).membership(moon));
+        assertEquals(PRESENT, catalog.biomes(moon, PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(rock));
+        assertEquals(UNKNOWN, catalog.biomes(moon, PlanetLayer.UNDERGROUND_1, RegionRole.PRIMARY).membership(rock));
+        assertEquals(List.of(new GalaxyCatalog.BiomeHost(moon, PlanetLayer.SUBSURFACE, RegionRole.PRIMARY)), catalog.knownHosts(rock));
+
+        var source = climateSource(ExtrasolarWorlds.ROCKY_MOON);
+        for (long erosion : new long[] { -8000, -5701, -5700, 0, 6599, 6600, 8000 }) {
+            var expected = erosion < -5700 ? waste : erosion >= 6600 ? crystals : moon;
+            assertEquals(expected, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3749, 0)));
+            assertEquals(rock, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3750, 0)));
+        }
+    }
+
+    @Test
+    void redDesertPreservesRiverbedsAcrossVegetationAndMineralBoundaries() {
+        var source = climateSource(ExtrasolarWorlds.RED_DESERT);
+        for (long humidity : new long[] { -7000, 5499, 5500, 7000 }) {
+            for (long erosion : new long[] { -7000, -5701, -5700, 0, 6299, 6300, 7000 }) {
+                var river = new Climate.TargetPoint(0, humidity, 0, erosion, 0, 850);
+                var upland = new Climate.TargetPoint(0, humidity, 0, erosion, 0, 851);
+                String expected = humidity >= 5500 ? "cactiplace" : erosion < -5700 ? "calichefield" :
+                        erosion >= 6300 ? "crystaldesert" : "desertwastes";
+                assertEquals("gtocore:extrasolar/dryriverbed", source.findValue(river).toString());
+                assertEquals("gtocore:extrasolar/" + expected, source.findValue(upland).toString());
+            }
+        }
+    }
+
+    @Test
+    void desertMoonUsesOneSurfaceAndDoesNotAssertMissingSecondariesAreAbsent() {
+        checkLunarSurface(ExtrasolarWorlds.DESERT_MOON, "moondesertunderground");
+    }
+
+    @Test
+    void volcanicMoonUsesItsOwnHotAirlessSurfaceAndLunarInterior() {
+        var moon = ExtrasolarWorlds.VOLCANIC_MOON;
+        checkLunarSurface(moon, "moonvolcanicunderground");
+        assertFalse(moon.environment().oxygen());
+        assertEquals(ExtrasolarWorlds.ROCKY_MOON.environment().gravity(), moon.environment().gravity());
+        assertTrue(moon.environment().temperature() > ExtrasolarWorlds.ROCKY_MOON.environment().temperature());
+    }
+
+    private void checkLunarSurface(PlanetWorldDefinition moon, String lowerName) {
+        var shallow = ResourceLocation.parse("gtocore:extrasolar/" + lowerName);
+        var source = climateSource(moon);
+        for (long erosion : new long[] { -10000, 0, 10000 }) {
+            assertEquals(moon.id(), source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3749, 0)));
+            assertEquals(shallow, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3750, 0)));
+        }
+        assertEquals(PRESENT, catalog.biomes(moon.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(shallow));
+        assertEquals(UNKNOWN, catalog.biomes(moon.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY).membership(shallow));
+    }
+
+    @Test
+    void crystalAndOceanCoastsFollowTheirOwnDepthBoundaries() {
+        checkStrata(ExtrasolarWorlds.CRYSTALLINE, -5000, 5000, 3750,
+                "crystalswamp", "crystalmoon", "crystalplain", "crystalmoonunderground");
+        checkStrata(ExtrasolarWorlds.AETHER_WORLD, 3000, 5000, 0,
+                "aethersea", "estuaryaether", "aetherbreakwater", "aetherseafloor");
+    }
+
+    private void checkStrata(PlanetWorldDefinition world, long low, long high, long depth,
+                             String left, String middle, String right, String shallow) {
+        checkStrata(world, low, high, depth, left, middle, right, shallow, false);
+    }
+
+    private void checkStrata(PlanetWorldDefinition world, long low, long high, long depth,
+                             String left, String middle, String right, String shallow, boolean complete) {
+        var source = climateSource(world);
+        var lower = ResourceLocation.parse("gtocore:extrasolar/" + shallow);
+        for (long erosion : new long[] { low - 1, low, high - 1, high }) {
+            var expected = ResourceLocation.parse("gtocore:extrasolar/" + (erosion < low ? left : erosion < high ? middle : right));
+            assertEquals(expected, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, depth - 1, 0)));
+            assertEquals(lower, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, depth, 0)));
+            var role = expected.equals(world.id()) ? RegionRole.PRIMARY : RegionRole.SECONDARY;
+            assertEquals(PRESENT, catalog.biomes(world.id(), PlanetLayer.SURFACE, role).membership(expected));
+        }
+        assertEquals(complete, catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY).complete());
+        assertEquals(PRESENT, catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(lower));
+        assertFalse(catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY).complete());
+    }
+
+    @Test
+    void frozenVolcanicBeltsDoNotImplyResolvedUndergroundHosts() {
+        var planet = ExtrasolarWorlds.FROZEN_VOLCANIC;
+        var source = climateSource(planet);
+        for (long erosion : new long[] { 3199, 3200, 6599, 6600 }) {
+            var name = erosion < 3200 ? "frozenvolcanic" : erosion < 6600 ? "sulphuricplain" : "sulphuricmagma";
+            for (long depth : new long[] { -10000, 10000 }) {
+                assertEquals("gtocore:extrasolar/" + name, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, depth, 0)).toString());
+            }
+        }
+        assertFalse(catalog.biomes(planet.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY).complete());
+        assertEquals(UNKNOWN, catalog.biomes(planet.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/magmaoceanfloor")));
+    }
+
+    @Test
+    void gasGiantUsesAltitudeAndAnExplicitlyEmptySurfaceSecondaryPool() {
+        checkGiant(ExtrasolarWorlds.GAS_GIANT, "fugasgiantunderground");
+    }
+
+    @Test
+    void protoGiantHasSeparateDepthsAndNoSurfaceSecondaries() {
+        checkGiant(ExtrasolarWorlds.PROTO_GIANT, "fugasgiantunderground2");
+    }
+
+    @Test
+    void flameGiantRetainsTheAltitudeSplitAndRaisesOnlyItsOwnTemperature() {
+        var giant = ExtrasolarWorlds.FLAME_GIANT;
+        checkGiant(giant, "fugasgiantunderground3");
+        assertEquals(850, giant.environment().temperature());
+        assertEquals(145, ExtrasolarWorlds.GAS_GIANT.environment().temperature());
+        assertEquals(145, ExtrasolarWorlds.PROTO_GIANT.environment().temperature());
+    }
+
+    private void checkGiant(PlanetWorldDefinition giant, String lowerName) {
+        var lower = ResourceLocation.parse("gtocore:extrasolar/" + lowerName);
+        assertEquals(PRESENT, catalog.biomes(giant.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(lower));
+        var source = climateSource(giant);
+        for (long erosion : new long[] { -10000, 0, 10000 }) {
+            assertEquals(giant.id(), source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 0, 0)));
+            assertEquals(lower, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, -1, 0)));
+        }
+        var surface = catalog.biomes(giant.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertTrue(surface.complete());
+        assertTrue(surface.entries().isEmpty());
+        assertEquals(ABSENT, surface.membership(lower));
+        assertEquals(UNKNOWN, catalog.biomes(giant.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY).membership(lower));
+    }
+
+    @Test
+    void frozenMoonCutsAcrossTwoShallowRegionsIndependentlyOfSurfaceRidges() {
+        var world = ExtrasolarWorlds.FROZEN_MOON;
+        var source = climateSource(world);
+        var crystal = ResourceLocation.parse("gtocore:extrasolar/supermatterzone");
+        var clouds = ResourceLocation.parse("gtocore:extrasolar/icecloudsmoonunderground");
+        var rock = ResourceLocation.parse("gtocore:extrasolar/icemoonunderground");
+        for (long erosion : new long[] { -5001, -5000, 6249, 6250 }) {
+            assertEquals(erosion < 6250 ? world.id() : crystal, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3749, 0)));
+            assertEquals(erosion < -5000 ? clouds : rock, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3750, 0)));
+        }
+        var secondary = catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertEquals(PRESENT, secondary.membership(crystal));
+        assertEquals(UNKNOWN, secondary.membership(ResourceLocation.parse("gtocore:extrasolar/ice")));
+        var shallow = catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY);
+        assertTrue(shallow.complete());
+        assertEquals(List.of(clouds, rock), shallow.entries());
+        assertEquals(UNKNOWN, catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY).membership(rock));
+    }
+
+    @Test
+    void fungalAndInfernusHaveDistinctRidgesAndShareOnlyConfirmedBiomes() {
+        checkStrata(ExtrasolarWorlds.FUNGAL, -5000, 5000, 3750, "fieldofbracken", "fungus", "wartfield", "shroomcave");
+        checkStrata(ExtrasolarWorlds.INFERNUS, -5000, 5500, 3750, "wastelandmini", "infernus", "sulphuricmagma", "infernusunderground");
+        var vents = catalog.knownHosts(ResourceLocation.parse("gtocore:extrasolar/sulphuricmagma"));
+        assertTrue(vents.contains(new GalaxyCatalog.BiomeHost(ExtrasolarWorlds.INFERNUS.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertTrue(vents.contains(new GalaxyCatalog.BiomeHost(ExtrasolarWorlds.FROZEN_VOLCANIC.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+    }
+
+    @Test
+    void aethericHasItsOwnUndergroundAndNoConfirmedCoast() {
+        var world = ExtrasolarWorlds.AETHERIC;
+        var source = climateSource(world);
+        var underground = ResourceLocation.parse("gtocore:extrasolar/aetherseaunderground");
+        for (long erosion : new long[] { -10000, 3000, 5000, 10000 }) {
+            assertEquals(world.id(), source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3749, 0)));
+            assertEquals(underground, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3750, 0)));
+        }
+        assertEquals(PRESENT, catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(underground));
+        var coast = ResourceLocation.parse("gtocore:extrasolar/aetherbreakwater");
+        assertEquals(UNKNOWN, catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY).membership(coast));
+        assertEquals(ABSENT, catalog.biomes(ExtrasolarWorlds.AETHER_WORLD.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(underground));
+    }
+
+    @Test
+    void darkInfernusShiftsTheVentsAndSharesTheInfernusUnderground() {
+        var dark = ExtrasolarWorlds.DARK_INFERNUS;
+        checkStrata(dark, -5000, 6000, 3750, "wastelandmini", "infernusdark", "sulphuricmagma", "infernusunderground");
+        var lower = catalog.knownHosts(ResourceLocation.parse("gtocore:extrasolar/infernusunderground"));
+        assertTrue(lower.contains(new GalaxyCatalog.BiomeHost(ExtrasolarWorlds.INFERNUS.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY)));
+        assertTrue(lower.contains(new GalaxyCatalog.BiomeHost(dark.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY)));
+        assertTrue(dark.environment().solarPower() < ExtrasolarWorlds.INFERNUS.environment().solarPower());
+    }
+
+    @Test
+    void bogSeparatesWetLowlandsFromDeadwoodAboveTheSameSubsurface() {
+        checkStrata(ExtrasolarWorlds.BOG, -5000, 5000, 3750, "murkyswamp", "bog", "deadwood", "bogunderground");
+        assertEquals(UNKNOWN, catalog.biomes(ExtrasolarWorlds.BOG.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/fieldofbracken")));
+    }
+
+    @Test
+    void nitrogenSeaHasOneIceBeltAboveAnUnbrokenSeafloor() {
+        var world = ExtrasolarWorlds.NITROGEN_SEA;
+        var source = climateSource(world);
+        var ice = ResourceLocation.parse("gtocore:extrasolar/magicsnowland");
+        var floor = ResourceLocation.parse("gtocore:extrasolar/nitrogenseafloor");
+        for (long erosion : new long[] { -10000, 6499, 6500, 10000 }) {
+            assertEquals(erosion < 6500 ? world.id() : ice, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, -1, 0)));
+            assertEquals(floor, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 0, 0)));
+        }
+        var secondary = catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertEquals(PRESENT, secondary.membership(ice));
+        assertEquals(UNKNOWN, secondary.membership(ResourceLocation.parse("gtocore:extrasolar/icewaste")));
+        assertEquals(PRESENT, catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(floor));
+        assertFalse(world.environment().oxygen());
+        assertEquals(77, world.environment().temperature());
+    }
+
+    @Test
+    void toxicMoonHasBothAndOnlyTheTwoLunarSecondaryBelts() {
+        var world = ExtrasolarWorlds.TOXIC_MOON;
+        checkStrata(world, -5000, 6000, 3750, "wastelandminimoon", "moon_toxic", "supermatterzonemoon", "moontoxicunderground", true);
+        var belts = catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertEquals(2, belts.entries().size());
+        assertEquals(ABSENT, belts.membership(ResourceLocation.parse("gtocore:extrasolar/supermatterzone")));
+        assertEquals(ExtrasolarWorlds.ROCKY_MOON.environment().gravity(), world.environment().gravity());
+        assertFalse(world.environment().oxygen());
+    }
+
+    @Test
+    void primevalForestLeavesOtherForestCandidatesUnresolved() {
+        var world = ExtrasolarWorlds.PRIMEVAL_FOREST;
+        checkStrata(world, -5000, 5000, 3750, "birchforest", "arboreal", "pineforest", "arborealunderground");
+        assertTrue(world.environment().oxygen());
+        assertEquals(UNKNOWN, catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/deadwood")));
+    }
+
+    @Test
+    void darkIceWasteSharesTheFrozenMoonCrystalBeltButNotItsLowerLayer() {
+        var dark = ExtrasolarWorlds.DARK_ICE_WASTE;
+        checkStrata(dark, -5500, 6250, 3750, "crystalswamp", "icewastedark", "supermatterzone", "icewasteunderground");
+        var hosts = catalog.knownHosts(ResourceLocation.parse("gtocore:extrasolar/supermatterzone"));
+        assertTrue(hosts.contains(new GalaxyCatalog.BiomeHost(dark.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertTrue(hosts.contains(new GalaxyCatalog.BiomeHost(ExtrasolarWorlds.FROZEN_MOON.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertEquals(ABSENT, catalog.biomes(dark.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/icemoonunderground")));
+    }
+
+    @Test
+    void strangeSeaLimitsCellFieldsToTheSurfaceAboveTheCommonFloor() {
+        var world = ExtrasolarWorlds.STRANGE_SEA;
+        var source = climateSource(world);
+        var cells = ResourceLocation.parse("gtocore:extrasolar/cellfieldstrange");
+        var floor = ResourceLocation.parse("gtocore:extrasolar/strangeseafloor");
+        for (long erosion : new long[] { -10000, 4999, 5000, 10000 }) {
+            assertEquals(erosion < 5000 ? world.id() : cells, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, -1, 0)));
+            assertEquals(floor, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 0, 0)));
+        }
+        var secondary = catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertEquals(PRESENT, secondary.membership(cells));
+        assertFalse(secondary.complete());
+        assertEquals(PRESENT, catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(floor));
+        assertFalse(world.environment().oxygen());
+    }
+
+    @Test
+    void iceGiantKeepsTheGasGiantAltitudeSplitInAColderAtmosphere() {
+        var giant = ExtrasolarWorlds.ICE_GIANT;
+        checkGiant(giant, "fugasgiantunderground4");
+        assertEquals(65, giant.environment().temperature());
+        assertFalse(giant.environment().oxygen());
+    }
+
+    @Test
+    void shadowMoonUsesConfirmedBeltsWithoutRulingOutTheOtherFour() {
+        var moon = ExtrasolarWorlds.SHADOW_MOON;
+        checkStrata(moon, -5000, 6000, 3750, "cellfield", "moon_shadow", "corruptmoon", "moonshadowunderground");
+        assertEquals(UNKNOWN, catalog.biomes(moon.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/elder")));
+        assertFalse(moon.environment().oxygen());
+        assertEquals(ExtrasolarWorlds.ROCKY_MOON.environment().gravity(), moon.environment().gravity());
+        assertTrue(moon.environment().solarPower() < ExtrasolarWorlds.ROCKY_MOON.environment().solarPower());
+    }
+
+    @Test
+    void volcanicPrimevalRetainsBirchLowlandsAndReplacesTheUplandPines() {
+        var world = ExtrasolarWorlds.VOLCANIC_PRIMEVAL;
+        checkStrata(world, -5000, 5000, 3750, "birchforest", "arboreal2", "wastelandmini", "arboreal2underground");
+        var birch = catalog.knownHosts(ResourceLocation.parse("gtocore:extrasolar/birchforest"));
+        assertTrue(birch.contains(new GalaxyCatalog.BiomeHost(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertTrue(birch.contains(new GalaxyCatalog.BiomeHost(ExtrasolarWorlds.PRIMEVAL_FOREST.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertTrue(world.environment().oxygen());
+        assertTrue(world.environment().temperature() > ExtrasolarWorlds.PRIMEVAL_FOREST.environment().temperature());
+    }
+
+    @Test
+    void atropusSeaKeepsVentsInTheShallowSecondaryPoolOnly() {
+        var sea = ExtrasolarWorlds.ATROPUS_SEA;
+        var source = climateSource(sea);
+        var floor = ResourceLocation.parse("gtocore:extrasolar/bloodstoneseafloor");
+        var vent = ResourceLocation.parse("gtocore:extrasolar/deepseaventblood");
+        for (long erosion : new long[] { -10000, -4501, -4500, 10000 }) {
+            assertEquals(sea.id(), source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, -1, 0)));
+            assertEquals(erosion < -4500 ? vent : floor, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 0, 0)));
+        }
+        var primary = catalog.biomes(sea.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY);
+        var secondary = catalog.biomes(sea.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY);
+        assertEquals(PRESENT, primary.membership(floor));
+        assertEquals(ABSENT, primary.membership(vent));
+        assertEquals(PRESENT, secondary.membership(vent));
+        assertEquals(ABSENT, secondary.membership(floor));
+        assertEquals(UNKNOWN, catalog.biomes(sea.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY).membership(vent));
+        assertEquals(List.of(new GalaxyCatalog.BiomeHost(sea.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY)), catalog.knownHosts(vent));
+    }
+
+    @Test
+    void aVentBeltCannotStandInForAMissingPrimarySeabed() {
+        var sea = ExtrasolarWorlds.ATROPUS_SEA;
+        assertThrows(IllegalArgumentException.class, () -> new PlanetWorldDefinition(sea.id(), sea.version(), sea.noiseSettings(),
+                sea.environment(), sea.primary(), sea.secondary(), false, new ObjectArrayList<>(), sea.subsurfaceSecondary(), true));
+    }
+
+    @Test
+    void darkArcticSeparatesTheShoreBoundaryFromTwoPrimarySeabeds() {
+        var sea = ExtrasolarWorlds.DARK_ARCTIC;
+        var source = climateSource(sea);
+        var island = ResourceLocation.parse("gtocore:extrasolar/wastelandmini");
+        var deep = ResourceLocation.parse("gtocore:extrasolar/nitrogenseafloor");
+        var ice = ResourceLocation.parse("gtocore:extrasolar/icewasteunderground");
+        for (long erosion : new long[] { -3501, -3500, 5999, 6000 }) {
+            assertEquals(erosion < 6000 ? sea.id() : island, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, -1, 0)));
+            assertEquals(erosion < -3500 ? deep : ice, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 0, 0)));
+        }
+        var floor = catalog.biomes(sea.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY);
+        assertTrue(floor.complete());
+        assertEquals(List.of(deep, ice), floor.entries());
+        assertEquals(UNKNOWN, catalog.biomes(sea.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY).membership(deep));
+        var shores = catalog.biomes(sea.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertEquals(PRESENT, shores.membership(island));
+        assertEquals(UNKNOWN, shores.membership(ResourceLocation.parse("gtocore:extrasolar/volcanic")));
+    }
+
+    @Test
+    void toxicGiantKeepsAnEmptySurfaceSecondaryPoolAboveItsOwnDepths() {
+        var giant = ExtrasolarWorlds.TOXIC_GIANT;
+        checkGiant(giant, "fugasgiantunderground5");
+        assertFalse(giant.environment().oxygen());
+        assertEquals(295, giant.environment().temperature());
+    }
+
+    @Test
+    void darkRedDesertChannelsOverrideBothMesaBoundaries() {
+        var planet = ExtrasolarWorlds.DARK_RED_DESERT;
+        var source = climateSource(planet);
+        var sand = ResourceLocation.parse("gtocore:extrasolar/finesand");
+        for (long erosion : new long[] { -5001, -5000, 4999, 5000 }) {
+            var belt = erosion < -5000 ? "aliendesert" : erosion < 5000 ? "desertwastesdark" : "badlands";
+            for (long vegetation : new long[] { -10000, 10000 }) {
+                assertEquals(sand, source.findValue(new Climate.TargetPoint(0, vegetation, 0, erosion, 0, 850)));
+                assertEquals("gtocore:extrasolar/" + belt, source.findValue(new Climate.TargetPoint(0, vegetation, 0, erosion, 0, 851)).toString());
+            }
+        }
+        var secondary = catalog.biomes(planet.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertEquals(PRESENT, secondary.membership(sand));
+        assertEquals(UNKNOWN, secondary.membership(ResourceLocation.parse("gtocore:extrasolar/oasis")));
+        assertEquals(UNKNOWN, catalog.biomes(planet.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/furuinsunderground")));
+        assertTrue(planet.environment().solarPower() < ExtrasolarWorlds.RED_DESERT.environment().solarPower());
+    }
+
+    @Test
+    void darkPrimevalPlacesRuinsUnderDeadwoodAndForestStrataUnderBothLowerBelts() {
+        var forest = ExtrasolarWorlds.DARK_PRIMEVAL;
+        var source = climateSource(forest);
+        var ruins = ResourceLocation.parse("gtocore:extrasolar/furuinsunderground");
+        var earth = ResourceLocation.parse("gtocore:extrasolar/arborealunderground");
+        for (long erosion : new long[] { -5001, -5000, 4999, 5000 }) {
+            var surface = erosion < -5000 ? "crystalswamp" : erosion < 5000 ? "arborealdark" : "deadwood";
+            assertEquals("gtocore:extrasolar/" + surface, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3749, 0)).toString());
+            assertEquals(erosion < 5000 ? earth : ruins, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3750, 0)));
+        }
+        var primary = catalog.biomes(forest.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY);
+        assertTrue(primary.complete());
+        assertEquals(List.of(earth, ruins), primary.entries());
+        assertEquals(UNKNOWN, catalog.biomes(forest.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY).membership(ruins));
+        assertEquals(ABSENT, catalog.biomes(ExtrasolarWorlds.PRIMEVAL_FOREST.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(ruins));
+        assertTrue(forest.environment().oxygen());
+    }
+
+    @Test
+    void tidewaterUsesIndependentEstuaryAndSeabedBoundaries() {
+        var sea = ExtrasolarWorlds.TIDEWATER;
+        var source = climateSource(sea);
+        for (long erosion : new long[] { -5001, -5000, -1501, -1500, 999, 1000, 4499, 4500, 5999, 6000 }) {
+            var upper = erosion < 4500 ? "tidewater" : erosion < 6000 ? "estuarydark" : "breakwater";
+            var lower = erosion < -5000 ? "deepseaventdark" : erosion < -1500 ? "kelpforestdark" : erosion < 1000 ? "tidewaterfloor" : "coralreefdark";
+            assertEquals("gtocore:extrasolar/" + upper, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, -1, 0)).toString());
+            assertEquals("gtocore:extrasolar/" + lower, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 0, 0)).toString());
+        }
+        var shore = catalog.biomes(sea.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY);
+        assertEquals(PRESENT, shore.membership(ResourceLocation.parse("gtocore:extrasolar/estuarydark")));
+        assertEquals(UNKNOWN, shore.membership(ResourceLocation.parse("gtocore:extrasolar/corruptmoon")));
+        var floor = catalog.biomes(sea.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY);
+        assertTrue(floor.complete());
+        assertEquals(List.of(ResourceLocation.parse("gtocore:extrasolar/deepseaventdark"),
+                ResourceLocation.parse("gtocore:extrasolar/kelpforestdark"), ResourceLocation.parse("gtocore:extrasolar/coralreefdark")), floor.entries());
+        assertEquals(ABSENT, floor.membership(ResourceLocation.parse("gtocore:extrasolar/tidewaterfloor")));
+    }
+
+    @Test
+    void irradiatedSeparatesWastePoolsFromSporeUplands() {
+        var planet = ExtrasolarWorlds.IRRADIATED;
+        checkStrata(planet, -5000, 5000, 3750, "biowastes", "irradiated", "wartfield", "irradiatedunderground");
+        assertEquals(UNKNOWN, catalog.biomes(planet.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/swamp")));
+        assertFalse(planet.environment().oxygen());
+    }
+
+    @Test
+    void lightlessSharesCellFieldsWithShadowMoonAndHasNoSolarOutput() {
+        var planet = ExtrasolarWorlds.LIGHTLESS;
+        checkStrata(planet, -5000, 6000, 3750, "bloodgulch", "lightless", "cellfield", "lightlessunderground");
+        var hosts = catalog.knownHosts(ResourceLocation.parse("gtocore:extrasolar/cellfield"));
+        assertTrue(hosts.contains(new GalaxyCatalog.BiomeHost(planet.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertTrue(hosts.contains(new GalaxyCatalog.BiomeHost(ExtrasolarWorlds.SHADOW_MOON.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertEquals(0, planet.environment().solarPower());
+        assertFalse(planet.environment().oxygen());
+    }
+
+    @Test
+    void tabulaRasaUsesOneGardenBiomeAndTheExistingPrimevalStratum() {
+        var world = ExtrasolarWorlds.TABULA_RASA;
+        var source = climateSource(world);
+        var fossil = ResourceLocation.parse("gtocore:extrasolar/arborealunderground");
+        for (long erosion : new long[] { -10000, -4000, 0, 4000, 10000 }) {
+            assertEquals(world.id(), source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3749, 0)));
+            assertEquals(fossil, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, 3750, 0)));
+        }
+        assertEquals(PRESENT, catalog.biomes(world.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY).membership(fossil));
+        assertFalse(catalog.biomes(world.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY).complete());
+        assertTrue(world.environment().oxygen());
+        assertEquals("calm", world.environment().weatherProfile());
+    }
+
+    @Test
+    void rainforestKeepsItsOwnSubsurfaceUnderBambooAndBracken() {
+        var forest = ExtrasolarWorlds.RAINFOREST;
+        checkStrata(forest, -5000, 5000, 3750, "fieldofbamboo", "thickjungle", "fieldofbracken", "thickjungleunderground");
+        assertEquals(UNKNOWN, catalog.biomes(forest.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/fieldofbanana")));
+        assertTrue(forest.environment().oxygen());
+        assertEquals("overworld", forest.environment().weatherProfile());
+    }
+
+    @Test
+    void gelatinousSharesWartFieldsButKeepsItsOwnCrust() {
+        var planet = ExtrasolarWorlds.GELATINOUS;
+        checkStrata(planet, -5000, 5000, 3750, "blisterbushfield", "slimeworld", "wartfield", "slimeworldunderground");
+        var hosts = catalog.knownHosts(ResourceLocation.parse("gtocore:extrasolar/wartfield"));
+        assertTrue(hosts.contains(new GalaxyCatalog.BiomeHost(planet.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertTrue(hosts.contains(new GalaxyCatalog.BiomeHost(ExtrasolarWorlds.IRRADIATED.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY)));
+        assertFalse(planet.environment().oxygen());
+    }
+
+    @Test
+    void darkMagmaKeepsBothShoreBoundariesWithoutInventingASeabed() {
+        var planet = ExtrasolarWorlds.DARK_MAGMA;
+        var source = climateSource(planet);
+        for (long erosion : new long[] { 4999, 5000, 7499, 7500 }) {
+            var expected = "gtocore:extrasolar/" + (erosion < 5000 ? "magmadark" : erosion < 7500 ? "wastelandmini" : "sulphuricmagma");
+            for (long depth : new long[] { -1, 0, 10000 }) {
+                assertEquals(expected, source.findValue(new Climate.TargetPoint(0, 0, 0, erosion, depth, 0)).toString());
+            }
+        }
+        assertEquals(UNKNOWN, catalog.biomes(planet.id(), PlanetLayer.SUBSURFACE, RegionRole.PRIMARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/magmaoceanfloor")));
+        assertFalse(catalog.biomes(planet.id(), PlanetLayer.SURFACE, RegionRole.SECONDARY).complete());
+    }
+
+    @Test
+    void atropusLandAndSeaHaveSeparateCandidatePools() {
+        var planet = ExtrasolarWorlds.ATROPUS;
+        checkStrata(planet, -5000, 5000, 3750, "atropusrot", "atropus", "atropusbone", "atropusunderground");
+        assertEquals(ABSENT, catalog.biomes(planet.id(), PlanetLayer.SURFACE, RegionRole.PRIMARY).membership(ExtrasolarWorlds.ATROPUS_SEA.id()));
+        assertEquals(UNKNOWN, catalog.biomes(planet.id(), PlanetLayer.SUBSURFACE, RegionRole.SECONDARY)
+                .membership(ResourceLocation.parse("gtocore:extrasolar/atropusbonecaves")));
+        assertFalse(planet.environment().oxygen());
+    }
+
+    @Test
+    void newTemplatesStayOutOfBothChartSlots() {
+        var worlds = List.of(ExtrasolarWorlds.TOXIC_MOON, ExtrasolarWorlds.PRIMEVAL_FOREST, ExtrasolarWorlds.DARK_ICE_WASTE,
+                ExtrasolarWorlds.STRANGE_SEA, ExtrasolarWorlds.ICE_GIANT, ExtrasolarWorlds.SHADOW_MOON,
+                ExtrasolarWorlds.VOLCANIC_PRIMEVAL, ExtrasolarWorlds.ATROPUS_SEA, ExtrasolarWorlds.DARK_ARCTIC, ExtrasolarWorlds.TOXIC_GIANT,
+                ExtrasolarWorlds.DARK_RED_DESERT, ExtrasolarWorlds.DARK_PRIMEVAL, ExtrasolarWorlds.TIDEWATER, ExtrasolarWorlds.IRRADIATED,
+                ExtrasolarWorlds.LIGHTLESS, ExtrasolarWorlds.TABULA_RASA, ExtrasolarWorlds.RAINFOREST, ExtrasolarWorlds.GELATINOUS,
+                ExtrasolarWorlds.DARK_MAGMA, ExtrasolarWorlds.ATROPUS);
+        for (var star : ExtrasolarChart.Star.values()) {
+            for (String slot : List.of("inner", "outer")) {
+                var orbit = new OrbitSlot(ResourceLocation.parse("gtocore:extrasolar/" + slot), OrbitSlot.BodyRole.PRIMARY);
+                for (var world : worlds) assertEquals(ABSENT, catalog.planetCandidate(star.id, orbit, world.id()));
             }
         }
     }

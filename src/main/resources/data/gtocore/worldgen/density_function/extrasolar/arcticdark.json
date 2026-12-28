@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": -64,
+    "to_y": 320,
+    "from_value": 1.625,
+    "to_value": -4.375
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.625,
+    "argument2": "gtocore:extrasolar/aether_shelf"
+  }
+}

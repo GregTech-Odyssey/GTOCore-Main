@@ -405,9 +405,12 @@ public final class IvChapter {
             .icon(ModItems.TIER_5_ROCKET.get())
             .desc(d -> d
                     .line("你现在能够前往T5星球")
+                    .line("带上{采样管}，在木卫一的熔岩旁采集高温岩样。", GOLD)
+                    .line("留到 LuV 研究核废料回收。")
                     .line()
                     .line("别忘了穿上{T3}器官，它需要你使用{装配线}制作{LuV部件}来合成", AQUA, GOLD, YELLOW))
             .task(Task.item(ModItems.TIER_5_ROCKET.get()), Task.item(GTOMaterials.RocketFuelH8n4c2o4.getBucket()))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE))
             .dependsOn(IV_FIELD_GENERATOR, OSTRUM_INGOT));
 
     public static final Quest BLAZE_BLAST_FURNACE = CHAPTER.quest("blaze_blast_furnace", q -> q

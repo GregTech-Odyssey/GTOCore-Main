@@ -3,18 +3,18 @@ package com.gtocore.integration.emi.research;
 import com.gtocore.common.data.GTOItems;
 
 import com.gtolib.GTOCore;
-import com.gtolib.api.galaxy.EarthSurvey;
+import com.gtolib.api.data.GTODimensions;
+import com.gtolib.api.galaxy.SampleRegistry;
+import com.gtolib.api.galaxy.SampleSite;
 
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 
 import net.minecraft.Util;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-
-import com.gto.registrate.util.entry.ItemEntry;
 
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
@@ -22,7 +22,6 @@ import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.TextWidget;
 import dev.emi.emi.api.widget.WidgetHolder;
-import earth.terrarium.adastra.common.registry.ModBlocks;
 
 public final class PlanetarySamplingEmiRecipe extends BasicEmiRecipe {
 
@@ -33,27 +32,23 @@ public final class PlanetarySamplingEmiRecipe extends BasicEmiRecipe {
     private static final int TARGET_X = 69;
     private static final int OUTPUT_X = 122;
 
-    private final Component site;
+    private final SampleSite site;
     private final Landscape landscape;
 
-    private PlanetarySamplingEmiRecipe(Landscape landscape, String siteKey, Block target, ItemEntry<?> sample) {
-        super(CATEGORY, GTOCore.id("/planetary_sampling/" + sample.getId().getPath()), 156, 60);
-        this.landscape = landscape;
-        site = Component.translatable(siteKey);
+    private PlanetarySamplingEmiRecipe(SampleSite site) {
+        super(CATEGORY, GTOCore.id("/planetary_sampling/" + BuiltInRegistries.ITEM.getKey(site.sample()).getPath()), 156,
+                65 + (site.route().size() + site.alternative().size() + (site.alternative().isEmpty() ? 0 : 2)) * 11);
+        this.site = site;
+        landscape = site.planet() == GTODimensions.MOON ? Landscape.MOON : site.planet() == GTODimensions.MARS ? Landscape.MARS :
+                site.planet() == GTODimensions.IO ? Landscape.IO : Landscape.EARTH;
         inputs.add(EmiStack.of(GTOItems.SAMPLE_TUBE.get()));
-        catalysts.add(EmiStack.of(target.asItem()));
-        outputs.add(EmiStack.of(sample.get()));
+        catalysts.add(EmiStack.of(site.target().asItem()));
+        outputs.add(EmiStack.of(site.sample()));
     }
 
     public static void register(EmiRegistry registry) {
         registry.addCategory(CATEGORY);
-        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.EARTH, "gtocore.dimension.overworld", EarthSurvey.TARGET, GTOItems.EARTH_GEOLOGICAL_SAMPLE));
-        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MOON, "biome.gtocore.lunar_highlands", ModBlocks.MOON_STONE.get(), GTOItems.LUNAR_HIGHLAND_SAMPLE));
-        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MOON, "gtocore.sampling.lunar_wastelands", ModBlocks.MOON_SAND.get(), GTOItems.LUNAR_WASTELAND_SAMPLE));
-        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MOON, "gtocore.sampling.lunar_deep", ModBlocks.MOON_DEEPSLATE.get(), GTOItems.LUNAR_DEEPSLATE_SAMPLE));
-        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MARS, "gtocore.sampling.martian_wastelands", ModBlocks.MARS_SAND.get(), GTOItems.MARTIAN_SAND_SAMPLE));
-        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MARS, "gtocore.sampling.martian_canyon", ModBlocks.MARS_STONE.get(), GTOItems.MARTIAN_ROCK_SAMPLE));
-        registry.addRecipe(new PlanetarySamplingEmiRecipe(Landscape.MARS, "gtocore.sampling.martian_poles", Blocks.SNOW_BLOCK, GTOItems.MARTIAN_SNOW_SAMPLE));
+        for (var site : SampleRegistry.SITES) registry.addRecipe(new PlanetarySamplingEmiRecipe(site));
     }
 
     @Override
@@ -69,10 +64,45 @@ public final class PlanetarySamplingEmiRecipe extends BasicEmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         widgets.addDrawable(0, 0, width, height, this::drawPanel);
-        widgets.addText(site, width / 2, 10, landscape.accent, false).horizontalAlign(TextWidget.Alignment.CENTER);
+        var heading = site.biome() == null ? site.planetName() : Component.empty().append(site.planetName()).append(" · ").append(site.siteName());
+        line(widgets, heading, 10, landscape.accent);
+        int y = 59;
+        if (!site.alternative().isEmpty()) {
+            line(widgets, Component.translatable("gtocore.sampling.surface"), y, landscape.accent);
+            y += 11;
+        }
+        for (var rule : site.route()) {
+            line(widgets, rule.requirement(), y, 0xFFE8F0F5);
+            y += 11;
+        }
+        if (!site.alternative().isEmpty()) {
+            line(widgets, Component.translatable("gtocore.sampling.or_buried"), y, landscape.accent);
+            y += 11;
+            for (var rule : site.alternative()) {
+                line(widgets, rule.requirement(), y, 0xFFE8F0F5);
+                y += 11;
+            }
+        }
         widgets.addSlot(inputs.getFirst(), INPUT_X, SLOT_Y).drawBack(false);
         widgets.addSlot(catalysts.getFirst(), TARGET_X, SLOT_Y).drawBack(false);
         widgets.addSlot(outputs.getFirst(), OUTPUT_X, SLOT_Y).drawBack(false).recipeContext(this);
+    }
+
+    private void line(WidgetHolder widgets, Component label, int y, int color) {
+        var text = label.getVisualOrderText();
+        var font = Minecraft.getInstance().font;
+        int length = font.width(text);
+        if (length <= width - 12) {
+            widgets.addText(text, width / 2, y, color, false).horizontalAlign(TextWidget.Alignment.CENTER);
+            return;
+        }
+        float scale = (width - 12f) / length;
+        widgets.addDrawable(6, y, width - 12, 10, (graphics, mouseX, mouseY, delta) -> {
+            graphics.pose().pushPose();
+            graphics.pose().scale(scale, scale, 1);
+            graphics.drawString(font, text, 0, 0, color, false);
+            graphics.pose().popPose();
+        });
     }
 
     private void drawPanel(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
@@ -117,7 +147,9 @@ public final class PlanetarySamplingEmiRecipe extends BasicEmiRecipe {
         MOON(0xFF90E2F2, 0xFF647D91, 0xFF394F63,
                 9, 8, 6, 5, 5, 6, 8, 10, 9, 7, 5, 4, 4, 5, 6, 5, 4, 4, 5, 7, 10, 11, 9, 7, 6, 5, 5, 6, 8, 9),
         MARS(0xFFFFB476, 0xFFAA6046, 0xFF693E38,
-                12, 12, 8, 6, 6, 5, 5, 7, 11, 11, 11, 8, 5, 4, 4, 4, 5, 6, 6, 10, 10, 7, 6, 6, 5, 5, 6, 8, 13, 13);
+                12, 12, 8, 6, 6, 5, 5, 7, 11, 11, 11, 8, 5, 4, 4, 4, 5, 6, 6, 10, 10, 7, 6, 6, 5, 5, 6, 8, 13, 13),
+        IO(0xFFFFDE73, 0xFFBB8439, 0xFF653431,
+                6, 7, 9, 12, 12, 10, 7, 6, 5, 4, 4, 6, 8, 11, 13, 10, 12, 9, 6, 5, 5, 4, 6, 7, 9, 8, 6, 5, 4, 4);
 
         private final int accent;
         private final int ridge;

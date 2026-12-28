@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": -64,
+    "to_y": 320,
+    "from_value": 2.09375,
+    "to_value": -3.90625
+  },
+  "argument2": {
+    "type": "minecraft:mul",
+    "argument1": 0.3125,
+    "argument2": {
+      "type": "minecraft:max",
+      "argument1": -0.5,
+      "argument2": {
+        "type": "minecraft:min",
+        "argument1": 0.5,
+        "argument2": "gtocore:extrasolar/lunar_mineral_belts"
+      }
+    }
+  }
+}

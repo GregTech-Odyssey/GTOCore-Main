@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 11055837,
+    "fog_color": 14537706,
+    "water_color": 5085888,
+    "water_fog_color": 2371661
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/sparse_crystal_tuft"]
+  ]
+}

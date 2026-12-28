@@ -1,0 +1,73 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side",
+    "side": "gtceu:block/casings/voltage/iv/side",
+    "top": "gtceu:block/casings/voltage/iv/top",
+    "bottom": "gtceu:block/casings/voltage/iv/bottom",
+    "motor": "gtocore:block/machines/crystal_exciter/overlay_top",
+    "cooler": "gtocore:block/machines/crystal_exciter/overlay_side",
+    "glass": "minecraft:block/tinted_glass",
+    "crystal": "minecraft:block/diamond_block",
+    "base": "minecraft:block/polished_deepslate"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "up": { "texture": "#top", "cullface": "up", "tintindex": 1 },
+        "down": { "texture": "#bottom", "cullface": "down", "tintindex": 1 },
+        "north": { "texture": "#side", "cullface": "north", "tintindex": 1 },
+        "south": { "texture": "#side", "cullface": "south", "tintindex": 1 },
+        "west": { "texture": "#side", "cullface": "west", "tintindex": 1 },
+        "east": { "texture": "#side", "cullface": "east", "tintindex": 1 }
+      }
+    },
+    {
+      "from": [-0.032, 0, 0],
+      "to": [16.032, 16.032, 16],
+      "faces": {
+        "west": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cooler",
+          "cullface": "west"
+        },
+        "east": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#cooler",
+          "cullface": "east"
+        },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#motor", "cullface": "up" }
+      }
+    },
+    {
+      "from": [2, 2, -0.032],
+      "to": [14, 14, 0],
+      "faces": { "north": { "texture": "#base", "cullface": "north" } }
+    },
+    {
+      "from": [3, 3, -0.064],
+      "to": [13, 13, 0],
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#glass",
+          "cullface": "north"
+        }
+      }
+    },
+    {
+      "from": [5.5, 5.5, -0.1],
+      "to": [10.5, 10.5, 0],
+      "rotation": { "origin": [8, 8, 0], "axis": "z", "angle": 45 },
+      "faces": {
+        "north": {
+          "uv": [0, 0, 16, 16],
+          "texture": "#crystal",
+          "cullface": "north"
+        }
+      }
+    }
+  ]
+}

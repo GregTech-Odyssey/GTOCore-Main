@@ -1,0 +1,32 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.5,
+  "downfall": 0.35,
+  "effects": {
+    "sky_color": 13994595,
+    "fog_color": 14659978,
+    "water_color": 4487793,
+    "water_fog_color": 2309432,
+    "grass_color": 10068550,
+    "foliage_color": 6717236
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/slope_sulfur"],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/hot_outcrop",
+      "gtocore:extrasolar/primeval_giant",
+      "gtocore:extrasolar/primeval_understory"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:max",
+  "argument1": {
+    "type": "minecraft:add",
+    "argument1": -5.5,
+    "argument2": {
+      "type": "minecraft:abs",
+      "argument": {
+        "type": "minecraft:y_clamped_gradient",
+        "from_y": -64,
+        "to_y": 320,
+        "from_value": -72,
+        "to_value": 312
+      }
+    }
+  },
+  "argument2": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": -0.1,
+      "argument2": {
+        "type": "minecraft:abs",
+        "argument": "gtocore:extrasolar/desert_moon_fractures"
+      }
+    }
+  }
+}

@@ -53,6 +53,10 @@ import com.gtolib.api.machine.feature.multiblock.IParallelMachine;
 import com.gtolib.api.machine.impl.CraftingStationMachine;
 import com.gtolib.api.machine.impl.HumusSoilAcceleratorMachine;
 import com.gtolib.api.machine.impl.WorldAcceleratorMachine;
+import com.gtolib.api.machine.impl.crystal.CrystalChamberRenderer;
+import com.gtolib.api.machine.impl.crystal.CrystalChamberStructure;
+import com.gtolib.api.machine.impl.crystal.CrystalGrowthTerminal;
+import com.gtolib.api.machine.impl.crystal.OrbitalCrystalChamber;
 import com.gtolib.api.machine.impl.part.*;
 import com.gtolib.api.machine.part.ItemPartMachine;
 import com.gtolib.api.machine.storage.TravelAnchorRenderer;
@@ -60,6 +64,7 @@ import com.gtolib.api.machine.storage.TravelAnchorRenderer;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ICleanroomProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
@@ -70,6 +75,7 @@ import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.client.renderer.machine.*;
+import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -192,6 +198,31 @@ public final class GTOMachines {
                     .tips(GTMachineUtils.workableTiered(tier, V[tier], V[tier] << 6, GTORecipeTypes.VACUUM_PUMP_RECIPES, GTMachineUtils.defaultTankSizeFunction.apply(tier), true))
                     .register(),
             LV, MV, HV);
+
+    public static final MachineDefinition CRYSTAL_GROWTH_TERMINAL = machine("crystal_growth_terminal", "晶体生长操作面板", CrystalGrowthTerminal::new)
+            .langValue("Crystal Growth Terminal")
+            .nonYAxisRotation()
+            .tier(IV)
+            .renderer(() -> new TieredHullMachineRenderer(IV, GTOCore.id("block/machine/orbital_crystal_chamber")))
+            .register();
+
+    public static final MultiblockMachineDefinition ORBITAL_CRYSTAL_CHAMBER = multiblock("orbital_crystal_chamber", "轨道晶体生长室", OrbitalCrystalChamber::new)
+            .langValue("Orbital Crystal Growth Chamber")
+            .nonYAxisRotation()
+            .mountedOn(GTOMachineProtocols.STATION_JUNCTION)
+            .workableInSpace()
+            .tier(IV)
+            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+            .block(GTBlocks.CASING_TITANIUM_STABLE)
+            .structure(CrystalChamberStructure::create)
+            .tip(TipRole.FEATURE, "在地球轨道培育密封晶种。将三个指针保持在绿色区间。", "Grow sealed seeds in Earth orbit. Keep all three markers in the green bands.")
+            .tip(TipRole.STAT, "底座 11 × 11，高 21 格。右侧对接环伸出 4 格。", "11 × 11 base, 21 blocks tall. The right docking ring extends 4 blocks.")
+            .tip(TipRole.FEATURE, "主机朝向右侧通道。正门对接环可扩建衔接舱。", "Face the controller into the right passage. Add a station junction at the front ring.")
+            .tip(TipRole.STAT, "两个入口都通往中控室。面板旁装 IV 能源仓。可独立运行。", "Both entrances lead to the control room. Fit an IV hatch beside the terminal. Docking is optional.")
+            .tip(TipRole.STAT, "每秒消耗 %s EU，断电暂停", "Uses %s EU per second. Pauses without power.", OrbitalCrystalChamber.EU_PER_SECOND)
+            .renderer(CrystalChamberRenderer::new)
+            .hasTESR(true)
+            .register();
 
     public static final MachineDefinition HUMUS_SOIL_ACCELERATOR = machine("humus_soil_accelerator", "腐殖土加速器", HumusSoilAcceleratorMachine::new)
             .langValue("Humus Soil Accelerator")

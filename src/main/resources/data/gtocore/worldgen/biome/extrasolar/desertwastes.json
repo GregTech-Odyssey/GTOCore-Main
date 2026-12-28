@@ -11,5 +11,16 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/desert_scrub", "gtocore:extrasolar/sparse_cactus"]
+  ]
 }

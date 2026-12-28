@@ -34,9 +34,9 @@
 
 ## 启动与依赖兼容性
 
-### LeanObject 必须禁用 AEKey 功能
+### 本项目环境必须禁用 LeanObject 的 AEKey 优化
 
-当前 GTO AE fork 已内置 AE key 规范化，与 LeanObject 的旧 AEKey Mixin 冲突。运行实例的 `config/leanobject.toml` 必须设置：
+当前 GTO AE fork 已内置 AEKey 规范化，与 LeanObject 的 AEKey Mixin 冲突。每个运行实例都要在 `config/leanobject.toml` 中关闭 AEKey 优化，LeanObject 的其他功能可保持原配置。
 
 ```toml
 [features.aeKey]

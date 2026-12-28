@@ -6,10 +6,15 @@ import com.gtocore.common.data.GTOMaterials;
 
 import com.gtolib.utils.RegistriesUtils;
 
+import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.recipe.content.Chance;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
+
+import net.minecraft.world.level.block.Block;
+
+import com.gto.registrate.util.entry.BlockEntry;
 
 import static com.gregtechceu.gtceu.api.GTValues.*;
 import static com.gregtechceu.gtceu.api.data.tag.TagPrefix.dust;
@@ -21,6 +26,8 @@ import static com.gtocore.common.machine.mana.CelestialHandler.STELLARM;
 public final class StoneDustProcess {
 
     public static void init() {
+        extrasolarMinerals();
+
         MIXER_RECIPES.recipeBuilder("dirty_hexafluorosilicic_acid_output")
                 .inputItems(dust, Stone, 24)
                 .inputFluids(HydrofluoricAcid, 6000)
@@ -369,6 +376,117 @@ public final class StoneDustProcess {
                 .outputItems(TagPrefix.dust, GTOMaterials.Cruptix)
                 .addData(STELLARM, 4000)
                 .duration(256)
+                .save();
+    }
+
+    private static void extrasolarMinerals() {
+        separate(GTOBlocks.FERRIC_SAND, 8, EV, Magnetite, SiliconDioxide);
+        separate(GTOBlocks.DESERT_HARDPAN, 8, EV, Bauxite, Rutile);
+        separate(GTOBlocks.CRACKED_SILT, 8, EV, SiliconDioxide, Gypsum);
+        separate(GTOBlocks.CALICHE, 8, EV, Calcite, Scheelite);
+
+        separateFluid(GTOBlocks.BOG_PEAT, 8, EV, Carbon, WoodTar, 250);
+        separateFluid(GTOBlocks.BOGWOOD, 4, EV, Wood, WoodGas, 500);
+        separateFluid(GTOBlocks.PRIMEVAL_LOG, 4, EV, Wood, WoodTar, 500);
+        separateFluid(GTOBlocks.PRIMEVAL_LEAVES, 8, EV, Sugar, WoodVinegar, 250);
+        separateFluid(GTOBlocks.PRIMEVAL_MOSS, 8, EV, Carbon, Biomass, 500);
+        separate(GTOBlocks.ROOTBOUND_LOAM, 8, EV, Wood, Apatite);
+
+        // 炫彩星供应稀土分离原料，火山岩供应高速钢的合金元素矿物。
+        separate(GTOBlocks.CHROMATIC_STONE, 8, IV, Monazite, RareEarth);
+        separate(GTOBlocks.CHROMATIC_CRUST, 8, IV, Bastnasite, Barite);
+        separate(GTOBlocks.TOXIC_MARL, 8, IV, Barite, RareEarth);
+        separate(GTOBlocks.LEACHED_CLAY, 8, IV, Alumina, Monazite);
+        separate(GTOBlocks.SLUDGE_CRUST, 4, IV, Gypsum, Bastnasite);
+
+        separate(GTOBlocks.RED_SCORIA, 8, LuV, Chromite, Molybdenite);
+        separate(GTOBlocks.OXIDIZED_CRUST, 8, LuV, VanadiumMagnetite, Scheelite);
+        separate(GTOBlocks.COMPACTED_ASH, 8, LuV, Tungstate, Cinnabar);
+
+        separate(GTOBlocks.SULFUR_CRUST, 8, LuV, Gypsum, Molybdenite);
+        separate(GTOBlocks.ORANGE_OXIDIZED_CRUST, 8, LuV, VanadiumMagnetite, Chromite);
+        separate(GTOBlocks.INCANDESCENT_NODULE, 4, LuV, Glowstone, Tungstate);
+
+        separateFluid(GTOBlocks.SPORE_MAT, 8, ZPM, Apatite, Biomass, 500);
+        separateFluid(GTOBlocks.FUNGAL_TENDRILS, 4, ZPM, Glucose, Chitin, 250);
+        separateFluid(GTOBlocks.SPORE_POD, 4, ZPM, Glutamine, Chitin, 250);
+        separateFluid(GTOBlocks.SCARLET_MUSHROOM_CAP, 8, ZPM, Glucose, Chitin, 500);
+        separateFluid(GTOBlocks.UMBER_MUSHROOM_CAP, 8, ZPM, Apatite, Chitin, 500);
+        separateFluid(GTOBlocks.FUNGAL_STALK, 8, ZPM, Wood, Chitin, 250);
+        separateFluid(GTOBlocks.BOG_ALGAE, 4, ZPM, AlgaeExtract, Biomass, 500);
+        separateFluid(GTOBlocks.DECAYING_TISSUE, 8, ZPM, Glutamine, Biomass, 500);
+        separate(GTOBlocks.BONE_MATRIX, 8, ZPM, Calcite, Apatite);
+        separate(GTOBlocks.OSSIFIED_RIB, 4, ZPM, Apatite, Collagen);
+        separate(GTOBlocks.LUMINOUS_GEL, 4, ZPM, Agar, Glucose);
+
+        MACERATOR_RECIPES.recipeBuilder("crystal_crust")
+                .inputItems(GTOBlocks.CRYSTAL_CRUST.get(), 4)
+                .outputItems(dust, SiliconDioxide)
+                .duration(40).EUt(VA[IV])
+                .save();
+        separate(GTOBlocks.LUNARI_STEM, 4, ZPM, Quartzite, Alumina);
+        separate(GTOBlocks.LUNARI_BUBBLE, 1, ZPM, SiliconDioxide, GermaniumDioxide);
+        separateFluid(GTOBlocks.FROSTED_REGOLITH, 8, ZPM, Saltpeter, LiquidNitrogen, 1000);
+        separateFluid(GTOBlocks.FROST_CORAL, 8, ZPM, Fluorite, LiquidNitrogen, 500);
+        separateFluid(GTOBlocks.CRYOGENIC_NODULE, 4, ZPM, Saltpeter, Helium, 250);
+        separateFluid(GTOBlocks.FROST_STEM, 4, ZPM, Quartzite, LiquidNitrogen, 250);
+        separate(GTOBlocks.FROST_NEEDLES, 8, ZPM, SiliconDioxide, GermaniumDioxide);
+
+        separateFluid(GTOBlocks.PROTOPLASM, 8, UV, Glucose, Biomass, 1000);
+        separateFluid(GTOBlocks.PROTOPLASM_MEMBRANE, 8, UV, Glutamine, Biomass, 500);
+        separate(GTOBlocks.PROTOPLASM_NODULE, 4, UV, Glutamine, Glucose);
+        separate(GTOBlocks.ROSE_CELL_LAYER, 8, UV, Glucose, AlgaeExtract);
+        separate(GTOBlocks.PLASMIC_SHELF, 8, UV, Agar, Glutamine);
+        separate(GTOBlocks.ABYSSAL_CRUST, 8, UV, Salt, AlgaeExtract);
+        separate(GTOBlocks.VASCULAR_STEM, 2, UV, Collagen, Glutamine);
+        CENTRIFUGE_RECIPES.recipeBuilder("cloud_crust")
+                .inputItems(GTOBlocks.CLOUD_CRUST.get(), 8)
+                .outputFluids(Helium, 500)
+                .outputFluids(Helium3, 25)
+                .duration(100).EUt(VA[UV])
+                .save();
+
+        // 半影星的两种岩层分别提供铌酸锂光学晶体所需的铌和锂。
+        separate(GTOBlocks.PENUMBRA_STONE, 8, UHV, Graphite, Niobium);
+        separate(GTOBlocks.PENUMBRA_SHALE, 8, UHV, Lithium, Rutile);
+
+        separateOxides(GTOBlocks.AETHER_SHALE, 8, CeriumOxide, LanthanumOxide);
+        separateOxides(GTOBlocks.LUMINOUS_AETHER_VEIN, 4, YttriumOxide, TerbiumOxide);
+        separateOxides(GTOBlocks.AETHER_STEM, 4, NeodymiumOxide, SamariumOxide);
+        separateOxides(GTOBlocks.AETHER_CROWN, 4, GadoliniumOxide, EuropiumOxide);
+        separateOxides(GTOBlocks.ESTUARY_SILT, 8, PraseodymiumOxide, DysprosiumOxide);
+        CENTRIFUGE_RECIPES.recipeBuilder("raw_aether")
+                .inputFluids(RawAether, 1000)
+                .outputFluids(Krypton, 50)
+                .outputFluids(Xenon, 25)
+                .duration(100).EUt(VA[UEV])
+                .save();
+    }
+
+    private static void separate(BlockEntry<? extends Block> block, int count, int tier, Material primary, Material secondary) {
+        CENTRIFUGE_RECIPES.recipeBuilder(block.getId().getPath())
+                .inputItems(block.get(), count)
+                .outputItems(dust, primary, 2)
+                .outputItems(dust, secondary)
+                .duration(100).EUt(VA[tier])
+                .save();
+    }
+
+    private static void separateFluid(BlockEntry<? extends Block> block, int count, int tier, Material solid, Material fluid, int amount) {
+        CENTRIFUGE_RECIPES.recipeBuilder(block.getId().getPath())
+                .inputItems(block.get(), count)
+                .outputItems(dust, solid)
+                .outputFluids(fluid, amount)
+                .duration(100).EUt(VA[tier])
+                .save();
+    }
+
+    private static void separateOxides(BlockEntry<? extends Block> block, int count, Material first, Material second) {
+        RARE_EARTH_CENTRIFUGAL_RECIPES.recipeBuilder(block.getId().getPath())
+                .inputItems(block.get(), count)
+                .outputItems(dust, first)
+                .outputItems(dust, second)
+                .duration(40).EUt(VA[UEV])
                 .save();
     }
 }

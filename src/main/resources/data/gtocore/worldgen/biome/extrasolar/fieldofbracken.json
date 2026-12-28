@@ -1,0 +1,34 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 10145743,
+    "fog_color": 12771268,
+    "water_color": 3710356,
+    "water_fog_color": 1127473,
+    "grass_color": 7778132,
+    "foliage_color": 7778132
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/fungal_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/bracken_canopy",
+      "gtocore:extrasolar/bracken_cover",
+      "gtocore:extrasolar/fungal_understory"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 14705712,
+    "fog_color": 16756307,
+    "water_color": 11949363,
+    "water_fog_color": 5185579
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/fire_giant_glowstone"],
+    [],
+    [],
+    []
+  ]
+}

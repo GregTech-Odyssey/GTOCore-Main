@@ -1,0 +1,31 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.75,
+  "downfall": 0.85,
+  "effects": {
+    "sky_color": 10144747,
+    "fog_color": 14542782,
+    "water_color": 3902617,
+    "water_fog_color": 1456704,
+    "grass_color": 8960344,
+    "foliage_color": 8564047
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/primeval_birch",
+      "gtocore:extrasolar/primeval_understory"
+    ]
+  ]
+}

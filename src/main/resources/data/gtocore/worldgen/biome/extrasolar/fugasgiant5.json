@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 12239236,
+    "fog_color": 14867611,
+    "water_color": 9212259,
+    "water_fog_color": 3687223
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/toxic_giant_cinnabar"],
+    [],
+    [],
+    []
+  ]
+}

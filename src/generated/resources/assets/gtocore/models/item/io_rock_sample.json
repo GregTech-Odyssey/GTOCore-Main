@@ -1,0 +1,6 @@
+{
+  "parent": "gtocore:item/lunar_sample",
+  "textures": {
+    "sample": "gtocore:block/stone/io_stone"
+  }
+}

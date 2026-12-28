@@ -2,6 +2,7 @@ package com.gtocore.common.data;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.galaxy.LunarSurvey;
+import com.gtolib.api.galaxy.MartianSurvey;
 import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.StringIndex;
 import com.gtolib.utils.TagUtils;
@@ -178,9 +179,9 @@ public final class GTOOres {
             .biomeWeightModifier(new BiomeWeightModifier(() -> GTRegistries.builtinRegistry().lookupOrThrow(Registries.BIOME).getOrThrow(RICH_IN_SCHEELITE), 10))
             .layer(ALL_LAYER)
             .dimensionFilter(dimensions(MARS, GLACIO, CERES, OTHERSIDE))
-            .heightRangeUniform(20, 60)
+            .heightRangeUniform(MartianSurvey.SCHEELITE_MIN_Y, MartianSurvey.SCHEELITE_MAX_Y)
             .dikeVeinGenerator(generator -> generator
-                    .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Scheelite, 3, 20, 60))
+                    .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Scheelite, 3, MartianSurvey.SCHEELITE_MIN_Y, MartianSurvey.SCHEELITE_MAX_Y))
                     .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Tungstate, 2, 35, 55))
                     .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Lithium, 1, 20, 40)))
             .surfaceIndicatorGenerator(indicator -> {

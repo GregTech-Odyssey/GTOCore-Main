@@ -740,7 +740,8 @@
       "getCloudColor": "Lnet/minecraft/client/multiplayer/ClientLevel;m_104808_(F)Lnet/minecraft/world/phys/Vec3;"
     },
     "com/gtolib/mixin/adastra/RocketMixin": {
-      "tick": "Learth/terrarium/adastra/common/entities/vehicles/Rocket;m_8119_()V"
+      "tick": "Learth/terrarium/adastra/common/entities/vehicles/Rocket;m_8119_()V",
+      "defineSynchedData": "Learth/terrarium/adastra/common/entities/vehicles/Rocket;m_8097_()V"
     },
     "com/gtolib/mixin/adastra/DimensionPlanetPacketMixin": {
       "Lnet/minecraft/server/MinecraftServer;getLevel(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/server/level/ServerLevel;": "Lnet/minecraft/server/MinecraftServer;m_129880_(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/server/level/ServerLevel;"
@@ -1505,7 +1506,8 @@
         "getCloudColor": "Lnet/minecraft/client/multiplayer/ClientLevel;m_104808_(F)Lnet/minecraft/world/phys/Vec3;"
       },
       "com/gtolib/mixin/adastra/RocketMixin": {
-        "tick": "Learth/terrarium/adastra/common/entities/vehicles/Rocket;m_8119_()V"
+        "tick": "Learth/terrarium/adastra/common/entities/vehicles/Rocket;m_8119_()V",
+        "defineSynchedData": "Learth/terrarium/adastra/common/entities/vehicles/Rocket;m_8097_()V"
       },
       "com/gtolib/mixin/adastra/DimensionPlanetPacketMixin": {
         "Lnet/minecraft/server/MinecraftServer;getLevel(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/server/level/ServerLevel;": "Lnet/minecraft/server/MinecraftServer;m_129880_(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/server/level/ServerLevel;"

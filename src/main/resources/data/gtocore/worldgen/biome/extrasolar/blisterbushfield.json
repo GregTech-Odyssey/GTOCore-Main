@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.9,
+  "effects": {
+    "sky_color": 8500396,
+    "fog_color": 15193744,
+    "water_color": 4559484,
+    "water_fog_color": 1264966,
+    "grass_color": 13089879,
+    "foliage_color": 13089879
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/fungal_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/slime_blister"]
+  ]
+}
