@@ -792,13 +792,6 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             return insertLimited(what, amount, mode, limit);
         }
 
-        private long storedAmount(AEKey what) {
-            var data = getCellStorage();
-            if (data == CellDataStorage.EMPTY) return 0;
-            var map = data.getStoredMap();
-            return map == null ? 0 : map.getAmount(what);
-        }
-
         private long insertLimit(AEKey what) {
             if (!inputLimitEnabled) return Long.MAX_VALUE;
             long limit = inputLimits.getAmount(what);

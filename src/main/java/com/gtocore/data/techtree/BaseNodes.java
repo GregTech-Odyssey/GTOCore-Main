@@ -540,7 +540,7 @@ public final class BaseNodes {
             .build();
 
     public static final TechNode CryotheumSupercoductingTech = MainTree.builder("cryotheum_superconducting_tech", "凛冰超导技术", "Cryotheum Superconducting Technology")
-            .description("使用凛冰循环浸淋超导材料，进一步提升超导导体性能的稳定性", "Use cryotheum circulation to immerse superconducting materials, further improving the stability of superconducting performance")
+            .description("使用凛冰循环浸淋超导材料，进一步提升超导体性能的稳定性", "Use cryotheum circulation to immerse superconducting materials, further improving the stability of superconducting performance")
             .icon(GTOFluids.GELID_CRYOTHEUM.get())
             .prerequisites(SuperConductingMaterialResearch, SPSTech)
             .requirements(
