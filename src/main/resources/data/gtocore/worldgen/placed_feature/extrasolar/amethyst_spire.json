@@ -24,10 +24,7 @@
           {
             "type": "minecraft:matching_blocks",
             "offset": [0, -1, 0],
-            "blocks": [
-              "gtocore:chromatic_stone",
-              "gtocore:crystal_crust"
-            ]
+            "blocks": ["gtocore:chromatic_stone", "gtocore:crystal_crust"]
           }
         ]
       }
