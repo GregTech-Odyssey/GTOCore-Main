@@ -213,12 +213,26 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
             return cpu.isDestroyed() || cpu.getGrid() != this.grid ? 0 : cpu.craftingLogic.insert(what, amount, type);
         }
         var snapshot = type == Actionable.MODULATE ? cpus.toArray(new CraftingCPUCluster[size]) : null;
+        // 先交付中间原料。成品可能只能等网络入库回执，不能让它在满盘时挡住其他 CPU。
+        int firstOutput = size;
         long remainingCredit = amount;
-        long intercepted = 0;
-        for (int i = 0; i < size && remainingCredit > 0; i++) {
+        for (int i = 0; i < size; i++) {
             var cpu = snapshot == null ? cpus.get(i) : snapshot[i];
             if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
             var logic = cpu.craftingLogic;
+            if (what.matches(logic.getFinalJobOutput())) {
+                if (firstOutput == size) firstOutput = i;
+                continue;
+            }
+            remainingCredit -= logic.insert(what, remainingCredit, type);
+            if (remainingCredit == 0) return amount;
+        }
+        long intercepted = amount - remainingCredit;
+        for (int i = firstOutput; i < size && remainingCredit > 0; i++) {
+            var cpu = snapshot == null ? cpus.get(i) : snapshot[i];
+            if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
+            var logic = cpu.craftingLogic;
+            if (!what.matches(logic.getFinalJobOutput())) continue;
             long credited = Math.min(remainingCredit, logic.getWaitingFor(what));
             if (credited <= 0) continue;
             // 独立订单预留本次分配的份额，实际入库后再扣减等待量。
