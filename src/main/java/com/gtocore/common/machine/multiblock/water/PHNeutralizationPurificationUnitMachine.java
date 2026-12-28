@@ -10,11 +10,13 @@ import com.gregtechceu.gtceu.api.data.chemical.ChemicalHelper;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IWorkableMultiPart;
+import com.gregtechceu.gtceu.api.machine.trait.NotifiableContentHandler;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 import com.gregtechceu.gtceu.api.recipe.handler.IO;
 import com.gregtechceu.gtceu.api.recipe.handler.IRecipeHandler;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
+import com.gregtechceu.gtceu.common.cover.RecipeHandlerControlCover;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.integration.ae2.slot.IConfigurableSlotList;
 
@@ -202,13 +204,22 @@ public final class PHNeutralizationPurificationUnitMachine extends WaterPurifica
     private static boolean canSupply(IRecipeHandler[] handlers, GenericStack reagent) {
         var key = reagent.what();
         for (var handler : handlers) {
-            if (!handler.isActive() || handler.isNotConsumable()) continue;
+            if (handler.isNotConsumable() || !handler.isActive() && !isRedstoneBlocked(handler)) continue;
             var storage = handler.storage(key.getType());
             if (storage != null) {
                 if (storage.indexOf(key) >= 0 || storage.insertKey(key, 1, Actionable.SIMULATE) > 0) return true;
             } else if (handler instanceof IConfigurableSlotList slots) {
                 if (slots.hasStackInConfig(reagent, false)) return true;
             } else if (handler.available(key.getType(), KeyIngredient.exact(key)) > 0) return true;
+        }
+        return false;
+    }
+
+    // pH 传感器开工后才更新。红石暂时关仓时仍检查供料能力，实际投料继续由输入组判断启用状态。
+    private static boolean isRedstoneBlocked(IRecipeHandler handler) {
+        if (!(handler instanceof NotifiableContentHandler content)) return false;
+        for (var cover : content.getMachine().getCoverContainer().getCovers()) {
+            if (cover instanceof RecipeHandlerControlCover control && !control.redstoneAllows()) return true;
         }
         return false;
     }
