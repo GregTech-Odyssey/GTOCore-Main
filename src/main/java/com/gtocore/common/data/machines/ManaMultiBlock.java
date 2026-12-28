@@ -10,6 +10,7 @@ import com.gtocore.common.data.GTORecipeTypes;
 import com.gtocore.common.data.translation.GTOMachineTooltips;
 import com.gtocore.common.data.translation.GTOMachineTooltipsA;
 import com.gtocore.common.machine.mana.multiblock.*;
+import com.gtocore.common.machine.mana.multiblock.primordial.ThePrimordialReconstructor;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.lang.GTOAttributes;
