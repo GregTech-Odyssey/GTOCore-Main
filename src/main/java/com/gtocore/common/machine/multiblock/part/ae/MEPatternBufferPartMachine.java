@@ -777,9 +777,6 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
 
     public static final class InternalSlot extends AbstractRecipeInternalSlot implements IFieldDataHolder {
 
-        private static final String ITEM_INVENTORY = "itemInventory";
-        private static final String FLUID_INVENTORY = "fluidInventory";
-
         @SaveToDisk(listener = "setRecipe")
         public GTRecipeDefinition recipe;
         public final MEPatternBufferPartMachine machine;
