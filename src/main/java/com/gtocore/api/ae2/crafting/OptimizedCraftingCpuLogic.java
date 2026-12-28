@@ -115,15 +115,21 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
         }
 
         KeyCounter missingIng;
-        if (AEConfig.instance().isAllowMissingCraftingJobs() && src.player().isPresent()) {
-            missingIng = CraftingCpuHelperExtended.tryExtractInitialItemsIgnoreMissing(plan, grid, inventory, src);
-        } else {
-            var missingIngredient = CraftingCpuHelper.tryExtractInitialItems(plan, grid, inventory, src);
-            if (missingIngredient != null) {
-                if (!inventory.list.isEmpty()) cluster.markDirty();
-                return CraftingSubmitResult.missingIngredient(missingIngredient);
+        try {
+            if (AEConfig.instance().isAllowMissingCraftingJobs() && src.player().isPresent()) {
+                missingIng = CraftingCpuHelperExtended.tryExtractInitialItemsIgnoreMissing(plan, grid, inventory, src);
+            } else {
+                var missingIngredient = CraftingCpuHelper.tryExtractInitialItems(plan, grid, inventory, src);
+                if (missingIngredient != null) {
+                    if (!inventory.list.isEmpty()) cluster.markDirty();
+                    return CraftingSubmitResult.missingIngredient(missingIngredient);
+                }
+                missingIng = new KeyCounter();
             }
-            missingIng = new KeyCounter();
+        } catch (Throwable t) {
+            // 退料被网络拒收时，空闲 CPU 要在下次重试前保存余量。
+            if (!inventory.list.isEmpty()) cluster.markDirty();
+            throw t;
         }
 
         var playerId = src.player()
