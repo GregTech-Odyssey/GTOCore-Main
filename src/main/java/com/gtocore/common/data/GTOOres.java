@@ -4,7 +4,6 @@ import com.gtolib.GTOCore;
 import com.gtolib.api.galaxy.LunarSurvey;
 import com.gtolib.api.galaxy.MartianSurvey;
 import com.gtolib.utils.RLUtils;
-import com.gtolib.utils.StringIndex;
 import com.gtolib.utils.TagUtils;
 import com.gtolib.worldgen.CertusQuartzVeinGenerator;
 import com.gtolib.worldgen.LunarBauxiteOutcrop;
@@ -36,9 +35,6 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 
 import appeng.core.definitions.AEBlocks;
 
-import com.gto.fastcollection.fastutil.O2OOpenCacheHashMap;
-import com.gto.fastcollection.fastutil.OpenCacheHashSet;
-
 import earth.terrarium.adastra.common.registry.ModBlocks;
 import it.unimi.dsi.fastutil.objects.Reference2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
@@ -59,45 +55,12 @@ public final class GTOOres {
     private static final Reference2ReferenceOpenHashMap<ResourceKey<Level>, MaterialSelector> RANDOM_ORES = new Reference2ReferenceOpenHashMap<>();
     public static final Reference2ReferenceOpenHashMap<ResourceKey<Level>, Reference2IntOpenHashMap<Material>> ALL_ORES = new Reference2ReferenceOpenHashMap<>();
 
-    @SuppressWarnings("ConstantConditions")
     public static void init() {
         GTRegistries.BEDROCK_FLUID_DEFINITIONS.unfreeze();
         GTOBedrockFluids.init();
         GTRegistries.BEDROCK_FLUID_DEFINITIONS.freeze();
         GTRegistries.BEDROCK_ORE_DEFINITIONS.freeze();
         GTRegistries.ORE_VEINS.freeze();
-        if (false) {
-            Map<ResourceKey<Level>, Set<String>> ORE_MAP = new O2OOpenCacheHashMap<>();
-            ORE_MAP.put(THE_NETHER, Set.of("TagPrefix.oreNetherrack"));
-            ORE_MAP.put(THE_END, Set.of("TagPrefix.oreEndstone"));
-            ORE_MAP.put(MOON, Set.of("GTOTagPrefix.MOON_STONE"));
-            ORE_MAP.put(MARS, Set.of("GTOTagPrefix.MARS_STONE"));
-            ORE_MAP.put(VENUS, Set.of("GTOTagPrefix.VENUS_STONE"));
-            ORE_MAP.put(MERCURY, Set.of("GTOTagPrefix.MERCURY_STONE"));
-            ORE_MAP.put(GLACIO, Set.of("GTOTagPrefix.GLACIO_STONE"));
-            ORE_MAP.put(TITAN, Set.of("GTOTagPrefix.TITAN_STONE"));
-            ORE_MAP.put(PLUTO, Set.of("GTOTagPrefix.PLUTO_STONE"));
-            ORE_MAP.put(IO, Set.of("GTOTagPrefix.IO_STONE"));
-            ORE_MAP.put(GANYMEDE, Set.of("GTOTagPrefix.GANYMEDE_STONE"));
-            ORE_MAP.put(ENCELADUS, Set.of("GTOTagPrefix.ENCELADUS_STONE"));
-            ORE_MAP.put(CERES, Set.of("GTOTagPrefix.CERES_STONE"));
-            StringBuilder stringBuilder = new StringBuilder();
-            Map<String, Set<String>> a = new O2OOpenCacheHashMap<>();
-            GTOOres.ALL_ORES.forEach((k, v) -> v.keySet().forEach(m -> {
-                Set<String> b = a.computeIfAbsent(StringIndex.MATERIAL_MAP.get(m), m1 -> new OpenCacheHashSet<>());
-                if (ORE_MAP.containsKey(k)) b.addAll(ORE_MAP.get(k));
-                a.put(StringIndex.MATERIAL_MAP.get(m), b);
-            }));
-            a.forEach((m, s) -> {
-                stringBuilder.append("\nOREBuilder.put(").append(m).append(", ");
-                StringBuilder sb = new StringBuilder();
-                sb.append("Set.of(");
-                s.forEach(s1 -> sb.append(s1).append(","));
-                sb.deleteCharAt(sb.length() - 1).append(")");
-                stringBuilder.append(sb).append(");");
-            });
-            GTOCore.LOGGER.error(stringBuilder.toString());
-        }
     }
 
     private static final TagKey<Biome> RICH_IN_BAUXITE = TagKey.create(Registries.BIOME, GTOCore.id("rich_in_bauxite"));

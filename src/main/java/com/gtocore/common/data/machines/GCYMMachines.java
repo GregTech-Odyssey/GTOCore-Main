@@ -670,9 +670,9 @@ public final class GCYMMachines {
             .structure(definition -> {
                 StructureCellPredicate casingPredicate = blocks(CASING_WATERTIGHT.get()).setMinGlobalLimited(40);
                 StructureCellPredicate itemOutputPredicate = GTOPredicates.abilityBlocks(GTOPartAbility.ITEMS_OUTPUT_BUS,
-                        GTAEMachines.ITEM_EXPORT_BUS_ME.get(), GTAEMachines.LEGACY_ITEM_EXPORT_BUS_ME.get()).setMaxLayerLimited(1);
+                        GTAEMachines.ITEM_EXPORT_BUS_ME.get()).setMaxLayerLimited(1);
                 StructureCellPredicate fluidOutputPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
-                        GTAEMachines.FLUID_EXPORT_HATCH_ME.get(), GTAEMachines.LEGACY_FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
+                        GTAEMachines.FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
                 var symbols = StructureConstraints.create()
                         .where('S', controller(definition))
                         .wherePart('Y', casingPredicate.or(abilities(IMPORT_ITEMS))

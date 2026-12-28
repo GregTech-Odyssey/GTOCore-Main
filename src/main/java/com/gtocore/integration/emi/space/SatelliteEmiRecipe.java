@@ -22,8 +22,6 @@ import java.util.function.Consumer;
 
 final class SatelliteEmiRecipe extends GTEMIRecipe {
 
-    private static final int TIER_COLOR = 0xFFFFFFFF;
-
     private final ResourceLocation id;
     private final DimensionMarker marker;
 

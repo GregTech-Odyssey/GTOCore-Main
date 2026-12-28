@@ -332,6 +332,9 @@
       "Lnet/minecraft/world/entity/player/Inventory;setItem(ILnet/minecraft/world/item/ItemStack;)V": "Lnet/minecraft/world/entity/player/Inventory;m_6836_(ILnet/minecraft/world/item/ItemStack;)V",
       "onUseTick": "Learth/terrarium/adastra/common/items/GasTankItem;m_5929_(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;I)V"
     },
+    "com/gtocore/mixin/adastra/ServerboundConstructSpaceStationPacketMixin": {
+      "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;placeInWorld(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Lnet/minecraft/util/RandomSource;I)Z": "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;m_230328_(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Lnet/minecraft/util/RandomSource;I)Z"
+    },
     "com/gtocore/mixin/ae2/menu/PatternProviderMenuMixin": {
       "broadcastChanges": "Lappeng/menu/implementations/PatternProviderMenu;m_38946_()V"
     },
@@ -762,6 +765,9 @@
     "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
       "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
       "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
+    },
+    "com/gtolib/mixin/mc/world/DimensionDataStorageMixin": {
+      "save": "Lnet/minecraft/world/level/storage/DimensionDataStorage;m_78151_()V"
     }
   },
   "data": {
@@ -1097,6 +1103,9 @@
       "com/gtocore/mixin/adastra/GasTankItemMixin": {
         "Lnet/minecraft/world/entity/player/Inventory;setItem(ILnet/minecraft/world/item/ItemStack;)V": "Lnet/minecraft/world/entity/player/Inventory;m_6836_(ILnet/minecraft/world/item/ItemStack;)V",
         "onUseTick": "Learth/terrarium/adastra/common/items/GasTankItem;m_5929_(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;I)V"
+      },
+      "com/gtocore/mixin/adastra/ServerboundConstructSpaceStationPacketMixin": {
+        "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;placeInWorld(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Lnet/minecraft/util/RandomSource;I)Z": "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;m_230328_(Lnet/minecraft/world/level/ServerLevelAccessor;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructurePlaceSettings;Lnet/minecraft/util/RandomSource;I)Z"
       },
       "com/gtocore/mixin/ae2/menu/PatternProviderMenuMixin": {
         "broadcastChanges": "Lappeng/menu/implementations/PatternProviderMenu;m_38946_()V"
@@ -1528,6 +1537,9 @@
       "com/gtolib/mixin/mc/client/ReloadableResourceManagerMixin": {
         "createReload": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;m_142463_(Ljava/util/concurrent/Executor;Ljava/util/concurrent/Executor;Ljava/util/concurrent/CompletableFuture;Ljava/util/List;)Lnet/minecraft/server/packs/resources/ReloadInstance;",
         "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;resources:Lnet/minecraft/server/packs/resources/CloseableResourceManager;": "Lnet/minecraft/server/packs/resources/ReloadableResourceManager;f_203815_:Lnet/minecraft/server/packs/resources/CloseableResourceManager;"
+      },
+      "com/gtolib/mixin/mc/world/DimensionDataStorageMixin": {
+        "save": "Lnet/minecraft/world/level/storage/DimensionDataStorage;m_78151_()V"
       }
     }
   }

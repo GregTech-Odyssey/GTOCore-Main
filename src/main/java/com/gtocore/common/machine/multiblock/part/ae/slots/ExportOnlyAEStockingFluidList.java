@@ -1,6 +1,6 @@
 package com.gtocore.common.machine.multiblock.part.ae.slots;
 
-import com.gtocore.common.machine.multiblock.part.ae.MEStockingHatchPartMachineV2;
+import com.gtocore.common.machine.multiblock.part.ae.MEStockingHatchPartMachine;
 
 import com.gtolib.api.ae2.MEStockingRecovery;
 
@@ -18,9 +18,9 @@ import java.util.Objects;
 
 public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
 
-    private final MEStockingHatchPartMachineV2 machine;
+    private final MEStockingHatchPartMachine machine;
 
-    public ExportOnlyAEStockingFluidList(MEStockingHatchPartMachineV2 holder, int slots) {
+    public ExportOnlyAEStockingFluidList(MEStockingHatchPartMachine holder, int slots) {
         super(holder, slots, () -> new ExportOnlyAEStockingFluidSlot(holder));
         this.machine = holder;
     }
@@ -88,15 +88,15 @@ public class ExportOnlyAEStockingFluidList extends ExportOnlyAEFluidList {
 
     private static final class ExportOnlyAEStockingFluidSlot extends ExportOnlyAEFluidSlot {
 
-        private final MEStockingHatchPartMachineV2 machine;
+        private final MEStockingHatchPartMachine machine;
         private long refreshTime = -1;
 
-        private ExportOnlyAEStockingFluidSlot(MEStockingHatchPartMachineV2 machine) {
+        private ExportOnlyAEStockingFluidSlot(MEStockingHatchPartMachine machine) {
             super();
             this.machine = machine;
         }
 
-        private ExportOnlyAEStockingFluidSlot(MEStockingHatchPartMachineV2 machine, @Nullable GenericStack config, @Nullable GenericStack stock) {
+        private ExportOnlyAEStockingFluidSlot(MEStockingHatchPartMachine machine, @Nullable GenericStack config, @Nullable GenericStack stock) {
             super(config, stock);
             this.machine = machine;
         }

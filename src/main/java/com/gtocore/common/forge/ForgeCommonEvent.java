@@ -28,6 +28,7 @@ import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
+import com.gtolib.api.data.storage.MEHatchMigration;
 import com.gtolib.api.data.storage.SuperStorageMigration;
 import com.gtolib.api.dimension.DimensionManager;
 import com.gtolib.api.dimension.DimensionSync;
@@ -479,15 +480,11 @@ public final class ForgeCommonEvent {
             if (serverLevel == null) return;
             var dataStorage = serverLevel.getDataStorage();
             TechTreeSavedData.INSTANCE = FastSavedData.getFromFile(TechTreeSavedData.DATA_NAME, dataStorage, TechTreeSavedData::load, TechTreeSavedData::loadLegacy);
-            TeamResearchSavedData.INSTANCE = FastSavedData.getFromFile(TeamResearchSavedData.DATA_NAME, dataStorage, TeamResearchSavedData::load, TeamResearchSavedData::loadLegacy);
+            TeamResearchSavedData.INSTANCE = TeamResearchSavedData.get(dataStorage);
             TeamDataCenterSavedData.INSTANCE = FastSavedData.getFromFile(TeamDataCenterSavedData.DATA_NAME, dataStorage, TeamDataCenterSavedData::load, null);
             if (TechTreeSavedData.INSTANCE == null) {
                 TechTreeSavedData.INSTANCE = new TechTreeSavedData();
                 dataStorage.cache.put(TechTreeSavedData.DATA_NAME, TechTreeSavedData.INSTANCE);
-            }
-            if (TeamResearchSavedData.INSTANCE == null) {
-                TeamResearchSavedData.INSTANCE = new TeamResearchSavedData();
-                dataStorage.cache.put(TeamResearchSavedData.DATA_NAME, TeamResearchSavedData.INSTANCE);
             }
             if (TeamDataCenterSavedData.INSTANCE == null) {
                 TeamDataCenterSavedData.reset();
@@ -591,6 +588,7 @@ public final class ForgeCommonEvent {
     }
 
     public static void remapIds(MissingMappingsEvent event) {
+        MEHatchMigration.remap(event);
         SuperStorageMigration.remap(event);
         BotaniaDev36Migration.remap(event);
         ElectrochemistryMigration.remap(event);

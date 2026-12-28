@@ -50,7 +50,7 @@ import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gtocore.common.data.GTOItems.*;
 import static com.gtocore.common.data.GTOMaterials.*;
 import static com.gtocore.common.data.GTORecipeTypes.*;
-import static com.gtocore.common.machine.mana.multiblock.ThePrimordialReconstructor.getGem;
+import static com.gtocore.common.machine.mana.multiblock.primordial.ThePrimordialReconstructor.getGem;
 import static com.gtolib.GTOCore.id;
 
 public final class MagicRecipesA {

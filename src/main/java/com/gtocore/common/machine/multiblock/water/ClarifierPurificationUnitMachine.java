@@ -11,6 +11,7 @@ import com.gtolib.utils.NumberUtils;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 import com.gregtechceu.gtceu.api.recipe.handler.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.info.FluidRecipeInfo;
@@ -23,8 +24,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
+import appeng.api.stacks.AEItemKey;
+
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
+import com.gto.datasynclib.blockentity.SaveToItem;
 
 import lombok.Getter;
 
@@ -41,6 +45,11 @@ public final class ClarifierPurificationUnitMachine extends WaterPurificationUni
 
     @SaveToDisk(defaultValue = "0")
     private int count;
+    @SaveToDisk(defaultValue = "0")
+    private int backwashWater;
+    @SaveToDisk(defaultValue = "0")
+    @SaveToItem(saveOnClone = false)
+    private int pendingScrap;
     @SaveToDisk(defaultValue = "0")
     private int chance;
     @Getter
@@ -84,14 +93,33 @@ public final class ClarifierPurificationUnitMachine extends WaterPurificationUni
     long prepareRecipe(RecipeHandlerUnit unit) {
         eut = 0;
         if (count > 100) {
-            if (!simulateOutputItem(GTOItems.SCRAP.asItem(), count / 20)) {
+            int scrap = count / 20;
+            if (!simulateOutputItem(GTOItems.SCRAP.asItem(), scrap)) {
                 IdleReason.INSUFFICIENT_OUT.setReason(this);
                 return 0;
             }
-            if (inputFluid(AIR, count * 10000L) && inputFluid(Fluids.WATER, (200L + GTValues.RNG.nextInt(100)) * 1000) && outputItem(GTOItems.SCRAP.asItem(), count / 20)) {
-                count = 0;
-            } else {
+            if (backwashWater == 0) {
+                backwashWater = (200 + GTValues.RNG.nextInt(100)) * 1000;
+                onChanged();
+            }
+            GTRecipe backwash = getRecipeBuilder()
+                    .inputFluids(AIR, count * 10000L)
+                    .inputFluids(Fluids.WATER, backwashWater)
+                    .outputItems(GTOItems.SCRAP.asItem(), scrap)
+                    .buildRawRecipe();
+            if (!handleRecipeInput(unit, backwash)) {
                 setIdleReason(ActionResult.failInsufficientIn(FluidRecipeInfo.INSTANCE.getName()));
+                return 0;
+            }
+            count = 0;
+            backwashWater = 0;
+            pendingScrap = scrap;
+        }
+        if (pendingScrap > 0) {
+            pendingScrap -= (int) outputUpTo(AEItemKey.of(GTOItems.SCRAP.asItem()), pendingScrap);
+            onChanged();
+            if (pendingScrap > 0) {
+                IdleReason.INSUFFICIENT_OUT.setReason(this);
                 return 0;
             }
         }
@@ -100,7 +128,12 @@ public final class ClarifierPurificationUnitMachine extends WaterPurificationUni
             long outputCount = inputCount * 9 / 10;
             RecipeBuilder builder = getRecipeBuilder();
             builder.duration(WaterPurificationPlantMachine.DURATION).inputFluids(Fluids.WATER, inputCount);
-            chance = getChance(outputCount / 10);
+            long bonusWater = outputCount / 10;
+            if (tryAddBonusWater(unit, builder, WaterPurificationPlantMachine.GradePurifiedWater4, bonusWater / 16)) chance = 100;
+            else if (tryAddBonusWater(unit, builder, WaterPurificationPlantMachine.GradePurifiedWater3, bonusWater / 4)) chance = 95;
+            else if (tryAddBonusWater(unit, builder, WaterPurificationPlantMachine.GradePurifiedWater2, bonusWater / 2)) chance = 90;
+            else if (tryAddBonusWater(unit, builder, WaterPurificationPlantMachine.GradePurifiedWater1, bonusWater)) chance = 85;
+            else chance = 70;
             if (GTValues.RNG.nextInt(100) < chance) {
                 builder.outputFluids(WaterPurificationPlantMachine.GradePurifiedWater1, outputCount);
             } else {
@@ -120,16 +153,11 @@ public final class ClarifierPurificationUnitMachine extends WaterPurificationUni
         return chance;
     }
 
-    private int getChance(long count) {
-        if (inputFluid(WaterPurificationPlantMachine.GradePurifiedWater4, count / 16)) {
-            return 100;
-        } else if (inputFluid(WaterPurificationPlantMachine.GradePurifiedWater3, count / 4)) {
-            return 95;
-        } else if (inputFluid(WaterPurificationPlantMachine.GradePurifiedWater2, count / 2)) {
-            return 90;
-        } else if (inputFluid(WaterPurificationPlantMachine.GradePurifiedWater1, count)) {
-            return 85;
-        }
-        return 70;
+    static boolean tryAddBonusWater(RecipeHandlerUnit unit, RecipeBuilder builder, Fluid water, long amount) {
+        if (amount <= 0) return false;
+        var ingredient = KeyIngredient.fluid(water);
+        if (unit.count(ingredient, true) < amount) return false;
+        builder.inputFluids(ingredient, amount);
+        return true;
     }
 }

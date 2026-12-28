@@ -147,15 +147,14 @@ public record TradeEntry(
         BigInteger out = outputGroup().energy();
         var node = localNode(data, level);
         if (node == null) return 0;
+        BigInteger storage = node.storage();
         int limit = upper;
         if (in.signum() > 0) {
-            BigInteger storage = bigDouble(node.storageDouble(0));
             limit = Math.min(limit, storage.divide(in).min(BIG_INT_MAX).intValue());
         }
         if (out.signum() > 0 && limit > 0) {
-            double free = node.capacityDouble() - node.storageDouble(0);
-            if (!(free > 0)) return 0;
-            BigInteger room = BigInteger.valueOf((long) Math.ceil(free));
+            BigInteger room = node.capacity().subtract(storage);
+            if (room.signum() <= 0) return 0;
             limit = Math.min(limit, room.divide(out).min(BIG_INT_MAX).intValue());
         }
         if (limit <= 0) return 0;
@@ -185,13 +184,6 @@ public record TradeEntry(
     }
 
     private static final BigInteger BIG_INT_MAX = BigInteger.valueOf(Integer.MAX_VALUE);
-
-    /**
-     * 维度的存量/容量是 {@code double}（各电压电池之和），超过交易次数上界时截到 {@link #BIG_INT_MAX}，避免构造没有意义的巨整数。
-     */
-    private static BigInteger bigDouble(double value) {
-        return value >= Integer.MAX_VALUE ? BIG_INT_MAX : BigInteger.valueOf((long) value);
-    }
 
     /**
      * 交易站的电网端点。结算范围由能源包的端点种类决定，这里只负责按整笔交易的数额调它。

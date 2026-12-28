@@ -189,7 +189,7 @@ public final class GTMachineModify {
 
     private static StructureDefinition distillationTower(MultiblockMachineDefinition definition) {
         StructureCellPredicate exportPredicate = GTOPredicates.abilityBlocks(PartAbility.EXPORT_FLUIDS_1X,
-                GTAEMachines.FLUID_EXPORT_HATCH_ME.get(), GTAEMachines.LEGACY_FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
+                GTAEMachines.FLUID_EXPORT_HATCH_ME.get()).setMaxLayerLimited(1, 1);
         StructureCellPredicate maint = autoAbilities(true, false, false).setMaxGlobalLimited(1);
         var symbols = StructureConstraints.create()
                 .where('S', Predicates.controller(definition))

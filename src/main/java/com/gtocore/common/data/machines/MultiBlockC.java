@@ -965,8 +965,7 @@ public final class MultiBlockC {
                             .where('D', blocks(GTOBlocks.HYPER_MECHANICAL_CASING.get()))
                             .where('E', blocks(GCYMBlocks.HEAT_VENT.get()))
                             .where('F', blocks(GTBlocks.CASING_POLYTETRAFLUOROETHYLENE_PIPE.get()))
-                            .where('G', abilities(EXPORT_FLUIDS).or(blocks(CustomMachines.ME_EXPORT_BUFFER.get(), GTAEMachines.FLUID_EXPORT_HATCH_ME.get(),
-                                    CustomMachines.LEGACY_ME_EXPORT_BUFFER.get(), GTAEMachines.LEGACY_FLUID_EXPORT_HATCH_ME.get())))
+                            .where('G', abilities(EXPORT_FLUIDS).or(blocks(CustomMachines.ME_EXPORT_BUFFER.get(), GTAEMachines.FLUID_EXPORT_HATCH_ME.get())))
                             .where('H', blocks(GTOBlocks.RESTRAINT_DEVICE.get()))
                             .where('I', blocks(GTOBlocks.AMPROSIUM_GEARBOX.get()))
                             .where('J', GTOPredicates.frame(GTOMaterials.Amprosium))
