@@ -65,6 +65,11 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
         writeUnlockedDimensions(buf, context.unlockedDimensions());
     }
 
+    static int checkedCount(int count) {
+        if (count < 0) throw new DecoderException("Negative research record count " + count);
+        return count;
+    }
+
     static TeamResearchContext readContext(FriendlyByteBuf buf) {
         return new TeamResearchContext(
                 readResearchPoints(buf),
@@ -88,7 +93,7 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     @Deprecated(since = "0.6.0", forRemoval = true)
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     private static ResearchPoints readLegacyResearchPoints(FriendlyByteBuf buf) {
-        int researchCount = buf.readInt();
+        int researchCount = checkedCount(buf.readInt());
         ResearchPoints researchPoints = new ResearchPoints();
         for (int i = 0; i < researchCount; i++) {
             ResearchTag tag = ResearchTag.TAGS.get(LegacyResearchIO.readUtf(buf));
@@ -103,7 +108,7 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     @Deprecated(since = "0.6.0", forRemoval = true)
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     private static Set<AEKey> readLegacyScannedItems(FriendlyByteBuf buf) {
-        int scannedItemCount = buf.readInt();
+        int scannedItemCount = checkedCount(buf.readInt());
         Set<AEKey> scannedItems = new ObjectOpenCustomHashSet<>(ResearchRequirements.AE_KEY_STRATEGY);
         for (int i = 0; i < scannedItemCount; i++) {
             AEKey item = readLegacyAEKey(new FriendlyByteBuf(buf.readSlice(buf.readVarInt())));
@@ -129,7 +134,7 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     @Deprecated(since = "0.6.0", forRemoval = true)
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     private static Set<Material> readLegacyScannedMaterials(FriendlyByteBuf buf) {
-        int scannedMaterialCount = buf.readInt();
+        int scannedMaterialCount = checkedCount(buf.readInt());
         Set<Material> scannedMaterials = new ReferenceOpenHashSet<>();
         for (int i = 0; i < scannedMaterialCount; i++) {
             Material material = GTRegistries.MATERIALS.parse(LegacyResearchIO.readUtf(buf));
@@ -143,11 +148,9 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     @Deprecated(since = "0.6.0", forRemoval = true)
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     private static IdentityKeyLongMap<TechNode> readLegacyTechNodeAccCWU(FriendlyByteBuf buf) {
-        int techNodeCount = buf.readInt();
-        boolean hasManagerIds = techNodeCount == TECH_NODE_MANAGER_ID_FORMAT_MARKER;
-        if (hasManagerIds) {
-            techNodeCount = buf.readInt();
-        }
+        int header = buf.readInt();
+        boolean hasManagerIds = header == TECH_NODE_MANAGER_ID_FORMAT_MARKER;
+        int techNodeCount = checkedCount(hasManagerIds ? buf.readInt() : header);
         IdentityKeyLongMap<TechNode> techNodeAccCWU = new IdentityKeyLongMap<>();
         for (int i = 0; i < techNodeCount; i++) {
             TechTreeManager manager = hasManagerIds ? TechTreeManager.getManager(LegacyResearchIO.readUtf(buf)) : BaseNodes.MainTree;
@@ -164,7 +167,8 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     @Deprecated(since = "0.6.0", forRemoval = true)
     @ApiStatus.ScheduledForRemoval(inVersion = "0.7.0")
     private static IntOpenHashSet readLegacyUnlockedDimensions(FriendlyByteBuf buf) {
-        int unlockedDimensionCount = buf.readInt();
+        int unlockedDimensionCount = checkedCount(buf.readInt());
+        if (unlockedDimensionCount > buf.readableBytes() / Integer.BYTES) throw new DecoderException("Truncated legacy dimension list");
         IntOpenHashSet unlockedDimensions = new IntOpenHashSet(unlockedDimensionCount);
         for (int i = 0; i < unlockedDimensionCount; i++) {
             unlockedDimensions.add(buf.readInt());
@@ -181,7 +185,7 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     }
 
     static ResearchPoints readResearchPoints(FriendlyByteBuf buf) {
-        int researchCount = buf.readInt();
+        int researchCount = checkedCount(buf.readInt());
         ResearchPoints researchPoints = new ResearchPoints();
         for (int i = 0; i < researchCount; i++) {
             String tagName = buf.readUtf();
@@ -202,7 +206,7 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     }
 
     static Set<AEKey> readScannedItems(FriendlyByteBuf buf) {
-        int scannedItemCount = buf.readInt();
+        int scannedItemCount = checkedCount(buf.readInt());
         Set<AEKey> scannedItems = new ObjectOpenCustomHashSet<>(ResearchRequirements.AE_KEY_STRATEGY);
         for (int i = 0; i < scannedItemCount; i++) {
             AEKey item = AE_KEY_WRITE_CODEC.decode(buf);
@@ -224,11 +228,9 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     }
 
     static IdentityKeyLongMap<TechNode> readTechNodeAccCWU(FriendlyByteBuf buf) {
-        int techNodeCount = buf.readInt();
-        boolean hasManagerIds = techNodeCount == TECH_NODE_MANAGER_ID_FORMAT_MARKER;
-        if (hasManagerIds) {
-            techNodeCount = buf.readInt();
-        }
+        int header = buf.readInt();
+        boolean hasManagerIds = header == TECH_NODE_MANAGER_ID_FORMAT_MARKER;
+        int techNodeCount = checkedCount(hasManagerIds ? buf.readInt() : header);
         IdentityKeyLongMap<TechNode> techNodeAccCWU = new IdentityKeyLongMap<>();
         for (int i = 0; i < techNodeCount; i++) {
             TechTreeManager manager = hasManagerIds ? TechTreeManager.getManager(buf.readUtf()) : BaseNodes.MainTree;
@@ -251,7 +253,7 @@ public record TeamResearchContext(ResearchPoints researchPoints, Set<AEKey> scan
     }
 
     static Set<Material> readScannedMaterials(FriendlyByteBuf buf) {
-        int scannedMaterialCount = buf.readInt();
+        int scannedMaterialCount = checkedCount(buf.readInt());
         Set<Material> scannedMaterials = new ReferenceOpenHashSet<>();
         for (int i = 0; i < scannedMaterialCount; i++) {
             String materialName = buf.readUtf();

@@ -2,7 +2,7 @@ package com.gtocore.common.data.translation;
 
 import com.gtocore.api.lang.GTOTips;
 import com.gtocore.api.lang.Tx;
-import com.gtocore.common.machine.mana.multiblock.ThePrimordialReconstructor;
+import com.gtocore.common.machine.mana.multiblock.primordial.ThePrimordialReconstructor;
 import com.gtocore.common.machine.multiblock.generator.TurbineMachine;
 import com.gtocore.common.machine.multiblock.storage.MEStorageMachine;
 import com.gtocore.common.machine.noenergy.game.game2048.Game2048Machine;
@@ -1679,7 +1679,7 @@ public final class GTOMachineTooltips {
 
     public static final TipSpec ThePrimordialReconstructorTooltips = GTOTips.of("the_primordial_reconstructor", t -> {
         Component levelLimit = reconstructorLimit(ThePrimordialReconstructor::getEnchantmentLevelLimit);
-        t.heading(t.tr("通过电路选择工作模式", "Select the operating mode through the circuit"));
+        t.heading(t.tr("通过电路选择工作模式。电路 1～4 仅检查前 256 个输入项", "Select a mode with a circuit. Circuits 1–4 check only the first 256 input entries."));
         t.feature(t.tr("电路 1：物品解构", "Circuit 1: Item Deconstruction"));
         t.requirement(t.tr("需要输入 书 铭刻之布 摘除符石", "Requires input Book  Affix Canvas  Sigil of Withdrawal"));
         t.feature(t.tr("电路 2：物品 + 附魔 解构", "Circuit 2: Item + Enchantments Deconstruction"));
@@ -1687,30 +1687,30 @@ public final class GTOMachineTooltips {
         t.feature(t.tr("电路 3：物品 + 刻印 解构", "Circuit 3: Item + Affixes Deconstruction"));
         t.requirement(t.tr("需要输入 书 摘除符石", "Requires input Book  Sigil of Withdrawal"));
         t.feature(t.tr("电路 4：物品 + 附魔 + 刻印 解构", "Circuit 4: Item + Enchantments + Affixes Deconstruction"));
-        t.requirement(t.tr("需要输入 摘除符石", "Requires input Sigil of Withdrawal"));
+        t.warning(t.tr("缺少摘除符石时，镶嵌的宝石会被销毁", "Without a Sigil of Withdrawal, socketed gems are destroyed"));
         t.feature(t.tr("电路 5：附魔精粹合成附魔书", "Circuit 5: Essence crafting Enchanted Book"));
         t.requirement(t.tr("精粹最多合成 %s 级附魔书", "Essence crafts enchanted books up to level %s",
                 reconstructorLimit(ThePrimordialReconstructor::getEssenceLevelCap)));
         t.feature(t.tr("电路 6：附魔书合并", "Circuit 6: Enchantment Enchanted Book Merge"));
         t.feature(t.tr("每次最多合并 16 本。附魔等级上限 %s", "Combines up to 16 books. Enchantment level cap %s", levelLimit));
         t.feature(t.tr("电路 7：刻印精粹合成铭刻之布", "Circuit 7: Affix Essence crafting Affix Canvas"));
-        t.requirement(t.tr("每张铭刻之布最多合成 3 种刻印", "Each Affix Canvas can contain at most 3 affixes"));
+        t.requirement(t.tr("每张铭刻之布最多合成 6 种刻印", "Each Affix Canvas can contain at most 6 affixes"));
         t.feature(t.tr("电路 8：宝石合并", "Circuit 8: Gem Merge"));
-        t.feature(t.tr("使用同级的珍宝材料和宝石粉合并宝石；每次最多产出 16 颗", "Use matching rarity materials and gem dust to merge gems; at most 16 output gems per operation"));
+        t.feature(t.tr("用同级珍宝材料和宝石粉合并前 16 堆中的宝石", "Merges gems in the first 16 input stacks using matching rarity materials and gem dust"));
         t.feature(t.tr("电路 9：宝石粉碎", "Circuit 9: Gem Crushing"));
-        t.feature(t.tr("将宝石粉碎得到宝石粉；每次最多处理 64 颗", "Crush gems into gem dust; at most 64 gems per operation"));
+        t.feature(t.tr("将前 64 堆中的宝石粉碎成宝石粉", "Crushes gems in the first 64 input stacks into gem dust"));
         t.feature(t.tr("电路 10：强行附魔", "Circuit 10: Forced enchantment"));
-        t.feature(t.tr("无视物品适用性和附魔冲突。每件种类上限 %s，等级上限 %s", "Ignores item restrictions and enchantment conflicts. Type cap %s. Level cap %s",
-                reconstructorLimit(ThePrimordialReconstructor::getEnchantmentTypeLimit), levelLimit));
+        t.feature(t.tr("无视物品适用性和附魔冲突。每件种类上限 %s", "Ignores item restrictions and enchantment conflicts. Type cap %s",
+                reconstructorLimit(ThePrimordialReconstructor::getEnchantmentTypeLimit)));
         t.feature(t.tr("电路 11：强行刻印", "Circuit 11: Forced add affixes"));
-        t.feature(t.tr("每件物品最多 3 种刻印", "At most 3 affixes per item"));
+        t.feature(t.tr("每件物品最多 6 种刻印", "At most 6 affixes per item"));
         t.feature(t.tr("电路 12：强行修改物品稀有度", "Circuit 12: Forcefully modify item rarity"));
         t.feature(t.tr("每次只能提升一个稀有度等级，不可降级或跳级", "Raises rarity by one tier per operation; downgrades and tier-skipping are disallowed"));
         t.feature(t.tr("电路 13：添加镶孔", "Circuit 13: Add a socket"));
-        t.feature(t.tr("每次消耗 512 魔力和一个镶孔符文。每件最多 %s 个镶孔", "Each operation costs 512 mana and one Sigil of Socketing. Up to %s sockets per item",
+        t.feature(t.tr("每次消耗 2560 魔力和一个镶孔符文。每件最多 %s 个镶孔", "Each operation costs 2560 mana and one Sigil of Socketing. Up to %s sockets per item",
                 reconstructorLimit(ThePrimordialReconstructor::getSocketLimit)));
         t.feature(t.tr("电路 14：强行镶嵌宝石", "Circuit 14: Forced gem inlay"));
-        t.feature(t.tr("每次最多镶嵌 3 颗，且不能超过物品已有镶孔数", "Inserts at most 3 gems per operation and never exceeds the item's existing socket count"));
+        t.feature(t.tr("一次可填满所有空镶孔", "Can fill all empty sockets in one operation"));
     });
 
     public static final TipSpec ResonanceFlowerTooltips = GTOTips.of("resonance_flower", t -> {
