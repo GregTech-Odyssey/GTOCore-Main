@@ -3,6 +3,7 @@ package com.hepdd.gtmthings.common.block.machine.multiblock.part.computation;
 import com.gtolib.api.wireless.ReceiverTransmitterHandler;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
+import com.gregtechceu.gtceu.api.capability.ComputationContext;
 import com.gregtechceu.gtceu.api.capability.IOpticalComputationHatch;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IDataStickInteractable;
@@ -109,6 +110,11 @@ public class WirelessOpticalComputationHatchMachine extends WorkableMultiblockPa
     @Override
     public long requestCWU(long cwu, boolean simulate) {
         return computationContainer.requestCWU(cwu, simulate);
+    }
+
+    @Override
+    public long requestCWU(long cwu, boolean simulate, ComputationContext context) {
+        return computationContainer.requestCWU(cwu, simulate, context);
     }
 
     @Override
