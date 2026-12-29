@@ -56,6 +56,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
 public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalMiner, IDataInfoProvider {
+
+    private static final List<Component> RANGE_TOOLTIPS = Collections.singletonList(SHOW_RANGE_TOOLTIP);
     // modify from gtmt
 
     @SaveToDisk
@@ -201,6 +203,7 @@ public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalM
     }
 
     private void resetMiningArea() {
+        if (isRemote()) return;
         var logic = getRecipeLogic();
         // 立即丢弃旧范围，等工作刻检查启用状态和供电后再扫描。
         logic.resetArea(false);
@@ -295,7 +298,7 @@ public class SingleDigitalMiner extends SimpleTieredMachine implements IDigitalM
 
             @Override
             public List<Component> getTooltips() {
-                return List.of(SHOW_RANGE_TOOLTIP);
+                return RANGE_TOOLTIPS;
             }
 
             @Override

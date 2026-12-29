@@ -47,8 +47,8 @@ import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
-import com.gregtechceu.gtceu.api.blockentity.BlockEntityWatch;
 import com.gregtechceu.gtceu.api.item.ITagPrefixItem;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.uipro.styletemplate.UIStyleManager;
@@ -94,6 +94,7 @@ import com.gto.fastcollection.fastutil.OpenCacheHashSet;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.suried.gtoutils.level.LevelStore;
+import com.suried.gtoutils.level.LoadedChunks;
 import earth.terrarium.adastra.client.screens.PlanetsScreen;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -259,7 +260,8 @@ public final class ForgeClientEvent {
             var ranges = MINER_RANGES.getIfPresent(level);
             if (ranges != null && !ranges.isEmpty()) {
                 ranges.forEach(pos -> {
-                    if (BlockEntityWatch.machineAt(level, pos) instanceof SingleDigitalMiner miner) {
+                    var blockEntity = LoadedChunks.blockEntity(level, pos);
+                    if (blockEntity != null && !blockEntity.isRemoved() && MetaMachine.getMachine(blockEntity) instanceof SingleDigitalMiner miner) {
                         var area = miner.getMinerArea();
                         // 采矿循环的 X、Z 上界不包含在内，Y 则从最高层开始挖。
                         RenderHelper.highlightBox(camera, poseStack, 1, 1, 1, 0.25f, 1, 1, 1, 0.5f, 3, true,

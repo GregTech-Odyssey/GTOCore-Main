@@ -2,7 +2,6 @@ package com.gtocore.common.machine.multiblock.part.ae.widget.slot;
 
 import com.gtocore.utils.GuiHelper;
 
-import com.gregtechceu.gtceu.api.gui.GuiTextures;
 import com.gregtechceu.gtceu.api.transfer.forge.ForgeStackAdapter;
 import com.gregtechceu.gtceu.api.transfer.key.StackInventory;
 import com.gregtechceu.gtceu.integration.ae2.gui.widget.slot.AEPatternViewSlotWidget;
@@ -20,8 +19,11 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.items.IItemHandlerModifiable;
 
+import appeng.client.gui.Icon;
 import appeng.crafting.pattern.EncodedPatternItem;
 
+import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
+import com.mojang.blaze3d.systems.RenderSystem;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.BooleanSupplier;
@@ -32,6 +34,23 @@ import java.util.function.ObjIntConsumer;
  * 面板打开期间这个槽显示框架统一的选中框（{@link UIElement#setSelected}）。面板状态属于所在的 {@link MachineWindow}，各玩家互不影响，关界面即消失。
  */
 public class MEPatternViewSlotWidget extends UIElement {
+
+    private static final IGuiTexture PATTERN_OVERLAY = new IGuiTexture() {
+
+        @Override
+        @OnlyIn(Dist.CLIENT)
+        public void draw(GuiGraphics graphics, int mouseX, int mouseY, float x, float y, int width, int height) {
+            var icon = Icon.BACKGROUND_ENCODED_PATTERN;
+            var color = RenderSystem.getShaderColor();
+            float alpha = color[3];
+            RenderSystem.enableBlend();
+            RenderSystem.defaultBlendFunc();
+            graphics.setColor(color[0], color[1], color[2], alpha * 0.4f);
+            graphics.blit(icon.getIconTexture(), (int) x + (width - icon.width) / 2, (int) y + (height - icon.height) / 2,
+                    icon.x, icon.y, icon.width, icon.height, icon.getIconTextureWidth(), icon.getIconTextureHeight());
+            graphics.setColor(color[0], color[1], color[2], alpha);
+        }
+    };
 
     private final int slotIndex;
     @Nullable
@@ -51,7 +70,7 @@ public class MEPatternViewSlotWidget extends UIElement {
         this.inner = new Inner(itemHandler, slotIndex);
         inner.setOccupiedTexture(UITheme.ITEM_SLOT);
         inner.setItemHook(MEPatternViewSlotWidget::displayStack);
-        inner.setBackground(UITheme.ITEM_SLOT, GuiTextures.PATTERN_OVERLAY);
+        inner.setBackground(UITheme.ITEM_SLOT, PATTERN_OVERLAY);
         addChild(inner);
         setSelected(this::isPopupOpen);
     }
