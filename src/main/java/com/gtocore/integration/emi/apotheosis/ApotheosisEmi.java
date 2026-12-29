@@ -216,6 +216,7 @@ public final class ApotheosisEmi implements EmiPlugin {
             for (Gem g : GemRegistry.INSTANCE.getValues()) {
                 LootRarity r = min;
                 while (r != max) {
+                    registry.addEmiStack(EmiStack.of(GemRegistry.createGemStack(g, r)));
                     if (g.clamp(r) == r) registry.addRecipe(new GemCuttingEmiRecipe(cutting, g, r, min));
                     r = r.next();
                 }
