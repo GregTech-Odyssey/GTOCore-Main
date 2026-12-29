@@ -15,6 +15,7 @@ import com.gtocore.common.data.machines.MultiBlockF;
 import com.gtocore.common.data.machines.MultiBlockG;
 import com.gtocore.common.data.machines.MultiBlockH;
 import com.gtocore.common.data.machines.SpaceMultiblock;
+import com.gtocore.data.techtree.SpaceNodes;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.quest.AutoClaim;
@@ -226,8 +227,11 @@ public final class ZpmChapter {
     public static final Quest TIER_7_ROCKET = CHAPTER.quest("tier_7_rocket", q -> q
             .at(2, 6)
             .icon(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_7_ROCKET.get())
-            .desc(d -> d.line("只需要{T3}器官", AQUA))
+            .desc(d -> d
+                    .line("只需要{T3}器官", AQUA)
+                    .line("带上两支{采样管}，在霜原星采集露天雪样和深层岩样。", GOLD))
             .task(Task.item(net.celsiusqc.ad_astra_rocketed.common.registry.ModItems.TIER_7_ROCKET.get()), Task.item(GTOMaterials.StellarEnergyRocketFuel.getBucket()))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE, 2))
             .dependsOn(DATA_MODULE)
             .mainNode());
 
@@ -284,6 +288,46 @@ public final class ZpmChapter {
             .icon(ModItems.GLACIO_GLOBE.get())
             .task(Task.dimension(Dimension.GLACIO).title("{访问霜原星}", LIGHT_PURPLE).icon(ModItems.GLACIO_GLOBE.get()))
             .dependsOn(TIER_7_ROCKET));
+
+    public static final Quest GLACIO_COOLANT = CHAPTER.quest("glacio_coolant", q -> q
+            .at(3, 5)
+            .title("霜原星低温试验")
+            .subtitle("一步配制多氯联苯冷却液")
+            .icon(GTOItems.GLACIO_COOLANT_SAMPLE)
+            .desc(d -> d
+                    .line("下雪时，找一块温度低于{200 K}的露天雪块。", AQUA)
+                    .line("主手持采样管对准雪块，长按右键一秒。")
+                    .line("回到基地，把雪样放入 LuV 装罐机。")
+                    .line("注入 250 mB 多氯联苯冷却液，得到{低温冷却液试样}。", GOLD)
+                    .line("将试样和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 5 点星际工程学识，全队解锁冷却液直配。")
+                    .line()
+                    .line("在 EV 化学反应釜中放入 2 份蓝金石粉。")
+                    .line("注入 1000 mB 蒸馏水和 3000 mB 多氯联苯。")
+                    .line("15 秒即可制得{4000 mB 多氯联苯冷却液}，省去两次混合。", YELLOW))
+            .task(Task.techNode(SpaceNodes.GlacioCoolant))
+            .dependsOn(VISIT_GLACIO)
+            .optional());
+
+    public static final Quest GLACIO_FIBER = CHAPTER.quest("glacio_fiber", q -> q
+            .at(5, 5)
+            .title("霜原星光纤杂质检测")
+            .subtitle("将涂覆和光缆组装合为一步")
+            .icon(GTOItems.GLACIO_FIBER_SAMPLE)
+            .desc(d -> d
+                    .line("在霜原星地表下至少 8 格处寻找{霜原石}。", GOLD)
+                    .line("选一块至少有 4 个面紧邻霜原石的岩石。")
+                    .line("主手持采样管对准岩石，长按右键一秒。")
+                    .line("回到基地，把岩样和 1 根简易光纤粗坯放入 LuV 激光蚀刻机。")
+                    .line("将{光纤杂质试样}和样本晶片放入{扫描仪}。", GOLD, link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 5 点星际工程学识，全队解锁光缆一体组装。")
+                    .line()
+                    .line("在洁净室的{精密组装机}中直接使用 8 根简易光纤粗坯。", YELLOW)
+                    .line("加入 144 mB 丙烯酸乙酯和原有光缆辅料。")
+                    .line("每批得到 1 根光缆，无需先给光纤过胶。"))
+            .task(Task.techNode(SpaceNodes.GlacioFiber))
+            .dependsOn(VISIT_GLACIO)
+            .optional());
 
     public static final Quest GLACIO_SPIRIT = CHAPTER.quest("glacio_spirit", q -> q
             .at(-5, 6)

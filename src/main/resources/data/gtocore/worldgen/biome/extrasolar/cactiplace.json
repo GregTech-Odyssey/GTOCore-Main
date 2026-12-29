@@ -1,7 +1,7 @@
 {
   "has_precipitation": false,
-  "temperature": 2.0,
-  "downfall": 0.0,
+  "temperature": 2,
+  "downfall": 0,
   "effects": {
     "sky_color": 15386250,
     "fog_color": 13998438,
@@ -22,7 +22,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_ferric_sand_patch"],
     ["gtocore:extrasolar/desert_scrub", "gtocore:extrasolar/cactus_grove"]
   ]
 }

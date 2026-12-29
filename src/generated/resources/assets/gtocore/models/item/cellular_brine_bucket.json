@@ -1,0 +1,5 @@
+{
+  "parent": "forge:item/bucket",
+  "fluid": "gtocore:cellular_brine",
+  "loader": "forge:fluid_container"
+}

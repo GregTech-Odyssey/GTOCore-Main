@@ -37,6 +37,6 @@
     ["gtocore:extrasolar/lunar_magnetite"],
     [],
     [],
-    []
+    ["gtocore:extrasolar/lunar_scree"]
   ]
 }

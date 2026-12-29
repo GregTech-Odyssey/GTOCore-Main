@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.56,
+  "downfall": 0.68,
+  "effects": {
+    "sky_color": 10857705,
+    "fog_color": 12296945,
+    "water_color": 6640312,
+    "water_fog_color": 3551085
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_orb_bed"],
+    [
+      "gtocore:extrasolar/rg3_orb_tree",
+      "gtocore:extrasolar/rg3_orb_cluster",
+      "gtocore:extrasolar/rg3_orb_polyp"
+    ]
+  ]
+}

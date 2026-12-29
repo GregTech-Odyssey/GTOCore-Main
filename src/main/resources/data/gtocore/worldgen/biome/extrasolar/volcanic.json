@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 11034418,
+    "fog_color": 13399413,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/dark_sulfur_pyrite",
+      "gtocore:extrasolar/basalt_magnetite"
+    ],
+    [],
+    [],
+    ["gtocore:extrasolar/scoria_basalt_column"]
+  ]
+}

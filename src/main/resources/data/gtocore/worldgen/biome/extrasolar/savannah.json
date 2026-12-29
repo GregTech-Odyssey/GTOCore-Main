@@ -1,0 +1,34 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.3,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8437483,
+    "fog_color": 15128247,
+    "water_color": 4430771,
+    "water_fog_color": 1521503,
+    "grass_color": 13088340,
+    "foliage_color": 10263863
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/savannah_acacia",
+      "gtocore:extrasolar/savannah_tall_grass",
+      "gtocore:extrasolar/savannah_grass",
+      "gtocore:extrasolar/hardpan_scrub",
+      "gtocore:extrasolar/hardpan_outcrop"
+    ]
+  ]
+}

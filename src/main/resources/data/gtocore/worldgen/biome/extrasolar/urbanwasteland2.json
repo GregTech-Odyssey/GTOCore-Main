@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8027784,
+    "fog_color": 12238000,
+    "water_color": 4941948,
+    "water_fog_color": 1778487
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/urbanwasteland_track",
+      "gtocore:extrasolar/urban_platform_edge"
+    ]
+  ]
+}

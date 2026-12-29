@@ -131,7 +131,7 @@ public final class IvChapter {
                     .line("你需要先在[item]中将配方数据导出到闪存，然后把闪存放入[item]中", item(GTOMachines.DATA_EXPORT_MACHINE), item(GTResearchMachines.DATA_ACCESS_HATCH))
                     .line()
                     .line("你现在还没有能力进行研究，只能靠扫描触发{尤里卡}来解锁科技节点", YELLOW)
-                    .line("带上两支{采样管}，回地球轨道研究稀土和超导材料。", GOLD)
+                    .line("带上两支{采样管}，在外太空研究稀土和超导材料。", GOLD)
                     .line()
                     .line("{在此之后，你还会遇到更加强大的数据载体和研究仪器}", DARK_GRAY.italic()))
             .task(Task.item(GTMachines.SCANNER[GTValues.IV]), Task.item(GTItems.TOOL_DATA_STICK))
@@ -145,7 +145,7 @@ public final class IvChapter {
             .icon(GTOItems.ORBITAL_YTTRIUM_SAMPLE)
             .desc(d -> d
                     .line("离心分离稀土氯化物时，留出 250 mB {铽-钬氧化物溶液}。", GOLD)
-                    .line("在地球轨道空间站的 EV 离心机中放入{HV 物品磁铁}和一支采样管。", GOLD)
+                    .line("在任意空间站的 EV 离心机中放入{HV 物品磁铁}和一支采样管。", GOLD)
                     .line("注入溶液，收集{轨道富钇样本}。磁铁可重复使用。", YELLOW)
                     .line()
                     .line("把样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
@@ -165,7 +165,7 @@ public final class IvChapter {
             .icon(GTOItems.ORBITAL_YBCO_SAMPLE)
             .desc(d -> d
                     .line("从电弧炉留出一个{热钇钡铜氧化物锭}。", GOLD)
-                    .line("在地球轨道空间站的 EV 装罐机中放入热锭和一支采样管。")
+                    .line("在任意空间站的 EV 装罐机中放入热锭和一支采样管。")
                     .line("注入 250 mB 氧气，封装成{轨道钇钡铜氧热样}。", YELLOW)
                     .line()
                     .line("可把热样带回地面，在真空冷冻机中用 1000 mB 液氮淬冷。")

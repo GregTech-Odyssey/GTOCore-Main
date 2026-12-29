@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/fire_giant_glowstone"],
+    [
+      "gtocore:extrasolar/fire_giant_glowstone",
+      "gtocore:extrasolar/lower_island_scoria"
+    ],
     [],
     [],
     []

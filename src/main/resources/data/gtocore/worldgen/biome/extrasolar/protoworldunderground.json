@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7391196,
+    "fog_color": 6265747,
+    "water_color": 3782052,
+    "water_fog_color": 539977
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/protoworld_nodules",
+      "gtocore:extrasolar/strata_protoplasm_membrane"
+    ],
+    [],
+    [],
+    []
+  ]
+}

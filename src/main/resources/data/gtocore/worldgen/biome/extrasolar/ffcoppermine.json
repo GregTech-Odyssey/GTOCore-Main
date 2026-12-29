@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.65,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7242360,
+    "fog_color": 9874582,
+    "water_color": 4098690,
+    "water_fog_color": 2049345
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_ffcoppermine_oxidized_crust",
+      "gtocore:extrasolar/rg1_ffcoppermine_deepslate_copper_ore"
+    ],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.42,
+  "downfall": 0.72,
+  "effects": {
+    "sky_color": 7179966,
+    "fog_color": 7701639,
+    "water_color": 3104914,
+    "water_fog_color": 2504258,
+    "grass_color": 7834961,
+    "foliage_color": 4544078
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_podzol"],
+    ["gtocore:extrasolar/rg2_dark_oak", "gtocore:extrasolar/rg2_deadwood"]
+  ]
+}

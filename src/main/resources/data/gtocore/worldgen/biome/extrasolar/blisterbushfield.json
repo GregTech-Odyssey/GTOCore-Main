@@ -22,9 +22,9 @@
     [],
     [],
     [],
+    ["gtocore:extrasolar/strata_bone_matrix"],
     [],
-    [],
-    [],
+    ["gtocore:extrasolar/imported_protoplasm_membrane_patch"],
     ["gtocore:extrasolar/slime_blister"]
   ]
 }

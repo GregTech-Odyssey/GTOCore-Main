@@ -48,7 +48,7 @@ public final class SpaceStationChapter {
                     .line("因此，你需要为机器建造一个{真正的房子}来让机器得以正常工作", GOLD)
                     .line()
                     .line("你现在可以去{穹宇居所}章节看看了", link(SpaceStationChapter.WE_NEED_A_HOUSE_IN_SPACE))
-                    .line("带上两支{采样管}，试试 EV 章节的地球轨道实验。", YELLOW)
+                    .line("用{采样管}采集月球和火星的荒原砂样，留给轨道实验。", YELLOW)
                     .line()
                     .line("{注意，地球空间站所需的材料相比其他空间站更便宜，你可以通过emi来查看具体需要的材料}", YELLOW)
                     .page()

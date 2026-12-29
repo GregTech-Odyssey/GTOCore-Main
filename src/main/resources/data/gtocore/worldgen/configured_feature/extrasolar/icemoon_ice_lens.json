@@ -10,7 +10,7 @@
           "block": "ad_astra:moon_stone"
         },
         "state": {
-          "Name": "minecraft:packed_ice"
+          "Name": "gtocore:glacial_ice"
         }
       }
     ]

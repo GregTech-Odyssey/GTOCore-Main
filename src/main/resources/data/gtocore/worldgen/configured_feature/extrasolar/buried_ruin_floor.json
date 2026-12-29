@@ -15,13 +15,13 @@
         "entries": [
           {
             "data": {
-              "Name": "minecraft:cracked_stone_bricks"
+              "Name": "gtocore:broken_paver"
             },
             "weight": 2
           },
           {
             "data": {
-              "Name": "minecraft:mossy_stone_bricks"
+              "Name": "gtocore:overgrown_paver"
             },
             "weight": 1
           }
@@ -31,7 +31,7 @@
     },
     "target": {
       "type": "minecraft:matching_blocks",
-      "blocks": ["minecraft:tuff"]
+      "blocks": ["minecraft:tuff", "gtocore:spalled_concrete"]
     }
   }
 }

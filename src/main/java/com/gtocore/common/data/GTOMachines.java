@@ -55,8 +55,8 @@ import com.gtolib.api.machine.impl.HumusSoilAcceleratorMachine;
 import com.gtolib.api.machine.impl.WorldAcceleratorMachine;
 import com.gtolib.api.machine.impl.crystal.CrystalChamberRenderer;
 import com.gtolib.api.machine.impl.crystal.CrystalChamberStructure;
-import com.gtolib.api.machine.impl.crystal.CrystalGrowthTerminal;
 import com.gtolib.api.machine.impl.crystal.OrbitalCrystalChamber;
+import com.gtolib.api.machine.impl.orbital.OrbitalExperimentalPlatform;
 import com.gtolib.api.machine.impl.part.*;
 import com.gtolib.api.machine.part.ItemPartMachine;
 import com.gtolib.api.machine.storage.TravelAnchorRenderer;
@@ -199,11 +199,18 @@ public final class GTOMachines {
                     .register(),
             LV, MV, HV);
 
-    public static final MachineDefinition CRYSTAL_GROWTH_TERMINAL = machine("crystal_growth_terminal", "晶体生长操作面板", CrystalGrowthTerminal::new)
-            .langValue("Crystal Growth Terminal")
+    public static final MachineDefinition ORBITAL_EXPERIMENTAL_PLATFORM = machine("orbital_experimental_platform", "轨道实验平台", OrbitalExperimentalPlatform::new)
+            .langValue("Orbital Experimental Platform")
+            .tier(EV)
             .nonYAxisRotation()
-            .tier(IV)
-            .renderer(() -> new TieredHullMachineRenderer(IV, GTOCore.id("block/machine/orbital_crystal_chamber")))
+            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+            .tieredHullRenderer(GTOCore.id("block/machine/orbital_experimental_platform"))
+            .tip(TipRole.FEATURE, "在外太空进行聚四氟乙烯耐蚀试验和三氯硅烷合成试验", "Test PTFE corrosion resistance and synthesize trichlorosilane in outer space")
+            .tip(TipRole.CONTROL, "选中耐蚀试验后可连接热管，预热至 40–60°C 再投料", "Select PTFE to enable heat pipes. Preheat to 40–60°C before starting.")
+            .tip(TipRole.STAT, "两项 EV 试验每次消耗 %s EU", "Each EV experiment costs %s EU", OrbitalExperimentalPlatform.EU_PER_ATTEMPT)
+            .tip(TipRole.CONTROL, "装入轨道晶体生长室后可控制晶体生长，由 IV 能源仓供电", "Install in the orbital crystal chamber to control growth. The IV hatch supplies power.")
+            .tips(Tips.stat(StatKind.VOLTAGE_IN, ElectricText.voltage(V[EV], EV)),
+                    Tips.energy(StatKind.ENERGY_CAPACITY, V[EV] * 64L, EV))
             .register();
 
     public static final MultiblockMachineDefinition ORBITAL_CRYSTAL_CHAMBER = multiblock("orbital_crystal_chamber", "轨道晶体生长室", OrbitalCrystalChamber::new)
@@ -215,10 +222,10 @@ public final class GTOMachines {
             .recipeType(GTRecipeTypes.DUMMY_RECIPES)
             .block(GTBlocks.CASING_TITANIUM_STABLE)
             .structure(CrystalChamberStructure::create)
-            .tip(TipRole.FEATURE, "在地球轨道培育密封晶种。将三个指针保持在绿色区间。", "Grow sealed seeds in Earth orbit. Keep all three markers in the green bands.")
+            .tip(TipRole.FEATURE, "在外太空培育密封晶种。将三个指针保持在绿色区间。", "Grow sealed seeds in outer space. Keep all three markers in the green bands.")
             .tip(TipRole.STAT, "底座 11 × 11，高 21 格。右侧对接环伸出 4 格。", "11 × 11 base, 21 blocks tall. The right docking ring extends 4 blocks.")
             .tip(TipRole.FEATURE, "主机朝向右侧通道。正门对接环可扩建衔接舱。", "Face the controller into the right passage. Add a station junction at the front ring.")
-            .tip(TipRole.STAT, "两个入口都通往中控室。面板旁装 IV 能源仓。可独立运行。", "Both entrances lead to the control room. Fit an IV hatch beside the terminal. Docking is optional.")
+            .tip(TipRole.STAT, "在中控室安装轨道实验平台和 IV 能源仓。无需对接空间站。", "Fit an Orbital Experimental Platform and an IV energy hatch in the control room. Docking is optional.")
             .tip(TipRole.STAT, "每秒消耗 %s EU，断电暂停", "Uses %s EU per second. Pauses without power.", OrbitalCrystalChamber.EU_PER_SECOND)
             .renderer(CrystalChamberRenderer::new)
             .hasTESR(true)

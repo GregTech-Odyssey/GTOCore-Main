@@ -20,7 +20,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_snow_block_patch"],
     ["gtocore:extrasolar/nitrogen_frost_tree"]
   ]
 }

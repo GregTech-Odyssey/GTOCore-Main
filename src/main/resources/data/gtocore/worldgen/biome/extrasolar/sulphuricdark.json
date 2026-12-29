@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.3,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1644826,
+    "fog_color": 4802354,
+    "water_color": 10991406,
+    "water_fog_color": 6650912
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/dark_sulfur_pyrite",
+      "gtocore:extrasolar/basalt_sphalerite"
+    ],
+    [],
+    [],
+    ["gtocore:extrasolar/hot_outcrop"]
+  ]
+}

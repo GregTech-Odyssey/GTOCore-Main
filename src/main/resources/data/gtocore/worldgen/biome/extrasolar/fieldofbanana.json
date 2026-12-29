@@ -1,0 +1,31 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.98,
+  "downfall": 0.94,
+  "effects": {
+    "sky_color": 10535122,
+    "fog_color": 14346416,
+    "water_color": 6396562,
+    "water_fog_color": 5795650,
+    "grass_color": 11126352,
+    "foliage_color": 11127117
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_loam"],
+    [
+      "gtocore:extrasolar/rg2_banana_canopy",
+      "gtocore:extrasolar/rg2_banana_bush"
+    ]
+  ]
+}

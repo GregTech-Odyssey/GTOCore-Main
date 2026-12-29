@@ -7,6 +7,7 @@ import com.gtocore.common.data.StarMapDysonSync;
 import com.gtolib.api.adastra.IAdDisplayTagName;
 import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.galaxy.ExtrasolarWorlds;
+import com.gtolib.api.galaxy.client.DestinationPanel;
 
 import com.gregtechceu.gtceu.uipro.Horizontal;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
@@ -57,6 +58,7 @@ final class RocketDetails {
     static void build(UIElement column, RocketMapHost host, int body) {
         var menu = host.planets();
         var catalog = host.catalog();
+        column.addChild(DestinationPanel.favoriteButton(catalog, body));
         var decorator = host.decorator();
         var surface = catalog.observation(body);
         if (surface != null) {
@@ -156,6 +158,7 @@ final class RocketDetails {
     }
 
     static void buildRealm(UIElement column, RocketMapHost host, int realm) {
+        column.addChild(DestinationPanel.favoriteButton(host.catalog(), realm));
         column.addChild(new RealmHeader(host.catalog(), realm));
         var info = UIElement.section();
         var dimension = host.catalog().dimensionData(realm);

@@ -20,7 +20,11 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/desert_moon_pitchblende", "gtocore:lunar_deepslate"],
+    [
+      "gtocore:extrasolar/desert_moon_pitchblende",
+      "gtocore:lunar_deepslate",
+      "gtocore:extrasolar/strata_toxic_marl"
+    ],
     [],
     [],
     []

@@ -1,0 +1,63 @@
+{
+  "feature": {
+    "type": "minecraft:ore",
+    "config": {
+      "size": 10,
+      "discard_chance_on_air_exposure": 0,
+      "targets": [
+        {
+          "target": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:tuff"
+          },
+          "state": {
+            "Name": "minecraft:calcite"
+          }
+        }
+      ]
+    }
+  },
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 3
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": {
+        "type": "minecraft:uniform",
+        "value": {
+          "min_inclusive": 3,
+          "max_inclusive": 12
+        }
+      },
+      "y_spread": 0
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 18
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 24
+        },
+        "max_inclusive": {
+          "absolute": 44
+        }
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["minecraft:tuff"]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import com.gtocore.client.screen.starmap.base.StarSky;
 import com.gtocore.common.data.CelestialOrbits;
 
 import com.gtolib.api.adastra.PlanetTravel;
+import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.misc.PlanetManagement;
 
 import com.gregtechceu.gtceu.GTCEu;
@@ -51,12 +52,13 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
         StarCatalog.CatalogFilter disabled = dimension -> planets.disabledPlanets().contains(dimension.location());
         var filter = disabled.or(StarCatalog.CatalogFilter.UNREACHABLE);
         this.catalog = CelestialOrbits.hasClientSeed() ? StarCatalog.rocket(filter, CelestialOrbits.clientSeed()) : StarCatalog.build(filter);
+        var here = planets.player().level().dimension();
+        if (catalog.current() < 0 && GTODimensions.isVoid(here)) catalog.addExtraRealm(here);
         setClientSideWidget();
         layout(l -> l.size(width, height));
-        details = new CardHost("starmap.details", this::createDetails);
-        decorator = new RocketDecorator(catalog, planets, details::getArgument);
-        canvas = new OrbitCanvas(width, height, catalog, decorator, this::select, details::close);
-        canvas.addFloatingCard(details);
+        decorator = new RocketDecorator(catalog, planets, this::selectedBody);
+        canvas = new OrbitCanvas(width, height, catalog, decorator, this::select, this::createDetails);
+        details = canvas.cards();
         dock = new RocketMapDock(this, canvas, details, rocketText(), width);
         canvas.addOverlay(dock);
         addChild(canvas);
@@ -89,6 +91,10 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
         return travel != null ? Component.translatable(travel.source().getTranslationKey(), travel.tier()) : RocketLang.NO_ROCKET;
     }
 
+    private int selectedBody() {
+        return details.getArgument();
+    }
+
     private void select(int body) {
         if (details.toggle(body)) canvas.locate(body);
     }
@@ -105,7 +111,7 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     void land(int body) {
         var surface = catalog.observation(body);
         if (surface != null) {
-            if (surface.waterSystem != 0 && decorator.reachable(body)) PlanetTravel.requestWaterLanding(surface.waterSystem);
+            if (surface.system != 0 && decorator.reachable(body)) PlanetTravel.requestLanding(surface);
             return;
         }
         ResourceKey<Level> dimension = catalog.dimension(body);

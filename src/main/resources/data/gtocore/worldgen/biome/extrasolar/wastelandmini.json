@@ -11,5 +11,15 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_compacted_ash"],
+    [],
+    ["gtocore:extrasolar/imported_compacted_ash_patch"]
+  ]
 }

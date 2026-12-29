@@ -21,9 +21,9 @@
     "fluid_level_floodedness": 0,
     "fluid_level_spread": 0,
     "lava": 0,
-    "temperature": 0,
+    "temperature": "gtocore:extrasolar/region_mask",
     "vegetation": 0,
-    "continents": 0,
+    "continents": "gtocore:extrasolar/region_bands",
     "erosion": "gtocore:extrasolar/lunar_mineral_belts",
     "depth": "gtocore:extrasolar/crystalmoon",
     "ridges": 0,
@@ -88,7 +88,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:packed_ice"
+                        "Name": "gtocore:glacial_ice"
                       }
                     }
                   },
@@ -101,7 +101,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:smooth_basalt"
+                        "Name": "gtocore:banded_basalt"
                       }
                     }
                   }
@@ -130,7 +130,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:packed_ice"
+                        "Name": "gtocore:glacial_ice"
                       }
                     }
                   },
@@ -145,7 +145,7 @@
                     "then_run": {
                       "type": "minecraft:block",
                       "result_state": {
-                        "Name": "minecraft:smooth_basalt"
+                        "Name": "gtocore:banded_basalt"
                       }
                     }
                   }

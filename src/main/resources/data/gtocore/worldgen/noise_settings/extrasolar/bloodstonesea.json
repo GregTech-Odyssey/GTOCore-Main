@@ -8,7 +8,7 @@
     "Name": "minecraft:deepslate"
   },
   "default_fluid": {
-    "Name": "minecraft:water",
+    "Name": "gtocore:atropus_serum",
     "Properties": {
       "level": "0"
     }
@@ -24,9 +24,9 @@
     "fluid_level_floodedness": 0,
     "fluid_level_spread": 0,
     "lava": 0,
-    "temperature": 0,
+    "temperature": "gtocore:extrasolar/region_mask",
     "vegetation": 0,
-    "continents": 0,
+    "continents": "gtocore:extrasolar/region_bands",
     "erosion": "gtocore:extrasolar/lunar_mineral_belts",
     "depth": {
       "type": "minecraft:y_clamped_gradient",

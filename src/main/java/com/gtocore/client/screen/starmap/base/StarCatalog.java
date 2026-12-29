@@ -57,6 +57,7 @@ public final class StarCatalog {
     private final int bodyCount;
     private float realmRadius;
     private int current = -1, focus = -1, revision;
+    private boolean inOrbit;
 
     private StarCatalog(ObjectArrayList<SystemEntry> systems) {
         this.systems = systems;
@@ -142,16 +143,11 @@ public final class StarCatalog {
     private void locate() {
         var player = Minecraft.getInstance().player;
         var here = player == null ? null : player.level().dimension();
-        int realm = -1;
-        for (var body : bodies) {
-            if (here == null) break;
-            if (!body.realm && (body.key == here || body.orbit == here)) current = body.index;
-            if (body.realm && body.key == here) realm = body.index;
-        }
-        if (current >= 0) {
+        current = indexOf(here);
+        if (current >= 0 && !isRealm(current)) {
+            inOrbit = orbit(current) == here;
             focus = bodies.get(current).system;
         } else {
-            current = realm;
             var galaxy = here == null ? null : GTODimensions.getGalaxy(here);
             focus = systems.isEmpty() ? -1 : 0;
             for (var system : systems) {
@@ -243,6 +239,12 @@ public final class StarCatalog {
         return bodies.get(body).order;
     }
 
+    /** Generated worlds have no dimension key in the chart. Their system and orbital slot identify them. */
+    public String destinationId(int body) {
+        var dimension = dimension(body);
+        return dimension != null ? dimension.location().toString() : systems.get(system(body)).id + "#" + order(body);
+    }
+
     public Component systemName(int system) {
         return system < 0 || system >= systems.size() ? Component.empty() : systems.get(system).name;
     }
@@ -325,6 +327,10 @@ public final class StarCatalog {
 
     public int current() {
         return current;
+    }
+
+    boolean inOrbit() {
+        return inOrbit;
     }
 
     public int focusSystem() {

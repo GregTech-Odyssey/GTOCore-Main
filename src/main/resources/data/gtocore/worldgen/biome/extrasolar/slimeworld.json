@@ -25,6 +25,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/slime_pad"]
+    [
+      "gtocore:extrasolar/slime_pad",
+      "gtocore:extrasolar/gel_nodules",
+      "gtocore:extrasolar/gel_fungal_patch"
+    ]
   ]
 }

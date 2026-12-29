@@ -28,7 +28,11 @@
           {
             "type": "minecraft:matching_blocks",
             "offset": [0, -1, 0],
-            "blocks": ["minecraft:moss_block", "gtocore:bog_peat"]
+            "blocks": [
+              "minecraft:moss_block",
+              "gtocore:primeval_moss",
+              "gtocore:bog_peat"
+            ]
           }
         ]
       }

@@ -1,0 +1,37 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.78,
+  "downfall": 0.85,
+  "effects": {
+    "sky_color": 10663157,
+    "fog_color": 14602486,
+    "water_color": 6846164,
+    "water_fog_color": 6245508,
+    "grass_color": 11641746,
+    "foliage_color": 12092113
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg2_red_clay",
+      "gtocore:extrasolar/rg2_yellow_clay",
+      "gtocore:extrasolar/rg2_cyan_clay",
+      "gtocore:extrasolar/rg2_purple_clay"
+    ],
+    [],
+    ["gtocore:extrasolar/rg2_moss"],
+    [
+      "gtocore:extrasolar/rg2_rainbow_cherry",
+      "gtocore:extrasolar/rg2_rainbow_azalea",
+      "gtocore:extrasolar/rg2_wildflowers"
+    ]
+  ]
+}

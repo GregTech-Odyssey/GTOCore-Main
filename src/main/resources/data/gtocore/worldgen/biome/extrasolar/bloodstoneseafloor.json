@@ -11,5 +11,5 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [["gtocore:extrasolar/abyssal_ichor"]]
 }

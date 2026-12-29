@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "gtocore:block/spalled_concrete"
+      },
+      {
+        "model": "gtocore:block/spalled_concrete",
+        "y": 180
+      },
+      {
+        "model": "gtocore:block/spalled_concrete_mirrored"
+      },
+      {
+        "model": "gtocore:block/spalled_concrete_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

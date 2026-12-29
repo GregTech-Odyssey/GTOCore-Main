@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.62,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8417121,
+    "fog_color": 9929072,
+    "water_color": 5794931,
+    "water_fog_color": 2897465
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_abandonedmines_seams",
+      "gtocore:extrasolar/rg1_abandonedmines_deepslate_coal_ore"
+    ],
+    [],
+    [],
+    []
+  ]
+}

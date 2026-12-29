@@ -20,7 +20,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/lunar_magnetite"],
+    [
+      "gtocore:extrasolar/lunar_magnetite",
+      "gtocore:extrasolar/shadow_crystal_seam"
+    ],
     [],
     [],
     []

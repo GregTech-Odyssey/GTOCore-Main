@@ -24,7 +24,7 @@
           {
             "type": "minecraft:matching_blocks",
             "offset": [0, -1, 0],
-            "blocks": ["minecraft:smooth_basalt"]
+            "blocks": ["gtocore:banded_basalt"]
           },
           {
             "type": "minecraft:matching_blocks",

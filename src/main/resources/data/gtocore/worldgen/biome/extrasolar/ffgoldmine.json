@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.71,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 9203780,
+    "fog_color": 12098921,
+    "water_color": 7503724,
+    "water_fog_color": 3751734
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_ffgoldmine_calcite",
+      "gtocore:extrasolar/rg1_ffgoldmine_deepslate_gold_ore"
+    ],
+    [],
+    [],
+    []
+  ]
+}

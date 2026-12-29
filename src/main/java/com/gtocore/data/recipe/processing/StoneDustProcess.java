@@ -1,18 +1,24 @@
 package com.gtocore.data.recipe.processing;
 
 import com.gtocore.common.data.GTOBlocks;
+import com.gtocore.common.data.GTOFluids;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMaterials;
+import com.gtocore.config.GTORules;
 
+import com.gtolib.api.rule.TierRule;
 import com.gtolib.utils.RegistriesUtils;
 
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
 import com.gregtechceu.gtceu.api.data.tag.TagPrefix;
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
 import com.gregtechceu.gtceu.api.recipe.content.Chance;
+import com.gregtechceu.gtceu.api.recipe.content.ChanceBoostFunction;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 
 import com.gto.registrate.util.entry.BlockEntry;
 
@@ -24,6 +30,15 @@ import static com.gtocore.common.data.GTORecipeTypes.*;
 import static com.gtocore.common.machine.mana.CelestialHandler.STELLARM;
 
 public final class StoneDustProcess {
+
+    // 按原料性质和成分丰度分档。前三列是简单、普通、专家的百分比，超频加成以万分之一为单位。
+    private static final Recovery BULK = new Recovery(40, 30, 20, 100);
+    private static final Recovery RICH = new Recovery(32, 22, 14, 100);
+    private static final Recovery COMMON = new Recovery(24, 15, 9, 75);
+    private static final Recovery MINOR = new Recovery(15, 9, 5, 50);
+    private static final Recovery RARE = new Recovery(8, 5, 3, 25);
+    private static final Recovery TRACE = new Recovery(4, 2, 1, 10);
+    private static final ChanceBoostFunction RECOVERY_BOOST = (chance, boost, recipeTier, chanceTier) -> Math.min(4000, ChanceBoostFunction.OVERCLOCK.getBoostedChance(chance, boost, recipeTier, chanceTier));
 
     public static void init() {
         extrasolarMinerals();
@@ -380,113 +395,196 @@ public final class StoneDustProcess {
     }
 
     private static void extrasolarMinerals() {
-        separate(GTOBlocks.FERRIC_SAND, 8, EV, Magnetite, SiliconDioxide);
-        separate(GTOBlocks.DESERT_HARDPAN, 8, EV, Bauxite, Rutile);
-        separate(GTOBlocks.CRACKED_SILT, 8, EV, SiliconDioxide, Gypsum);
-        separate(GTOBlocks.CALICHE, 8, EV, Calcite, Scheelite);
+        // 岩石的主要矿物易粉碎，痕量矿物、锈蚀金属和生物组织的回收率较低。
+        separate(GTOBlocks.FERRIC_SAND, 8, MV, Magnetite, RICH, SiliconDioxide, BULK);
+        separate(GTOBlocks.DESERT_HARDPAN, 8, MV, Bauxite, COMMON, Rutile, MINOR);
+        separate(GTOBlocks.CRACKED_SILT, 8, MV, SiliconDioxide, BULK, Gypsum, COMMON);
+        separate(GTOBlocks.CALICHE, 8, MV, Calcite, BULK, Scheelite, TRACE);
 
-        separateFluid(GTOBlocks.BOG_PEAT, 8, EV, Carbon, WoodTar, 250);
-        separateFluid(GTOBlocks.BOGWOOD, 4, EV, Wood, WoodGas, 500);
-        separateFluid(GTOBlocks.PRIMEVAL_LOG, 4, EV, Wood, WoodTar, 500);
-        separateFluid(GTOBlocks.PRIMEVAL_LEAVES, 8, EV, Sugar, WoodVinegar, 250);
-        separateFluid(GTOBlocks.PRIMEVAL_MOSS, 8, EV, Carbon, Biomass, 500);
-        separate(GTOBlocks.ROOTBOUND_LOAM, 8, EV, Wood, Apatite);
+        separateFluid(GTOBlocks.BOG_PEAT, 8, MV, Carbon, COMMON, WoodTar, 250, RARE);
+        separateFluid(GTOBlocks.BOGWOOD, 4, MV, Wood, COMMON, WoodGas, 500, MINOR);
+        separateFluid(GTOBlocks.PRIMEVAL_LOG, 4, MV, Wood, RICH, WoodTar, 500, MINOR);
+        separateFluid(GTOBlocks.PRIMEVAL_LEAVES, 8, MV, Sugar, RARE, WoodVinegar, 250, TRACE);
+        separateFluid(GTOBlocks.PRIMEVAL_MOSS, 8, MV, Carbon, RARE, Biomass, 500, RARE);
+        separate(GTOBlocks.ROOTBOUND_LOAM, 8, MV, Wood, MINOR, Apatite, RARE);
 
         // 炫彩星供应稀土分离原料，火山岩供应高速钢的合金元素矿物。
-        separate(GTOBlocks.CHROMATIC_STONE, 8, IV, Monazite, RareEarth);
-        separate(GTOBlocks.CHROMATIC_CRUST, 8, IV, Bastnasite, Barite);
-        separate(GTOBlocks.TOXIC_MARL, 8, IV, Barite, RareEarth);
-        separate(GTOBlocks.LEACHED_CLAY, 8, IV, Alumina, Monazite);
-        separate(GTOBlocks.SLUDGE_CRUST, 4, IV, Gypsum, Bastnasite);
+        separate(GTOBlocks.CHROMATIC_STONE, 8, HV, Monazite, MINOR, RareEarth, TRACE);
+        separate(GTOBlocks.CHROMATIC_CRUST, 8, HV, Bastnasite, COMMON, Barite, MINOR);
+        separate(GTOBlocks.TOXIC_MARL, 8, HV, Barite, COMMON, RareEarth, RARE);
+        separate(GTOBlocks.LEACHED_CLAY, 8, HV, Alumina, BULK, Monazite, RARE);
+        separate(GTOBlocks.SLUDGE_CRUST, 4, HV, Gypsum, RICH, Bastnasite, RARE);
 
-        separate(GTOBlocks.RED_SCORIA, 8, LuV, Chromite, Molybdenite);
-        separate(GTOBlocks.OXIDIZED_CRUST, 8, LuV, VanadiumMagnetite, Scheelite);
-        separate(GTOBlocks.COMPACTED_ASH, 8, LuV, Tungstate, Cinnabar);
+        separate(GTOBlocks.RED_SCORIA, 8, EV, Chromite, MINOR, Molybdenite, TRACE);
+        separate(GTOBlocks.OXIDIZED_CRUST, 8, EV, VanadiumMagnetite, RICH, Scheelite, RARE);
+        separate(GTOBlocks.COMPACTED_ASH, 8, EV, Tungstate, RARE, Cinnabar, TRACE);
 
-        separate(GTOBlocks.SULFUR_CRUST, 8, LuV, Gypsum, Molybdenite);
-        separate(GTOBlocks.ORANGE_OXIDIZED_CRUST, 8, LuV, VanadiumMagnetite, Chromite);
-        separate(GTOBlocks.INCANDESCENT_NODULE, 4, LuV, Glowstone, Tungstate);
+        separate(GTOBlocks.SULFUR_CRUST, 8, EV, Gypsum, RICH, Molybdenite, TRACE);
+        separate(GTOBlocks.ORANGE_OXIDIZED_CRUST, 8, EV, VanadiumMagnetite, COMMON, Chromite, MINOR);
+        separate(GTOBlocks.INCANDESCENT_NODULE, 4, EV, Glowstone, RICH, Tungstate, RARE);
 
-        separateFluid(GTOBlocks.SPORE_MAT, 8, ZPM, Apatite, Biomass, 500);
-        separateFluid(GTOBlocks.FUNGAL_TENDRILS, 4, ZPM, Glucose, Chitin, 250);
-        separateFluid(GTOBlocks.SPORE_POD, 4, ZPM, Glutamine, Chitin, 250);
-        separateFluid(GTOBlocks.SCARLET_MUSHROOM_CAP, 8, ZPM, Glucose, Chitin, 500);
-        separateFluid(GTOBlocks.UMBER_MUSHROOM_CAP, 8, ZPM, Apatite, Chitin, 500);
-        separateFluid(GTOBlocks.FUNGAL_STALK, 8, ZPM, Wood, Chitin, 250);
-        separateFluid(GTOBlocks.BOG_ALGAE, 4, ZPM, AlgaeExtract, Biomass, 500);
-        separateFluid(GTOBlocks.DECAYING_TISSUE, 8, ZPM, Glutamine, Biomass, 500);
-        separate(GTOBlocks.BONE_MATRIX, 8, ZPM, Calcite, Apatite);
-        separate(GTOBlocks.OSSIFIED_RIB, 4, ZPM, Apatite, Collagen);
-        separate(GTOBlocks.LUMINOUS_GEL, 4, ZPM, Agar, Glucose);
+        separateFluid(GTOBlocks.SPORE_MAT, 8, IV, Apatite, TRACE, Biomass, 500, RARE);
+        separateFluid(GTOBlocks.FUNGAL_TENDRILS, 4, IV, Glucose, RARE, Chitin, 250, RARE);
+        separateFluid(GTOBlocks.SPORE_POD, 4, IV, Glutamine, TRACE, Chitin, 250, RARE);
+        separateFluid(GTOBlocks.SCARLET_MUSHROOM_CAP, 8, IV, Glucose, RARE, Chitin, 500, TRACE);
+        separateFluid(GTOBlocks.UMBER_MUSHROOM_CAP, 8, IV, Apatite, TRACE, Chitin, 500, RARE);
+        separateFluid(GTOBlocks.FUNGAL_STALK, 8, IV, Wood, RARE, Chitin, 250, RARE);
+        separateFluid(GTOBlocks.BOG_ALGAE, 4, IV, AlgaeExtract, RARE, Biomass, 500, RARE);
+        separateFluid(GTOBlocks.DECAYING_TISSUE, 8, IV, Glutamine, TRACE, Biomass, 500, RARE);
+        separate(GTOBlocks.BONE_MATRIX, 8, IV, Calcite, RARE, Apatite, COMMON);
+        separate(GTOBlocks.OSSIFIED_RIB, 4, IV, Apatite, COMMON, Collagen, RARE);
+        separate(GTOBlocks.LUMINOUS_GEL, 4, IV, Agar, RARE, Glucose, TRACE);
 
         MACERATOR_RECIPES.recipeBuilder("crystal_crust")
                 .inputItems(GTOBlocks.CRYSTAL_CRUST.get(), 4)
-                .outputItems(dust, SiliconDioxide)
-                .duration(40).EUt(VA[IV])
+                .chancedOutput(dust, SiliconDioxide, BULK.chance(GTORules.ORE_TIER))
+                .duration(40).EUt(VA[HV])
+                .chanceFunction(RECOVERY_BOOST)
                 .save();
-        separate(GTOBlocks.LUNARI_STEM, 4, ZPM, Quartzite, Alumina);
-        separate(GTOBlocks.LUNARI_BUBBLE, 1, ZPM, SiliconDioxide, GermaniumDioxide);
-        separateFluid(GTOBlocks.FROSTED_REGOLITH, 8, ZPM, Saltpeter, LiquidNitrogen, 1000);
-        separateFluid(GTOBlocks.FROST_CORAL, 8, ZPM, Fluorite, LiquidNitrogen, 500);
-        separateFluid(GTOBlocks.CRYOGENIC_NODULE, 4, ZPM, Saltpeter, Helium, 250);
-        separateFluid(GTOBlocks.FROST_STEM, 4, ZPM, Quartzite, LiquidNitrogen, 250);
-        separate(GTOBlocks.FROST_NEEDLES, 8, ZPM, SiliconDioxide, GermaniumDioxide);
+        separate(GTOBlocks.LUNARI_STEM, 4, IV, Quartzite, COMMON, Alumina, RARE);
+        separate(GTOBlocks.LUNARI_BUBBLE, 1, IV, SiliconDioxide, BULK, GermaniumDioxide, TRACE);
+        separateFluid(GTOBlocks.FROSTED_REGOLITH, 8, IV, Saltpeter, MINOR, LiquidNitrogen, 1000, RARE);
+        separateFluid(GTOBlocks.FROST_CORAL, 8, IV, Fluorite, COMMON, LiquidNitrogen, 500, MINOR);
+        separateFluid(GTOBlocks.CRYOGENIC_NODULE, 4, IV, Saltpeter, COMMON, Helium, 250, TRACE);
+        separateFluid(GTOBlocks.FROST_STEM, 4, IV, Quartzite, COMMON, LiquidNitrogen, 250, MINOR);
+        separate(GTOBlocks.FROST_NEEDLES, 8, IV, SiliconDioxide, RICH, GermaniumDioxide, TRACE);
 
-        separateFluid(GTOBlocks.PROTOPLASM, 8, UV, Glucose, Biomass, 1000);
-        separateFluid(GTOBlocks.PROTOPLASM_MEMBRANE, 8, UV, Glutamine, Biomass, 500);
-        separate(GTOBlocks.PROTOPLASM_NODULE, 4, UV, Glutamine, Glucose);
-        separate(GTOBlocks.ROSE_CELL_LAYER, 8, UV, Glucose, AlgaeExtract);
-        separate(GTOBlocks.PLASMIC_SHELF, 8, UV, Agar, Glutamine);
-        separate(GTOBlocks.ABYSSAL_CRUST, 8, UV, Salt, AlgaeExtract);
-        separate(GTOBlocks.VASCULAR_STEM, 2, UV, Collagen, Glutamine);
+        separateFluid(GTOBlocks.PROTOPLASM, 8, LuV, Glucose, RARE, Biomass, 1000, RARE);
+        separateFluid(GTOBlocks.PROTOPLASM_MEMBRANE, 8, LuV, Glutamine, TRACE, Biomass, 500, RARE);
+        separate(GTOBlocks.PROTOPLASM_NODULE, 4, LuV, Glutamine, RARE, Glucose, RARE);
+        separate(GTOBlocks.ROSE_CELL_LAYER, 8, LuV, Glucose, RARE, AlgaeExtract, TRACE);
+        separate(GTOBlocks.PLASMIC_SHELF, 8, LuV, Agar, RARE, Glutamine, TRACE);
+        separate(GTOBlocks.ABYSSAL_CRUST, 8, LuV, Salt, BULK, AlgaeExtract, RARE);
+        separate(GTOBlocks.VASCULAR_STEM, 2, LuV, Collagen, RARE, Glutamine, TRACE);
         CENTRIFUGE_RECIPES.recipeBuilder("cloud_crust")
                 .inputItems(GTOBlocks.CLOUD_CRUST.get(), 8)
-                .outputFluids(Helium, 500)
-                .outputFluids(Helium3, 25)
-                .duration(100).EUt(VA[UV])
+                .chancedOutput(Helium.getFluid(), 500, COMMON.chance(GTORules.FLUID_TIER))
+                .chancedOutput(Helium3.getFluid(), 25, TRACE.chance(GTORules.FLUID_TIER))
+                .duration(100).EUt(VA[LuV])
+                .chanceFunction(RECOVERY_BOOST)
                 .save();
 
         // 半影星的两种岩层分别提供铌酸锂光学晶体所需的铌和锂。
-        separate(GTOBlocks.PENUMBRA_STONE, 8, UHV, Graphite, Niobium);
-        separate(GTOBlocks.PENUMBRA_SHALE, 8, UHV, Lithium, Rutile);
+        separate(GTOBlocks.PENUMBRA_STONE, 8, ZPM, Graphite, RICH, Niobium, TRACE);
+        separate(GTOBlocks.PENUMBRA_SHALE, 8, ZPM, Lithium, MINOR, Rutile, COMMON);
 
-        separateOxides(GTOBlocks.AETHER_SHALE, 8, CeriumOxide, LanthanumOxide);
-        separateOxides(GTOBlocks.LUMINOUS_AETHER_VEIN, 4, YttriumOxide, TerbiumOxide);
-        separateOxides(GTOBlocks.AETHER_STEM, 4, NeodymiumOxide, SamariumOxide);
-        separateOxides(GTOBlocks.AETHER_CROWN, 4, GadoliniumOxide, EuropiumOxide);
-        separateOxides(GTOBlocks.ESTUARY_SILT, 8, PraseodymiumOxide, DysprosiumOxide);
+        separateOxides(GTOBlocks.AETHER_SHALE, 8, CeriumOxide, MINOR, LanthanumOxide, RARE);
+        separateOxides(GTOBlocks.LUMINOUS_AETHER_VEIN, 4, YttriumOxide, COMMON, TerbiumOxide, RARE);
+        separateOxides(GTOBlocks.AETHER_STEM, 4, NeodymiumOxide, RARE, SamariumOxide, TRACE);
+        separateOxides(GTOBlocks.AETHER_CROWN, 4, GadoliniumOxide, RARE, EuropiumOxide, TRACE);
+        separateOxides(GTOBlocks.ESTUARY_SILT, 8, PraseodymiumOxide, RARE, DysprosiumOxide, TRACE);
+        // 机械废墟回收合金原料，焦油坑分离烃类。大面积地层的单次用量高于零散结构。
+        separate(GTOBlocks.CRACKED_DECK_PLATE, 8, EV, Magnetite, RARE, Chromite, TRACE);
+        separate(GTOBlocks.REINFORCED_DECK_PLATE, 16, EV, VanadiumMagnetite, RARE, Molybdenite, TRACE);
+        separate(GTOBlocks.BRUSHED_ALLOY_DECK, 8, EV, Ilmenite, TRACE, Rutile, RARE);
+        separate(GTOBlocks.REFRACTORY_EXHAUST_BRICK, 4, EV, Alumina, BULK, Tungstate, TRACE);
+        separate(GTOBlocks.LATTICE_MAST, 2, EV, Chromite, RARE, Scheelite, TRACE);
+        separateFluid(GTOBlocks.BITUMINOUS_SHALE, 8, HV, Carbon, COMMON, Oil, 250, MINOR);
+        separateFluid(GTOBlocks.PITCH_CRUST, 4, HV, Carbon, RICH, CoalTar, 250, COMMON);
+        separateFluid(GTOBlocks.TAR_SLUDGE, 4, HV, Sulfur, MINOR, Oil, 500, RICH);
+
+        separateFluid(GTOBlocks.CHARTREUSE_BIOCRUST, 8, IV, AlgaeExtract, TRACE, Biomass, 500, RARE);
+        separate(GTOBlocks.VIRIDIAN_CLAY, 8, IV, Alumina, RICH, Apatite, MINOR);
+        separateFluid(GTOBlocks.GLACIAL_ICE, 16, IV, Fluorite, TRACE, LiquidNitrogen, 500, RARE);
+        separateFluid(GTOBlocks.DENSE_GLACIAL_ICE, 8, IV, Saltpeter, RARE, LiquidNitrogen, 1000, MINOR);
+        separate(GTOBlocks.DARK_SCORIA, 8, EV, Chromite, COMMON, Molybdenite, TRACE);
+        separate(GTOBlocks.BANDED_BASALT, 8, EV, VanadiumMagnetite, COMMON, Scheelite, RARE);
+        separate(GTOBlocks.FISSURED_MAGMA_ROCK, 4, EV, Sulfur, RICH, Tungstate, RARE);
+
+        separate(GTOBlocks.SPALLED_CONCRETE, 8, HV, Calcite, RICH, Barite, RARE);
+        separate(GTOBlocks.COMPACTED_AGGREGATE, 16, HV, SiliconDioxide, BULK, Alumina, RICH);
+        separate(GTOBlocks.BROKEN_PAVER, 4, HV, Alumina, RICH, Monazite, TRACE);
+        separate(GTOBlocks.OVERGROWN_PAVER, 4, HV, Apatite, MINOR, RareEarth, TRACE);
+        separate(GTOBlocks.RAIL_BED_SLAB, 8, HV, Magnetite, RARE, Bastnasite, TRACE);
+
+        separate(GTOBlocks.SCORCHED_PAVEMENT, 8, EV, Chromite, MINOR, VanadiumMagnetite, RARE);
+        separate(GTOBlocks.CLINKER_RUBBLE, 16, EV, Magnetite, COMMON, Molybdenite, RARE);
+        separate(GTOBlocks.CHARRED_CORNERSTONE, 2, EV, VanadiumMagnetite, MINOR, Scheelite, TRACE);
+        separate(GTOBlocks.SPLIT_FIREBRICK, 4, EV, Alumina, BULK, Tungstate, TRACE);
+        separate(GTOBlocks.FRACTURED_CINDER_BLOCK, 4, EV, Chromite, MINOR, Molybdenite, TRACE);
+        separate(GTOBlocks.SINTERED_PIER, 4, EV, VanadiumMagnetite, MINOR, Chromite, RARE);
+        separate(GTOBlocks.SCORCHED_PIER_CAP, 2, EV, Rutile, MINOR, Tungstate, RARE);
+
+        separate(GTOBlocks.PRECURSOR_PAVEMENT, 8, EV, Alumina, BULK, Rutile, MINOR);
+        separate(GTOBlocks.INLAID_PRECURSOR_RING, 4, EV, Ilmenite, RARE, Scheelite, TRACE);
+        separate(GTOBlocks.ETCHED_PRECURSOR_CORE, 2, EV, Molybdenite, RARE, Tungstate, RARE);
+
+        // 浅池每池九桶，海液可连续泵取，按四桶一批分离。
+        separateLiquid(GTOFluids.LUNAR_EFFLUENT.getSource(), 1000, HV, Barite, MINOR, RareEarth, TRACE);
+        separateLiquid(GTOFluids.IRRADIATED_LEACHATE.getSource(), 1000, HV, Monazite, RARE, Bastnasite, TRACE);
+        separateLiquid(GTOFluids.ATROPUS_ICHOR.getSource(), 1000, IV, Glutamine, RARE, Collagen, TRACE);
+        separateLiquid(GTOFluids.CELLULAR_BRINE.getSource(), 4000, LuV, AlgaeExtract, COMMON, Agar, RARE);
+        separateLiquid(GTOFluids.ATROPUS_SERUM.getSource(), 4000, LuV, Glucose, MINOR, Glutamine, TRACE);
+        separateLiquid(GTOFluids.ABYSSAL_ICHOR.getSource(), 4000, LuV, Collagen, RARE, Apatite, TRACE);
+        CENTRIFUGE_RECIPES.recipeBuilder("sulfuric_brine")
+                .inputFluids(new FluidStack(GTOFluids.SULFURIC_BRINE.getSource(), 4000))
+                .chancedOutput(dust, Sulfur, RARE.chance(GTORules.ORE_TIER))
+                .chancedOutput(DilutedSulfuricAcid.getFluid(), 250, RICH.chance(GTORules.FLUID_TIER))
+                .duration(100).EUt(VA[EV])
+                .chanceFunction(RECOVERY_BOOST)
+                .save();
         CENTRIFUGE_RECIPES.recipeBuilder("raw_aether")
                 .inputFluids(RawAether, 1000)
-                .outputFluids(Krypton, 50)
-                .outputFluids(Xenon, 25)
-                .duration(100).EUt(VA[UEV])
+                .chancedOutput(Krypton.getFluid(), 50, RARE.chance(GTORules.FLUID_TIER))
+                .chancedOutput(Xenon.getFluid(), 25, TRACE.chance(GTORules.FLUID_TIER))
+                .duration(100).EUt(VA[UV])
+                .chanceFunction(RECOVERY_BOOST)
                 .save();
     }
 
-    private static void separate(BlockEntry<? extends Block> block, int count, int tier, Material primary, Material secondary) {
+    private static void separateLiquid(Fluid fluid, int amount, int tier,
+                                       Material first, Recovery firstRate, Material second, Recovery secondRate) {
+        CENTRIFUGE_RECIPES.recipeBuilder(RegistriesUtils.getIdLocation(fluid).getPath())
+                .inputFluids(new FluidStack(fluid, amount))
+                .chancedOutput(dust, first, firstRate.chance(GTORules.ORE_TIER))
+                .chancedOutput(dust, second, secondRate.chance(GTORules.ORE_TIER))
+                .duration(100).EUt(VA[tier])
+                .chanceFunction(RECOVERY_BOOST)
+                .save();
+    }
+
+    private static void separate(BlockEntry<? extends Block> block, int count, int tier,
+                                 Material primary, Recovery primaryRate, Material secondary, Recovery secondaryRate) {
         CENTRIFUGE_RECIPES.recipeBuilder(block.getId().getPath())
                 .inputItems(block.get(), count)
-                .outputItems(dust, primary, 2)
-                .outputItems(dust, secondary)
+                .chancedOutput(dust, primary, 2, primaryRate.chance(GTORules.ORE_TIER))
+                .chancedOutput(dust, secondary, secondaryRate.chance(GTORules.ORE_TIER))
                 .duration(100).EUt(VA[tier])
+                .chanceFunction(RECOVERY_BOOST)
                 .save();
     }
 
-    private static void separateFluid(BlockEntry<? extends Block> block, int count, int tier, Material solid, Material fluid, int amount) {
+    private static void separateFluid(BlockEntry<? extends Block> block, int count, int tier,
+                                      Material solid, Recovery solidRate, Material fluid, int amount, Recovery fluidRate) {
         CENTRIFUGE_RECIPES.recipeBuilder(block.getId().getPath())
                 .inputItems(block.get(), count)
-                .outputItems(dust, solid)
-                .outputFluids(fluid, amount)
+                .chancedOutput(dust, solid, solidRate.chance(GTORules.ORE_TIER))
+                .chancedOutput(fluid.getFluid(), amount, fluidRate.chance(GTORules.FLUID_TIER))
                 .duration(100).EUt(VA[tier])
+                .chanceFunction(RECOVERY_BOOST)
                 .save();
     }
 
-    private static void separateOxides(BlockEntry<? extends Block> block, int count, Material first, Material second) {
+    private static void separateOxides(BlockEntry<? extends Block> block, int count,
+                                       Material first, Recovery firstRate, Material second, Recovery secondRate) {
         RARE_EARTH_CENTRIFUGAL_RECIPES.recipeBuilder(block.getId().getPath())
                 .inputItems(block.get(), count)
-                .outputItems(dust, first)
-                .outputItems(dust, second)
-                .duration(40).EUt(VA[UEV])
+                .chancedOutput(dust, first, firstRate.chance(GTORules.ORE_TIER))
+                .chancedOutput(dust, second, secondRate.chance(GTORules.ORE_TIER))
+                .duration(40).EUt(VA[UV])
+                .chanceFunction(RECOVERY_BOOST)
                 .save();
+    }
+
+    private record Recovery(int easy, int normal, int expert, int boost) {
+
+        private Chance chance(TierRule rule) {
+            int percent = switch (rule.get()) {
+                case EASY -> easy;
+                case NORMAL, CUSTOM -> normal;
+                case EXPERT -> expert;
+            };
+            return Chance.of(percent * 100).risePerOverclock(boost);
+        }
     }
 }

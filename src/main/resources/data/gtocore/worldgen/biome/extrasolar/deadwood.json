@@ -20,9 +20,9 @@
     [],
     [],
     [],
+    ["gtocore:extrasolar/strata_bog_peat"],
     [],
-    [],
-    [],
+    ["gtocore:extrasolar/imported_podzol_patch"],
     [
       "gtocore:extrasolar/bog_stump",
       "gtocore:extrasolar/bracken_cover",

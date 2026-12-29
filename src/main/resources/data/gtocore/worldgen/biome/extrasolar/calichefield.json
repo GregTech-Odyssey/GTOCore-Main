@@ -1,7 +1,7 @@
 {
   "has_precipitation": false,
-  "temperature": 2.0,
-  "downfall": 0.0,
+  "temperature": 2,
+  "downfall": 0,
   "effects": {
     "sky_color": 15452330,
     "fog_color": 14859931,
@@ -20,7 +20,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/saltpeter_lens"],
+    [
+      "gtocore:extrasolar/saltpeter_lens",
+      "gtocore:extrasolar/strata_sandstone"
+    ],
     [],
     [],
     []

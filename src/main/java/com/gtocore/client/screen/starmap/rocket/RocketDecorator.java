@@ -58,9 +58,9 @@ final class RocketDecorator implements BodyDecorator {
         for (int i = 0; i < catalog.bodyCount(); i++) {
             var surface = catalog.observation(i);
             if (surface != null) {
-                if (surface.waterSystem != 0 && travel != null && travel.source() == TravelSource.ROCKET &&
+                if (surface.system != 0 && travel != null && travel.source() == TravelSource.ROCKET &&
                         !menu.disabledPlanets().contains(surface.id))
-                    requiredTier[i] = PlanetTravel.WATER_ROCKET_TIER;
+                    requiredTier[i] = PlanetTravel.EXTRASOLAR_TIER;
                 continue;
             }
             var planet = catalog.planet(i);
@@ -85,10 +85,15 @@ final class RocketDecorator implements BodyDecorator {
         subtitles = new Component[catalog.systemCount()];
         for (int s = 0; s < subtitles.length; s++) {
             int count = catalog.systemBodyCount(s);
-            subtitles[s] = count > 0 && catalog.observation(catalog.systemBody(s, 0)) != null &&
-                    requiredTier[catalog.systemBody(s, count - 1)] == 0 ?
-                            Component.translatable("gtocore.extrasolar.remote") :
-                            Component.translatable(RocketLang.REACHABLE, reachableCount(s), count);
+            boolean remote = count > 0 && catalog.observation(catalog.systemBody(s, 0)) != null;
+            int reachable = 0;
+            for (int k = 0; k < count; k++) {
+                int body = catalog.systemBody(s, k);
+                if (requiredTier[body] > 0) remote = false;
+                if (reachable(body)) reachable++;
+            }
+            subtitles[s] = remote ? Component.translatable("gtocore.extrasolar.remote") :
+                    Component.translatable(RocketLang.REACHABLE, reachable, count);
         }
         tips = new Tip[catalog.size()];
         for (int a = 0; a < catalog.anchorCount(); a++) {
@@ -121,14 +126,6 @@ final class RocketDecorator implements BodyDecorator {
 
     private boolean usable(int body) {
         return catalog.isRealm(body) || catalog.observation(body) != null || unlocked(body) && reachable(body);
-    }
-
-    private int reachableCount(int system) {
-        int count = 0;
-        for (int k = 0; k < catalog.systemBodyCount(system); k++) {
-            if (reachable(catalog.systemBody(system, k))) count++;
-        }
-        return count;
     }
 
     @Override

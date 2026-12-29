@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.5,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 11179157,
+    "fog_color": 12875353,
+    "water_color": 8863542,
+    "water_fog_color": 4728105
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_scoria", "gtocore:extrasolar/rg3_ferric_sand"],
+    ["gtocore:extrasolar/rg3_scrub"]
+  ]
+}

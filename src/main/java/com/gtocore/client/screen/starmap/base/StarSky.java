@@ -48,7 +48,7 @@ public final class StarSky {
         RenderSystem.setShaderColor(0.3f, 0.34f, 0.6f, 0.1f);
         graphics.blit(END_SKY, x, y, texelsX * SKY_TEXEL, texelsY * SKY_TEXEL, shiftX, shiftY, texelsX, texelsY, 128, 128);
         RenderSystem.setShaderColor(1, 1, 1, 1);
-        drawStars(graphics, x, y, w, h);
+        drawStars(graphics, x, y, w, h, canvas instanceof OrbitCanvas orbit ? orbit.skyZoom() : 1);
     }
 
     private void track(PlanarView canvas) {
@@ -62,7 +62,7 @@ public final class StarSky {
         lastScale = scale;
     }
 
-    private void drawStars(GuiGraphics graphics, int x, int y, int w, int h) {
+    private void drawStars(GuiGraphics graphics, int x, int y, int w, int h, float zoom) {
         if (w <= 0 || h <= 0) return;
         int count = Math.min(STAR_COUNT, Math.max(120, w * h / 900));
         var consumer = graphics.bufferSource().getBuffer(RenderType.gui());
@@ -72,6 +72,11 @@ public final class StarSky {
             float parallax = 0.02f + 0.1f * depth;
             int sx = Math.floorMod(Math.round(stars[i * 4] * w - panX * parallax), w);
             int sy = Math.floorMod(Math.round(stars[i * 4 + 1] * h - panY * parallax), h);
+            if (zoom > 1) {
+                sx += Math.round((sx - w * 0.5f) * (zoom - 1));
+                sy += Math.round((sy - h * 0.5f) * (zoom - 1));
+                if (sx < 0 || sx >= w || sy < 0 || sy >= h) continue;
+            }
             int color = depth > 0.75f ? STAR_NEAR : depth > 0.4f ? STAR_MID : STAR_FAR;
             PixelEllipse.quad(consumer, matrix, x + sx, y + sy, x + sx + 1, y + sy + 1, color);
         }

@@ -2,7 +2,6 @@ package com.gtocore.common.wireless.energy.map;
 
 import com.gtolib.api.wireless.energy.view.GridView;
 
-import com.gregtechceu.gtceu.uipro.canvas.CanvasView;
 import com.gregtechceu.gtceu.uipro.window.CardHost;
 
 import net.minecraft.resources.ResourceKey;
@@ -37,7 +36,7 @@ public interface GridMapView {
 
     GridMapToggles toggles();
 
-    CanvasView canvas();
+    GridMapCanvas canvas();
 
     CardHost card();
 

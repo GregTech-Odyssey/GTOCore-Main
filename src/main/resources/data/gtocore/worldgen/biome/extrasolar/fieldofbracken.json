@@ -24,7 +24,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_podzol_patch"],
     [
       "gtocore:extrasolar/bracken_canopy",
       "gtocore:extrasolar/bracken_cover",

@@ -5,7 +5,7 @@
     "prioritize_tip": false,
     "allowed_placement": {
       "type": "minecraft:matching_blocks",
-      "blocks": ["minecraft:water"]
+      "blocks": ["gtocore:abyssal_ichor", "gtocore:atropus_serum"]
     },
     "layers": [
       {

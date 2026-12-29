@@ -6,7 +6,7 @@
       "Name": "gtocore:sludge_crust"
     },
     "floor": {
-      "Name": "minecraft:water",
+      "Name": "gtocore:lunar_effluent",
       "Properties": {
         "level": "0"
       }

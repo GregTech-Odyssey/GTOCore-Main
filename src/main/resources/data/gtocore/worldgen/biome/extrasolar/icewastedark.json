@@ -11,5 +11,16 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/basal_ice_nodules",
+      "gtocore:extrasolar/glacial_nodule_pockets"
+    ]
+  ]
 }

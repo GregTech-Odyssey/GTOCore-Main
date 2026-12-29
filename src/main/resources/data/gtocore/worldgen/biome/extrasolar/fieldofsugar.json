@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.96,
+  "downfall": 0.91,
+  "effects": {
+    "sky_color": 10208748,
+    "fog_color": 13693668,
+    "water_color": 6267564,
+    "water_fog_color": 5666652,
+    "grass_color": 11062890,
+    "foliage_color": 10934657
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_tilth"],
+    ["gtocore:extrasolar/rg2_cane", "gtocore:extrasolar/rg2_dry_canes"]
+  ]
+}

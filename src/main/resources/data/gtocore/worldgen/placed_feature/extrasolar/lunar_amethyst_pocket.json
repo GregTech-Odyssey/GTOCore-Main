@@ -1,0 +1,68 @@
+{
+  "feature": {
+    "type": "minecraft:disk",
+    "config": {
+      "half_height": 0,
+      "radius": 1,
+      "state_provider": {
+        "fallback": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "minecraft:amethyst_block"
+          }
+        },
+        "rules": []
+      },
+      "target": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["ad_astra:moon_stone"]
+      }
+    }
+  },
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 1
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": {
+        "type": "minecraft:uniform",
+        "value": {
+          "min_inclusive": 2,
+          "max_inclusive": 13
+        }
+      },
+      "y_spread": 0
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 18
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": {
+        "type": "minecraft:uniform",
+        "value": {
+          "min_inclusive": -14,
+          "max_inclusive": -7
+        }
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["ad_astra:moon_stone"]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

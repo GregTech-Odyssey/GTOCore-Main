@@ -335,6 +335,71 @@ public final class GTOBlocks {
     public static final BlockEntry<Block> ABYSSAL_CRUST = terrain("abyssal_crust", "深渊岩壳", Blocks.DARK_PRISMARINE, BlockTags.MINEABLE_WITH_PICKAXE);
     public static final BlockEntry<RotatedPillarBlock> VASCULAR_STEM = planetStem("vascular_stem", "脉管茎", Blocks.RED_NETHER_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
 
+    public static final BlockEntry<Block> CRACKED_DECK_PLATE = terrain("cracked_deck_plate", "开裂甲板", Blocks.CRACKED_DEEPSLATE_TILES, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> REINFORCED_DECK_PLATE = terrain("reinforced_deck_plate", "加固甲板", Blocks.DEEPSLATE_TILES, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> BRUSHED_ALLOY_DECK = terrain("brushed_alloy_deck", "拉丝合金甲板", Blocks.POLISHED_BASALT, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> REFRACTORY_EXHAUST_BRICK = terrain("refractory_exhaust_brick", "耐火排气砖", Blocks.POLISHED_BLACKSTONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<IronBarsBlock> LATTICE_MAST = block("lattice_mast", "桁架塔柱", IronBarsBlock::new)
+            .initialProperties(() -> Blocks.IRON_BARS)
+            .blockstate((ctx, provider) -> provider.paneBlockWithRenderType(ctx.get(), GTOCore.id("block/extrasolar/lattice_mast"),
+                    GTOCore.id("block/extrasolar/lattice_mast"), "minecraft:cutout"))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .item(BlockItem::new)
+            .model((ctx, provider) -> provider.generated(ctx::getEntry, GTOCore.id("block/extrasolar/lattice_mast")))
+            .build()
+            .register();
+
+    public static final BlockEntry<Block> SPALLED_CONCRETE = weatheredGround("spalled_concrete", "剥蚀混凝土", Blocks.TUFF);
+    public static final BlockEntry<Block> COMPACTED_AGGREGATE = weatheredGround("compacted_aggregate", "压实骨料", Blocks.ANDESITE);
+    public static final BlockEntry<Block> BROKEN_PAVER = weatheredGround("broken_paver", "碎裂地砖", Blocks.CRACKED_STONE_BRICKS);
+    public static final BlockEntry<Block> OVERGROWN_PAVER = weatheredGround("overgrown_paver", "覆苔地砖", Blocks.MOSSY_STONE_BRICKS);
+    public static final BlockEntry<Block> RAIL_BED_SLAB = terrain("rail_bed_slab", "轨道基板", Blocks.SMOOTH_STONE, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> SCORCHED_PAVEMENT = weatheredGround("scorched_pavement", "焦裂路面", Blocks.CRACKED_DEEPSLATE_TILES);
+    public static final BlockEntry<Block> CLINKER_RUBBLE = weatheredGround("clinker_rubble", "炉渣碎砾", Blocks.COBBLED_DEEPSLATE);
+    public static final BlockEntry<Block> CHARRED_CORNERSTONE = terrain("charred_cornerstone", "焦黑墙角石", Blocks.CHISELED_POLISHED_BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> SPLIT_FIREBRICK = terrain("split_firebrick", "开裂耐火砖", Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> FRACTURED_CINDER_BLOCK = terrain("fractured_cinder_block", "破损炉渣砖", Blocks.CRACKED_DEEPSLATE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> SINTERED_PIER = terrain("sintered_pier", "烧结石柱", Blocks.POLISHED_BLACKSTONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> SCORCHED_PIER_CAP = terrain("scorched_pier_cap", "焦黑柱帽", Blocks.CHISELED_DEEPSLATE, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> PRECURSOR_PAVEMENT = weatheredGround("precursor_pavement", "先驱铺石", Blocks.POLISHED_DIORITE);
+    public static final BlockEntry<Block> INLAID_PRECURSOR_RING = terrain("inlaid_precursor_ring", "先驱嵌环", Blocks.CHISELED_POLISHED_BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> ETCHED_PRECURSOR_CORE = terrain("etched_precursor_core", "先驱刻纹核心", Blocks.CHISELED_STONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> BITUMINOUS_SHALE = terrain("bituminous_shale", "沥青页岩", Blocks.BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> PITCH_CRUST = terrain("pitch_crust", "沥青硬壳", Blocks.POLISHED_BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<SoulSandBlock> TAR_SLUDGE = block("tar_sludge", "焦油淤泥", SoulSandBlock::new)
+            .initialProperties(() -> Blocks.SOUL_SAND)
+            .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models().cubeAll(ctx.getName(), GTOCore.id("block/extrasolar/tar_sludge"))))
+            .tag(BlockTags.MINEABLE_WITH_SHOVEL)
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<Block> CHARTREUSE_BIOCRUST = terrain("chartreuse_biocrust", "黄绿生物结皮", Blocks.MOSS_BLOCK, BlockTags.MINEABLE_WITH_HOE);
+    public static final BlockEntry<Block> VIRIDIAN_CLAY = terrain("viridian_clay", "翠绿黏土", Blocks.CLAY, BlockTags.MINEABLE_WITH_SHOVEL);
+
+    public static final BlockEntry<Block> GLACIAL_ICE = terrain("glacial_ice", "冰川冰", Blocks.PACKED_ICE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> DENSE_GLACIAL_ICE = terrain("dense_glacial_ice", "致密冰川冰", Blocks.BLUE_ICE, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> DARK_SCORIA = terrain("dark_scoria", "暗色火山渣", Blocks.BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> BANDED_BASALT = terrain("banded_basalt", "条带玄武岩", Blocks.SMOOTH_BASALT, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<MagmaBlock> FISSURED_MAGMA_ROCK = block("fissured_magma_rock", "熔隙岩", MagmaBlock::new)
+            .initialProperties(() -> Blocks.MAGMA_BLOCK)
+            .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models().cubeAll(ctx.getName(), GTOCore.id("block/extrasolar/fissured_magma_rock"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .simpleItem()
+            .register();
+
+    private static BlockEntry<Block> weatheredGround(String id, String cn, Block base) {
+        return block(id, cn, Block::new)
+                .initialProperties(() -> base)
+                .blockstate(GTModels.randomRotatedModel(GTOCore.id("block/extrasolar/" + id)))
+                .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .simpleItem()
+                .register();
+    }
+
     @SafeVarargs
     private static BlockEntry<Block> terrain(String id, String cn, Block base, TagKey<Block>... tags) {
         return block(id, cn, Block::new)

@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/infernus_cinnabar"],
+    [
+      "gtocore:extrasolar/infernus_cinnabar",
+      "gtocore:extrasolar/basalt_stibnite"
+    ],
     [],
     [],
     ["gtocore:extrasolar/hot_outcrop"]

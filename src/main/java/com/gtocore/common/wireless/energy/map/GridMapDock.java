@@ -3,7 +3,6 @@ package com.gtocore.common.wireless.energy.map;
 import com.gtolib.api.data.Galaxy;
 
 import com.gregtechceu.gtceu.uipro.UIElement;
-import com.gregtechceu.gtceu.uipro.canvas.CanvasView;
 import com.gregtechceu.gtceu.uipro.elements.Button;
 import com.gregtechceu.gtceu.uipro.elements.Dock;
 import com.gregtechceu.gtceu.uipro.elements.InfoIcon;
@@ -29,7 +28,7 @@ final class GridMapDock {
     static Dock build(GridMapRoot root) {
         var dock = new Dock().addGroup(galaxies(root.context())).addGroup(zoom(root)).addGroup(toggles(root)).addGroup(back(root))
                 .addGroup(InfoIcon.info(GridMapLang.HELP, GridMapLang.HELP_SELECT, GridMapLang.HELP_DESELECT, GridMapLang.HELP_COMPARE,
-                        GridMapLang.HELP_MOONS, CanvasView.HELP_PAN, CanvasView.HELP_ZOOM));
+                        GridMapLang.HELP_MOONS, Component.translatable("gtocore.starmap.orbit")));
         dock.layout(l -> l.flexWrap(FlexWrap.WRAP));
         return dock;
     }
@@ -53,12 +52,18 @@ final class GridMapDock {
             button.tooltips(GridMapLang.GALAXY_TIP);
             row.addChild(button);
         }
+        var realms = Component.translatable("gtocore.starmap.realms");
+        row.addChild(Button.text(UISizes.widthFor(realms.getString()) + 2 * UISizes.TEXT_PADDING, UISizes.DOCK_BUTTON_SIZE, realms)
+                .setSelected(() -> ctx.navigator() != null && ctx.navigator().realms())
+                .setOnClientClick(() -> {
+                    if (ctx.navigator() != null) ctx.navigator().toggleRealms();
+                }));
         return row;
     }
 
     private static ZoomBar zoom(GridMapRoot root) {
         var locate = ZoomBar.dockButton(UITheme.CANVAS_LOCATE, GridMapLang.LOCATE, root::locateCurrent);
-        return ZoomBar.of(root.canvas(), true).zoom(false).fit(ZoomBar.FIT).minimap().add(locate).build();
+        return ZoomBar.of(root.canvas(), true).zoom(false).fit(ZoomBar.FIT).add(locate).build();
     }
 
     private static UIElement toggles(GridMapRoot root) {

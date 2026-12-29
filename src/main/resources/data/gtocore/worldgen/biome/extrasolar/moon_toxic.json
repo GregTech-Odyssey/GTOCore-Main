@@ -23,6 +23,9 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/toxic_moon_pool"]
+    [
+      "gtocore:extrasolar/toxic_moon_pool",
+      "gtocore:extrasolar/effluent_deposits"
+    ]
   ]
 }

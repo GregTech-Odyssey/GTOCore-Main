@@ -20,7 +20,11 @@
     [],
     [],
     [],
-    [],
-    ["gtocore:extrasolar/dark_desert_scrub"]
+    ["gtocore:extrasolar/imported_ferric_sand_patch"],
+    [
+      "gtocore:extrasolar/dark_desert_scrub",
+      "gtocore:extrasolar/dune_cactus_patch",
+      "gtocore:extrasolar/ferric_scrub_patch"
+    ]
   ]
 }

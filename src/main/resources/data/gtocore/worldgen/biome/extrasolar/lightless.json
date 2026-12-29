@@ -11,5 +11,15 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_penumbra_shale"],
+    [],
+    ["gtocore:extrasolar/imported_penumbra_shale_patch"]
+  ]
 }

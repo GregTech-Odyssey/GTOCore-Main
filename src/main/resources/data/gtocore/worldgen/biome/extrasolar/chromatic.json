@@ -11,5 +11,19 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/crystal_seam"],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/guarded_amethyst_spire",
+      "gtocore:extrasolar/chromatic_clusters"
+    ]
+  ]
 }

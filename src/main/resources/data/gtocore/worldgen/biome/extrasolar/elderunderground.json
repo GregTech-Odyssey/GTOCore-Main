@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.42,
+  "downfall": 0.45,
+  "effects": {
+    "sky_color": 4611941,
+    "fog_color": 5467754,
+    "water_color": 4615787,
+    "water_fog_color": 1519157,
+    "grass_color": 5601388,
+    "foliage_color": 5601388
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_elder_andesite",
+      "gtocore:extrasolar/rg4_elder_fragments"
+    ]
+  ]
+}

@@ -8,7 +8,7 @@
     "Name": "minecraft:deepslate"
   },
   "default_fluid": {
-    "Name": "minecraft:water",
+    "Name": "gtocore:cellular_brine",
     "Properties": {
       "level": "0"
     }
@@ -24,9 +24,9 @@
     "fluid_level_floodedness": 0,
     "fluid_level_spread": 0,
     "lava": 0,
-    "temperature": 0,
+    "temperature": "gtocore:extrasolar/region_mask",
     "vegetation": 0,
-    "continents": 0,
+    "continents": "gtocore:extrasolar/region_bands",
     "erosion": "gtocore:extrasolar/strange_rim",
     "depth": {
       "type": "minecraft:clamp",

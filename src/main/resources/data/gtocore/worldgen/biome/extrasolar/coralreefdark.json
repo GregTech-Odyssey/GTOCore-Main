@@ -21,6 +21,6 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/tidewater_coral"]
+    ["gtocore:extrasolar/tidewater_coral", "gtocore:extrasolar/reef_pickles"]
   ]
 }

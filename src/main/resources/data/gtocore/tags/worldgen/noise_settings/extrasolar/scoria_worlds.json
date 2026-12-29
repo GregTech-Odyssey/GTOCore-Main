@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "gtocore:extrasolar/tarball",
+    "gtocore:extrasolar/tundradark",
+    "gtocore:extrasolar/sulphuric",
+    "gtocore:extrasolar/sulphuricdark",
+    "gtocore:extrasolar/arboreal2",
+    "gtocore:extrasolar/frozenvolcanic",
+    "gtocore:extrasolar/infernus",
+    "gtocore:extrasolar/infernusdark",
+    "gtocore:extrasolar/magmadark",
+    "gtocore:extrasolar/scorchedcity",
+    "gtocore:extrasolar/volcanic"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "type": "gtocore:stepped_basin",
+  "config": {
+    "replaceable": "#minecraft:dirt",
+    "rim": {
+      "Name": "minecraft:calcite"
+    },
+    "floor": {
+      "Name": "minecraft:water",
+      "Properties": {
+        "level": "0"
+      }
+    }
+  }
+}

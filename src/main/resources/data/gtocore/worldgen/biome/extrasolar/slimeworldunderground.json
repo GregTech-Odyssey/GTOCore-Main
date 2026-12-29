@@ -15,5 +15,13 @@
   "carvers": {
     "air": ["gtocore:extrasolar/fungal_caves"]
   },
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_protoplasm_membrane"]
+  ]
 }

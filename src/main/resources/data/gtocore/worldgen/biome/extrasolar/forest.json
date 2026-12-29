@@ -1,0 +1,34 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.7,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 7908329,
+    "fog_color": 12443343,
+    "water_color": 3966386,
+    "water_fog_color": 1525352,
+    "grass_color": 7121475,
+    "foliage_color": 3770180
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/forest_fancy_oak",
+      "gtocore:extrasolar/primeval_birch",
+      "gtocore:extrasolar/primeval_understory",
+      "gtocore:extrasolar/forest_boulder",
+      "gtocore:extrasolar/garden_oak"
+    ]
+  ]
+}

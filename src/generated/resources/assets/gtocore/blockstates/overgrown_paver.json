@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "gtocore:block/overgrown_paver"
+      },
+      {
+        "model": "gtocore:block/overgrown_paver",
+        "y": 180
+      },
+      {
+        "model": "gtocore:block/overgrown_paver_mirrored"
+      },
+      {
+        "model": "gtocore:block/overgrown_paver_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

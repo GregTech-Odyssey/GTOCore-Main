@@ -13,10 +13,7 @@
         "provider": {
           "type": "minecraft:simple_state_provider",
           "state": {
-            "Name": "minecraft:basalt",
-            "Properties": {
-              "axis": "y"
-            }
+            "Name": "gtocore:banded_basalt"
           }
         }
       },

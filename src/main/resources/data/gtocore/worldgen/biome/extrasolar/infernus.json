@@ -18,7 +18,11 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/infernus_cinnabar"],
+    [
+      "gtocore:extrasolar/infernus_cinnabar",
+      "gtocore:extrasolar/basalt_realgar",
+      "gtocore:extrasolar/strata_sulfur_crust"
+    ],
     [],
     [],
     ["gtocore:extrasolar/infernus_lava_pan"]

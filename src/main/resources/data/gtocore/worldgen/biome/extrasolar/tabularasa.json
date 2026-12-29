@@ -25,7 +25,9 @@
     [],
     [
       "gtocore:extrasolar/tabularasa_orchard",
-      "gtocore:extrasolar/tabularasa_garden"
+      "gtocore:extrasolar/tabularasa_garden",
+      "gtocore:extrasolar/orchard_cherry",
+      "gtocore:extrasolar/moss_pumpkins"
     ]
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 9158655,
+    "fog_color": 13820899,
+    "water_color": 3693994,
+    "water_fog_color": 1394512
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/arctic_ice_shelf",
+      "gtocore:extrasolar/polar_seagrass",
+      "gtocore:extrasolar/polar_frost_coral"
+    ]
+  ]
+}

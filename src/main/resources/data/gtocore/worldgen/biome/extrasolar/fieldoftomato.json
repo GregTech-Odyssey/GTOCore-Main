@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.83,
+  "downfall": 0.69,
+  "effects": {
+    "sky_color": 11384280,
+    "fog_color": 16044732,
+    "water_color": 7299723,
+    "water_fog_color": 6699067,
+    "grass_color": 12095306,
+    "foliage_color": 12999232
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_turf"],
+    ["gtocore:extrasolar/rg2_scarlet_beds"]
+  ]
+}

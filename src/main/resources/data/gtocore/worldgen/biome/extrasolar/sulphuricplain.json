@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/slope_sulfur"],
+    [
+      "gtocore:extrasolar/slope_sulfur",
+      "gtocore:extrasolar/strata_sulfur_crust"
+    ],
     [],
     [],
     ["gtocore:extrasolar/hot_outcrop"]

@@ -3,11 +3,13 @@ package com.gtocore.data.recipe.misc;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMachines;
 import com.gtocore.common.data.GTOMaterials;
+import com.gtocore.common.data.GTORecipeDataKeys;
 import com.gtocore.data.techtree.SpaceNodes;
 
-import com.gtolib.api.data.Dimension;
+import com.gtolib.api.recipe.OuterSpaceCondition;
 
 import com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys;
+import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.data.recipe.CustomTags;
@@ -47,6 +49,8 @@ public class InterstellarEngineering {
         orbitalMaterialsResearch();
         ioWasteRecovery();
         orbitalCrystalGrowth();
+        glacioResearch();
+        elevatorResearch();
     }
 
     private static void lunarProcessing() {
@@ -102,21 +106,15 @@ public class InterstellarEngineering {
     }
 
     private static void earthOrbitExperiments() {
-        CHEMICAL_RECIPES.builder("orbital_ptfe_sample")
-                .dimension(Dimension.OVERWORLD.getOrbit())
-                .inputItems(GTOItems.SAMPLE_TUBE)
-                .inputItems(plate, Polytetrafluoroethylene)
-                .inputFluids(AquaRegia, 1000)
-                .outputItems(GTOItems.ORBITAL_PTFE_SAMPLE)
-                .duration(400).EUt(VA[EV]).save();
-
-        CHEMICAL_RECIPES.builder("orbital_trichlorosilane_sample")
-                .dimension(Dimension.OVERWORLD.getOrbit())
-                .inputItems(GTOItems.SAMPLE_TUBE)
-                .inputItems(dust, GTOMaterials.PickledElectronicGradeSilicon)
-                .inputFluids(HydrochloricAcid, 1000)
-                .outputItems(GTOItems.ORBITAL_TRICHLOROSILANE_SAMPLE)
-                .duration(400).EUt(VA[EV]).save();
+        ASSEMBLER_RECIPES.builder("orbital_experimental_platform")
+                .inputItems(GTMachines.HULL[EV])
+                .inputItems(GTItems.ELECTRIC_PUMP_EV)
+                .inputItems(GTItems.SENSOR_EV)
+                .inputItems(CustomTags.EV_CIRCUITS, 2)
+                .inputItems(plate, Polytetrafluoroethylene, 2)
+                .inputFluids(SolderingAlloy, 144)
+                .outputItems(GTOMachines.ORBITAL_EXPERIMENTAL_PLATFORM)
+                .duration(200).EUt(VA[EV]).save();
 
         POLYMERIZATION_REACTOR_RECIPES.builder("orbital_ptfe")
                 .researchNode(SpaceNodes.OrbitalPTFE, true)
@@ -138,7 +136,7 @@ public class InterstellarEngineering {
 
     private static void orbitalMaterialsResearch() {
         CENTRIFUGE_RECIPES.builder("orbital_yttrium_sample")
-                .dimension(Dimension.OVERWORLD.getOrbit())
+                .addCondition(OuterSpaceCondition.INSTANCE)
                 .notConsumable(GTItems.ITEM_MAGNET_HV.asItem())
                 .inputItems(GTOItems.SAMPLE_TUBE)
                 .inputFluids(GTOMaterials.TbHoOxidesSolution, 250)
@@ -154,7 +152,7 @@ public class InterstellarEngineering {
                 .duration(320).EUt(VA[EV]).save();
 
         CANNER_RECIPES.builder("orbital_hot_ybco_sample")
-                .dimension(Dimension.OVERWORLD.getOrbit())
+                .addCondition(OuterSpaceCondition.INSTANCE)
                 .inputItems(GTOItems.SAMPLE_TUBE)
                 .inputItems(ingotHot, YttriumBariumCuprate)
                 .inputFluids(Oxygen, 250)
@@ -202,14 +200,6 @@ public class InterstellarEngineering {
     }
 
     private static void orbitalCrystalGrowth() {
-        ASSEMBLER_RECIPES.builder("crystal_growth_terminal")
-                .inputItems(GTMachines.HULL[IV])
-                .inputItems(GTItems.SENSOR_IV)
-                .inputItems(GTItems.COVER_SCREEN)
-                .inputFluids(SolderingAlloy, 144)
-                .outputItems(GTOMachines.CRYSTAL_GROWTH_TERMINAL)
-                .duration(200).EUt(VA[IV]).save();
-
         ASSEMBLER_RECIPES.builder("orbital_crystal_chamber")
                 .inputItems(GTMachines.HULL[IV])
                 .inputItems(GTItems.ELECTRIC_MOTOR_IV, 2)
@@ -221,7 +211,7 @@ public class InterstellarEngineering {
                 .duration(600).EUt(VA[IV]).save();
 
         AUTOCLAVE_RECIPES.builder("orbital_crystal_sample")
-                .dimension(Dimension.OVERWORLD.getOrbit())
+                .addCondition(OuterSpaceCondition.INSTANCE)
                 .inputItems(GTOItems.SAMPLE_TUBE)
                 .inputItems(GTItems.RAW_CRYSTAL_CHIP_PART)
                 .inputFluids(GTOMaterials.FlocculentWater, 1000)
@@ -236,5 +226,72 @@ public class InterstellarEngineering {
                 .outputItems(GTItems.RAW_CRYSTAL_CHIP)
                 .cleanroom(1)
                 .duration(6000).EUt(VA[HV]).save();
+    }
+
+    private static void glacioResearch() {
+        CANNER_RECIPES.builder("glacio_coolant_sample")
+                .inputItems(GTOItems.GLACIO_SNOW_SAMPLE)
+                .inputFluids(PCBCoolant, 250)
+                .outputItems(GTOItems.GLACIO_COOLANT_SAMPLE)
+                .duration(200).EUt(VA[LuV]).save();
+
+        CHEMICAL_RECIPES.builder("glacio_pcb_coolant")
+                .researchNode(SpaceNodes.GlacioCoolant, true)
+                .inputItems(dust, Lazurite, 2)
+                .inputFluids(DistilledWater, 1000)
+                .inputFluids(PolychlorinatedBiphenyl, 3000)
+                .outputFluids(PCBCoolant, 4000)
+                .duration(300).EUt(VA[EV]).save();
+
+        LASER_ENGRAVER_RECIPES.builder("glacio_fiber_sample")
+                .inputItems(GTOItems.GLACIO_ROCK_SAMPLE)
+                .inputItems(GTOItems.SIMPLE_FIBER_OPTIC_ROUGH)
+                .outputItems(GTOItems.GLACIO_FIBER_SAMPLE)
+                .duration(300).EUt(VA[LuV]).save();
+
+        PRECISION_ASSEMBLER_RECIPES.builder("glacio_optical_pipe")
+                .researchNode(SpaceNodes.GlacioFiber, true)
+                .inputItems(GTOItems.SIMPLE_FIBER_OPTIC_ROUGH, 8)
+                .inputItems(foil, Polyethylene, 32)
+                .inputItems(foil, Graphene, 8)
+                .inputItems(GTItems.DUCT_TAPE)
+                .inputFluids(GTOMaterials.EthylAcrylate, L)
+                .inputFluids(Polytetrafluoroethylene, 8 * L)
+                .outputItems(GTBlocks.OPTICAL_PIPES[0])
+                .cleanroom(1)
+                .duration(100).EUt(VA[IV]).save();
+    }
+
+    private static void elevatorResearch() {
+        CANNER_RECIPES.builder("jupiter_air_sample")
+                .inputItems(GTOItems.SAMPLE_TUBE)
+                .notConsumable(GTOItems.SPACE_DRONE_MK1.asItem())
+                .inputFluids(GTOMaterials.JupiterAir, FluidStorageKeys.GAS, 1000)
+                .outputItems(GTOItems.JUPITER_AIR_SAMPLE)
+                .duration(200).EUt(VA[ZPM]).save();
+
+        CANNER_RECIPES.builder("barnard_sealed_sample")
+                .inputItems(GTOItems.SAMPLE_TUBE)
+                .inputItems(GTOItems.STERILIZED_PETRI_DISH)
+                .inputFluids(GTOMaterials.UnknowWater, 250)
+                .outputItems(GTOItems.BARNARD_SEALED_SAMPLE)
+                .cleanroom(2)
+                .duration(200).EUt(VA[ZPM]).save();
+
+        NEUTRON_IRRADIATION_RECIPES.builder("barnard_irradiated_sample")
+                .inputItems(GTOItems.BARNARD_SEALED_SAMPLE)
+                .outputItems(GTOItems.BARNARD_IRRADIATED_SAMPLE)
+                .addData(GTORecipeDataKeys.NEUTRON_FLUX, 16f)
+                .duration(1200).save();
+
+        PRECISION_ASSEMBLER_RECIPES.builder("barnard_wired_petri_dish")
+                .researchNode(SpaceNodes.BarnardSealing, true)
+                .inputItems(GTItems.PETRI_DISH)
+                .inputItems(wireFine, Titanium)
+                .inputFluids(GTOMaterials.AbsoluteEthanol, 100)
+                .inputFluids(Polyethylene, 9 * L)
+                .outputItems(GTOItems.ELECTRICALY_WIRED_PETRI_DISH)
+                .cleanroom(2)
+                .duration(100).EUt(VA[IV]).save();
     }
 }

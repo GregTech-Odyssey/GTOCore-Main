@@ -37,6 +37,9 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/lunar_quartzite_spire"]
+    [
+      "gtocore:extrasolar/lunar_quartzite_spire",
+      "gtocore:extrasolar/caliche_crystals"
+    ]
   ]
 }

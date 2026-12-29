@@ -13,6 +13,8 @@
     "gtocore:bog_peat",
     "gtocore:estuary_silt",
     "gtocore:leached_clay",
-    "gtocore:rootbound_loam"
+    "gtocore:rootbound_loam",
+    "gtocore:tar_sludge",
+    "gtocore:viridian_clay"
   ]
 }

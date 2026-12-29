@@ -20,9 +20,14 @@
     [],
     [],
     [],
+    ["gtocore:extrasolar/strata_bog_peat"],
     [],
-    [],
-    [],
-    ["gtocore:extrasolar/bog_lily_pad", "gtocore:extrasolar/bog_reeds"]
+    ["gtocore:extrasolar/imported_bog_peat_patch"],
+    [
+      "gtocore:extrasolar/bog_kelp",
+      "gtocore:extrasolar/bog_lily_pad",
+      "gtocore:extrasolar/bog_reeds",
+      "gtocore:extrasolar/bog_seagrass"
+    ]
   ]
 }

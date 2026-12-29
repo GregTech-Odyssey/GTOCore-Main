@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.54,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 10404337,
+    "fog_color": 14085102,
+    "water_color": 5608895,
+    "water_fog_color": 5007983,
+    "grass_color": 10338685,
+    "foliage_color": 9551783
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_moss"],
+    ["gtocore:extrasolar/rg2_cloud_birch", "gtocore:extrasolar/rg2_mist_ferns"]
+  ]
+}

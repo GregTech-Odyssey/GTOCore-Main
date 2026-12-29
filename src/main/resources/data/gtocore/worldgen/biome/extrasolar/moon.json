@@ -1,0 +1,34 @@
+{
+  "has_precipitation": false,
+  "temperature": 0,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1055533,
+    "fog_color": 3222368,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/lunar_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/desert_moon_pitchblende",
+      "gtocore:extrasolar/lunar_amethyst_pocket"
+    ],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/moon_amethyst_spire",
+      "gtocore:extrasolar/moon_quartzite_spire"
+    ]
+  ]
+}

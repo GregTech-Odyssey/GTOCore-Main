@@ -18,9 +18,12 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/shadow_moon_nodules"],
+    [
+      "gtocore:extrasolar/shadow_moon_nodules",
+      "gtocore:extrasolar/strata_bone_matrix"
+    ],
     [],
-    [],
-    ["gtocore:extrasolar/wart_cover"]
+    ["gtocore:extrasolar/imported_spore_mat_patch"],
+    ["gtocore:extrasolar/wart_cover", "gtocore:extrasolar/scarlet_spore_caps"]
   ]
 }

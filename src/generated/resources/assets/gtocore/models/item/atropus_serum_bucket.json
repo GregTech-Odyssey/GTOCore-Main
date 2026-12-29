@@ -1,0 +1,5 @@
+{
+  "parent": "forge:item/bucket",
+  "fluid": "gtocore:atropus_serum",
+  "loader": "forge:fluid_container"
+}

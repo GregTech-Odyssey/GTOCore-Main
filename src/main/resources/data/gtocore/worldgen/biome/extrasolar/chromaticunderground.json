@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.55,
+  "downfall": 0.32,
+  "effects": {
+    "sky_color": 4696494,
+    "fog_color": 3174272,
+    "water_color": 2726039,
+    "water_fog_color": 1330251,
+    "grass_color": 7067566,
+    "foliage_color": 7067566
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_chromatic_bands",
+      "gtocore:extrasolar/rg5_viridian_seams"
+    ]
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "type": "gtocore:stepped_basin",
+  "config": {
+    "replaceable": "#gtocore:extrasolar/frozen_vent_replaceables",
+    "rim": {
+      "Name": "gtocore:dark_scoria"
+    },
+    "floor": {
+      "Name": "gtocore:fissured_magma_rock"
+    }
+  }
+}

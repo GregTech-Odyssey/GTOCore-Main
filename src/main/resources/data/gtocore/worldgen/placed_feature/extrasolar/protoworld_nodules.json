@@ -1,0 +1,27 @@
+{
+  "feature": "gtocore:extrasolar/proto_giant_nodules",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 6
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 4
+        },
+        "max_inclusive": {
+          "absolute": 9
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

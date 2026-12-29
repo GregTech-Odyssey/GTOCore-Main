@@ -3,7 +3,7 @@
   "config": {
     "replaceable": "#gtocore:extrasolar/infernus_pan_replaceables",
     "rim": {
-      "Name": "minecraft:blackstone"
+      "Name": "gtocore:dark_scoria"
     },
     "floor": {
       "Name": "minecraft:lava",

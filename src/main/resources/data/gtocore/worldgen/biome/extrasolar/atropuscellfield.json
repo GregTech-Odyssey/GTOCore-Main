@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.99,
+  "downfall": 0.69,
+  "effects": {
+    "sky_color": 15308446,
+    "fog_color": 12477052,
+    "water_color": 13193329,
+    "water_fog_color": 6563896,
+    "grass_color": 15830700,
+    "foliage_color": 15830700
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg5_atropuscellfield_ground"],
+    ["gtocore:extrasolar/membrane_blister"]
+  ]
+}

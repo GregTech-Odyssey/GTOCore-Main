@@ -1,0 +1,32 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.6,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 921902,
+    "fog_color": 3162701,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/snowdark_ice_lens",
+      "gtocore:extrasolar/glacial_nodule_pockets"
+    ],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/snowdark_frost_tree",
+      "gtocore:extrasolar/regolith_frost_shrub"
+    ]
+  ]
+}

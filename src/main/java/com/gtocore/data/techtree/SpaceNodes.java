@@ -174,6 +174,26 @@ public final class SpaceNodes {
             "Use a europium nugget and flocculent water in a cleanroom autoclave to grow a raw crystal chip in half the time.",
             GTOItems.ORBITAL_CRYSTAL_SAMPLE);
 
+    public static final TechNode GlacioCoolant = sampleResearch("glacio_coolant", "多氯联苯冷却液直配", "Direct PCB Coolant Mixing",
+            "化学反应釜用蓝金石粉、蒸馏水和多氯联苯直接配制 4000 mB 冷却液。",
+            "Mix lazurite dust, distilled water and polychlorinated biphenyl in a chemical reactor to make 4,000 mB of PCB coolant in one step.",
+            GTOItems.GLACIO_COOLANT_SAMPLE);
+
+    public static final TechNode GlacioFiber = sampleResearch("glacio_fiber", "光纤涂覆与光缆组装", "Integrated Optical Cable Assembly",
+            "超净间内的精密组装机可在组装光缆时直接涂覆 8 根简易光纤粗坯。",
+            "Coat eight rough optical fibers and assemble an optical cable in one pass in a cleanroom precision assembler.",
+            GTOItems.GLACIO_FIBER_SAMPLE);
+
+    public static final TechNode JupiterAir = sampleResearch("jupiter_air_collection", "木星浅层大气采集", "Jovian Upper Atmosphere Collection",
+            "太空电梯资源采集模块可用 28 号电路和 16 架太空无人机采集木星空气。",
+            "Use circuit 28 and 16 space drones in the space elevator resource collection module to collect Jupiter air.",
+            GTOItems.JUPITER_AIR_SAMPLE);
+
+    public static final TechNode BarnardSealing = sampleResearch("barnard_sealing", "电信号培养皿一体组装", "Integrated Wired Petri Dish Assembly",
+            "无菌超净间内的精密组装机可直接将普通培养皿制成电信号培养皿。",
+            "Use a precision assembler in a sterile cleanroom to make wired Petri dishes directly from ordinary Petri dishes.",
+            GTOItems.BARNARD_IRRADIATED_SAMPLE);
+
     private SpaceNodes() {}
 
     private static TechNode sampleResearch(String id, String cn, String en, String cnDesc, String enDesc, ItemLike sample) {

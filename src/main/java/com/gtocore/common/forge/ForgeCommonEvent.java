@@ -597,9 +597,11 @@ public final class ForgeCommonEvent {
         remapAdvancedTerminal(event);
         remapStructureDetect(event);
         event.getMappings(Registries.BLOCK_ENTITY_TYPE, GTOCore.MOD_ID).forEach(mapping -> {
+            if (mapping.getKey().getPath().equals("crystal_growth_terminal")) mapping.remap(GTOMachines.ORBITAL_EXPERIMENTAL_PLATFORM.getBlockEntityType());
             if (mapping.getKey().equals(GTOCore.id("directed_tesseract_generator"))) mapping.remap(GTOMachines.ADVANCED_TESSERACT_GENERATOR.getBlockEntityType());
         });
         event.getMappings(Registries.BLOCK, GTOCore.MOD_ID).forEach(mapping -> {
+            if (mapping.getKey().getPath().equals("crystal_growth_terminal")) mapping.remap(GTOMachines.ORBITAL_EXPERIMENTAL_PLATFORM.get());
             if (mapping.getKey().equals(GTOCore.id("directed_tesseract_generator"))) {
                 mapping.remap(GTOMachines.ADVANCED_TESSERACT_GENERATOR.get());
             } else if (mapping.getKey().equals(GTOCore.id("abs_rad_casing"))) {
@@ -613,6 +615,7 @@ public final class ForgeCommonEvent {
             }
         });
         event.getMappings(Registries.ITEM, GTOCore.MOD_ID).forEach(mapping -> {
+            if (mapping.getKey().getPath().equals("crystal_growth_terminal")) mapping.remap(GTOMachines.ORBITAL_EXPERIMENTAL_PLATFORM.asItem());
             if (mapping.getKey().equals(GTOCore.id("directed_tesseract_generator"))) {
                 mapping.remap(GTOMachines.ADVANCED_TESSERACT_GENERATOR.asItem());
             } else if (mapping.getKey().equals(GTOCore.id("abs_rad_casing"))) {

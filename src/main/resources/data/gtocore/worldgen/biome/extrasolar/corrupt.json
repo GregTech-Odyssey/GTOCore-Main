@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.87,
+  "downfall": 0.71,
+  "effects": {
+    "sky_color": 8410243,
+    "fog_color": 6836854,
+    "water_color": 5141605,
+    "water_fog_color": 2240822,
+    "grass_color": 8558665,
+    "foliage_color": 8558665
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_corrupt_mire"],
+    ["gtocore:extrasolar/rg4_corrupt_stalk"]
+  ]
+}

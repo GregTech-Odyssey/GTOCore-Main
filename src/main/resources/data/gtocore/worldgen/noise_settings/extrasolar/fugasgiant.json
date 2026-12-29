@@ -5,7 +5,7 @@
   "ore_veins_enabled": false,
   "legacy_random_source": false,
   "default_block": {
-    "Name": "minecraft:packed_ice"
+    "Name": "gtocore:glacial_ice"
   },
   "default_fluid": {
     "Name": "minecraft:air"

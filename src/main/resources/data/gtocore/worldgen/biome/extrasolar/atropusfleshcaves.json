@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.06,
+  "downfall": 0.78,
+  "effects": {
+    "sky_color": 9912649,
+    "fog_color": 6891830,
+    "water_color": 8596290,
+    "water_fog_color": 4265249,
+    "grass_color": 13785186,
+    "foliage_color": 13785186
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_flesh_pockets",
+      "gtocore:extrasolar/rg5_vascular_strands"
+    ]
+  ]
+}

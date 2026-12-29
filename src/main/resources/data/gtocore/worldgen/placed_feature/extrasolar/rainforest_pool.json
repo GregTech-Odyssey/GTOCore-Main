@@ -26,6 +26,9 @@
     },
     {
       "type": "minecraft:biome"
+    },
+    {
+      "type": "gtocore:native_habitat"
     }
   ]
 }

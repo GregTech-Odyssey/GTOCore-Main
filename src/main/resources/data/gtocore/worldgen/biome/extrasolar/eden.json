@@ -1,0 +1,33 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.6,
+  "effects": {
+    "sky_color": 8044031,
+    "fog_color": 13691119,
+    "water_color": 4770511,
+    "water_fog_color": 1141110,
+    "grass_color": 8765272,
+    "foliage_color": 6399052
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    ["gtocore:extrasolar/eden_pool"],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_grass_block_patch"],
+    [
+      "gtocore:extrasolar/eden_lily",
+      "gtocore:extrasolar/garden_sunflower",
+      "gtocore:extrasolar/eden_oak",
+      "gtocore:extrasolar/woodland_azalea"
+    ]
+  ]
+}

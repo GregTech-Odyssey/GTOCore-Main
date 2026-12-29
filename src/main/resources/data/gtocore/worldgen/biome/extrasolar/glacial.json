@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.64,
+  "downfall": 0.32,
+  "effects": {
+    "sky_color": 11656693,
+    "fog_color": 13954036,
+    "water_color": 5807048,
+    "water_fog_color": 2115179,
+    "grass_color": 10604503,
+    "foliage_color": 10604503
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_glacial_sheets"],
+    ["gtocore:extrasolar/glacial_frost_spire"]
+  ]
+}

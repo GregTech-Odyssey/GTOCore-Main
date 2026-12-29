@@ -1,7 +1,7 @@
 package com.gtocore.client.screen.starmap.grid;
 
+import com.gtocore.client.screen.starmap.base.GridProjection;
 import com.gtocore.client.screen.starmap.base.StarCatalog;
-import com.gtocore.client.screen.starmap.base.StarGeometry;
 import com.gtocore.common.wireless.energy.map.GridMapView;
 
 import com.gtolib.api.wireless.energy.view.GridView;
@@ -20,11 +20,11 @@ import java.util.Arrays;
 @OnlyIn(Dist.CLIENT)
 final class GridModel {
 
-    static final int FOLD_GAP = 16;
-
     private final GridMapView view;
     private final StarCatalog catalog;
-    private final StarGeometry geometry;
+    private final GridProjection projection;
+    private final float[] endX = new float[GridView.MAX_NODES], endY = new float[GridView.MAX_NODES];
+    private final boolean[] marked = new boolean[GridView.MAX_NODES];
     private final int[] nodeBody = new int[GridView.MAX_NODES];
     private final int[] degree = new int[GridView.MAX_NODES];
     private final int[] byCapacity = new int[GridView.MAX_NODES];
@@ -37,10 +37,10 @@ final class GridModel {
     private GridView.LiveView live = GridView.LiveView.EMPTY;
     private int nodeCount, lineCount, topologyStamp, stamp, markStamp, markedBody = -1, markedTopology = -1;
 
-    GridModel(GridMapView view, StarCatalog catalog, StarGeometry geometry) {
+    GridModel(GridMapView view, StarCatalog catalog, GridProjection projection) {
         this.view = view;
         this.catalog = catalog;
-        this.geometry = geometry;
+        this.projection = projection;
         Arrays.fill(nodeBody, -1);
     }
 
@@ -199,21 +199,30 @@ final class GridModel {
     }
 
     float worldX(int body) {
-        return geometry.isFolded(body) ? geometry.parentX(body) + foldOffset(body, true) : geometry.x(body);
+        return projection.x(body);
     }
 
     float worldY(int body) {
-        return geometry.isFolded(body) ? geometry.parentY(body) + foldOffset(body, false) : geometry.y(body);
+        return projection.y(body);
     }
 
-    private float foldOffset(int body, boolean horizontal) {
-        float dx = geometry.x(body) - geometry.parentX(body), dy = geometry.y(body) - geometry.parentY(body);
-        float length = (float) Math.sqrt(dx * dx + dy * dy);
-        if (length <= 0) return 0;
-        int parent = catalog.parent(body);
-        float size = parent >= 0 ? geometry.pixels(parent) : geometry.anchorPixels();
-        float distance = (size / 2f + FOLD_GAP) / Math.max(0.01f, geometry.scale());
-        return (horizontal ? dx : dy) / length * distance;
+    void endpoint(int node, float x, float y, boolean marker) {
+        endX[node] = x;
+        endY[node] = y;
+        marked[node] = marker;
+    }
+
+    boolean marked(int body) {
+        int node = node(body);
+        return node >= 0 && marked[node];
+    }
+
+    float endX(int body) {
+        return endX[node(body)];
+    }
+
+    float endY(int body) {
+        return endY[node(body)];
     }
 
     boolean isNeighbor(int selected, int body) {

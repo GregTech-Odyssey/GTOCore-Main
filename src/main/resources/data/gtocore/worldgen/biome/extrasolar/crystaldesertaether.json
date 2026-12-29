@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.74,
+  "downfall": 0.06,
+  "effects": {
+    "sky_color": 11253989,
+    "fog_color": 13023466,
+    "water_color": 7959753,
+    "water_fog_color": 4276597
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_aether_calcite"],
+    ["gtocore:extrasolar/rg3_crystal_bud", "gtocore:extrasolar/rg3_drowned_bud"]
+  ]
+}

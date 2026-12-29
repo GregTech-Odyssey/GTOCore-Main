@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.66,
+  "downfall": 0.14,
+  "effects": {
+    "sky_color": 10002909,
+    "fog_color": 10784475,
+    "water_color": 5587879,
+    "water_fog_color": 3024740
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg3_crystal_plate",
+      "gtocore:extrasolar/rg3_luminous_seam"
+    ],
+    ["gtocore:extrasolar/rg3_beam", "gtocore:extrasolar/rg3_low_beam"]
+  ]
+}

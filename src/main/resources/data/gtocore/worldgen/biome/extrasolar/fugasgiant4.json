@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/gas_giant_blue_ice"],
+    [
+      "gtocore:extrasolar/gas_giant_blue_ice",
+      "gtocore:extrasolar/keel_frost_coral"
+    ],
     [],
     [],
     []

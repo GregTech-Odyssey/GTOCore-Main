@@ -22,7 +22,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_grass_block_patch"],
     [
       "gtocore:extrasolar/primeval_birch",
       "gtocore:extrasolar/primeval_understory"

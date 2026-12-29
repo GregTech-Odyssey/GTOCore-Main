@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.94,
+  "downfall": 0.59,
+  "effects": {
+    "sky_color": 14334062,
+    "fog_color": 13741672,
+    "water_color": 9408848,
+    "water_fog_color": 4472610,
+    "grass_color": 12688201,
+    "foliage_color": 12688201
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_ochre_hive"],
+    ["gtocore:extrasolar/scarlet_spore_caps"]
+  ]
+}

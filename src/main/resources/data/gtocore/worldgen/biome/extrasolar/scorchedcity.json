@@ -1,0 +1,33 @@
+{
+  "has_precipitation": false,
+  "temperature": 2.0,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 9651758,
+    "fog_color": 11564369,
+    "water_color": 5467710,
+    "water_fog_color": 3021616,
+    "grass_color": 10182721,
+    "foliage_color": 8343094
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/scorchedcity_wall_east",
+      "gtocore:extrasolar/scorchedcity_wall_south",
+      "gtocore:extrasolar/scorchedcity_pier",
+      "gtocore:extrasolar/scorched_rubble"
+    ]
+  ]
+}

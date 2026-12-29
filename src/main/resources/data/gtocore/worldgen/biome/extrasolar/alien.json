@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.85,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8828314,
+    "fog_color": 13949829,
+    "water_color": 6200965,
+    "water_fog_color": 2507848,
+    "grass_color": 8568164,
+    "foliage_color": 7119196
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/irradiated_uraninite"],
+    [],
+    [],
+    ["gtocore:extrasolar/alien_lantern", "gtocore:extrasolar/viridian_sprout"]
+  ]
+}

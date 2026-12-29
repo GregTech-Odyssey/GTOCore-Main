@@ -1,7 +1,7 @@
 {
   "has_precipitation": false,
-  "temperature": 2.0,
-  "downfall": 0.0,
+  "temperature": 2,
+  "downfall": 0,
   "effects": {
     "sky_color": 13997921,
     "fog_color": 13402208,
@@ -18,7 +18,7 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/gypsum_lens"],
+    ["gtocore:extrasolar/gypsum_lens", "gtocore:extrasolar/strata_sandstone"],
     [],
     [],
     ["gtocore:extrasolar/desert_scrub"]

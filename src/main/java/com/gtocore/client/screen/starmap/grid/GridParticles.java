@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.uipro.animation.UIClock;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasItem;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasLayer;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasPainter;
-import com.gregtechceu.gtceu.uipro.render.UISegments;
 
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -29,11 +28,10 @@ final class GridParticles implements CanvasLayer {
     private final GridLinkLayer links;
     private final PixelPen pen;
     private CanvasPainter painter;
-    private final float[] range = new float[2];
     private final int[] laneLine = new int[LANES];
     private final boolean[] laneReverse = new boolean[LANES];
     private final boolean[] laneShared = new boolean[LANES];
-    private final float[] laneFrom = new float[LANES], laneTo = new float[LANES];
+    private final float[] laneTo = new float[LANES];
     private int laneCount;
 
     GridParticles(GridMapClient client, GridLinkLayer links) {
@@ -65,56 +63,49 @@ final class GridParticles implements CanvasLayer {
             int level = model.level(l);
             if (!GridStyle.hasParticles(level) || !links.isShown(l) || client.isDimmed(l)) continue;
             boolean ab = model.flowAB(l) >= GridStyle.STEADY, ba = model.flowBA(l) >= GridStyle.STEADY;
-            if (!ab && !ba || !visible(l)) continue;
-            int major = majorLength(l);
+            if (!ab && !ba || !links.arcs.active(l)) continue;
+            float major = links.arcs.length(l, GridArcs.STEPS) * pen.density();
             float spacing = GridStyle.spacing(level) * pen.density();
             boolean shared = ab && ba && links.width(l) >= 2;
-            if (ab) demand += addLane(l, false, shared, range[0] * major, range[1] * major) / spacing;
-            if (ba) demand += addLane(l, true, shared, (1 - range[1]) * major, (1 - range[0]) * major) / spacing;
+            if (ab) demand += addLane(l, false, shared, major) / spacing;
+            if (ba) demand += addLane(l, true, shared, major) / spacing;
         }
         return demand;
     }
 
-    private boolean visible(int line) {
-        int a = model.lineA(line), b = model.lineB(line);
-        int x0 = pen.fineX(model.worldX(a)), y0 = pen.fineY(model.worldY(a)), x1 = pen.fineX(model.worldX(b)), y1 = pen.fineY(model.worldY(b));
-        int pad = 2 * (GridStyle.HEAD + GridStyle.TAIL), d = pen.density();
-        return (x0 != x1 || y0 != y1) &&
-                UISegments.clip(x0, y0, x1, y1, pen.clipLeft() * d - pad, pen.clipTop() * d - pad, pen.clipRight() * d + pad, pen.clipBottom() * d + pad, range);
-    }
-
-    private int majorLength(int line) {
-        int a = model.lineA(line), b = model.lineB(line);
-        int dx = Math.abs(pen.fineX(model.worldX(b)) - pen.fineX(model.worldX(a))), dy = Math.abs(pen.fineY(model.worldY(b)) - pen.fineY(model.worldY(a)));
-        return Math.max(dx, dy);
-    }
-
-    private float addLane(int line, boolean reverse, boolean shared, float from, float to) {
+    private float addLane(int line, boolean reverse, boolean shared, float to) {
         laneLine[laneCount] = line;
         laneReverse[laneCount] = reverse;
         laneShared[laneCount] = shared;
-        laneFrom[laneCount] = from;
         laneTo[laneCount] = to;
         laneCount++;
-        return Math.max(0, to - from);
+        return to;
     }
 
     private void drawLane(int lane, float factor) {
         int line = laneLine[lane], level = model.level(line);
         boolean reverse = laneReverse[lane];
-        int start = reverse ? model.lineB(line) : model.lineA(line), end = reverse ? model.lineA(line) : model.lineB(line);
-        int x0 = pen.fineX(model.worldX(start)), y0 = pen.fineY(model.worldY(start)), x1 = pen.fineX(model.worldX(end)), y1 = pen.fineY(model.worldY(end));
-        boolean vertical = Math.abs(y1 - y0) > Math.abs(x1 - x0);
-        int a0 = vertical ? y0 : x0, b0 = vertical ? x0 : y0, a1 = vertical ? y1 : x1, b1 = vertical ? x1 : y1;
+        var arcs = links.arcs;
         int offset = laneShared[lane] ? (reverse ? -1 : 1) : 0;
         float spacing = GridStyle.spacing(level) * pen.density() * factor;
         var info = model.lineInfo(line);
         double seed = ((long) info.a() * 31 + info.b()) * 7 % (long) Math.max(1, spacing);
         float phase = (float) ((UIClock.millis() * GridStyle.speed(level) * pen.density() / 1000.0 + seed) % spacing);
-        int length = Math.abs(a1 - a0), dir = a1 >= a0 ? 1 : -1, head = GridStyle.headColor(level), tail = GridStyle.tailColor(level);
-        float to = Math.min(length, laneTo[lane] + GridStyle.HEAD + GridStyle.TAIL);
-        for (float s = phase + (float) Math.ceil((laneFrom[lane] - phase) / spacing) * spacing; s <= to; s += spacing) {
-            spark(vertical, a0, b0, a1, b1, a0 + dir * Math.round(s), dir, offset, head, tail);
+        float length = laneTo[lane];
+        for (float s = phase; s <= length; s += spacing) {
+            float along = (reverse ? length - s : s) / pen.density();
+            int step = 1;
+            while (step < GridArcs.STEPS && arcs.length(line, step) < along) step++;
+            int from = reverse ? step : step - 1, to = reverse ? step - 1 : step;
+            float span = arcs.length(line, to) - arcs.length(line, from);
+            if (span == 0) continue;
+            float t = (along - arcs.length(line, from)) / span;
+            int x0 = pen.fineX(arcs.x(line, from)), y0 = pen.fineY(arcs.y(line, from));
+            int x1 = pen.fineX(arcs.x(line, to)), y1 = pen.fineY(arcs.y(line, to));
+            boolean vertical = Math.abs(y1 - y0) > Math.abs(x1 - x0);
+            int a0 = vertical ? y0 : x0, b0 = vertical ? x0 : y0, a1 = vertical ? y1 : x1, b1 = vertical ? x1 : y1;
+            spark(vertical, a0, b0, a1, b1, a0 + Math.round((a1 - a0) * t), a1 >= a0 ? 1 : -1, offset,
+                    GridStyle.headColor(level), GridStyle.tailColor(level));
         }
     }
 

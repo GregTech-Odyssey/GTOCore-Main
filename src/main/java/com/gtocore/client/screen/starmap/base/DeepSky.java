@@ -74,7 +74,7 @@ final class DeepSky {
         pen.graphics().flush();
     }
 
-    void ring(ProjectedOrbit orbit, PixelPen pen, int color) {
+    static void ring(ProjectedOrbit orbit, PixelPen pen, int color) {
         var buffer = pen.graphics().bufferSource().getBuffer(RenderType.gui());
         var matrix = pen.graphics().pose().last().pose();
         for (int i = 0; i < orbit.size(); i++) {

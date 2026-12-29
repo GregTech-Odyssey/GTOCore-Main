@@ -7,7 +7,7 @@
       {
         "target": {
           "predicate_type": "minecraft:block_match",
-          "block": "minecraft:smooth_basalt"
+          "block": "gtocore:banded_basalt"
         },
         "state": {
           "Name": "gtocore:incandescent_nodule"

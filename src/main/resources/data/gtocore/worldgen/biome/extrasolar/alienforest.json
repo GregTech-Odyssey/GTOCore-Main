@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1184562,
+    "fog_color": 2767193,
+    "water_color": 2382183,
+    "water_fog_color": 989499,
+    "grass_color": 6388112,
+    "foliage_color": 7314879
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
+    ["gtocore:extrasolar/lunari_tree", "gtocore:extrasolar/sparse_crystal_tuft"]
+  ]
+}

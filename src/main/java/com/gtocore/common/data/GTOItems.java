@@ -468,6 +468,13 @@ public final class GTOItems {
     public static final ItemEntry<Item> IO_WASTE_SAMPLE = fieldSample("io_waste_sample", "木卫一核废料对照样本", "Io Nuclear Waste Comparison Sample", RLUtils.mc("block/lime_stained_glass"));
     public static final ItemEntry<Item> SEALED_CRYSTAL_SEED = fieldSample("sealed_crystal_seed", "密封晶种", "Sealed Crystal Seed", RLUtils.mc("block/prismarine"));
     public static final ItemEntry<Item> ORBITAL_CRYSTAL_SAMPLE = fieldSample("orbital_crystal_sample", "轨道晶种样本", "Orbital Seed Crystal Sample", RLUtils.mc("block/diamond_block"));
+    public static final ItemEntry<Item> GLACIO_SNOW_SAMPLE = fieldSample("glacio_snow_sample", "霜原星雪样", "Glacio Snow Sample", RLUtils.mc("block/packed_ice"));
+    public static final ItemEntry<Item> GLACIO_ROCK_SAMPLE = fieldSample("glacio_rock_sample", "霜原星深层岩样", "Glacio Deep Rock Sample", RLUtils.ad("block/glacio_stone"));
+    public static final ItemEntry<Item> GLACIO_COOLANT_SAMPLE = fieldSample("glacio_coolant_sample", "低温冷却液试样", "Low-Temperature Coolant Sample", RLUtils.mc("block/blue_ice"));
+    public static final ItemEntry<Item> GLACIO_FIBER_SAMPLE = fieldSample("glacio_fiber_sample", "光纤杂质试样", "Optical Fiber Impurity Sample", RLUtils.mc("block/magenta_stained_glass"));
+    public static final ItemEntry<Item> JUPITER_AIR_SAMPLE = fieldSample("jupiter_air_sample", "木星浅层大气样本", "Jovian Upper Atmosphere Sample", RLUtils.mc("block/orange_stained_glass"));
+    public static final ItemEntry<Item> BARNARD_SEALED_SAMPLE = fieldSample("barnard_sealed_sample", "巴纳德 C 无菌封样", "Sterile Barnard C Sample", RLUtils.mc("block/cyan_stained_glass"));
+    public static final ItemEntry<Item> BARNARD_IRRADIATED_SAMPLE = fieldSample("barnard_irradiated_sample", "巴纳德 C 辐照试样", "Irradiated Barnard C Sample", RLUtils.mc("block/sea_lantern"));
 
     private static ItemEntry<Item> fieldSample(String id, String cn, String en, ResourceLocation texture) {
         return item(id, cn).lang(en)

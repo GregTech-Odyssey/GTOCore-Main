@@ -28,7 +28,8 @@
     [
       "gtocore:extrasolar/fungal_brown_canopy",
       "gtocore:extrasolar/fungal_red_canopy",
-      "gtocore:extrasolar/fungal_understory"
+      "gtocore:extrasolar/fungal_understory",
+      "gtocore:extrasolar/luminous_fungus"
     ]
   ]
 }

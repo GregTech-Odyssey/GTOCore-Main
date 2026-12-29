@@ -1,0 +1,25 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.51,
+  "downfall": 0.19,
+  "effects": {
+    "sky_color": 7042184,
+    "fog_color": 6781575,
+    "water_color": 4879244,
+    "water_fog_color": 1913673,
+    "grass_color": 7901072,
+    "foliage_color": 7901072
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_precursor_floor"]
+  ]
+}

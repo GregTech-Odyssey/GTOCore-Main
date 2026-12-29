@@ -1,0 +1,29 @@
+{
+  "feature": "gtocore:extrasolar/wart_cover",
+  "placement": [
+    { "type": "minecraft:count", "count": 24 },
+    { "type": "minecraft:in_square" },
+    { "type": "gtocore:outside_origin", "radius": 16 },
+    { "type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG" },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 0],
+            "blocks": ["gtocore:spore_mat"]
+          },
+          { "type": "minecraft:matching_blocks", "blocks": ["minecraft:air"] },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 1, 0],
+            "blocks": ["minecraft:air"]
+          }
+        ]
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

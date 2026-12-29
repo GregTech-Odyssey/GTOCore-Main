@@ -7,10 +7,10 @@
       {
         "target": {
           "predicate_type": "minecraft:block_match",
-          "block": "minecraft:packed_ice"
+          "block": "gtocore:glacial_ice"
         },
         "state": {
-          "Name": "minecraft:blue_ice"
+          "Name": "gtocore:dense_glacial_ice"
         }
       }
     ]

@@ -22,9 +22,9 @@
     [],
     [],
     [],
+    ["gtocore:extrasolar/strata_bone_matrix"],
     [],
-    [],
-    [],
+    ["gtocore:extrasolar/imported_spore_mat_patch"],
     ["gtocore:extrasolar/wart_cover", "gtocore:extrasolar/fungal_understory"]
   ]
 }

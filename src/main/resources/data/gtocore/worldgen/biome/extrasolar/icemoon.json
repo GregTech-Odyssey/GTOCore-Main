@@ -20,9 +20,12 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/lunar_ilmenite"],
+    [
+      "gtocore:extrasolar/lunar_ilmenite",
+      "gtocore:extrasolar/glacial_blue_lens"
+    ],
     [],
     [],
-    []
+    ["gtocore:extrasolar/glacial_frost_spire"]
   ]
 }

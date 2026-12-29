@@ -1,0 +1,67 @@
+{
+  "feature": {
+    "type": "minecraft:block_column",
+    "config": {
+      "direction": "up",
+      "prioritize_tip": false,
+      "allowed_placement": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["minecraft:air"]
+      },
+      "layers": [
+        {
+          "height": 1,
+          "provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": { "Name": "gtocore:spore_mat" }
+          }
+        },
+        {
+          "height": 1,
+          "provider": {
+            "type": "minecraft:weighted_state_provider",
+            "entries": [
+              { "data": { "Name": "gtocore:fungal_tendrils" }, "weight": 3 },
+              { "data": { "Name": "gtocore:spore_pod" }, "weight": 1 }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "placement": [
+    { "type": "minecraft:count", "count": 10 },
+    { "type": "minecraft:in_square" },
+    { "type": "gtocore:outside_origin", "radius": 16 },
+    { "type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG" },
+    { "type": "minecraft:random_offset", "xz_spread": 0, "y_spread": -1 },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 0],
+            "blocks": ["minecraft:tuff"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["gtocore:protoplasm"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 1, 0],
+            "blocks": ["minecraft:air"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 2, 0],
+            "blocks": ["minecraft:air"]
+          }
+        ]
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

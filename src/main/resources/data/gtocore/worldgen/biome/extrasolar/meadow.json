@@ -1,0 +1,32 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.75,
+  "downfall": 0.6,
+  "effects": {
+    "sky_color": 11327986,
+    "fog_color": 14872553,
+    "water_color": 4430771,
+    "water_fog_color": 1521503,
+    "grass_color": 9292363,
+    "foliage_color": 5868605
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_bog_peat"],
+    [],
+    ["gtocore:extrasolar/imported_grass_block_patch"],
+    [
+      "gtocore:extrasolar/eden_flowers",
+      "gtocore:extrasolar/savannah_tall_grass",
+      "gtocore:extrasolar/savannah_grass"
+    ]
+  ]
+}

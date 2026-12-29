@@ -18,9 +18,13 @@
     [],
     [],
     [],
+    ["gtocore:extrasolar/crystal_seam", "gtocore:extrasolar/strata_calcite"],
     [],
-    [],
-    [],
-    ["gtocore:extrasolar/lunari_tree", "gtocore:extrasolar/crystal_tuft"]
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
+    [
+      "gtocore:extrasolar/lunari_tree",
+      "gtocore:extrasolar/crystal_tuft",
+      "gtocore:extrasolar/low_crystal_growth"
+    ]
   ]
 }

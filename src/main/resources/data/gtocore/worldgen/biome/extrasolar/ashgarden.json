@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.3,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1906215,
+    "fog_color": 4604231,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_compacted_ash"],
+    [],
+    ["gtocore:extrasolar/imported_cracked_silt_patch"],
+    ["gtocore:extrasolar/tundra_scrub"]
+  ]
+}

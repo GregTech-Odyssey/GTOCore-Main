@@ -11,5 +11,19 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_dense_glacial_ice"],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/nitrogen_coral",
+      "gtocore:extrasolar/coral_shelf_seagrass"
+    ]
+  ]
 }

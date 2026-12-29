@@ -20,7 +20,7 @@
     [],
     ["gtocore:extrasolar/quartzite_lens"],
     [],
-    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
     ["gtocore:extrasolar/sparse_crystal_tuft"]
   ]
 }

@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.85,
+  "downfall": 0.5,
+  "effects": {
+    "sky_color": 9534867,
+    "fog_color": 9849941,
+    "water_color": 6826297,
+    "water_fog_color": 3676715
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_tissue", "gtocore:extrasolar/rg3_blood_nodes"],
+    [],
+    ["gtocore:extrasolar/rg3_membrane"],
+    [
+      "gtocore:extrasolar/rg3_blister",
+      "gtocore:extrasolar/rg3_blood_stalk",
+      "gtocore:extrasolar/rg3_brine_stalk"
+    ]
+  ]
+}

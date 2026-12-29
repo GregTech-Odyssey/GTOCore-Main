@@ -1,0 +1,64 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": -64,
+    "to_y": 320,
+    "from_value": 2.1953125,
+    "to_value": -3.8046875
+  },
+  "argument2": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:clamp",
+        "input": {
+          "type": "minecraft:mul",
+          "argument1": 0.1875,
+          "argument2": {
+            "type": "minecraft:add",
+            "argument1": 0.5,
+            "argument2": "gtocore:extrasolar/lunar_mineral_belts"
+          }
+        },
+        "min": 0,
+        "max": 0.1875
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:mul",
+            "argument1": 0.25,
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 0.5,
+              "argument2": "gtocore:extrasolar/lunar_mineral_belts"
+            }
+          },
+          "min": 0,
+          "max": 0.15625
+        },
+        "argument2": {
+          "type": "minecraft:clamp",
+          "input": {
+            "type": "minecraft:add",
+            "argument1": 1,
+            "argument2": {
+              "type": "minecraft:mul",
+              "argument1": -3,
+              "argument2": {
+                "type": "minecraft:abs",
+                "argument": "gtocore:extrasolar/desert_moon_fractures"
+              }
+            }
+          },
+          "min": 0,
+          "max": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.73,
+  "downfall": 0.59,
+  "effects": {
+    "sky_color": 11386585,
+    "fog_color": 16115134,
+    "water_color": 8033431,
+    "water_fog_color": 7432519,
+    "grass_color": 12763222,
+    "foliage_color": 14400856
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_tilth"],
+    ["gtocore:extrasolar/rg2_wheat"]
+  ]
+}

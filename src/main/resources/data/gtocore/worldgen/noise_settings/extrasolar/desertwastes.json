@@ -21,7 +21,7 @@
     "fluid_level_floodedness": 0,
     "fluid_level_spread": 0,
     "lava": 0,
-    "temperature": 0,
+    "temperature": "gtocore:extrasolar/region_mask",
     "vegetation": {
       "type": "minecraft:cache_2d",
       "argument": {
@@ -31,7 +31,7 @@
         "y_scale": 0
       }
     },
-    "continents": 0,
+    "continents": "gtocore:extrasolar/region_bands",
     "erosion": {
       "type": "minecraft:cache_2d",
       "argument": {

@@ -1,5 +1,12 @@
 {
-  "feature": "gtocore:extrasolar/dry_vent",
+  "feature": {
+    "type": "gtocore:noise_settings_selector",
+    "config": {
+      "settings": "#gtocore:extrasolar/scoria_worlds",
+      "matched": "gtocore:extrasolar/scoria_vent",
+      "fallback": "gtocore:extrasolar/dry_vent"
+    }
+  },
   "placement": [
     {
       "type": "minecraft:rarity_filter",

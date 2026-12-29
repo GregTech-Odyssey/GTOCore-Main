@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.83,
+  "downfall": 0.56,
+  "effects": {
+    "sky_color": 8937802,
+    "fog_color": 10713168,
+    "water_color": 9923672,
+    "water_fog_color": 3745841,
+    "grass_color": 12617813,
+    "foliage_color": 12617813
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_hive_membrane",
+      "gtocore:extrasolar/rg4_rose_cells"
+    ]
+  ]
+}

@@ -22,11 +22,14 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_primeval_moss_patch"],
     [
       "gtocore:extrasolar/primeval_giant",
       "gtocore:extrasolar/dark_primeval_oak",
-      "gtocore:extrasolar/dark_primeval_understory"
+      "gtocore:extrasolar/dark_primeval_understory",
+      "gtocore:extrasolar/shaded_mushrooms",
+      "gtocore:extrasolar/luminous_fungus",
+      "gtocore:extrasolar/woodland_moss"
     ]
   ]
 }

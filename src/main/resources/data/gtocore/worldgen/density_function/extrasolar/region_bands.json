@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:cache_2d",
+  "argument": {
+    "type": "minecraft:noise",
+    "noise": "gtocore:extrasolar/region_bands",
+    "xz_scale": 1,
+    "y_scale": 0
+  }
+}

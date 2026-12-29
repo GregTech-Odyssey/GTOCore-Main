@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/toxic_giant_cinnabar"],
+    [
+      "gtocore:extrasolar/toxic_giant_cinnabar",
+      "gtocore:extrasolar/high_island_pyrite"
+    ],
     [],
     [],
     []

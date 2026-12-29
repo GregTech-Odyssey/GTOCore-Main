@@ -15,6 +15,7 @@ import com.gtocore.common.data.machines.MultiBlockD;
 import com.gtocore.common.data.machines.MultiBlockF;
 import com.gtocore.common.data.machines.MultiBlockH;
 import com.gtocore.common.data.machines.SpaceMultiblock;
+import com.gtocore.data.techtree.SpaceNodes;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.quest.AutoClaim;
@@ -384,6 +385,7 @@ public final class UvChapter {
                     .line()
                     .line("{电梯的配方中有两组碳纳米蜂群的需求，如果还用装配线做显然太贵了，因此我将纳米锻炉设为了前置。}", GRAY.italic()))
             .task(Task.item(MultiBlockD.SPACE_ELEVATOR))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE, 2))
             .dependsOn(ZpmChapter.WETWARE_PROCESSOR_MAINFRAME, NANO_FORGE, NANOTUBE_SPOOL)
             .mainNode());
 
@@ -429,6 +431,50 @@ public final class UvChapter {
             .desc(d -> d.line("带上你的钻机"))
             .task(Task.item(GTOMaterials.UnknowWater.getBucket()).optional(), Task.checkmark())
             .dependsOn(BARNARD_C));
+
+    public static final Quest JUPITER_AIR = CHAPTER.quest("jupiter_air", q -> q
+            .at(-2, 9.5)
+            .title("木星浅层大气采样")
+            .subtitle("用太空电梯采集木星空气")
+            .icon(GTOItems.JUPITER_AIR_SAMPLE)
+            .desc(d -> d
+                    .line("用集气室收集 1000 mB {木星空气}。", AQUA)
+                    .line("在木卫一用 7 号电路，在木卫三用 8 号电路。")
+                    .line("在 ZPM 装罐机中放入采样管和 1 架{太空无人机 MK I}。", link(SPACE_DRONE_MK1))
+                    .line("注入木星空气制成样本。无人机可重复使用。")
+                    .line()
+                    .line("将样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 6 点星际工程学识，全队解锁浅层大气采集。")
+                    .line()
+                    .line("将资源采集模块切到太空钻井，设置{28 号电路}。", YELLOW)
+                    .line("放入 16 架太空无人机。")
+                    .line("每次消耗 10000 mB 火箭燃料或 6000 mB 火箭燃料 RP-1。")
+                    .line("每次可采集 256000 mB 木星空气。"))
+            .task(Task.techNode(SpaceNodes.JupiterAir))
+            .dependsOn(RESOURCE_COLLECTION_MODULE)
+            .optional());
+
+    public static final Quest BARNARD_SEALING = CHAPTER.quest("barnard_sealing", q -> q
+            .at(1, 5)
+            .title("巴纳德 C 密封试验")
+            .subtitle("一步组装电信号培养皿")
+            .icon(GTOItems.BARNARD_IRRADIATED_SAMPLE)
+            .desc(d -> d
+                    .line("从巴纳德 C 带回 250 mB {不明液体}。", AQUA)
+                    .line("在无菌超净间的 ZPM 装罐机中放入采样管和无菌培养皿。")
+                    .line("注入不明液体，取出无菌封样。")
+                    .line("将封样送入{中子辐照室}，检验密封性。", YELLOW)
+                    .line("保持中子通量至少为 16 keV，辐照 60 秒。")
+                    .line()
+                    .line("将{辐照试样}和样本晶片放入{扫描仪}。", GOLD, link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 6 点星际工程学识，全队解锁一体组装。")
+                    .line()
+                    .line("在无菌超净间的精密组装机中放入普通培养皿和细钛丝。")
+                    .line("注入 100 mB 无水乙醇和 1296 mB 聚乙烯。")
+                    .line("5 秒即可制成{电信号培养皿}。", YELLOW))
+            .task(Task.techNode(SpaceNodes.BarnardSealing))
+            .dependsOn(UNKNOWWATER_BUCKET)
+            .optional());
 
     public static final Quest TCETIESEAWEEDEXTRACT = CHAPTER.quest("tcetieseaweedextract", q -> q
             .at(1, 6.5)

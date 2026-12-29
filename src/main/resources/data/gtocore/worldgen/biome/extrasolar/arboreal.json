@@ -20,12 +20,17 @@
     [],
     [],
     [],
-    [],
+    [
+      "gtocore:extrasolar/rootbound_pocket",
+      "gtocore:extrasolar/strata_rooted_dirt"
+    ],
     [],
     [],
     [
       "gtocore:extrasolar/primeval_giant",
-      "gtocore:extrasolar/primeval_understory"
+      "gtocore:extrasolar/primeval_understory",
+      "gtocore:extrasolar/woodland_azalea",
+      "gtocore:extrasolar/woodland_moss"
     ]
   ]
 }

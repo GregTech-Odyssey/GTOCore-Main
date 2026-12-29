@@ -20,12 +20,16 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/lunar_magnetite"],
+    [
+      "gtocore:extrasolar/lunar_magnetite",
+      "gtocore:extrasolar/volcanic_moon_sulfur"
+    ],
     [],
     [],
     [
       "gtocore:extrasolar/infernus_lava_pan",
-      "gtocore:extrasolar/volcanic_ruby_spire"
+      "gtocore:extrasolar/volcanic_ruby_spire",
+      "gtocore:extrasolar/volcanic_moon_tree"
     ]
   ]
 }

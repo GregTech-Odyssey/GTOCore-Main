@@ -22,7 +22,7 @@
     [],
     ["gtocore:extrasolar/lunar_ilmenite"],
     [],
-    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
     ["gtocore:extrasolar/sparse_crystal_tuft"]
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.72,
+  "downfall": 0.59,
+  "effects": {
+    "sky_color": 7950733,
+    "fog_color": 5320551,
+    "water_color": 7880311,
+    "water_fog_color": 3940155,
+    "grass_color": 11166894,
+    "foliage_color": 11166894
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_plasmic_bands",
+      "gtocore:extrasolar/rg5_vascular_strands"
+    ]
+  ]
+}

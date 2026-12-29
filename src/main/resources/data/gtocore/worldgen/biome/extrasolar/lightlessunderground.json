@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/lightless_cinnabar"],
+    [
+      "gtocore:extrasolar/lightless_cinnabar",
+      "gtocore:extrasolar/gallery_pyrite"
+    ],
     [],
     [],
     []

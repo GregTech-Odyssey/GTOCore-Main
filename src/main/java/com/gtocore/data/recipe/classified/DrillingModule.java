@@ -1,10 +1,12 @@
 package com.gtocore.data.recipe.classified;
 
 import com.gtocore.api.data.SpaceResourceIndex;
+import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.data.GTOMaterials;
 import com.gtocore.common.data.GTORecipeDataKeys;
 import com.gtocore.config.GTORules;
+import com.gtocore.data.techtree.SpaceNodes;
 
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 
@@ -12,8 +14,10 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.fluids.FluidStack;
 
 import earth.terrarium.adastra.common.registry.ModFluids;
+import org.jetbrains.annotations.Nullable;
 
 import static com.gregtechceu.gtceu.api.GTValues.VA;
+import static com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys.GAS;
 import static com.gregtechceu.gtceu.api.fluids.store.FluidStorageKeys.PLASMA;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
 import static com.gtocore.common.data.GTOMaterials.BarnardaAir;
@@ -42,18 +46,23 @@ final class DrillingModule {
     }
 
     private static void buildDrillingModule(String id, int circuit, int minDroneTire, FluidStack fluidStack) {
+        buildDrillingModule(id, circuit, minDroneTire, fluidStack, null);
+    }
+
+    private static void buildDrillingModule(String id, int circuit, int minDroneTire, FluidStack fluidStack, @Nullable TechNode research) {
         SpaceResourceIndex.addDrilling(circuit, drones[minDroneTire - 1], fuels[minDroneTire - 1], fluidStack);
         for (int i = minDroneTire - 1; i < 6; i++) {
             for (int j = 0; j < fuels[minDroneTire - 1].length; j++) {
-                DRILLING_MODULE_RECIPES.recipeBuilder(id + "_" + i + "_" + j)
+                var builder = DRILLING_MODULE_RECIPES.recipeBuilder(id + "_" + i + "_" + j)
                         .notConsumable(drones[i], 16)
                         .circuitMeta(circuit)
                         .inputFluids(fuels[minDroneTire - 1][j])
                         .outputFluids(fluidStack)
                         .EUt(VA[8 + i])
                         .addData(GTORecipeDataKeys.TIER, minDroneTire)
-                        .duration(baseTime[j] >> i)
-                        .save();
+                        .duration(baseTime[j] >> i);
+                if (research != null) builder.researchNode(research, true);
+                builder.save();
             }
         }
     }
@@ -114,6 +123,7 @@ final class DrillingModule {
         buildDrillingModule("space_fluid_hydrochloric_acid", 22, 1, HydrochloricAcid.getFluid(1000000));
         buildDrillingModule("space_fluid_salt_water", 23, 1, SaltWater.getFluid(1000000));
         buildDrillingModule("space_fluid_lava", 24, 1, Lava.getFluid(1000000));
+        buildDrillingModule("space_fluid_jupiter_air", 28, 1, GTOMaterials.JupiterAir.getFluid(GAS, 256000), SpaceNodes.JupiterAir);
 
         if (GTORules.FLUID_TIER.isExpert()) {
             buildDrillingModule("space_fluid_heavy_oil_with_sand", 1, 2, GTOMaterials.HeavyOilWithSand.getFluid(1000000));

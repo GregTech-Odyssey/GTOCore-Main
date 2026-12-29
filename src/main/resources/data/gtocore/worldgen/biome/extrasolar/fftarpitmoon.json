@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.55,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 4471609,
+    "fog_color": 6837568,
+    "water_color": 5523776,
+    "water_fog_color": 2761760
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_fftarpitmoon_bituminous_shale",
+      "gtocore:extrasolar/rg1_fftarpitmoon_pitch_crust"
+    ],
+    [],
+    [],
+    []
+  ]
+}

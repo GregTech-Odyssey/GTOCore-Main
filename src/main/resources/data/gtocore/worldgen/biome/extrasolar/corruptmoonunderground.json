@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.24,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 3156801,
+    "fog_color": 5718625,
+    "water_color": 5457793,
+    "water_fog_color": 2696000
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_corruptmoonunderground_penumbra_shale",
+      "gtocore:extrasolar/rg1_corruptmoonunderground_protoplasm_nodule"
+    ],
+    [],
+    [],
+    []
+  ]
+}

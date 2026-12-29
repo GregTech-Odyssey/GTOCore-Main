@@ -20,7 +20,11 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/lunar_pitchblende", "gtocore:lunar_deepslate"],
+    [
+      "gtocore:extrasolar/lunar_pitchblende",
+      "gtocore:lunar_deepslate",
+      "gtocore:extrasolar/strata_penumbra_shale"
+    ],
     [],
     [],
     []

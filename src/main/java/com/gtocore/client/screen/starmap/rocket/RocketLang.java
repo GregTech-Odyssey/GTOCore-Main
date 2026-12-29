@@ -83,8 +83,20 @@ public final class RocketLang {
     @RegisterLanguage(cn = "火箭等级不够，换更高阶的火箭才能前往", en = "Your rocket tier is too low for this destination")
     public static final Component ROCKET_TOO_LOW = Component.translatable("gtocore.starmap.rocket_too_low");
 
-    @RegisterLanguage(cn = "异界维度", en = "Other Dimensions")
+    @RegisterLanguage(cn = "异界维度", en = "Other Realms")
     public static final Component REALMS = Component.translatable("gtocore.starmap.realms");
+    @RegisterLanguage(cn = "收藏夹", en = "Favorites")
+    public static final Component FAVORITES = Component.translatable("gtocore.starmap.favorites");
+    @RegisterLanguage(cn = "全部目的地", en = "All destinations")
+    public static final Component DESTINATIONS = Component.translatable("gtocore.starmap.destinations");
+    @RegisterLanguage(cn = "加入收藏", en = "Add to favorites")
+    public static final Component ADD_FAVORITE = Component.translatable("gtocore.starmap.add_favorite");
+    @RegisterLanguage(cn = "取消收藏", en = "Remove from favorites")
+    public static final Component REMOVE_FAVORITE = Component.translatable("gtocore.starmap.remove_favorite");
+    @RegisterLanguage(cn = "点击地球返回太阳系", en = "Click Earth to return to the Solar System")
+    public static final Component RETURN_TO_SOL = Component.translatable("gtocore.starmap.return_to_sol");
+    @RegisterLanguage(cn = "实例 %s", en = "Instance %s")
+    public static final String INSTANCE = "gtocore.starmap.instance";
     @RegisterLanguage(cn = "无法乘火箭前往", en = "Cannot be reached by rocket")
     public static final Component NOT_TRAVELABLE = Component.translatable("gtocore.starmap.not_travelable");
     @RegisterLanguage(cn = "%s K", en = "%s K")

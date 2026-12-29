@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.02,
+  "downfall": 0.82,
+  "effects": {
+    "sky_color": 11419987,
+    "fog_color": 8396855,
+    "water_color": 9250357,
+    "water_fog_color": 4592410,
+    "grass_color": 12076102,
+    "foliage_color": 12076102
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg5_atropusgoreforest_ground"],
+    ["gtocore:extrasolar/rg5_scarlet_forks"]
+  ]
+}

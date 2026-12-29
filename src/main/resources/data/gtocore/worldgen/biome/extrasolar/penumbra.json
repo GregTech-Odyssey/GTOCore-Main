@@ -11,5 +11,19 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/buried_aether_vein",
+      "gtocore:extrasolar/strata_penumbra_shale"
+    ],
+    [],
+    ["gtocore:extrasolar/imported_penumbra_shale_patch"],
+    ["gtocore:extrasolar/shale_aether_grove"]
+  ]
 }

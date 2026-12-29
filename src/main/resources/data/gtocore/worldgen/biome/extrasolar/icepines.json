@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.8,
+  "downfall": 0.2,
+  "effects": {
+    "sky_color": 9154047,
+    "fog_color": 14216694,
+    "water_color": 7445177,
+    "water_fog_color": 3429487
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/tundra_ice_pine"]
+  ]
+}

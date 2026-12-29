@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.46,
+  "downfall": 0.88,
+  "effects": {
+    "sky_color": 7707066,
+    "fog_color": 6586267,
+    "water_color": 4016507,
+    "water_fog_color": 2239053
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_deep_silt"],
+    ["gtocore:extrasolar/rg3_deep_reeds"]
+  ]
+}

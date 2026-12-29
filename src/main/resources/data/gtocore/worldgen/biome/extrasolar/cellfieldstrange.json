@@ -20,7 +20,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_spore_mat_patch"],
     ["gtocore:extrasolar/wart_cover"]
   ]
 }

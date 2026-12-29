@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.39,
+  "downfall": 0.15,
+  "effects": {
+    "sky_color": 12017188,
+    "fog_color": 7681822,
+    "water_color": 10373675,
+    "water_fog_color": 5186837,
+    "grass_color": 13924400,
+    "foliage_color": 13924400
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_plasmic_bands",
+      "gtocore:extrasolar/rg5_hive_embers"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.8,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 461337,
+    "fog_color": 1514802,
+    "water_color": 2704487,
+    "water_fog_color": 726054,
+    "grass_color": 5007228,
+    "foliage_color": 3758449
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/garden_coal", "gtocore:extrasolar/snowdark_ice_lens"],
+    ["gtocore:extrasolar/midnight_dripstone"],
+    [],
+    ["gtocore:extrasolar/primeval_pine"]
+  ]
+}

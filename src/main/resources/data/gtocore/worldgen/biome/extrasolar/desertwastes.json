@@ -1,7 +1,7 @@
 {
   "has_precipitation": false,
-  "temperature": 2.0,
-  "downfall": 0.0,
+  "temperature": 2,
+  "downfall": 0,
   "effects": {
     "sky_color": 15182961,
     "fog_color": 14322271,
@@ -18,9 +18,14 @@
     [],
     [],
     [],
+    ["gtocore:extrasolar/strata_oxidized_crust"],
     [],
-    [],
-    [],
-    ["gtocore:extrasolar/desert_scrub", "gtocore:extrasolar/sparse_cactus"]
+    ["gtocore:extrasolar/imported_ferric_sand_patch"],
+    [
+      "gtocore:extrasolar/desert_scrub",
+      "gtocore:extrasolar/sparse_cactus",
+      "gtocore:extrasolar/dune_cactus_patch",
+      "gtocore:extrasolar/ferric_scrub_patch"
+    ]
   ]
 }

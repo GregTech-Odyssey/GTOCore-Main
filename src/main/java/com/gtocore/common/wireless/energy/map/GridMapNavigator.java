@@ -10,6 +10,10 @@ public interface GridMapNavigator {
 
     void showGalaxy(Galaxy galaxy);
 
+    boolean realms();
+
+    void toggleRealms();
+
     void locateCurrent();
 
     void focusLine(int line);

@@ -22,7 +22,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
     ["gtocore:extrasolar/icemoon_blue_topaz_spire"]
   ]
 }

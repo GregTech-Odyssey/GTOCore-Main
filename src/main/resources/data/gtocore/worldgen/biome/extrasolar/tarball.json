@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.7,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 9456452,
+    "fog_color": 11036247,
+    "water_color": 3422282,
+    "water_fog_color": 1514014
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/bituminous_coal"],
+    [],
+    [],
+    ["gtocore:extrasolar/tarball_pan"]
+  ]
+}

@@ -32,4 +32,31 @@ public final class StarLabels {
         }
         return width;
     }
+
+    /** One row per label, in priority order. */
+    static final class Placement {
+
+        private final int[] bounds;
+        private int used;
+
+        Placement(int capacity) {
+            bounds = new int[capacity * 3];
+        }
+
+        void clear() {
+            used = 0;
+        }
+
+        boolean draw(PixelPen pen, Component name, int x, int top, int color) {
+            int half = pen.width(name) / 2 + 3;
+            for (int i = 0; i < used; i += 3) {
+                if (Math.abs(top - bounds[i + 2]) < 12 && x + half > bounds[i] && x - half < bounds[i + 1]) return false;
+            }
+            bounds[used++] = x - half;
+            bounds[used++] = x + half;
+            bounds[used++] = top;
+            pen.label(name, pen.x(x), pen.y(top), color);
+            return true;
+        }
+    }
 }

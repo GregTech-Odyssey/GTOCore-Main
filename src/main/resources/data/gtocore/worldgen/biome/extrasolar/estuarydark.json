@@ -11,5 +11,16 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_estuary_silt_patch"],
+    ["gtocore:extrasolar/dark_estuary_grass"]
+  ]
 }

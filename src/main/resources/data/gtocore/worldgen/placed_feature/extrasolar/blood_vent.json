@@ -28,22 +28,22 @@
           },
           {
             "type": "minecraft:matching_blocks",
-            "blocks": ["minecraft:water"]
+            "blocks": ["gtocore:abyssal_ichor", "gtocore:atropus_serum"]
           },
           {
             "type": "minecraft:matching_blocks",
             "offset": [0, 1, 0],
-            "blocks": ["minecraft:water"]
+            "blocks": ["gtocore:abyssal_ichor", "gtocore:atropus_serum"]
           },
           {
             "type": "minecraft:matching_blocks",
             "offset": [0, 2, 0],
-            "blocks": ["minecraft:water"]
+            "blocks": ["gtocore:abyssal_ichor", "gtocore:atropus_serum"]
           },
           {
             "type": "minecraft:matching_blocks",
             "offset": [0, 3, 0],
-            "blocks": ["minecraft:water"]
+            "blocks": ["gtocore:abyssal_ichor", "gtocore:atropus_serum"]
           }
         ]
       }

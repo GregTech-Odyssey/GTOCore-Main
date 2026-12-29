@@ -7,7 +7,7 @@
       "fallback": {
         "type": "minecraft:simple_state_provider",
         "state": {
-          "Name": "minecraft:packed_ice"
+          "Name": "gtocore:glacial_ice"
         }
       },
       "rules": []

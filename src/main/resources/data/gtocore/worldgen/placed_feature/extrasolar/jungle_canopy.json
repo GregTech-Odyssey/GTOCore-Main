@@ -1,0 +1,70 @@
+{
+  "feature": "minecraft:mega_jungle_tree",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 3
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 13
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 0],
+            "blocks": ["gtocore:primeval_moss", "gtocore:bog_peat"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [1, 0, 0],
+            "blocks": ["minecraft:air"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [1, -1, 0],
+            "blocks": ["gtocore:primeval_moss", "gtocore:bog_peat"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 0, 1],
+            "blocks": ["minecraft:air"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 1],
+            "blocks": ["gtocore:primeval_moss", "gtocore:bog_peat"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [1, 0, 1],
+            "blocks": ["minecraft:air"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [1, -1, 1],
+            "blocks": ["gtocore:primeval_moss", "gtocore:bog_peat"]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

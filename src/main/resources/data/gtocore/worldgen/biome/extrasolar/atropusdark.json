@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.55,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1445409,
+    "fog_color": 4465463,
+    "water_color": 6297908,
+    "water_fog_color": 2493216
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/shadow_moon_nodules"],
+    [],
+    ["gtocore:extrasolar/imported_spore_mat_patch"],
+    []
+  ]
+}

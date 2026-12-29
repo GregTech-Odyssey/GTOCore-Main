@@ -1,0 +1,39 @@
+{
+  "feature": {
+    "type": "minecraft:ore",
+    "config": {
+      "size": 17,
+      "discard_chance_on_air_exposure": 0,
+      "targets": [
+        {
+          "target": {
+            "predicate_type": "minecraft:tag_match",
+            "tag": "gtocore:extrasolar/region_rock"
+          },
+          "state": { "Name": "gtocore:banded_basalt" }
+        }
+      ]
+    }
+  },
+  "placement": [
+    { "type": "minecraft:count", "count": 14 },
+    { "type": "minecraft:in_square" },
+    { "type": "gtocore:outside_origin", "radius": 24 },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": { "absolute": -56 },
+        "max_inclusive": { "absolute": 56 }
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "gtocore:extrasolar/region_rock"
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

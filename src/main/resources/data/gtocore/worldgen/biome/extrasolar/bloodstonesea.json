@@ -11,5 +11,16 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    ["gtocore:extrasolar/abyssal_ichor"],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_bone_matrix"],
+    [],
+    [],
+    ["gtocore:extrasolar/membrane_blister", "gtocore:extrasolar/vascular_rib"]
+  ]
 }

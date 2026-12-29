@@ -20,13 +20,14 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/slope_sulfur"],
+    ["gtocore:extrasolar/slope_sulfur", "gtocore:extrasolar/primeval_scoria"],
     [],
     [],
     [
       "gtocore:extrasolar/hot_outcrop",
       "gtocore:extrasolar/primeval_giant",
-      "gtocore:extrasolar/primeval_understory"
+      "gtocore:extrasolar/primeval_understory",
+      "gtocore:extrasolar/volcanic_stump"
     ]
   ]
 }

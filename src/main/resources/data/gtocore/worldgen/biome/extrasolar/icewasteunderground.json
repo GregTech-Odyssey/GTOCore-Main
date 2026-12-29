@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/dark_ice_lens"],
+    [
+      "gtocore:extrasolar/dark_ice_lens",
+      "gtocore:extrasolar/strata_dense_glacial_ice"
+    ],
     [],
     [],
     []

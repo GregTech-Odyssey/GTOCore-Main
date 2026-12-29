@@ -82,7 +82,10 @@ final class StarLayout {
             if (planet.isSpace() || filter.isHidden(planet.dimension())) continue;
             var system = byId.get(planet.solarSystem());
             if (system == null) continue;
-            planets.add(new Candidate(planet, GTODimensions.getDimensionIncludingOrbits(planet.dimension()), system, StarCatalog.planetName(planet.dimension())));
+            var dimension = GTODimensions.getDimensionIncludingOrbits(planet.dimension());
+            // 异界在 Ad Astra 中借用地球轨道，星图只通过 realmDimensions() 收录它们。
+            if (dimension != null && !dimension.isWithinGalaxy()) continue;
+            planets.add(new Candidate(planet, dimension, system, StarCatalog.planetName(planet.dimension())));
         }
         planets.sort(Comparator.comparingInt((Candidate c) -> c.planet.tier()).thenComparing(c -> c.name.getString()));
         for (var candidate : planets) {
@@ -106,11 +109,11 @@ final class StarLayout {
                 system.orderRadii.add(radius);
                 system.radius = radius + SYSTEM_GAP / 4;
                 var icon = RLUtils.ad(switch (surface) {
-                    case ICE_WASTE, DARK_ARCTIC -> "textures/environment/glacio.png";
-                    case BOG, STRANGE_SEA, TIDEWATER -> "textures/environment/earth.png";
-                    case ATROPUS_SEA -> "textures/environment/mars.png";
-                    case CHROMATIC -> "textures/environment/venus.png";
-                    case PENUMBRA -> "textures/environment/mercury.png";
+                    case ICE_WASTE, DARK_ARCTIC, ARCTIC, NITROGEN_SEA, ICE_GIANT, SHOGGOTH -> "textures/environment/glacio.png";
+                    case BOG, STRANGE_SEA, TIDEWATER, OCEAN, AETHER_WORLD, GAS_GIANT -> "textures/environment/earth.png";
+                    case ATROPUS_SEA, BLOODSTONE, TENTACLE, TENTACLE_VARIANT_10, PROTO_GIANT -> "textures/environment/mars.png";
+                    case CHROMATIC, SULFURIC_OCEAN, MAGMA, DARK_MAGMA, FLAME_GIANT -> "textures/environment/venus.png";
+                    case PENUMBRA, URBAN_WASTELAND_2, TOXIC, TOXIC_GIANT -> "textures/environment/mercury.png";
                 });
                 var name = Component.literal("X-" + n + " · " + orbit + " ").append(Component.translatable(surface.id.toLanguageKey("biome").replace('/', '.')));
                 var body = new BodyEntry(null, null, null, null, icon, name, false);

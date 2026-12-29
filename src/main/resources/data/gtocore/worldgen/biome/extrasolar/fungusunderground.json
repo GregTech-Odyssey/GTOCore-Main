@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.66,
+  "downfall": 0.83,
+  "effects": {
+    "sky_color": 6778549,
+    "fog_color": 6899062,
+    "water_color": 6516128,
+    "water_fog_color": 5915472,
+    "grass_color": 11311710,
+    "foliage_color": 11432041
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg2_mycelial_stem",
+      "gtocore:extrasolar/rg2_scarlet_caps",
+      "gtocore:extrasolar/rg2_gel"
+    ]
+  ]
+}

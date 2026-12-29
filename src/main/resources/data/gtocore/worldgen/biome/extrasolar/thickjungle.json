@@ -20,13 +20,15 @@
     [],
     [],
     [],
+    ["gtocore:extrasolar/strata_bog_peat"],
     [],
-    [],
-    [],
+    ["gtocore:extrasolar/imported_primeval_moss_patch"],
     [
       "gtocore:extrasolar/rainforest_algae",
+      "gtocore:extrasolar/rainforest_lily",
       "gtocore:extrasolar/rainforest_tree",
-      "gtocore:extrasolar/primeval_understory"
+      "gtocore:extrasolar/primeval_understory",
+      "gtocore:extrasolar/woodland_azalea"
     ]
   ]
 }

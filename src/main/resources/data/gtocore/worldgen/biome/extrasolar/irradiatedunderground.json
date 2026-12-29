@@ -13,5 +13,5 @@
   "carvers": {
     "air": ["gtocore:extrasolar/fungal_caves"]
   },
-  "features": []
+  "features": [[], [], [], [], [], [], ["gtocore:extrasolar/tuff_copper"]]
 }

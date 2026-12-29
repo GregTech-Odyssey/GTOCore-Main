@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.67,
+  "downfall": 0.76,
+  "effects": {
+    "sky_color": 10469337,
+    "fog_color": 14280638,
+    "water_color": 5608085,
+    "water_fog_color": 5007429,
+    "grass_color": 10338132,
+    "foliage_color": 9550420
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_roots", "gtocore:extrasolar/rg2_red_clay"],
+    [],
+    ["gtocore:extrasolar/rg2_loam"],
+    ["gtocore:extrasolar/rg2_apple_oak", "gtocore:extrasolar/rg2_orchard_bloom"]
+  ]
+}

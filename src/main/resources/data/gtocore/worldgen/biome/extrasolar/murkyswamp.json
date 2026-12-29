@@ -22,7 +22,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_bog_peat_patch"],
     [
       "gtocore:extrasolar/bog_kelp",
       "gtocore:extrasolar/bog_lily_pad",

@@ -22,7 +22,10 @@
     [],
     ["gtocore:extrasolar/irradiated_uraninite"],
     [],
-    [],
-    ["gtocore:extrasolar/irradiated_stalk"]
+    ["gtocore:extrasolar/imported_protoplasm_patch"],
+    [
+      "gtocore:extrasolar/irradiated_stalk",
+      "gtocore:extrasolar/mutant_scarlet_fungus"
+    ]
   ]
 }

@@ -11,5 +11,19 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/crystal_band_amethyst",
+      "gtocore:extrasolar/strata_calcite"
+    ],
+    [],
+    [],
+    []
+  ]
 }

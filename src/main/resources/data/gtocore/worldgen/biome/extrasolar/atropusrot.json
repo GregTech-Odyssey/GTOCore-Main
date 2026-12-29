@@ -20,7 +20,7 @@
     [],
     [],
     [],
-    [],
-    ["gtocore:extrasolar/toxic_moon_pool"]
+    ["gtocore:extrasolar/imported_decaying_tissue_patch"],
+    ["gtocore:extrasolar/atropus_pool"]
   ]
 }

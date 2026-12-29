@@ -20,7 +20,7 @@
     [],
     [],
     [],
-    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
     ["gtocore:extrasolar/wet_crystal_tuft"]
   ]
 }

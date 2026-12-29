@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gtocore:block/rail_bed_slab"
+    }
+  }
+}

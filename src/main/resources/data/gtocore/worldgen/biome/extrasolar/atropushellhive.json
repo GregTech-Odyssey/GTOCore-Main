@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.43,
+  "downfall": 0.19,
+  "effects": {
+    "sky_color": 14320441,
+    "fog_color": 10963491,
+    "water_color": 12144935,
+    "water_fog_color": 6039571,
+    "grass_color": 15177544,
+    "foliage_color": 15177544
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg5_atropushellhive_ground"],
+    ["gtocore:extrasolar/rg5_hive_stems", "gtocore:extrasolar/rg5_spore_cover"]
+  ]
+}

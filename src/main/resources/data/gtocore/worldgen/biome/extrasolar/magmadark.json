@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/infernus_deep_cinnabar"],
+    [
+      "gtocore:extrasolar/infernus_deep_cinnabar",
+      "gtocore:extrasolar/basalt_magnetite"
+    ],
     [],
     [],
     []

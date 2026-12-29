@@ -24,9 +24,9 @@
     "fluid_level_floodedness": 0,
     "fluid_level_spread": 0,
     "lava": 0,
-    "temperature": 0,
+    "temperature": "gtocore:extrasolar/region_mask",
     "vegetation": 0,
-    "continents": 0,
+    "continents": "gtocore:extrasolar/region_bands",
     "erosion": "gtocore:extrasolar/lunar_mineral_belts",
     "depth": {
       "type": "minecraft:y_clamped_gradient",
@@ -78,7 +78,7 @@
         "then_run": {
           "type": "minecraft:block",
           "result_state": {
-            "Name": "minecraft:smooth_basalt"
+            "Name": "gtocore:banded_basalt"
           }
         }
       },
@@ -114,7 +114,7 @@
             {
               "type": "minecraft:block",
               "result_state": {
-                "Name": "minecraft:smooth_basalt"
+                "Name": "gtocore:banded_basalt"
               }
             }
           ]

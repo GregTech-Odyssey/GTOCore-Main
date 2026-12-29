@@ -28,7 +28,7 @@
           {
             "type": "minecraft:matching_blocks",
             "offset": [0, -1, 0],
-            "blocks": ["minecraft:calcite"]
+            "blocks": ["minecraft:calcite", "gtocore:bone_matrix"]
           }
         ]
       }

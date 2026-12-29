@@ -1,0 +1,31 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.79,
+  "downfall": 0.64,
+  "effects": {
+    "sky_color": 10661870,
+    "fog_color": 14665447,
+    "water_color": 5071025,
+    "water_fog_color": 4470113,
+    "grass_color": 9800815,
+    "foliage_color": 8476043
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_loam"],
+    [
+      "gtocore:extrasolar/rg2_vine_canopy",
+      "gtocore:extrasolar/rg2_vine_flowers"
+    ]
+  ]
+}

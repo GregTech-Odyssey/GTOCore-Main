@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8863056,
+    "fog_color": 11695216,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_oxidized_crust"],
+    [],
+    ["gtocore:extrasolar/imported_oxidized_crust_patch"],
+    ["gtocore:extrasolar/volcanic_ruby_spire", "gtocore:extrasolar/blood_scrub"]
+  ]
+}

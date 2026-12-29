@@ -18,7 +18,10 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/proto_giant_nodules"],
+    [
+      "gtocore:extrasolar/proto_giant_nodules",
+      "gtocore:extrasolar/proto_gel_pockets"
+    ],
     [],
     [],
     []

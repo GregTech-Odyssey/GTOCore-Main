@@ -13,5 +13,16 @@
   "carvers": {
     "air": ["gtocore:extrasolar/lunar_caves"]
   },
-  "features": [[], [], [], [], [], [], [], [], [], []]
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/lunar_ilmenite"],
+    [],
+    [],
+    ["gtocore:extrasolar/lunar_scree"]
+  ]
 }

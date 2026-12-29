@@ -1,0 +1,54 @@
+{
+  "feature": {
+    "type": "minecraft:disk",
+    "config": {
+      "half_height": 0,
+      "radius": 2,
+      "state_provider": {
+        "fallback": {
+          "type": "minecraft:weighted_state_provider",
+          "entries": [
+            { "data": { "Name": "minecraft:mossy_stone_bricks" }, "weight": 3 },
+            {
+              "data": { "Name": "minecraft:cracked_stone_bricks" },
+              "weight": 2
+            }
+          ]
+        },
+        "rules": []
+      },
+      "target": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "gtocore:extrasolar/region_rock"
+      }
+    }
+  },
+  "placement": [
+    { "type": "minecraft:count", "count": 8 },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": {
+        "type": "minecraft:uniform",
+        "value": { "min_inclusive": 2, "max_inclusive": 13 }
+      },
+      "y_spread": 0
+    },
+    { "type": "gtocore:outside_origin", "radius": 20 },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": { "absolute": -56 },
+        "max_inclusive": { "absolute": 56 }
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "gtocore:extrasolar/region_rock"
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

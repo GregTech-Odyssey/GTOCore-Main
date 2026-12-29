@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.87,
+  "downfall": 0.91,
+  "effects": {
+    "sky_color": 9268812,
+    "fog_color": 6309423,
+    "water_color": 7426862,
+    "water_fog_color": 3680535,
+    "grass_color": 10060616,
+    "foliage_color": 10060616
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_peat_pockets",
+      "gtocore:extrasolar/rg5_sludge_pockets"
+    ]
+  ]
+}

@@ -21,6 +21,6 @@
     [],
     [],
     [],
-    ["gtocore:extrasolar/astral_tree"]
+    ["gtocore:extrasolar/astral_tree", "gtocore:extrasolar/astral_groundcover"]
   ]
 }

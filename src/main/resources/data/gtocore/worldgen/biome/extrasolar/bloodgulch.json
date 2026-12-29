@@ -11,5 +11,15 @@
   "spawners": {},
   "spawn_costs": {},
   "carvers": {},
-  "features": []
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_oxidized_crust"],
+    [],
+    ["gtocore:extrasolar/imported_red_scoria_patch"]
+  ]
 }

@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.63,
+  "downfall": 0.02,
+  "effects": {
+    "sky_color": 14654066,
+    "fog_color": 14452833,
+    "water_color": 5867938,
+    "water_fog_color": 2309976,
+    "grass_color": 11827780,
+    "foliage_color": 11827780
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_red_pan"],
+    ["gtocore:extrasolar/ferric_scrub_patch"]
+  ]
+}
