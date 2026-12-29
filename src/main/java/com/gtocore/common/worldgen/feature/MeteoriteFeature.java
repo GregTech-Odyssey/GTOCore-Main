@@ -11,12 +11,9 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 import com.arsmeteorites.arsmeteorites.common.RecipeRegistry;
-import com.arsmeteorites.arsmeteorites.common.RecipeRegistry.MeteoriteType;
+import com.arsmeteorites.arsmeteorites.common.recipe.MeteoriteRecipe;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-
-import java.util.Collection;
-import java.util.Iterator;
 
 public final class MeteoriteFeature extends Feature<MeteoriteFeature.Configuration> {
 
@@ -28,12 +25,13 @@ public final class MeteoriteFeature extends Feature<MeteoriteFeature.Configurati
 
     @Override
     public boolean place(FeaturePlaceContext<Configuration> context) {
-        MeteoriteType type = getRandomType(context.random());
-        if (type == null || type.meteorites().length == 0) return false;
-
         WorldGenLevel level = context.level();
-        BlockPos origin = context.origin();
+        var recipes = RecipeRegistry.recipes(level.getLevel().getRecipeManager());
+        if (recipes.isEmpty()) return false;
+
         RandomSource random = context.random();
+        MeteoriteRecipe type = recipes.get(random.nextInt(recipes.size()));
+        BlockPos origin = context.origin();
         int radius = context.config().radius().sample(random);
         Block[] blocks = type.meteorites();
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
@@ -46,7 +44,7 @@ public final class MeteoriteFeature extends Feature<MeteoriteFeature.Configurati
     }
 
     private boolean placeShell(WorldGenLevel level, BlockPos origin, BlockPos.MutableBlockPos mutablePos, RandomSource random,
-                               MeteoriteType type, int shell, int radius) {
+                               MeteoriteRecipe type, int shell, int radius) {
         Block[] blocks = type.meteorites();
         int[] weights = type.weights();
         int model = type.model();
@@ -125,16 +123,6 @@ public final class MeteoriteFeature extends Feature<MeteoriteFeature.Configurati
         if (!level.isEmptyBlock(pos)) return false;
         setBlock(level, pos, state);
         return true;
-    }
-
-    private static MeteoriteType getRandomType(RandomSource random) {
-        Collection<MeteoriteType> types = RecipeRegistry.getAllTypes();
-        if (types.isEmpty()) return null;
-
-        int selected = random.nextInt(types.size());
-        Iterator<MeteoriteType> iterator = types.iterator();
-        while (selected-- > 0) iterator.next();
-        return iterator.next();
     }
 
     private static BlockState getRandomBlock(Block[] blocks, int[] weights, int start, int count, int totalWeight, RandomSource random) {
