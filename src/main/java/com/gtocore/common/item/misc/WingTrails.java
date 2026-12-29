@@ -15,6 +15,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.level.LevelEvent;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -204,7 +205,15 @@ public final class WingTrails {
 
     public static void install() {
         GTOScopes.PLAYER.install("wing_trails", (scope, player) -> scope.provide(SHOWN, new int[] { UNKNOWN }));
-        GTOScopes.PRESENCE.install("wing_trails", (scope, player) -> enterLevel(player));
+        GTOScopes.PRESENCE.install("wing_trails", (scope, player) -> {
+            var level = player.serverLevel();
+            var shown = shown(player);
+            int id = player.getId();
+            scope.onDispose(() -> {
+                if (shown != null && shown[0] != UNKNOWN && shown[0] != 0) sendState(level.players(), id, 0);
+            });
+            enterLevel(player);
+        });
     }
 
     @Nullable
@@ -246,11 +255,15 @@ public final class WingTrails {
         var shown = shown(player);
         if (shown == null || shown[0] == state) return;
         shown[0] = state;
+        sendState(player.serverLevel().players(), player.getId(), state);
+    }
+
+    private static void sendState(List<ServerPlayer> players, int id, int state) {
         SYNC.send(out -> {
             out.writeVarInt(1);
-            out.writeVarInt(player.getId());
+            out.writeVarInt(id);
             out.writeVarInt(state);
-        }, player.serverLevel().players());
+        }, players);
     }
 
     private static void enterLevel(ServerPlayer player) {
@@ -305,6 +318,7 @@ public final class WingTrails {
 
         public static void init() {
             MinecraftForge.EVENT_BUS.addListener(Client::onLoggingOut);
+            MinecraftForge.EVENT_BUS.addListener(Client::onLevelUnload);
             BodyEffects.register(Client::render);
         }
 
@@ -323,6 +337,14 @@ public final class WingTrails {
         }
 
         private static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+            clear();
+        }
+
+        private static void onLevelUnload(LevelEvent.Unload event) {
+            if (event.getLevel().isClientSide()) clear();
+        }
+
+        private static void clear() {
             STATES.clear();
             LIFT.clear();
             SEEN.clear();
