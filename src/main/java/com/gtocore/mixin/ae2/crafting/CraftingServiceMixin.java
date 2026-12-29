@@ -227,19 +227,15 @@ public abstract class CraftingServiceMixin implements ICraftingWaitingIndex, Mac
             remainingCredit -= logic.insert(what, remainingCredit, type);
             if (remainingCredit == 0) return amount;
         }
-        long intercepted = amount - remainingCredit;
+        // 只扣请求器直收的数量。网络在所有 CPU 尝试后，按剩余量和登记顺序分配实际入库回执。
         for (int i = firstOutput; i < size && remainingCredit > 0; i++) {
             var cpu = snapshot == null ? cpus.get(i) : snapshot[i];
             if (cpu.isDestroyed() || cpu.getGrid() != this.grid) continue;
             var logic = cpu.craftingLogic;
             if (!what.matches(logic.getFinalJobOutput())) continue;
-            long credited = Math.min(remainingCredit, logic.getWaitingFor(what));
-            if (credited <= 0) continue;
-            // 独立订单预留本次分配的份额，实际入库后再扣减等待量。
-            intercepted += logic.insert(what, credited, type);
-            remainingCredit -= credited;
+            remainingCredit -= logic.insert(what, remainingCredit, type);
         }
-        return intercepted;
+        return amount - remainingCredit;
     }
 
     /**
