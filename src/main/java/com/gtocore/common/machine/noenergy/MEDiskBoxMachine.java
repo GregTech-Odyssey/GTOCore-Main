@@ -36,6 +36,7 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
 import appeng.api.stacks.AEKeyType;
+import appeng.api.stacks.AEKeyTypes;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.IStorageMounts;
 import appeng.api.storage.IStorageProvider;
@@ -286,6 +287,14 @@ public final class MEDiskBoxMachine extends MetaMachine
     @Override
     public boolean supportsKeyType(AEKeyType<?> aeKeyType) {
         return true;
+    }
+
+    @Override
+    public long getSharedItemCapacity() {
+        var data = cellStorage();
+        // 首次实际尝试插入时才给机器创建索引。无主的玩家模式则无法写入。
+        if ((data == CellDataStorage.EMPTY && player) || data.hasUnresolved()) return 0;
+        return IndexedStorages.limitByBytes(Long.MAX_VALUE, capacity - data.getBytes(), AEKeyTypes.ITEMS.getAmountPerByte());
     }
 
     @Override

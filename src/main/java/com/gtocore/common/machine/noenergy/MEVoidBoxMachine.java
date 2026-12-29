@@ -182,6 +182,11 @@ public final class MEVoidBoxMachine extends MetaMachine implements IGridConnecte
     }
 
     @Override
+    public long getSharedItemCapacity() {
+        return Long.MAX_VALUE;
+    }
+
+    @Override
     public int operationTime() {
         return 1;
     }

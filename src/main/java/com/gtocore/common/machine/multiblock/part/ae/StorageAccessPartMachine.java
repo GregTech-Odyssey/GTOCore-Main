@@ -302,6 +302,15 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             }
         }
 
+        @Override
+        public long getSharedItemCapacity() {
+            var data = getCellStorage();
+            if (data == CellDataStorage.EMPTY) return 0;
+            if (isInfinite) return Long.MAX_VALUE;
+            if (data.hasUnresolved()) return 0;
+            return IndexedStorages.limitByBytes(Long.MAX_VALUE, capacity - data.getBytes(), AEKeyTypes.ITEMS.getAmountPerByte());
+        }
+
         protected CellDataStorage getCellStorage() {
             if (dataStorage != null) return dataStorage;
             if (uuid == null || isRemote()) return CellDataStorage.EMPTY;
@@ -611,6 +620,15 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
                     isInfinite = false;
                 }
             }
+        }
+
+        @Override
+        public long getSharedItemCapacity() {
+            var data = getCellStorage();
+            if (data == BigCellDataStorage.EMPTY) return 0;
+            if (isInfinite) return Long.MAX_VALUE;
+            if (data.hasUnresolved()) return 0;
+            return IndexedStorages.limitByBytes(Long.MAX_VALUE, capacity - data.getBytes(), AEKeyTypes.ITEMS.getAmountPerByte());
         }
 
         public BigCellDataStorage getCellStorage() {

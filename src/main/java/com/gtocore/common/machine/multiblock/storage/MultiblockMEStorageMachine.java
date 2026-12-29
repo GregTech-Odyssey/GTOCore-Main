@@ -383,6 +383,16 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     }
 
     @Override
+    public long getSharedItemCapacity() {
+        return isFormed && supportsKeyType(ITEM) ? remainingCapacity(ITEM) : 0;
+    }
+
+    private long remainingCapacity(AEKeyType<?> type) {
+        double freeUnits = (double) capacity * UNITS_PER_CAPACITY - usedUnits;
+        return Math.max(0, (long) (freeUnits / unitsPerAmount(type)));
+    }
+
+    @Override
     public int operationTime() {
         return 1;
     }
@@ -391,8 +401,7 @@ public class MultiblockMEStorageMachine extends MultiblockControllerMachine impl
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
         var type = what.getType();
         if (!isFormed || (this.type != null && type != this.type)) return 0;
-        double freeUnits = (double) capacity * UNITS_PER_CAPACITY - usedUnits;
-        amount = Math.min((long) (freeUnits / unitsPerAmount(type)), amount);
+        amount = Math.min(remainingCapacity(type), amount);
         if (amount < 1) return 0;
         if (mode == Actionable.SIMULATE) return Math.min(amount, Long.MAX_VALUE - keyMap.getAmount(what));
         long inserted = keyMap.insert(what, amount, Long.MAX_VALUE);
