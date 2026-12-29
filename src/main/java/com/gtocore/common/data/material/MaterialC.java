@@ -607,19 +607,19 @@ public final class MaterialC {
                 .fluid()
                 .iconSet(DULL)
                 .color(0xbcbec4)
-                .buildAndRegister().setFormula("(CH₅O)₃SiH", false);
+                .buildAndRegister().setFormula("(C₂H₅O)₃SiH", false);
 
         Chloropropyltriethoxysilane = material("chloropropyltriethoxysilane", "氯丙基三乙氧基硅烷")
                 .fluid()
                 .iconSet(DULL)
                 .color(0xb8bb90)
-                .buildAndRegister().setFormula("(CH₅O)₃(C₃H₆Cl)Si", false);
+                .buildAndRegister().setFormula("(C₂H₅O)₃(C₃H₆Cl)Si", false);
 
         KH550SilaneCouplingAgent = material("kh550_silane_coupling_agent", "KH-550硅烷偶联剂")
                 .fluid()
                 .iconSet(DULL)
                 .color(0xf5f5f5)
-                .buildAndRegister().setFormula("(CH₅O)₃(C₃H₆NH₂)Si", false);
+                .buildAndRegister().setFormula("(C₂H₅O)₃(C₃H₆NH₂)Si", false);
 
         AlphaParticleSource = material("alpha_particle", "α").dust()
                 .flags(GTOMaterialFlags.GENERATE_PARTICLE_SOURCE)

@@ -35,7 +35,7 @@ public class TravelSavedData extends SavedData {
     private static WeakReference<Level> syncedClientLevel = new WeakReference<>(null);
     public static final String TARGETS = "targets";
     private final Map<BlockPos, ITravelTarget> travelTargets = new HashMap<>();
-    private final BlockIndex<ITravelTarget> targetIndex = new BlockIndex<>();
+    private BlockIndex<ITravelTarget> targetIndex = new BlockIndex<>();
     private long revision;
 
     public TravelSavedData() {}
@@ -53,14 +53,20 @@ public class TravelSavedData extends SavedData {
     }
 
     public static void syncClient(@Nullable Level level, CompoundTag nbt) {
+        CLIENT_INSTANCE.clearTargets();
         CLIENT_INSTANCE.loadNBT(nbt);
         syncedClientLevel = new WeakReference<>(level);
     }
 
     public static void clearClientInstance() {
-        CLIENT_INSTANCE.travelTargets.clear();
-        CLIENT_INSTANCE.targetIndex.clear();
+        CLIENT_INSTANCE.clearTargets();
         syncedClientLevel = new WeakReference<>(null);
+    }
+
+    private void clearTargets() {
+        travelTargets.clear();
+        // GTOUtils 26.12.2 的 BlockIndex.clear() 仍保留上次范围查询命中的区域。
+        targetIndex = new BlockIndex<>();
     }
 
     @Nullable
@@ -77,8 +83,6 @@ public class TravelSavedData extends SavedData {
     }
 
     private void loadNBT(CompoundTag nbt) {
-        this.travelTargets.clear();
-        this.targetIndex.clear();
         ListTag targets = nbt.getList(TARGETS, Tag.TAG_COMPOUND);
         targets.stream().map(anchorData -> (CompoundTag) anchorData)
                 .map(TravelRegistry::deserialize)

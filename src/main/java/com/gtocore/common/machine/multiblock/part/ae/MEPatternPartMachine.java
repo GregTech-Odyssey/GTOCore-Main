@@ -301,7 +301,6 @@ public abstract class MEPatternPartMachine<T extends MEPatternPartMachine.Abstra
         onChanged();
         var internalSlot = getInternalInventory()[index];
         var newPatternDetails = decodePattern(patternInventory.getStackInSlot(index), index);
-        var oldPatternDetails = detailsSlotMap.inverse().get(internalSlot);
         detailsSlotMap.forcePut(newPatternDetails, internalSlot);
         // 旧版写成 Kotlin 时这里的"是否变化"判断实际没有生效，一律通知内部槽；保持该行为
         internalSlot.onPatternChange();
