@@ -1,5 +1,6 @@
 package com.gtocore.mixin.gtm;
 
+import com.gtolib.api.dimension.DimensionManager;
 import com.gtolib.api.dimension.hooks.DimensionRemoteTarget;
 import com.gtolib.api.dimension.lifecycle.DimensionRuntimeCaches;
 
@@ -97,6 +98,10 @@ public abstract class DimensionRemoteKeyTargetMixin implements DimensionRemoteTa
                     }
                     changed.run();
                 });
+            } else if (gtolib$server != null && targetPos != null) {
+                // 聚合能力可能已缓存空结果，不能只等下一次 blockEntity 查询。
+                mounted.listen(DimensionManager.get(gtolib$server).levelLoaded(), this::gtolib$resolveTarget);
+                gtolib$resolveTarget();
             }
             changed.run();
         });
@@ -105,6 +110,11 @@ public abstract class DimensionRemoteKeyTargetMixin implements DimensionRemoteTa
 
     @Inject(method = "blockEntity", at = @At("HEAD"))
     private void gtolib$resolveLoadedTarget(CallbackInfoReturnable<BlockEntity> cir) {
+        gtolib$resolveTarget();
+    }
+
+    @Unique
+    private void gtolib$resolveTarget() {
         if (gtolib$server == null || gtolib$dimension == null) {
             return;
         }

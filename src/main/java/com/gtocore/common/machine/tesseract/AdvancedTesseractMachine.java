@@ -119,8 +119,11 @@ public class AdvancedTesseractMachine extends MetaMachine implements IFancyUIMac
         var level = getLevel();
         for (int i = 0; i < locations.size(); i++) {
             var pos = locations.get(i).pos();
-            var remoteLevel = level.dimension() == pos.dimension() ? level : level.getServer() == null ? null : level.getServer().getLevel(pos.dimension());
-            remotes.bind(i, remoteLevel, pos.pos());
+            if (level instanceof ServerLevel serverLevel && level.dimension() != pos.dimension()) {
+                remotes.bind(i, serverLevel.getServer(), pos.dimension(), pos.pos());
+            } else {
+                remotes.bind(i, level.dimension() == pos.dimension() ? level : null, pos.pos());
+            }
         }
     }
 
