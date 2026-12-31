@@ -517,6 +517,36 @@ final class ChemicaRreactor {
                 .duration(150)
                 .save();
 
+        CHEMICAL_RECIPES.recipeBuilder("deuterium_rich_syngas")
+                .notConsumable(TagPrefix.dust, GTMaterials.Platinum)
+                .inputFluids(GTMaterials.Hydrogen, 3000)
+                .inputFluids(GTOMaterials.LiquidAmmonia, 1000)
+                .outputFluids(GTOMaterials.DeuteriumRichSyngas, 8000)
+                .outputFluids(GTMaterials.Hydrogen, 2800)
+                .EUt(480)
+                .duration(1200)
+                .save();
+
+        CHEMICAL_RECIPES.recipeBuilder("heavy_water_from_deuterium_rich_syngas")
+                .notConsumable(TagPrefix.dust, GTMaterials.Iron)
+                .inputFluids(GTOMaterials.DeuteriumRichSyngas, 8000)
+                .inputFluids(GTMaterials.Oxygen, 100)
+                .outputFluids(GTOMaterials.HeavyWater, 100)
+                .outputFluids(GTMaterials.Ammonia, 8000)
+                .EUt(120)
+                .duration(1200)
+                .save();
+
+        CHEMICAL_RECIPES.recipeBuilder("uranyl_sulfate")
+                .inputItems(TagPrefix.dust, GTOMaterials.RoastedUranium)
+                .inputFluids(GTMaterials.SulfuricAcid, 3000)
+                .inputFluids(GTMaterials.HydrogenPeroxide, 1000)
+                .outputFluids(GTOMaterials.UranylSulfate, 3000)
+                .outputFluids(GTMaterials.Water, 4000)
+                .EUt(120)
+                .duration(200)
+                .save();
+
         CHEMICAL_RECIPES.recipeBuilder("uranium_sulfate_waste_solution")
                 .inputItems(TagPrefix.dustImpure, GTMaterials.Uraninite)
                 .inputFluids(GTMaterials.SulfuricAcid, 1000)

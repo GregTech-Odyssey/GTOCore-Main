@@ -44,6 +44,7 @@
     "ftbxmodcompat.WrappedQuestMixin",
     "geckolib.GeoArmorRendererMixin",
     "geckolib.GeoModelMixin",
+    "gtm.machine.StructureConfigViewMixin",
     "gtm.renderer.FusionReactorRendererMixin",
     "gtm.renderer.TagPrefixItemRendererMixin",
     "inventoryessentials.ClientOnlyInventoryControlsMixin",

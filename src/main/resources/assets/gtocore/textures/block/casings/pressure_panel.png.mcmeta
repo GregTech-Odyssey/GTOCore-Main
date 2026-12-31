@@ -1,0 +1,5 @@
+{
+  "ldlib": {
+    "connection": "gtocore:block/casings/pressure_panel_ctm"
+  }
+}

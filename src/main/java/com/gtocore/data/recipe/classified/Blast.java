@@ -15,6 +15,16 @@ import static com.gtocore.common.data.GTORecipeTypes.BLAST_RECIPES;
 final class Blast {
 
     public static void init() {
+        BLAST_RECIPES.builder("roasted_uranium_dust")
+                .inputItems(TagPrefix.dust, GTMaterials.Uranium235, 3)
+                .inputFluids(GTMaterials.Oxygen, 4000)
+                .circuitMeta(11)
+                .outputItems(TagPrefix.dust, GTOMaterials.RoastedUranium)
+                .EUt(120)
+                .duration(400)
+                .blastFurnaceTemp(1200)
+                .save();
+
         BLAST_RECIPES.builder("molten_stainless_steel")
                 .inputItems(TagPrefix.dust, GTMaterials.StainlessSteel, 8)
                 .inputFluids(GTMaterials.StainlessSteel, 1152)

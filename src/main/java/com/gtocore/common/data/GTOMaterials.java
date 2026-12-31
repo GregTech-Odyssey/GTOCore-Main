@@ -965,6 +965,13 @@ public final class GTOMaterials {
     public static Material RadonCrackedEnrichedAquadah;
     public static Material NaquadahFuel;
     public static Material EnrichedNaquadahFuel;
+    public static Material DeuteriumRichSyngas;
+    public static Material HeavyWater;
+    public static Material HomogeneousFissionFuelBase;
+    public static Material HomogeneousFissionFuel1;
+    public static Material HomogeneousFissionFuel2;
+    public static Material SpentHomogeneousFissionFuel1;
+    public static Material SpentHomogeneousFissionFuel2;
     public static Material HyperFuel1;
     public static Material HyperFuel2;
     public static Material HyperFuel3;
@@ -1018,6 +1025,8 @@ public final class GTOMaterials {
     public static Material BromoSuccinamide;
     public static Material PotassiumBromide;
     public static Material Succinimide;
+    public static Material RoastedUranium;
+    public static Material UranylSulfate;
     public static Material FissionedUranium235;
     public static Material FranciumCaesiumCadmiumBromide;
     public static Material StrontiumEuropiumAluminate;

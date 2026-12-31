@@ -17,6 +17,61 @@ import static com.gtocore.common.data.GTORecipeTypes.CENTRIFUGE_RECIPES;
 final class Centrifuge {
 
     public static void init() {
+        CENTRIFUGE_RECIPES.recipeBuilder("spent_homogeneous_fission_fuel_1")
+                .inputFluids(GTOMaterials.SpentHomogeneousFissionFuel1, 1000)
+                .outputItems(TagPrefix.dustTiny, GTMaterials.Copper)
+                .outputItems(GTOItems.SCRAP)
+                .outputFluids(GTOMaterials.HeavyWater, 250)
+                .EUt(480)
+                .duration(400)
+                .save();
+
+        CENTRIFUGE_RECIPES.recipeBuilder("spent_homogeneous_fission_fuel_2")
+                .inputFluids(GTOMaterials.SpentHomogeneousFissionFuel2, 1000)
+                .outputItems(TagPrefix.dustTiny, GTMaterials.Copper)
+                .outputItems(GTOItems.SCRAP)
+                .EUt(480)
+                .duration(400)
+                .save();
+
+        CENTRIFUGE_RECIPES.recipeBuilder("burnt_uranium_fuel_rod")
+                .inputItems(GTOItems.BURNT_URANIUM_FUEL_ROD)
+                .outputItems(GTOItems.EMPTY_FUEL_ROD)
+                .outputItems(GTOItems.URANIUM_BRED_CORE)
+                .EUt(1920)
+                .duration(400)
+                .save();
+
+        CENTRIFUGE_RECIPES.recipeBuilder("burnt_thorium_fuel_rod")
+                .inputItems(GTOItems.BURNT_THORIUM_FUEL_ROD)
+                .outputItems(GTOItems.EMPTY_FUEL_ROD)
+                .outputItems(GTOItems.THORIUM_BRED_CORE)
+                .EUt(1920)
+                .duration(400)
+                .save();
+
+        CENTRIFUGE_RECIPES.recipeBuilder("thorium_bred_core")
+                .inputItems(GTOItems.THORIUM_BRED_CORE)
+                .chancedOutput(GTOItems.NUCLEAR_WASTE.asItem(), 4, Chance.of(1600))
+                .chancedOutput(dust, GTMaterials.Molybdenum, 1, Chance.of(5000))
+                .chancedOutput(dust, GTMaterials.Barium, 1, Chance.of(5000))
+                .chancedOutput(dust, GTMaterials.Zirconium, 1, Chance.of(2500))
+                .chancedOutput(dust, GTMaterials.Palladium, 1, Chance.of(1500))
+                .EUt(1920)
+                .duration(400)
+                .save();
+
+        CENTRIFUGE_RECIPES.recipeBuilder("uranium_bred_core")
+                .inputItems(GTOItems.URANIUM_BRED_CORE)
+                .chancedOutput(GTOItems.NUCLEAR_WASTE.asItem(), 2, Chance.of(1600))
+                .chancedOutput(dust, GTMaterials.Neodymium, 2, Chance.of(2500))
+                .chancedOutput(dust, GTMaterials.Cerium, 1, Chance.of(2500))
+                .chancedOutput(dust, GTMaterials.Strontium, 1, Chance.of(1500))
+                .chancedOutput(dust, GTMaterials.Yttrium, 1, Chance.of(700))
+                .EUt(1920)
+                .duration(600)
+                .save();
+
         CENTRIFUGE_RECIPES.recipeBuilder("depleted_reactor_thorium_simple")
                 .inputItems(GTOItems.DEPLETED_REACTOR_THORIUM_SIMPLE)
                 .outputItems(GTOItems.REACTOR_FUEL_ROD)

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
+    "top": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
+    "side": "gtocore:block/solution_chamber_side"
+  }
+}

@@ -294,6 +294,20 @@ public final class GTORecipeTypes {
             .setSound(GTSoundEntries.MACERATOR)
             .onRecipeBuild(b -> b.duration((int) (Math.sqrt(b.getDuration() + 100) * 2)));
 
+    public static final RecipeType AQUEOUS_REACTOR_RECIPES = register("aqueous_reactor", "Aqueous Homogeneous Reactor", "水溶液均相堆", DUMMY)
+            .noSearch(true)
+            .setMaxIOSize(0, 0, 1, 1)
+            .setEUIO(IO.OUT)
+            .setPlaceholderEnergy(true)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT);
+
+    public static final RecipeType SODIUM_REACTOR_RECIPES = register("sodium_reactor", "Sodium-Cooled Fast Breeder Reactor", "钠冷增殖快堆", DUMMY)
+            .noSearch(true)
+            .setMaxIOSize(3, 2, 0, 0)
+            .setEUIO(IO.OUT)
+            .setPlaceholderEnergy(true)
+            .setProgressBar(GuiTextures.PROGRESS_BAR_ARROW, LEFT_TO_RIGHT);
+
     public static final RecipeType FISSION_REACTOR_RECIPES = register("fission_reactor", "裂变反应堆", MULTIBLOCK)
             .setMaxIOSize(1, 1, 0, 0)
             .setEUIO(IO.IN)

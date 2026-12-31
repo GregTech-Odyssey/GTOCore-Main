@@ -9,6 +9,7 @@ import com.gtocore.common.data.machines.GeneratorMultiblock;
 import com.gtocore.common.data.machines.MultiBlockA;
 import com.gtocore.common.data.machines.MultiBlockB;
 import com.gtocore.common.data.machines.MultiBlockC;
+import com.gtocore.common.data.machines.MultiBlockD;
 import com.gtocore.common.data.machines.MultiBlockG;
 import com.gtocore.data.quest.QuestExternalRefs;
 
@@ -858,6 +859,86 @@ public final class HvChapter {
             .desc(d -> d.line("比{大型钢锅炉}更强大的锅炉，喂饱你的{蒸汽涡轮}", YELLOW, YELLOW))
             .task(Task.item(GTMultiMachines.LARGE_BOILER_TITANIUM))
             .dependsOn(TITANIUM_INGOT));
+
+    public static final Quest AQUEOUS_REACTOR = CHAPTER.quest("aqueous_reactor", q -> q
+            .at(14, -5)
+            .title("水溶液均相堆")
+            .subtitle("{终于轮到你烧开水了……等等？}", ITALIC)
+            .desc(d -> d
+                    .line("刚刚获得了{钛}，你是不是又打算造一台更大的锅炉来喂饱你的蒸汽涡轮？", GOLD.bold())
+                    .line()
+                    .line("现在，你有了一个更有趣的选择——{核能}！", LIGHT_PURPLE.bold())
+                    .line()
+                    .line("与传统的锅炉不同，{水溶液均相堆}使用液体燃料进行裂变反应，安装在顶部的{动力仓}能够直接为你的基地供电。", GOLD.bold(), GOLD.bold())
+                    .line()
+                    .line("你需要为它准备两个流体输入仓，分别用于输入{裂变燃料}和{冷却水}，同时为{乏燃料}和{蒸汽}各准备一个输出仓。", GOLD.bold(), AQUA.bold(), GOLD.bold(), AQUA.bold())
+                    .line()
+                    .line("至于产生的蒸汽……看来你的蒸汽涡轮还不用退休。")
+                    .line()
+                    .line("{在你兴致勃勃地灌入}{第一桶裂变燃料}{之前，建议你先看看下一页。}", GRAY.italic(), link(HvChapter.FIRST_FISSION_FUEL).italic(), GRAY.italic())
+                    .page()
+                    .line("这座反应堆造得实在是太粗糙了点，一旦运转起来，想让它慢下来可就没那么容易了。即使你将{反应系数}拉到最低，也还有{25%}！", GOLD.bold(), YELLOW.bold())
+                    .line()
+                    .line("加入了冷却水也别忘记开启冷却回路！记得打开左侧按钮{冷却}。", AQUA.bold())
+                    .line()
+                    .line("水冷在降低堆温的同时也会升高堆压，别光顾着看温度计！")
+                    .line()
+                    .line("{蒸汽堵塞会导致冷却中断，你不会想知道压力过大的后果的。}", RED.bold())
+                    .line()
+                    .line("想要停堆？直接关闭机器的电源开关即可。")
+                    .line()
+                    .line("{好了好了，这下好了}", GRAY.italic()))
+            .task(Task.item(MultiBlockD.AQUEOUS_CONTROLLER))
+            .dependsOn(TITANIUM_INGOT)
+            .optional());
+
+    public static final Quest FIRST_FISSION_FUEL = CHAPTER.quest("first_fission_fuel", q -> q
+            .at(14, -6.5)
+            .icon(GTOMaterials.HomogeneousFissionFuel2.getBucket())
+            .title("第一桶裂变燃料")
+            .subtitle("{为什么我的第一桶燃料是Ⅱ型？}", ITALIC)
+            .desc(d -> d
+                    .line("还记得你在月球上挖到的{晶质铀矿}吗？", GOLD.bold())
+                    .line()
+                    .line("如果你还没有把它们全部交给矿处，现在可以拿出一部分来制取{铀-235粉}了。找不到获取途径？不妨看看{富集六氟化铀}。", GOLD.bold(), link(EvChapter.ENRICHED_URANIUM_HEXAFLUORIDE_BUCKET).bold())
+                    .line()
+                    .line("经过焙烧和一系列化学处理，你就能得到{均相裂变燃料母液}，这是两种均相裂变燃料共有的原料。", GOLD.bold())
+                    .line()
+                    .line("现阶段推荐你使用普通水调配{Ⅱ型燃料}，它的额定发电功率就已经达到了{12,288 EU/t}，足以应付相当一段时间内的用电需求。", GOLD.bold(), GREEN.bold())
+                    .line()
+                    .line("均相堆每次装入一桶燃料，装入后便无法取出，请提前做好供料规划。")
+                    .line()
+                    .line("{这些放射性物质对你的身体可不太友好，尽早实现自动化是个不错的选择。}", YELLOW.bold())
+                    .line()
+                    .line("{至于为什么不先做Ⅰ型燃料？看看}{重水}{的配方你就知道了。}", GRAY.italic(), link(HvChapter.HEAVY_WATER_POWER).italic(), GRAY.italic()))
+            .task(Task.item(GTOMaterials.HomogeneousFissionFuel2.getBucket()))
+            .dependsOn(AQUEOUS_REACTOR)
+            .optional());
+
+    public static final Quest HEAVY_WATER_POWER = CHAPTER.quest("heavy_water_power", q -> q
+            .at(14, -8)
+            .icon(GTOMaterials.HomogeneousFissionFuel1.getBucket())
+            .title("重水的力量")
+            .subtitle("{这水怎么比铀还难搞？}", ITALIC)
+            .desc(d -> d
+                    .line("如果你已经不满足于Ⅱ型燃料的发电量，那么是时候考虑升级你的燃料了！")
+                    .line()
+                    .line("将调配燃料所使用的普通水替换为{重水}，就能得到{Ⅰ型燃料}。它拥有更高的工作温度和更长的续航时间，额定发电功率也提升到了{16,384 EU/t}。", AQUA.bold(), GOLD.bold(), GREEN.bold())
+                    .line()
+                    .line("好消息是，你不需要对现有的反应堆进行任何改造。")
+                    .line()
+                    .line("坏消息是，你又需要搭建一条新的化工产线了。")
+                    .line()
+                    .line("在制取重水的过程中，你会获得大量的{氨气}。还记得你的{真空冷冻机}吗？将这些氨气重新液化，就可以送回产线循环使用。", GOLD.bold(), link(VACUUM_FREEZER).bold())
+                    .line()
+                    .line("另外，别急着销毁你的{乏燃料}，使用HV离心机处理它们可以回收一部分原料，Ⅰ型乏燃料甚至能够回收{25%的重水}！", GOLD.bold(), AQUA.bold())
+                    .line()
+                    .line("{切换燃料类型前，需要停止原有燃料的供应，等待堆内燃料耗尽，并将堆温降至100°C以下。}", YELLOW.bold())
+                    .line()
+                    .line("{顺带一提，你的冷却水依然可以使用普通水，千万别把辛辛苦苦做出来的重水接错了地方。}", GRAY.italic()))
+            .task(Task.item(GTOMaterials.HomogeneousFissionFuel1.getBucket()))
+            .dependsOn(FIRST_FISSION_FUEL)
+            .optional());
 
     public static final Quest PULSATING_PHOTOVOLTAIC_POWER_STATION = CHAPTER.quest("pulsating_photovoltaic_power_station", q -> q
             .at(17, -3.75)

@@ -1,0 +1,7 @@
+{
+  "parent": "gtocore:block/loop_pump",
+  "textures": {
+    "casing": "gtocore:block/casings/tungstensteel_pressure_casing",
+    "pump": "gtocore:block/overlay/machine/overlay_pressurizer"
+  }
+}

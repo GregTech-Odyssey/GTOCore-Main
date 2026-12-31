@@ -43,6 +43,32 @@ final class Mixer {
                 .cleanroom(1)
                 .duration(100).EUt(120).save();
 
+        MIXER_RECIPES.recipeBuilder("homogeneous_fission_fuel_base")
+                .inputFluids(GTOMaterials.UranylSulfate, 1000)
+                .inputFluids(GTMaterials.SulfuricAcid, 3000)
+                .outputFluids(GTOMaterials.HomogeneousFissionFuelBase, 1000)
+                .EUt(120)
+                .duration(100)
+                .save();
+
+        MIXER_RECIPES.recipeBuilder("homogeneous_fission_fuel_1")
+                .inputItems(TagPrefix.dustSmall, GTMaterials.Copper)
+                .inputFluids(GTOMaterials.HomogeneousFissionFuelBase, 1000)
+                .inputFluids(GTOMaterials.HeavyWater, 1000)
+                .outputFluids(GTOMaterials.HomogeneousFissionFuel1, 1000)
+                .EUt(120)
+                .duration(100)
+                .save();
+
+        MIXER_RECIPES.recipeBuilder("homogeneous_fission_fuel_2")
+                .inputItems(TagPrefix.dustSmall, GTMaterials.Copper)
+                .inputFluids(GTOMaterials.HomogeneousFissionFuelBase, 1000)
+                .inputFluids(GTMaterials.Water, 1000)
+                .outputFluids(GTOMaterials.HomogeneousFissionFuel2, 1000)
+                .EUt(120)
+                .duration(100)
+                .save();
+
         MIXER_RECIPES.recipeBuilder("piranha_solution")
                 .inputFluids(HydrogenPeroxide, 1000)
                 .inputFluids(SulfuricAcid, 1000)

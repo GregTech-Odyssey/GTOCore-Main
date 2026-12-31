@@ -11,6 +11,7 @@ import com.gtocore.data.quest.QuestTextures;
 import com.gtolib.api.quest.Quest;
 import com.gtolib.api.quest.QuestChapter;
 import com.gtolib.api.quest.QuestImage;
+import com.gtolib.api.quest.QuestLink;
 import com.gtolib.api.quest.QuestShape;
 import com.gtolib.api.quest.task.Task;
 
@@ -498,6 +499,8 @@ public final class GeneratorChapter {
 
     static {
         CHAPTER.decorate(d -> d
+                .link(QuestLink.of(HvChapter.AQUEOUS_REACTOR, -3, -1.5))
+                .link(QuestLink.of(EvChapter.SODIUM_REACTOR, -1.5, -1.5))
                 .image(QuestImage.of(QuestTextures.CIRCUIT_SUPRACHRONAL_ULV, -9, -14, 1, 1))
                 .image(QuestImage.of(QuestTextures.CIRCUIT_SUPRACHRONAL_LV, -7.5, -14, 1, 1))
                 .image(QuestImage.of(QuestTextures.CIRCUIT_SUPRACHRONAL_MV, -6, -14, 1, 1))

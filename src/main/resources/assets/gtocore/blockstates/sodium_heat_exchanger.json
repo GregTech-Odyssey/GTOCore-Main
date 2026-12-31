@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gtocore:block/sodium_heat_exchanger"
+    }
+  }
+}

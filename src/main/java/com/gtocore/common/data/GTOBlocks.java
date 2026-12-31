@@ -583,6 +583,29 @@ public final class GTOBlocks {
     public static final BlockEntry<Block> NAQUADAH_ALLOY_CASING = createCasingBlock("naquadah_alloy_casing", "硅岩合金机械外壳", GTOCore.id("block/casings/naquadah_alloy_casing"));
     public static final BlockEntry<Block> PROCESS_MACHINE_CASING = createCasingBlock("process_machine_casing", "处理机械方块", GTOCore.id("block/casings/process_machine_casing"));
     public static final BlockEntry<Block> FISSION_REACTOR_CASING = createCasingBlock("fission_reactor_casing", "裂变反应堆外壳", GTOCore.id("block/casings/fission_reactor_casing"));
+
+    public static final BlockEntry<Block> LEAD_LINED_PANEL = createCasingBlock("lead_lined_panel", "Lead-Lined Steel Casing", "铅衬钢壳", GTOCore.id("block/casings/lead_lined_panel"));
+    public static final BlockEntry<Block> SOLUTION_CHAMBER = createCustomModelCasingBlock("solution_chamber", "Homogeneous Reaction Chamber", "均相反应槽");
+
+    public static final BlockEntry<Block> PRESSURE_PANEL = createCasingBlock("pressure_panel", "Pressure-Resistant Composite Casing", "耐压复合壳", GTOCore.id("block/casings/pressure_panel"));
+    public static final BlockEntry<Block> ROD_SEAT = createCustomModelCasingBlock("rod_seat", "Standard Fuel Rod Mount", "标准棒仓座");
+    public static final BlockEntry<Block> BREEDING_ASSEMBLY = createCustomModelCasingBlock("breeding_assembly", "Breeding Assembly", "增殖组件");
+    public static final BlockEntry<Block> SODIUM_HEAT_EXCHANGER = createCustomModelCasingBlock("sodium_heat_exchanger", "Sodium Heat Exchanger Module", "钠换热模块");
+    public static final BlockEntry<Block> LOOP_PUMP = createCasingBlock("loop_pump", "EV Circulation Pump Assembly", "EV循环泵组",
+            NonNullBiConsumer.noop(), Block::new, () -> Blocks.IRON_BLOCK, () -> RenderType::cutoutMipped);
+    public static final BlockEntry<Block> LOOP_REGULATOR = createCasingBlock("loop_regulator", "Pressurizer", "稳压器",
+            (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().withExistingParent(ctx.getName(), GTOCore.id("block/loop_pump"))
+                    .texture("casing", GTOCore.id("block/casings/tungstensteel_pressure_casing"))
+                    .texture("pump", GTOCore.id("block/overlay/machine/overlay_pressurizer"))),
+            Block::new, () -> Blocks.IRON_BLOCK, () -> RenderType::cutoutMipped);
+
+    public static final BlockEntry<Block> TUNGSTENSTEEL_PRESSURE_CASING = createCasingBlock("tungstensteel_pressure_casing", "Tungstensteel Pressure Casing", "钨钢承压壳", GTOCore.id("block/casings/tungstensteel_pressure_casing"));
+    public static final BlockEntry<Block> IV_LOOP_PUMP = createCasingBlock("iv_loop_pump", "IV Circulation Pump Assembly", "IV循环泵组",
+            (ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().withExistingParent(ctx.getName(), GTOCore.id("block/loop_pump"))
+                    .texture("casing", GTOCore.id("block/casings/tungstensteel_pressure_casing"))),
+            Block::new, () -> Blocks.IRON_BLOCK, () -> RenderType::cutoutMipped);
+    public static final BlockEntry<Block> BUNDLE_SEAT = createCustomModelCasingBlock("bundle_seat", "Four-Rod Bundle Mount", "四棒组件座");
+
     public static final BlockEntry<Block> DEGENERATE_RHENIUM_CONSTRAINED_CASING = createCasingBlock("degenerate_rhenium_constrained_casing", "简并态铼约束外壳", GTOCore.id("block/casings/degenerate_rhenium_constrained_casing"));
     public static final BlockEntry<Block> PRESSURE_CONTAINMENT_CASING = createCasingBlock("pressure_containment_casing", "压力容器机械方块", GTOCore.id("block/casings/pressure_containment_casing"));
     public static final BlockEntry<Block> AWAKENED_DRACONIUM_CASING = createCasingBlock("awakened_draconium_casing", "觉醒龙外壳", GTOCore.id("block/casings/awakened_draconium_casing"));

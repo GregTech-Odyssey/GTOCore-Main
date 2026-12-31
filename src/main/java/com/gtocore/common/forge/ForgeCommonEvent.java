@@ -629,6 +629,10 @@ public final class ForgeCommonEvent {
         event.getMappings(Registries.ITEM, GTOCore.MOD_ID).forEach(mapping -> {
             if (mapping.getKey().equals(GTOCore.id("directed_tesseract_generator"))) {
                 mapping.remap(GTOMachines.ADVANCED_TESSERACT_GENERATOR.asItem());
+            } else if (mapping.getKey().equals(GTOCore.id("plutonium_bred_core"))) {
+                mapping.remap(GTOItems.THORIUM_BRED_CORE.get());
+            } else if (mapping.getKey().equals(GTOCore.id("uranium_233_bred_core"))) {
+                mapping.remap(GTOItems.URANIUM_BRED_CORE.get());
             } else if (mapping.getKey().equals(GTOCore.id("abs_rad_casing"))) {
                 mapping.remap(GTOBlocks.ABS_RED_CASING.asItem());
             } else if (mapping.getKey().equals(GTOCore.id("spacetimecontinuumripper"))) {

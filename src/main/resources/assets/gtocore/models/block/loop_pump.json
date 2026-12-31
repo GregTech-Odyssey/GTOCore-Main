@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#casing",
+    "casing": "gtceu:block/casings/solid/machine_casing_clean_stainless_steel",
+    "pump": "gtceu:block/overlay/machine/overlay_adv_pump"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": { "texture": "#casing", "cullface": "north" },
+        "south": { "texture": "#casing", "cullface": "south" },
+        "west": { "texture": "#casing", "cullface": "west" },
+        "east": { "texture": "#casing", "cullface": "east" }
+      }
+    },
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "shade": false,
+      "faces": {
+        "down": { "texture": "#casing", "cullface": "down" },
+        "up": { "texture": "#casing", "cullface": "up" }
+      }
+    },
+    {
+      "from": [0, 0, -0.0625],
+      "to": [16, 16, 15.9375],
+      "shade": false,
+      "faces": {
+        "north": { "texture": "#pump", "cullface": "north" }
+      }
+    },
+    {
+      "from": [0, 0, 0.0625],
+      "to": [16, 16, 16.0625],
+      "shade": false,
+      "faces": {
+        "south": { "texture": "#pump", "cullface": "south" }
+      }
+    },
+    {
+      "from": [-0.0625, 0, 0],
+      "to": [15.9375, 16, 16],
+      "shade": false,
+      "faces": {
+        "west": { "texture": "#pump", "cullface": "west" }
+      }
+    },
+    {
+      "from": [0.0625, 0, 0],
+      "to": [16.0625, 16, 16],
+      "shade": false,
+      "faces": {
+        "east": { "texture": "#pump", "cullface": "east" }
+      }
+    }
+  ]
+}

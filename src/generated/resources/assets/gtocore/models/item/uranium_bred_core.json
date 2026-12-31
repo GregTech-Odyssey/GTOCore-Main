@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtocore:item/bred_fuel_core",
+    "layer1": "gtocore:item/bred_fuel_core_glint"
+  }
+}
