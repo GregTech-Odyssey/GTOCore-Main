@@ -6,6 +6,8 @@ import com.gtolib.api.misc.AbstractMixinConfigPlugin;
 
 import net.minecraftforge.fml.loading.FMLLoader;
 
+import org.spongepowered.asm.service.MixinService;
+
 public final class MixinConfigPlugin extends AbstractMixinConfigPlugin {
 
     @Override
@@ -58,12 +60,25 @@ public final class MixinConfigPlugin extends AbstractMixinConfigPlugin {
         }
         return switch (mixinClassName) {
             case "com.gtocore.mixin.mc.EntityFluidStreamMixin" -> FMLLoader.getLoadingModList().getModFileById("radium") == null && FMLLoader.getLoadingModList().getModFileById("alltheleaks") == null;
-            case "com.gtocore.mixin.sophisticatedcore.CraftingUpgradeTweakUIPartMixin" -> Mods.SOPHISTICATEDCORE.isLoaded() && FMLLoader.getLoadingModList().getModFileById("craftingtweaks") != null;
+            // Sophisticated Core 1.5.54+ 已改为按界面创建 CraftingUpgradeTweakUIPart 并移除 setStorageScreen，不再需要旧版静态引用清理 Mixin
+            case "com.gtocore.mixin.sophisticatedcore.CraftingUpgradeTweakUIPartMixin" -> Mods.SOPHISTICATEDCORE.isLoaded() && FMLLoader.getLoadingModList().getModFileById("craftingtweaks") != null && hasMethod(targetClassName, "setStorageScreen");
             case "com.gtocore.mixin.ae2.search.RepoSearchMixin", "com.gtocore.mixin.ae2.search.AEKeyMixin" -> Mods.LANG.isLoaded();
             case "com.gtocore.mixin.adastra.ServerboundLandOnSpaceStationPacketMixin" -> Mods.FTBTEAMS.isLoaded();
             case "com.gtocore.mixin.sophisticatedbackpacks.ToolSwapperUpgradeWrapperMixin" -> Mods.SOPHISTICATEDBACKPACKS.isLoaded();
             case "com.gtocore.mixin.sophisticatedcore.MagnetUpgradeWrapperMixin" -> Mods.SOPHISTICATEDCORE.isLoaded();
             default -> true;
         };
+    }
+
+    private static boolean hasMethod(String targetClassName, String methodName) {
+        try {
+            var node = MixinService.getService().getBytecodeProvider().getClassNode(targetClassName);
+            for (var method : node.methods) {
+                if (methodName.equals(method.name)) return true;
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
     }
 }
