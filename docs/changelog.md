@@ -10,7 +10,7 @@
 
 **修改与移除：**
 
-- 无。
+- 通知：移除内置的 gtonotify 桌面通知实现、AE2 合成任务完成桌面通知配置及 `/gtocorec notify` 客户端命令，改由整合包中的独立模组 Native Notifications 提供。
 
 **修复：**
 
