@@ -39,6 +39,11 @@ public interface WorkableMultiControllerMixin {
         if (uncolored != null) {
             return Collections.singletonList(uncolored);
         }
+        for (var unit : ((IWorkableMultiController) this).getOutputUnits()) {
+            if (unit.color == -1) {
+                return Collections.singletonList(unit);
+            }
+        }
         return Collections.emptyList();
     }
 
@@ -129,14 +134,14 @@ public interface WorkableMultiControllerMixin {
                 for (var partUnits : map.values()) {
                     if (partUnits.size() == 1) {
                         var unit = partUnits.getFirst();
+                        if (unit.isDistinct) {
+                            unit.setColor(color);
+                            distinct.add(unit);
+                            continue;
+                        }
                         if (unit.getClass() == RecipeHandlerUnit.class) {
-                            if (unit.isDistinct) {
-                                unit.setColor(color);
-                                distinct.add(unit);
-                            } else {
-                                if (firstShared == null) firstShared = unit;
-                                sharedHandlers.addAll(Arrays.asList(unit.allHandlers));
-                            }
+                            if (firstShared == null) firstShared = unit;
+                            sharedHandlers.addAll(Arrays.asList(unit.allHandlers));
                             continue;
                         }
                     }
