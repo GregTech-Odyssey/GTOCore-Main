@@ -18,6 +18,7 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.loaders.DynamicFluidContainerModelBuilder;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -39,17 +40,43 @@ import static com.gtocore.data.tag.Tags.XP_JUICE_TAG;
 
 public final class GTOFluids {
 
+    /**
+     * 仅托管 Forge {@link DeferredRegister} 注册器，避免在 {@code CommonProxy} 构造期绑定事件总线时
+     * 提前触发外部类 {@link GTOFluids} 的静态初始化，从而与 GTCEu 构造线程并发写入 {@link GTORegistration#GTO}。
+     */
+    public static final class Deferred {
+
+        public static final DeferredRegister<FluidType> FLUID_TYPE = DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, GTOCore.MOD_ID);
+        public static final RegistryObject<FluidType> GELID_CRYOTHEUM_TYPE = FLUID_TYPE.register("gelid_cryotheum", GelidCryotheumFluidType::new);
+        public static final RegistryObject<FluidType> BLAZING_PYROTHEUM_TYPE = FLUID_TYPE.register("blazing_pyrotheum", BlazingPyrotheumFluidType::new);
+
+        public static final DeferredRegister<Fluid> FLUID = DeferredRegister.create(ForgeRegistries.FLUIDS, GTOCore.MOD_ID);
+        public static final RegistryObject<FlowingFluid> GELID_CRYOTHEUM = FLUID.register("gelid_cryotheum", GelidCryotheumFluid.Source::new);
+        public static final RegistryObject<FlowingFluid> BLAZING_PYROTHEUM = FLUID.register("blazing_pyrotheum", BlazingPyrotheumFluid.Source::new);
+        public static final RegistryObject<FlowingFluid> FLOWING_GELID_CRYOTHEUM = FLUID.register("flowing_gelid_cryotheum", GelidCryotheumFluid.Flowing::new);
+        public static final RegistryObject<FlowingFluid> FLOWING_BLAZING_PYROTHEUM = FLUID.register("flowing_blazing_pyrotheum", BlazingPyrotheumFluid.Flowing::new);
+
+        private Deferred() {}
+
+        public static void register(IEventBus eventBus) {
+            FLUID_TYPE.register(eventBus);
+            FLUID.register(eventBus);
+        }
+    }
+
     public static final Map<String, String> LANG = GTCEu.isDataGen() ? new O2OOpenCacheHashMap<>() : null;
 
-    public static final DeferredRegister<FluidType> FLUID_TYPE = DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, GTOCore.MOD_ID);
-    public static final RegistryObject<FluidType> GELID_CRYOTHEUM_TYPE = FLUID_TYPE.register("gelid_cryotheum", GelidCryotheumFluidType::new);
-    public static final RegistryObject<FluidType> BLAZING_PYROTHEUM_TYPE = FLUID_TYPE.register("blazing_pyrotheum", BlazingPyrotheumFluidType::new);
+    public static final DeferredRegister<FluidType> FLUID_TYPE = Deferred.FLUID_TYPE;
+    public static final RegistryObject<FluidType> GELID_CRYOTHEUM_TYPE = Deferred.GELID_CRYOTHEUM_TYPE;
+    public static final RegistryObject<FluidType> BLAZING_PYROTHEUM_TYPE = Deferred.BLAZING_PYROTHEUM_TYPE;
 
-    public static final DeferredRegister<Fluid> FLUID = DeferredRegister.create(ForgeRegistries.FLUIDS, GTOCore.MOD_ID);
-    public static final RegistryObject<FlowingFluid> GELID_CRYOTHEUM = FLUID.register("gelid_cryotheum", GelidCryotheumFluid.Source::new);
-    public static final RegistryObject<FlowingFluid> BLAZING_PYROTHEUM = FLUID.register("blazing_pyrotheum", BlazingPyrotheumFluid.Source::new);
-    public static final RegistryObject<FlowingFluid> FLOWING_GELID_CRYOTHEUM = FLUID.register("flowing_gelid_cryotheum", GelidCryotheumFluid.Flowing::new);
-    public static final RegistryObject<FlowingFluid> FLOWING_BLAZING_PYROTHEUM = FLUID.register("flowing_blazing_pyrotheum", BlazingPyrotheumFluid.Flowing::new);
+    public static final DeferredRegister<Fluid> FLUID = Deferred.FLUID;
+    public static final RegistryObject<FlowingFluid> GELID_CRYOTHEUM = Deferred.GELID_CRYOTHEUM;
+    public static final RegistryObject<FlowingFluid> BLAZING_PYROTHEUM = Deferred.BLAZING_PYROTHEUM;
+    public static final RegistryObject<FlowingFluid> FLOWING_GELID_CRYOTHEUM = Deferred.FLOWING_GELID_CRYOTHEUM;
+    public static final RegistryObject<FlowingFluid> FLOWING_BLAZING_PYROTHEUM = Deferred.FLOWING_BLAZING_PYROTHEUM;
+
+    public static void init() {}
 
     public static final FluidEntry<? extends ForgeFlowingFluid> NUTRIENT_DISTILLATION = fluid("nutrient_distillation", "营养精华液")
             .properties(p -> p.density(1500).viscosity(3000))
