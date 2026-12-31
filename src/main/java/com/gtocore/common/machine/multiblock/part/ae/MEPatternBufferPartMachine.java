@@ -431,8 +431,17 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
                     if (slots[i].recipe == null) reloadPatternRecipe(i);
                 }
             }
-            for (var c : getControllers()) {
-                if (c instanceof IRecipeLogicMachine machine) {
+            markControllersRecipeDirty();
+        }
+    }
+
+    @Override
+    protected void markControllersRecipeDirty() {
+        super.markControllersRecipeDirty();
+        for (var proxy : proxyMachines) {
+            if (proxy.isRemoved()) continue;
+            for (var controller : proxy.getControllers()) {
+                if (controller instanceof IRecipeLogicMachine machine) {
                     machine.getRecipeLogic().markLastRecipeDirty();
                     machine.getRecipeLogic().updateTickSubscription();
                 }

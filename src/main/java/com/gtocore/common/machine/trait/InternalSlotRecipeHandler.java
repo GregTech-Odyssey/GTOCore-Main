@@ -70,7 +70,7 @@ public final class InternalSlotRecipeHandler {
 
         @Override
         public @Nullable GTRecipeType effectiveRecipeType(GTRecipeType machineType) {
-            if (slot.isEmpty()) return null;
+            if (slot.isEmpty() || !slot.isRecipeProcessingEnabled()) return null;
             var cachedRecipe = getCachedRecipe();
             if (cachedRecipe != null && isCachedRecipeAvailable(cachedRecipe)) return cachedRecipe.recipeType;
             return getEffectiveRecipeType(machineType);
@@ -104,7 +104,7 @@ public final class InternalSlotRecipeHandler {
 
         @Override
         public boolean planInputs(GTRecipe recipe, PlanScratch p, long scale, boolean rolled) {
-            if (slot.isEmpty()) return false;
+            if (slot.isEmpty() || !slot.isRecipeProcessingEnabled()) return false;
             return super.planInputs(recipe, p, scale, rolled);
         }
 

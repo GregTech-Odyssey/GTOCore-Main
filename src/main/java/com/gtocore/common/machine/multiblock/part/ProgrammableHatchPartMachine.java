@@ -66,6 +66,8 @@ public final class ProgrammableHatchPartMachine extends DualHatchPartMachine imp
 
     public ProgrammableHatchPartMachine(MetaMachineBlockEntity holder, int tier, IO io, Object... args) {
         super(holder, tier, io, args);
+        // 父类构造若提前缓存了 RecipeHandlerUnit，此时子类 fluidTank 尚未初始化，需失效以待后续完整构建
+        setRecipeHandlerUnit(null);
     }
 
     @Override
@@ -399,19 +401,6 @@ public final class ProgrammableHatchPartMachine extends DualHatchPartMachine imp
             }
             return 0;
         }
-    }
-
-    public static boolean preferWrapper(RecipeHandlerUnit candidate, RecipeHandlerUnit current) {
-        boolean candidateProg = candidate instanceof ProgrammableRHL;
-        boolean currentProg = current instanceof ProgrammableRHL;
-        if (candidateProg && !currentProg) return true;
-        if (!candidateProg && currentProg) return false;
-        if (candidateProg) {
-            boolean candidateSet = candidate.part instanceof ProgrammableHatchPartMachine p && p.getRecipeType() != null;
-            boolean currentSet = current.part instanceof ProgrammableHatchPartMachine p && p.getRecipeType() != null;
-            return candidateSet && !currentSet;
-        }
-        return candidate instanceof RecipeTypeOverrideUnit && !(current instanceof RecipeTypeOverrideUnit);
     }
 
     public static class ProgrammableRHL extends RecipeHandlerUnit implements RecipeTypeOverrideUnit {

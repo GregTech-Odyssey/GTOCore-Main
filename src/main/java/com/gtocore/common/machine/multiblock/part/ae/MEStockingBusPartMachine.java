@@ -151,12 +151,20 @@ public class MEStockingBusPartMachine extends MEInputBusPartMachine implements I
     }
 
     @Override
+    public void onPaintingColorChanged(int color) {
+        super.onPaintingColorChanged(color);
+        if (!isRemote() && !isDistinct()) {
+            validateConfig();
+        }
+    }
+
+    @Override
     public boolean testConfiguredInOtherPart(@Nullable GenericStack config) {
-        if (config == null) return false;
-        if (!isFormed()) return false;
+        if (config == null || !isFormed() || isDistinct()) return false;
+        int color = getPaintingColor();
         for (var controller : getControllers()) {
             for (var part : controller.getParts(MEStockingBusPartMachine.class)) {
-                if (part == this) continue;
+                if (part == this || part.isDistinct() || part.getPaintingColor() != color) continue;
                 if (part.aeItemHandler.hasStackInConfig(config, false)) {
                     return true;
                 }
