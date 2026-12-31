@@ -41,8 +41,7 @@ final class WindTurbineBalance {
 
     static double wear(float wind, int maxWind, int unbreakingFactor) {
         float excessRatio = Math.max(0, wind - maxWind) / maxWind;
-        int damage = 1 + (int) Math.ceil(Math.min(12, 8 * excessRatio * excessRatio));
-        return (double) damage / unbreakingFactor;
+        return (1 + Math.min(12, 8.0 * excessRatio * excessRatio)) / unbreakingFactor;
     }
 
     static int damage(double wear, int generated, int offered, float roll) {

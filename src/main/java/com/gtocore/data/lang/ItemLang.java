@@ -163,8 +163,8 @@ final class ItemLang {
         addCNEN("item.gtocore.tool.setting.miners_fervor.detail", "开启后按矿工热忱 V 计算挖掘速度：不同硬度的方块挖掘耗时接近，挖坚硬方块明显更快", "When on, mining speed follows Miner's Fervor V: blocks of different hardness take about the same time, so hard blocks mine much faster");
         addCNEN("gtocore.tooltip.item.kinetic_rotor.max", "最大风力: %s", "Max Wind Speed: %s");
         addCNEN("gtocore.tooltip.item.kinetic_rotor.min", "最小风力: %s", "Min Wind Speed: %s");
-        addCNEN("gtocore.tooltip.item.kinetic_rotor.output", "功率上限档位：%s", "Power Limit Tier: %s");
-        addCNEN("gtocore.tooltip.item.kinetic_rotor.efficiency", "风能利用率：%s%%", "Wind Energy Efficiency: %s%%");
+        addCNEN("gtocore.tooltip.item.kinetic_rotor.output", "功率上限档位: %s", "Power Limit Tier: %s");
+        addCNEN("gtocore.tooltip.item.kinetic_rotor.efficiency", "风能利用率: %s%%", "Wind Energy Efficiency: %s%%");
         addCNEN("gtocore.tooltip.item.virtual_item_provider", "为机器的虚拟电路槽提供物品", "Provide items for the machine's virtual circuit slot.");
         addCNEN("gtocore.tooltip.item.catalyst.1", "§7位于非催化剂舱或总成时，配方过程将§c完全消耗催化剂§r", "§7When not in the catalyst hatch or pattern buffer, §cthe recipe process will completely consume the catalyst§r");
         addCNEN("gtocore.tooltip.item.catalyst.2", "§7位于催化剂舱时，配方过程将消耗催化剂§b1点耐久/次§r", "§7When in the catalyst hatch, §bthe recipe process will consume 1 durability point per use§r");

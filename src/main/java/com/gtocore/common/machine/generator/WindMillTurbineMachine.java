@@ -141,6 +141,7 @@ public final class WindMillTurbineMachine extends TieredEnergyMachine implements
             if (planet == null || !planet.oxygen()) {
                 wind = 0;
                 spinSpeed = 0;
+                requestSync();
                 unsubscribe();
                 return;
             }
@@ -156,7 +157,7 @@ public final class WindMillTurbineMachine extends TieredEnergyMachine implements
             AABB bounds = WindTurbineBalance.rotorBounds(pos, getFrontFacing());
             RotorSpace space = checkRotorSpace(level, bounds);
             obstructed = space != RotorSpace.CLEAR;
-            if (space == RotorSpace.UNLOADED) {
+            if (space == RotorSpace.UNLOADED || (obstructed && spinSpeed == 0)) {
                 spinSpeed = 0;
                 requestSync();
                 return;
@@ -213,6 +214,11 @@ public final class WindMillTurbineMachine extends TieredEnergyMachine implements
         }
     }
 
+    private boolean hasUsableRotor() {
+        var stack = inventory.storage.getStackInSlot(0);
+        return stack.getItem() instanceof KineticRotorItem && stack.getDamageValue() < stack.getMaxDamage();
+    }
+
     private RotorSpace checkRotorSpace(Level level, AABB bounds) {
         // 转子占 3×3×1 格。所有可能与它相交的机身都在向外扩一格的范围内。
         var cursor = new BlockPos.MutableBlockPos();
@@ -227,7 +233,7 @@ public final class WindMillTurbineMachine extends TieredEnergyMachine implements
                         if (!chunk.getBlockState(cursor).isAir()) return RotorSpace.BLOCKED;
                     } else if (chunk.getBlockEntities().get(cursor) instanceof MetaMachineBlockEntity holder &&
                             holder.getMetaMachine() instanceof WindMillTurbineMachine other && other != this &&
-                            other.inventory.storage.getStackInSlot(0).getItem() instanceof KineticRotorItem &&
+                            other.hasUsableRotor() &&
                             bounds.intersects(WindTurbineBalance.rotorBounds(cursor, other.getFrontFacing()))) {
                                 return RotorSpace.BLOCKED;
                             }
