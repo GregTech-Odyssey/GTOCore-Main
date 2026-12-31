@@ -60,6 +60,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.FastColor;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -86,6 +87,7 @@ import static com.gtocore.common.item.tarotArcanumRegister.registerTarotArcanum;
 import static com.gtocore.data.record.ApotheosisAffixRecord.registerAffixEssence;
 import static com.gtocore.data.record.EnchantmentRecord.registerEnchantmentEssence;
 import static com.gtolib.api.registries.GTORegistration.GTM;
+import static com.gtolib.api.registries.GTORegistration.GTO;
 import static com.gtolib.utils.register.ItemRegisterUtils.*;
 
 public final class GTOItems {
@@ -664,6 +666,38 @@ public final class GTOItems {
     public static final ItemEntry<Item> SULFUR_VEIN_ESSENCE = registerEssence("sulfur_vein", "硫");
     public static final ItemEntry<Item> TETRAHEDRITE_VEIN_ESSENCE = registerEssence("tetrahedrite_vein", "黝铜");
     public static final ItemEntry<Item> TOPAZ_VEIN_ESSENCE = registerEssence("topaz_vein", "黄玉");
+
+    // 与 REACTOR_FUEL_ROD 中文同名，单独在 ItemLang 中提供译名。
+    public static final ItemEntry<Item> EMPTY_FUEL_ROD = GTO.item("empty_fuel_rod", Item::new).register();
+
+    public static final ItemEntry<Item> URANIUM_235_EXCITER_FUEL_ROD = registerBreedingRod("uranium_235_exciter_fuel_rod", "Uranium-235 Exciter Fuel Rod", "铀-235激发燃料棒", GTMaterials.Uranium235.getMaterialRGB());
+    public static final ItemEntry<Item> URANIUM_238_BREEDING_ROD = registerBreedingRod("uranium_238_breeding_rod", "Excited Uranium Fuel Rod", "铀受激燃料棒", GTMaterials.Uranium238.getMaterialRGB());
+    public static final ItemEntry<Item> THORIUM_BREEDING_ROD = registerBreedingRod("thorium_breeding_rod", "Excited Thorium Fuel Rod", "钍受激燃料棒", GTMaterials.Thorium.getMaterialRGB());
+    public static final ItemEntry<Item> BURNT_URANIUM_FUEL_ROD = registerBreedingRod("burnt_uranium_fuel_rod", "Spent Uranium Fuel Rod", "燃尽的铀燃料棒", GTMaterials.Uranium238.getMaterialRGB(), 0xFF888888);
+    public static final ItemEntry<Item> BURNT_THORIUM_FUEL_ROD = registerBreedingRod("burnt_thorium_fuel_rod", "Spent Thorium Fuel Rod", "燃尽的钍燃料棒", GTMaterials.Thorium.getMaterialRGB(), 0xFF888888);
+    public static final ItemEntry<Item> URANIUM_BRED_CORE = registerBredCore("uranium_bred_core", "Uranium Breeder Fuel Core", "铀系增殖燃料芯", GTMaterials.Uranium238.getMaterialRGB());
+    public static final ItemEntry<Item> THORIUM_BRED_CORE = registerBredCore("thorium_bred_core", "Thorium Breeder Fuel Core", "钍系增殖燃料芯", GTMaterials.Thorium.getMaterialRGB());
+
+    private static ItemEntry<Item> registerBredCore(String id, String en, String cn, int color) {
+        int highlight = FastColor.ARGB32.lerp(0.4F, color, -1);
+        return ItemRegisterUtils.<Item>item(id, cn, SodiumReactorFuelItem::new)
+                .lang(en)
+                .model((ctx, prov) -> prov.generated(ctx, GTOCore.id("item/bred_fuel_core"), GTOCore.id("item/bred_fuel_core_glint")))
+                .color(() -> () -> (stack, tintIndex) -> tintIndex == 1 ? highlight : color)
+                .register();
+    }
+
+    private static ItemEntry<Item> registerBreedingRod(String id, String en, String cn, int color) {
+        return registerBreedingRod(id, en, cn, color, -1);
+    }
+
+    private static ItemEntry<Item> registerBreedingRod(String id, String en, String cn, int color, int shellColor) {
+        return ItemRegisterUtils.<Item>item(id, cn, SodiumReactorFuelItem::new)
+                .lang(en)
+                .model((ctx, prov) -> prov.generated(ctx, GTOCore.id("item/empty_fuel_rod"), GTOCore.id("item/fuel_rod_overlay")))
+                .color(() -> () -> (stack, tintIndex) -> tintIndex == 1 ? color : shellColor)
+                .register();
+    }
 
     public static final ItemEntry<Item> REACTOR_URANIUM_SIMPLE = register("reactor_uranium_simple", "铀燃料棒");
     public static final ItemEntry<Item> REACTOR_URANIUM_DUAL = register("reactor_uranium_dual", "二联铀燃料棒");

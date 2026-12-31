@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "gtocore:item/empty_fuel_rod",
+    "layer1": "gtocore:item/fuel_rod_overlay"
+  }
+}

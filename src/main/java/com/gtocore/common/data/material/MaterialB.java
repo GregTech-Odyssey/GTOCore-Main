@@ -3,7 +3,9 @@ package com.gtocore.common.data.material;
 import com.gtocore.api.data.material.GTOMaterialFlags;
 import com.gtocore.common.data.GTOElements;
 
+import com.gregtechceu.gtceu.api.data.chemical.material.properties.HazardProperty;
 import com.gregtechceu.gtceu.api.fluids.FluidBuilder;
+import com.gregtechceu.gtceu.common.data.GTMedicalConditions;
 
 import static com.gregtechceu.gtceu.api.data.chemical.material.info.MaterialFlags.*;
 import static com.gregtechceu.gtceu.common.data.GTMaterials.*;
@@ -1217,6 +1219,55 @@ public final class MaterialB {
                 .flags(DISABLE_DECOMPOSITION)
                 .buildAndRegister();
 
+        DeuteriumRichSyngas = material("deuterium_rich_syngas", "Deuterium-Rich Syngas", "富氘合成气")
+                .gas()
+                .color(0x92c9e8)
+                .iconSet(DULL)
+                .buildAndRegister();
+
+        HeavyWater = material("heavy_water", "Heavy Water", "重水")
+                .fluid()
+                .components(Deuterium, 2, Oxygen, 1)
+                .color(0x528cd6)
+                .iconSet(FLUID)
+                .flags(DISABLE_DECOMPOSITION)
+                .buildAndRegister().setFormula("D2O");
+
+        HomogeneousFissionFuelBase = material("homogeneous_fission_fuel_base", "Homogeneous Fission Fuel Stock Solution", "均相裂变燃料母液")
+                .fluid()
+                .color(0xc59f26)
+                .iconSet(DULL)
+                .hazard(HazardProperty.HazardTrigger.SKIN_CONTACT, GTMedicalConditions.CARCINOGEN)
+                .buildAndRegister();
+
+        HomogeneousFissionFuel1 = material("homogeneous_fission_fuel_1", "Homogeneous Fission Fuel-I", "均相裂变反应燃料-I")
+                .fluid()
+                .color(0xb7d84b)
+                .iconSet(DULL)
+                .hazard(HazardProperty.HazardTrigger.SKIN_CONTACT, GTMedicalConditions.CARCINOGEN)
+                .buildAndRegister();
+
+        HomogeneousFissionFuel2 = material("homogeneous_fission_fuel_2", "Homogeneous Fission Fuel-II", "均相裂变反应燃料-II")
+                .fluid()
+                .color(0x36bd98)
+                .iconSet(DULL)
+                .hazard(HazardProperty.HazardTrigger.SKIN_CONTACT, GTMedicalConditions.CARCINOGEN)
+                .buildAndRegister();
+
+        SpentHomogeneousFissionFuel1 = material("spent_homogeneous_fission_fuel_1", "Spent Homogeneous Fission Fuel-I", "均相裂变反应乏燃料-I")
+                .fluid()
+                .color(0xa67c36)
+                .iconSet(DULL)
+                .hazard(HazardProperty.HazardTrigger.SKIN_CONTACT, GTMedicalConditions.CARCINOGEN, 2)
+                .buildAndRegister();
+
+        SpentHomogeneousFissionFuel2 = material("spent_homogeneous_fission_fuel_2", "Spent Homogeneous Fission Fuel-II", "均相裂变反应乏燃料-II")
+                .fluid()
+                .color(0x716544)
+                .iconSet(DULL)
+                .hazard(HazardProperty.HazardTrigger.SKIN_CONTACT, GTMedicalConditions.CARCINOGEN, 2)
+                .buildAndRegister();
+
         HyperFuel1 = material("hyper_fuel_1", "超能燃料 I")
                 .fluid()
                 .color(0xf9ff3d)
@@ -1599,6 +1650,20 @@ public final class MaterialB {
                 .color(0x21a7c5)
                 .iconSet(DULL)
                 .buildAndRegister();
+
+        RoastedUranium = material("roasted_uranium", "焙烧铀")
+                .dust()
+                .color(0x48543a)
+                .iconSet(DULL)
+                .hazard(HazardProperty.HazardTrigger.ANY, GTMedicalConditions.CARCINOGEN)
+                .buildAndRegister().setFormula("U3O8");
+
+        UranylSulfate = material("uranyl_sulfate", "硫酸铀酰")
+                .fluid()
+                .color(0xd4db47)
+                .iconSet(DULL)
+                .hazard(HazardProperty.HazardTrigger.SKIN_CONTACT, GTMedicalConditions.CARCINOGEN)
+                .buildAndRegister().setFormula("UO2SO4");
 
         FissionedUranium235 = material("fissioned_uranium_235", "裂变铀-235")
                 .dust()

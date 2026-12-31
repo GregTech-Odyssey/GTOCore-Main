@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "gtocore:block/sodium_heat_exchanger/bottom",
+    "top": "gtocore:block/sodium_heat_exchanger/top",
+    "side": "gtocore:block/sodium_heat_exchanger/side"
+  }
+}

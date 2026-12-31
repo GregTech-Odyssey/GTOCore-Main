@@ -768,6 +768,40 @@ public final class MultiBlockD {
             .hasTESR(true)
             .register();
 
+    public static final MultiblockMachineDefinition AQUEOUS_CONTROLLER = multiblock("aqueous_controller", "水溶液均相堆控制器", AqueousReactorMachine::new)
+            .nonYAxisRotation()
+            .tier(GTValues.HV)
+            .langValue("Aqueous Homogeneous Reactor Controller")
+            .recipeTypes(GTORecipeTypes.AQUEOUS_REACTOR_RECIPES)
+            .block(GTOBlocks.LEAD_LINED_PANEL)
+            .structure(FissionReactorStructures::aqueous)
+            .allowFlip(false)
+            .workableCasingRenderer(GTOCore.id("block/casings/lead_lined_panel"), GTCEu.id("block/multiblock/fusion_reactor"))
+            .register();
+
+    public static final MultiblockMachineDefinition PRESSURE_CONTROLLER = multiblock("pressure_controller", "钠冷增殖快堆控制器", SodiumReactorMachine::new)
+            .nonYAxisRotation()
+            .tier(GTValues.EV)
+            .langValue("Sodium-Cooled Fast Breeder Reactor Controller")
+            .recipeTypes(GTORecipeTypes.SODIUM_REACTOR_RECIPES)
+            .block(GTOBlocks.PRESSURE_PANEL)
+            .structure(FissionReactorStructures::sodiumFast)
+            .allowFlip(false)
+            .workableCasingRenderer(GTOCore.id("block/casings/pressure_panel"), GTCEu.id("block/multiblock/fusion_reactor"))
+            .register();
+
+    // 保留原 IV 控制器的注册名，兼容已有存档。
+    public static final MultiblockMachineDefinition LIGHT_WATER_CONTROLLER = multiblock("graphite_controller", "轻水压水堆控制器", FissionReactorControllerMachine::new)
+            .nonYAxisRotation()
+            .tier(GTValues.IV)
+            .langValue("Pressurized Light-Water Reactor Controller")
+            .recipeTypes(GTORecipeTypes.DUMMY_RECIPES)
+            .block(GTOBlocks.TUNGSTENSTEEL_PRESSURE_CASING)
+            .structure(FissionReactorStructures::lightWater)
+            .allowFlip(false)
+            .workableCasingRenderer(GTOCore.id("block/casings/tungstensteel_pressure_casing"), GTCEu.id("block/multiblock/fusion_reactor"))
+            .register();
+
     public static final MultiblockMachineDefinition FISSION_REACTOR = multiblock("fission_reactor", "裂变反应堆", FissionReactorMachine::new)
             .nonYAxisRotation()
             .recipeTypes(GTORecipeTypes.FISSION_REACTOR_RECIPES)

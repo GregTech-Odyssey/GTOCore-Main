@@ -11,6 +11,7 @@ import com.gtocore.common.data.machines.GeneratorMultiblock;
 import com.gtocore.common.data.machines.MultiBlockA;
 import com.gtocore.common.data.machines.MultiBlockB;
 import com.gtocore.common.data.machines.MultiBlockC;
+import com.gtocore.common.data.machines.MultiBlockD;
 import com.gtocore.common.data.machines.MultiBlockG;
 
 import com.gtolib.api.data.Dimension;
@@ -620,6 +621,15 @@ public final class EvChapter {
             .at(2.5, -9)
             .task(Task.item(GeneratorMultiblock.STEAM_MEGA_TURBINE))
             .dependsOn(HvChapter.STEAM_LARGE_TURBINE, NANOPROCESSOR_SUPERCOMPUTER)
+            .optional());
+
+    public static final Quest SODIUM_REACTOR = CHAPTER.quest("sodium_reactor", q -> q
+            .at(-2, -9.75)
+            .title("钠冷增殖快堆")
+            .subtitle("{又是异化锅炉……等等？}", ITALIC)
+            .desc(d -> d.line("冷却剂可以使用钠钾合金或水。"))
+            .task(Task.item(MultiBlockD.PRESSURE_CONTROLLER))
+            .dependsOn(NANOPROCESSOR_SUPERCOMPUTER)
             .optional());
 
     public static final Quest GAS_MEGA_TURBINE = CHAPTER.quest("gas_mega_turbine", q -> q

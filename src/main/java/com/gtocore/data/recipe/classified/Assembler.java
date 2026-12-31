@@ -1855,6 +1855,41 @@ final class Assembler {
                 .duration(200)
                 .save();
 
+        ASSEMBLER_RECIPES.recipeBuilder("lead_lined_panel")
+                .inputItems(GTBlocks.CASING_STEEL_SOLID.asItem())
+                .inputItems(TagPrefix.plate, GTMaterials.Lead, 4)
+                .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 6)
+                .inputFluids(GTMaterials.Polyethylene, 144)
+                .outputItems(GTOBlocks.LEAD_LINED_PANEL.asItem(), 2)
+                .EUt(120)
+                .duration(100)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("solution_chamber")
+                .inputItems(GTBlocks.CASING_TITANIUM_STABLE.asItem())
+                .inputItems(TagPrefix.pipeNormalFluid, GTMaterials.StainlessSteel, 2)
+                .inputItems(GTItems.ELECTRIC_PUMP_HV)
+                .inputItems(GTBlocks.CASING_TEMPERED_GLASS.asItem(), 2)
+                .inputFluids(GTMaterials.SolderingAlloy, 144)
+                .outputItems(GTOBlocks.SOLUTION_CHAMBER.asItem(), 2)
+                .EUt(480)
+                .duration(200)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("aqueous_controller")
+                .inputItems(GTMachines.HULL[GTValues.HV].asItem())
+                .inputItems(CustomTags.EV_CIRCUITS, 2)
+                .inputItems(GTOMachines.HEAT_SENSOR.asItem())
+                .inputItems(GTItems.ELECTRIC_PUMP_HV, 4)
+                .inputItems(TagPrefix.plate, GTMaterials.StainlessSteel, 2)
+                .inputFluids(GTMaterials.SolderingAlloy, 144)
+                .outputItems(MultiBlockD.AQUEOUS_CONTROLLER.asItem())
+                .EUt(480)
+                .duration(400)
+                .save();
+
+        sodiumReactor();
+
         ASSEMBLER_RECIPES.recipeBuilder("fission_reactor_casing")
                 .inputItems(TagPrefix.frameGt, GTMaterials.VanadiumSteel)
                 .inputItems(TagPrefix.plate, GTMaterials.Lead, 6)
@@ -4158,6 +4193,73 @@ final class Assembler {
                 .outputItems(GTOBlocks.GRAVITON_COMPUTER_CASING.asItem())
                 .EUt(VA[UEV])
                 .duration(300)
+                .save();
+    }
+
+    private static void sodiumReactor() {
+        ASSEMBLER_RECIPES.recipeBuilder("pressure_panel")
+                .inputItems(GTBlocks.CASING_STAINLESS_CLEAN.asItem())
+                .inputItems(plate, StainlessSteel, 4)
+                .inputItems(plate, Lead, 2)
+                .inputItems(plate, Titanium, 2)
+                .inputFluids(Polytetrafluoroethylene, L)
+                .outputItems(GTOBlocks.PRESSURE_PANEL.asItem())
+                .EUt(VA[HV])
+                .duration(120)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("rod_seat")
+                .inputItems(GTOBlocks.PRESSURE_PANEL.asItem())
+                .inputItems(plate, Titanium, 2)
+                .inputItems(GTItems.ELECTRIC_PISTON_EV)
+                .inputFluids(SolderingAlloy, L)
+                .outputItems(GTOBlocks.ROD_SEAT.asItem())
+                .EUt(VA[EV])
+                .duration(200)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("breeding_assembly")
+                .inputItems(frameGt, StainlessSteel)
+                .inputItems(plate, Titanium, 4)
+                .inputItems(plate, Lead, 4)
+                .inputItems(pipeNormalFluid, StainlessSteel, 2)
+                .inputFluids(SolderingAlloy, L)
+                .outputItems(GTOBlocks.BREEDING_ASSEMBLY.asItem())
+                .EUt(VA[EV])
+                .duration(200)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("sodium_heat_exchanger")
+                .inputItems(GTBlocks.CASING_TITANIUM_PIPE.asItem())
+                .inputItems(pipeNormalFluid, Titanium, 2)
+                .inputItems(plate, Copper, 4)
+                .inputItems(plate, StainlessSteel, 2)
+                .inputFluids(SolderingAlloy, 2 * L)
+                .outputItems(GTOBlocks.SODIUM_HEAT_EXCHANGER.asItem())
+                .EUt(VA[EV])
+                .duration(300)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("loop_pump")
+                .inputItems(GTOBlocks.PRESSURE_PANEL.asItem())
+                .inputItems(GTItems.ELECTRIC_PUMP_EV, 2)
+                .inputItems(pipeNormalFluid, Titanium, 2)
+                .inputFluids(SolderingAlloy, L)
+                .outputItems(GTOBlocks.LOOP_PUMP.asItem())
+                .EUt(VA[EV])
+                .duration(200)
+                .save();
+
+        ASSEMBLER_RECIPES.recipeBuilder("pressure_controller")
+                .inputItems(GTMachines.HULL[EV].asItem())
+                .inputItems(CustomTags.IV_CIRCUITS, 2)
+                .inputItems(GTOMachines.HEAT_SENSOR.asItem())
+                .inputItems(GTItems.ELECTRIC_PUMP_EV, 4)
+                .inputItems(plate, Titanium, 4)
+                .inputFluids(SolderingAlloy, 2 * L)
+                .outputItems(MultiBlockD.PRESSURE_CONTROLLER.asItem())
+                .EUt(VA[EV])
+                .duration(400)
                 .save();
     }
 }

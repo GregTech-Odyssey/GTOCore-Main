@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "gtocore:block/breeding_assembly/bottom",
+    "top": "gtocore:block/breeding_assembly/top",
+    "side": "gtocore:block/breeding_assembly/side"
+  }
+}

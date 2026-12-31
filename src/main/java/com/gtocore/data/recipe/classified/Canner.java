@@ -30,6 +30,30 @@ final class Canner {
                 .duration(60)
                 .save();
 
+        CANNER_RECIPES.recipeBuilder("uranium_235_exciter_fuel_rod")
+                .inputItems(GTOItems.EMPTY_FUEL_ROD)
+                .inputItems(TagPrefix.dust, GTMaterials.Uranium235, 16)
+                .outputItems(GTOItems.URANIUM_235_EXCITER_FUEL_ROD)
+                .EUt(1920)
+                .duration(120)
+                .save();
+
+        CANNER_RECIPES.recipeBuilder("uranium_238_breeding_rod")
+                .inputItems(GTOItems.EMPTY_FUEL_ROD)
+                .inputItems(TagPrefix.dust, GTMaterials.Uranium238, 32)
+                .outputItems(GTOItems.URANIUM_238_BREEDING_ROD)
+                .EUt(1920)
+                .duration(120)
+                .save();
+
+        CANNER_RECIPES.recipeBuilder("thorium_breeding_rod")
+                .inputItems(GTOItems.EMPTY_FUEL_ROD)
+                .inputItems(TagPrefix.dust, GTMaterials.Thorium, 48)
+                .outputItems(GTOItems.THORIUM_BREEDING_ROD)
+                .EUt(1920)
+                .duration(120)
+                .save();
+
         CANNER_RECIPES.recipeBuilder("reactor_uranium_simple")
                 .inputItems(GTOItems.REACTOR_FUEL_ROD)
                 .inputItems(TagPrefix.dust, GTMaterials.Uranium238, 16)

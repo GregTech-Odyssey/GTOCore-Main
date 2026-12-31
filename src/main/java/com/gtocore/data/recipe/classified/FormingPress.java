@@ -99,6 +99,14 @@ final class FormingPress {
                 .duration(200)
                 .save();
 
+        FORMING_PRESS_RECIPES.recipeBuilder("empty_fuel_rod")
+                .notConsumable(GTItems.SHAPE_EXTRUDER_CELL.asItem())
+                .inputItems(TagPrefix.ingot, GTMaterials.Titanium, 8)
+                .outputItems(GTOItems.EMPTY_FUEL_ROD)
+                .EUt(1920)
+                .duration(200)
+                .save();
+
         FORMING_PRESS_RECIPES.recipeBuilder("grindball_soapstone")
                 .notConsumable(GTItems.SHAPE_MOLD_BALL.asItem())
                 .inputItems(TagPrefix.dust, GTMaterials.Soapstone, 16)
