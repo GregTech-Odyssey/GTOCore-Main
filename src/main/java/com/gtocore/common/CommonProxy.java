@@ -120,8 +120,7 @@ public class CommonProxy {
         init();
         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
         GTO.registerEventListeners(eventBus);
-        GTOFluids.FLUID_TYPE.register(eventBus);
-        GTOFluids.FLUID.register(eventBus);
+        GTOFluids.Deferred.register(eventBus);
         GTOEffects.init(eventBus);
         OrganFood.init(eventBus);
         GTOFeatures.init(eventBus);
@@ -158,8 +157,6 @@ public class CommonProxy {
         GTOBlockEntityIndexes.init();
         IdleReason.init();
         GTOCodecs.init();
-        GTOCreativeModeTabs.init();
-        GTOEntityTypes.init();
         IPushResultsHandler.init();
         SolarStormHandler.init();
         TechTreeCommands.init();
