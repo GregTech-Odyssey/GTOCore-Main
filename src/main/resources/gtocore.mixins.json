@@ -10,7 +10,6 @@
     "adastra.AdAstraOverlayScreenMixin",
     "adastra.GlobeBlockEntityRendererMixin",
     "adastra.ModSkyRendererMixin",
-    "ae2.crafting.PendingCraftingJobsMixin",
     "ae2.gui.HighlightButtonMixin",
     "ae2.gui.MathExpressionParserMixin",
     "ae2.gui.ProcessingEncodingPanelMixin",

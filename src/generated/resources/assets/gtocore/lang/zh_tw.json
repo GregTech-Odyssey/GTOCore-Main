@@ -2034,7 +2034,6 @@
   "config.gtocore.option.cannibalismDamage": "食肉懲罰傷害",
   "config.gtocore.option.cannibalismRadius": "食肉懲罰半徑",
   "config.gtocore.option.client": "客戶端",
-  "config.gtocore.option.craftingJobFinishedNotification": "合成任務完成桌面通知",
   "config.gtocore.option.defaultMinOverclockDuration": "預設最小超頻時間",
   "config.gtocore.option.detailedLogging": "[調試] 詳細日誌輸出",
   "config.gtocore.option.dev": "開發者模式",

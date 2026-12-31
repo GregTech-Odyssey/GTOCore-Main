@@ -391,11 +391,6 @@ public final class GTOConfig {
         public boolean gtmStyleVoltageDisplay = false;
 
         @Configurable
-        @Configurable.Comment({ "启用后，当游戏窗口未聚焦时，AE2 合成任务完成将发送系统桌面通知（仅支持 Windows 与 macOS）", "When enabled, a desktop notification is sent when an AE2 crafting job finishes while the game window is unfocused (Windows and macOS only)" })
-        @RegisterLanguage(namePrefix = "config.gtocore.option", en = "Crafting Job Finished Notification", cn = "合成任务完成桌面通知")
-        public boolean craftingJobFinishedNotification = true;
-
-        @Configurable
         @Configurable.Comment({ "Ctrl+左键编码样板时，若配方既无不消耗输入也无催化剂，按此项补充空白虚拟提供器",
                 "BOTH：物品与流体各一个；ITEM：仅虚拟物品提供器；FLUID：仅虚拟流体提供器；NONE：不补充",
                 "Blank virtual providers added when Ctrl+click encoding a recipe that has no non-consumed inputs and no catalysts",
