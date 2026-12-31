@@ -199,6 +199,7 @@
     "gtm.machine.AirScrubberMachineMixin",
     "gtm.machine.AssemblyLineMachineMixin",
     "gtm.machine.DataAccessHatchMachineMixin",
+    "gtm.machine.DistillationTowerMixin",
     "gtm.machine.DualHatchPartMachineMixin",
     "gtm.machine.EnergyHatchPartMachineMixin",
     "gtm.machine.FluidDrillLogicMixin",

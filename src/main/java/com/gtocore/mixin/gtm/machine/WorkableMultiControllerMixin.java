@@ -81,7 +81,7 @@ public interface WorkableMultiControllerMixin {
                 }
                 untreated.add(handler);
             }
-            for (var e : colour.int2ObjectEntrySet()) {
+            colour.int2ObjectEntrySet().fastForEach(e -> {
                 var handlers = new ReferenceOpenHashSet<IRecipeHandler>();
                 for (var list : e.getValue()) {
                     handlers.addAll(Arrays.asList(list.allHandlers));
@@ -91,7 +91,7 @@ public interface WorkableMultiControllerMixin {
                 wrapper.setColor(color);
                 distinct.add(wrapper);
                 self.getOutputColorMap().put(color, wrapper);
-            }
+            });
             if (!untreated.isEmpty()) {
                 var handlers = new ReferenceOpenHashSet<IRecipeHandler>();
                 for (var list : untreated) {
@@ -125,7 +125,7 @@ public interface WorkableMultiControllerMixin {
                 }
                 untreated.add(handler);
             }
-            for (var e : colour.int2ObjectEntrySet()) {
+            colour.int2ObjectEntrySet().fastForEach(e -> {
                 var map = e.getValue();
                 var color = e.getIntKey();
                 var sharedHandlers = new ReferenceOpenHashSet<IRecipeHandler>();
@@ -166,7 +166,7 @@ public interface WorkableMultiControllerMixin {
                     wrapper.setColor(color);
                     distinct.add(wrapper);
                 }
-            }
+            });
             if (!untreated.isEmpty()) {
                 var sharedHandlers = new ReferenceOpenHashSet<IRecipeHandler>();
                 var specialUnits = new ArrayList<RecipeHandlerUnit>();

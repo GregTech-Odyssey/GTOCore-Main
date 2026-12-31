@@ -11,6 +11,7 @@ import com.gregtechceu.gtceu.api.recipe.handler.ActionResult;
 import com.gregtechceu.gtceu.api.recipe.handler.ICustomRecipeLogicHolder;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.api.recipe.info.FluidRecipeInfo;
+import com.gregtechceu.gtceu.api.recipe.info.RecipeInfo;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.utils.GTUtil;
 
@@ -45,6 +46,11 @@ public final class ThermalPowerPumpMachine extends NoEnergyMultiblockMachine imp
 
     @Override
     public boolean matchRecipeOutput(GTRecipe recipe) {
+        return true;
+    }
+
+    @Override
+    public boolean canVoidRecipeOutputs(RecipeInfo capability) {
         return true;
     }
 
