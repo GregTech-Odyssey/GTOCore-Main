@@ -138,28 +138,47 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
     public static final String ADD_RECIPE_MSG = "gtceu.ae.pattern_part_machine.clear_recipe_msg2";
     @RegisterLanguage(cn = "此样板物品与流体配置", en = "The item and fluid configuration of this pattern")
     public static final String PATTERN_CONFIGURATION = "gtceu.ae.pattern_part_machine.PATTERN_CONFIGURATION";
-    @RegisterLanguage(cn = "发信合成模式", en = "Emitting crafting mode")
+    @RegisterLanguage(cn = "发信", en = "Emit")
     public static final String EMITTING_CRAFTING_MODE = "gtceu.ae.pattern_part_machine.EMITTING_CRAFTING_MODE";
-    @RegisterLanguage(cn = "物品不够时请求合成", en = "Request crafting when items are insufficient")
+    @RegisterLanguage(cn = "缺料时请求合成", en = "Craft missing inputs")
     public static final String REQUEST_CRAFTING_WHEN_INSUFFICIENT = "gtceu.ae.pattern_part_machine.REQUEST_CRAFTING_WHEN_INSUFFICIENT";
+    @RegisterLanguage(cn = "高存量模式不会请求合成受监控的原料", en = "High stock mode never requests crafting for the monitored input")
+    public static final String REQUEST_CRAFTING_TOOLTIP = "gtocore.me_input_buffer.request_tooltip";
     @RegisterLanguage(cn = "已锁定，由样板内的配方自动拉取虚拟成分进行合成", en = "Locked, automatically pull virtual ingredients for crafting according to the recipe in the pattern")
     public static final Component ITEM_LOCKED = Component.translatable("gtceu.ae.pattern_part_machine.locked_emitting_crafting_mode");
-    @RegisterLanguage(cn = "该模式与标准发信器的合成卡功能相似，在下单请求该物品后，机器会使用样板中的配方被动持续向机器内输入",
-                      en = "This mode is similar to the crafting card function of a standard emitter. " +
-                              "After placing an order for the item, the machine will passively and continuously input items into the machine using the recipe in the pattern.")
+    @RegisterLanguage(cn = "发信合成：收到样板主产物的合成请求时补货", en = "Restock while the primary output is requested")
     public static final String EMITTING_CRAFTING_MODE_TOOLTIP = "gtceu.ae.pattern_part_machine.EMITTING_CRAFTING_MODE_TOOLTIP";
     @RegisterLanguage(cn = "需要先在此槽放入处理样板（发信合成监听样板产物的下单请求）",
                       en = "Put a processing pattern in this slot first (emitting crafting watches orders for the pattern's output)")
     public static final Component EMITTING_CRAFTING_MODE_NEED_PATTERN = Component.translatable("gtocore.pattern_buffer.emitting_crafting_mode.need_pattern");
     @RegisterLanguage(cn = "需要先在此槽放入样板", en = "Put a pattern in this slot first")
     public static final Component PATTERN_REQUIRED = Component.translatable("gtocore.pattern_buffer.pattern_required");
-    @RegisterLanguage(cn = "低存量触发模式", en = "Low stock triggering mode")
+    @RegisterLanguage(cn = "常开", en = "Always")
+    public static final String ALWAYS_RESTOCK = "gtocore.me_input_buffer.always";
+    @RegisterLanguage(cn = "低存量", en = "Low")
     public static final String LOW_STOCK_TRIGGERING_MODE = "gtceu.ae.pattern_part_machine.LOW_STOCK_TRIGGERING_MODE";
-    @RegisterLanguage(cn = "该模式会在网络库存量低于设定数量时触发持续被动配方输入，直到库存量满足要求。",
-                      en = "This mode will trigger continuous passive recipe input when the network inventory is below the set quantity, until the inventory meets the requirements.")
+    @RegisterLanguage(cn = "库存低于阈值时补货，默认监控主产物", en = "Restock below the threshold. Watches the primary output by default.")
     public static final String LOW_STOCK_TRIGGERING_MODE_TOOLTIP = "gtceu.ae.pattern_part_machine.LOW_STOCK_TRIGGERING_MODE_TOOLTIP";
-    @RegisterLanguage(cn = "低存量库存触发阈值", en = "Low stock triggering threshold")
-    public static final String LOW_STOCK_TRIGGERING_THRESHOLD = "gtceu.ae.pattern_part_machine.LOW_STOCK_TRIGGERING_THRESHOLD";
+    @RegisterLanguage(cn = "高存量", en = "High")
+    public static final String HIGH_STOCK = "gtocore.me_input_buffer.high";
+    @RegisterLanguage(cn = "库存高于阈值时补货，默认监控首个原料", en = "Restock above the threshold. Watches the first input by default.")
+    public static final String HIGH_STOCK_TOOLTIP = "gtocore.me_input_buffer.high_tooltip";
+    @RegisterLanguage(cn = "暂停时保留仓内余料", en = "Buffered inputs stay available while paused")
+    public static final String HIGH_STOCK_PAUSE = "gtocore.me_input_buffer.pause";
+    @RegisterLanguage(cn = "库存阈值", en = "Threshold")
+    public static final String STOCK_THRESHOLD = "gtocore.me_input_buffer.threshold";
+    @RegisterLanguage(cn = "物品按个计，流体按 mB 计", en = "In items or mB of fluid")
+    public static final String STOCK_UNITS = "gtocore.me_input_buffer.units";
+    @RegisterLanguage(cn = "自定义监控目标", en = "Custom target")
+    public static final String MONITOR_KEY = "gtocore.me_input_buffer.monitor";
+    @RegisterLanguage(cn = "放入物品或流体标记，清空后恢复默认", en = "Set an item or fluid. Clear to restore the default.")
+    public static final String MONITOR_KEY_TOOLTIP = "gtocore.me_input_buffer.monitor_tooltip";
+    @RegisterLanguage(cn = "当前监控目标", en = "Watching")
+    public static final String MONITORED_KEY = "gtocore.me_input_buffer.watching";
+    @RegisterLanguage(cn = "仅提取超出阈值的部分", en = "Take surplus only")
+    public static final String KEEP_STOCK = "gtocore.me_input_buffer.keep_stock";
+    @RegisterLanguage(cn = "监控原料时，按超出阈值的数量整批备料", en = "Supply whole batches from surplus of the monitored input")
+    public static final String KEEP_STOCK_TOOLTIP = "gtocore.me_input_buffer.keep_stock_tooltip";
     @RegisterLanguage(cn = "被动输入乘数", en = "Passive input multiplier")
     public static final String PASSIVE_INPUT_MULTIPLIER = "gtceu.ae.pattern_part_machine.PASSIVE_INPUT_MULTIPLIER";
     @RegisterLanguage(cn = "按照设定的乘数调整被动输入的数量。例如，设定为10时，按样板配置的数量×10进行被动输入。",

@@ -135,8 +135,11 @@ public abstract class ExportOnlyAESlot extends AbstractDataSerializable implemen
 
     @Override
     public void setConfig(@Nullable final GenericStack config) {
+        if (this.config == config) return;
+        boolean wasVisible = this.config != null && this.config.what().matches(stock);
         this.config = config;
-        markAsChanged();
+        if (wasVisible != (config != null && config.what().matches(stock))) onContentsChanged();
+        else markAsChanged();
     }
 
     @Override

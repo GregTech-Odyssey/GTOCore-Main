@@ -47,7 +47,7 @@ public class ExportOnlyAEItemSlot extends ExportOnlyAESlot {
     @Nullable
     public AEItemKey key() {
         var s = this.stock;
-        return s != null && s.amount() > 0 && s.what() instanceof AEItemKey k ? k : null;
+        return s != null && s.amount() > 0 && config != null && config.what() == s.what() && s.what() instanceof AEItemKey k ? k : null;
     }
 
     public long extract(long amount, boolean simulate, boolean notify) {

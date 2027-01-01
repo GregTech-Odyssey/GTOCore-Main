@@ -104,7 +104,7 @@ public class ExportOnlyAEStockingItemList extends ExportOnlyAEItemList {
         @Override
         public void setConfig(@Nullable GenericStack config) {
             if (Objects.equals(this.config, config)) return;
-            super.setConfig(config);
+            this.config = config;
             this.refreshTime = -1;
             if (config == null) {
                 this.stock = null;

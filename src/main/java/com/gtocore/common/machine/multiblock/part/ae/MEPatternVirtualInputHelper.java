@@ -85,6 +85,7 @@ final class MEPatternVirtualInputHelper {
         var itemFilter = itemStorage.getFilter();
         Set<Object> virtuals = new ReferenceOpenHashSet<>();
         for (var stack : sparseInput) {
+            if (stack == null) continue;
             if (!(stack.what() instanceof AEItemKey what) || !isVirtualProvider(what)) {
                 input.add(stack);
                 continue;

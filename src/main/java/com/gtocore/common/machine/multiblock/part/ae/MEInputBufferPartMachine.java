@@ -2,20 +2,19 @@ package com.gtocore.common.machine.multiblock.part.ae;
 
 import com.gtocore.common.data.GTOTickTimeMonitors;
 import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEFluidList;
-import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEFluidSlot;
 import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAEItemList;
+import com.gtocore.common.machine.multiblock.part.ae.slots.ExportOnlyAESlot;
 import com.gtocore.common.machine.multiblock.part.ae.widget.MEInputBufferPartMachineUI;
 import com.gtocore.common.machine.multiblock.part.ae.widget.slot.MEPatternViewSlotWidget;
 import com.gtocore.common.machine.trait.InternalSlotRecipeHandler;
 
+import com.gtolib.GTOCore;
 import com.gtolib.api.ae2.MEHatchCapacity;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.machine.trait.NotifiableNotConsumableFluidHandler;
 import com.gtolib.api.machine.trait.NotifiableNotConsumableItemHandler;
-import com.gtolib.api.recipe.RecipeBuilder;
 import com.gtolib.utils.LegacyIO;
-import com.gtolib.utils.RLUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
@@ -46,7 +45,9 @@ import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.IGridNodeListener;
 import appeng.api.networking.IStackWatcher;
+import appeng.api.networking.crafting.CalculationStrategy;
 import appeng.api.networking.crafting.ICraftingLink;
+import appeng.api.networking.crafting.ICraftingPlan;
 import appeng.api.networking.crafting.ICraftingProvider;
 import appeng.api.networking.crafting.ICraftingRequester;
 import appeng.api.networking.crafting.ICraftingWatcherNode;
@@ -58,7 +59,6 @@ import appeng.core.definitions.AEItems;
 import appeng.crafting.pattern.AEProcessingPattern;
 import appeng.crafting.pattern.EncodedPatternItem;
 import appeng.crafting.pattern.ProcessingPatternItem;
-import appeng.helpers.MultiCraftingTracker;
 
 import com.gto.datasynclib.FieldDataManager;
 import com.gto.datasynclib.IFieldDataHolder;
@@ -72,6 +72,7 @@ import com.gto.datasynclib.datastream.codec.ValueOps;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.Multimaps;
+import com.google.common.math.LongMath;
 import com.suried.gtoutils.schedule.Task;
 import it.unimi.dsi.fastutil.objects.*;
 import lombok.Getter;
@@ -80,6 +81,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.Future;
 import java.util.function.BiPredicate;
 
 @DataGeneratorScanned
@@ -220,9 +222,7 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
         super.onMachineRemoved();
         for (InternalSlot slot : getInternalInventory()) {
             slot.clearVirtualInputs();
-            for (var job : slot.craftingTracker.getRequestedJobs()) {
-                job.cancel();
-            }
+            slot.cancelRequests();
         }
     }
 
@@ -328,6 +328,13 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
         };
     }
 
+    public enum RestockMode {
+        ALWAYS,
+        LOW,
+        HIGH,
+        EMITTER
+    }
+
     public static final class InternalSlot extends AbstractRecipeInternalSlot implements ICraftingRequester, IFieldDataHolder {
 
         /// 每个样板的物品、流体配置各几格（界面每行 9 格排两行）。
@@ -362,16 +369,24 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
         @SaveToDisk(defaultValue = "false")
         private boolean isEmitterMode = false;
         @SaveToDisk(defaultValue = "false")
+        private boolean highStock;
+        @Getter
+        @SaveToDisk(defaultValue = "false")
+        private boolean keepStock;
+        @Getter
+        @SaveToDisk
+        private @Nullable AEKey monitorKey;
+        @SaveToDisk(defaultValue = "false")
+        private boolean refundPending;
+        @SaveToDisk(defaultValue = "false")
         public boolean useRequest = false;
         @Setter
         @SaveToDisk
         public GTRecipeDefinition recipe;
 
-        /// used to prevent frequent disconnect and reconnect when the pattern is being crafted and the output
-        /// fluctuates around the threshold
-        private boolean disconnected = false;
-
-        MultiCraftingTracker craftingTracker = new MultiCraftingTracker(this, CONFIG_SLOTS * 2);
+        private final ObjectArrayList<Input> inputs = new ObjectArrayList<>();
+        private boolean configured;
+        private @Nullable AEItemKey patternKey;
 
         @SaveToDisk(defaultValue = "0")
         private int virtualItemSlots;
@@ -464,72 +479,163 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
             return exportOnlyItemList.isEmpty() && exportOnlyFluidList.isEmpty();
         }
 
-        private void refund() {
-            var network = machine.getMainNode().getGrid();
-            if (network != null) {
-                MEStorage networkInv = network.getStorageService().getInventory();
-                for (var aeSlot : exportOnlyItemList.getInventory()) {
-                    GenericStack stock = aeSlot.getStock();
-                    if (stock != null) {
-                        long inserted = networkInv.insert(stock.what(), stock.amount(), Actionable.MODULATE,
-                                machine.getActionSourceField());
-                        if (inserted > 0) {
-                            aeSlot.extract(inserted, false, true);
-                        }
-                    }
+        private static final class Input {
+
+            final ExportOnlyAESlot slot;
+            final AEKey key;
+            final long amount;
+            private @Nullable Future<ICraftingPlan> calculation;
+            private long shortage;
+            private @Nullable ICraftingLink link;
+
+            Input(ExportOnlyAESlot slot, AEKey key, long amount) {
+                this.slot = slot;
+                this.key = key;
+                this.amount = amount;
+            }
+
+            void discardCalculation() {
+                if (calculation != null) {
+                    calculation.cancel(false);
+                    calculation = null;
                 }
-                for (var aeTank : exportOnlyFluidList.getInventory()) {
-                    GenericStack stock = aeTank.getStock();
-                    if (stock != null) {
-                        long inserted = networkInv.insert(stock.what(), stock.amount(), Actionable.MODULATE,
-                                machine.getActionSourceField());
-                        if (inserted > 0) {
-                            aeTank.extract(inserted, false, true);
-                        }
-                    }
+            }
+
+            // 计算绑定到本格原料。只重算缺口有变化的计划，已提交的请求仍由原链接跟踪。
+            void request(InternalSlot owner, IGrid grid, long missing) {
+                if (link != null) return;
+                if (shortage != missing) discardCalculation();
+                if (missing == 0) return;
+                var machine = owner.machine;
+                var crafting = grid.getCraftingService();
+                if (calculation == null) {
+                    shortage = missing;
+                    calculation = crafting.beginCraftingCalculation(machine.getLevel(), machine::getActionSourceField,
+                            key, missing, CalculationStrategy.CRAFT_LESS);
+                    return;
                 }
-                markContentsChanged();
+                if (!calculation.isDone()) return;
+                var completed = calculation;
+                calculation = null;
+                if (completed.state() == Future.State.FAILED) {
+                    GTOCore.LOGGER.warn("Failed to calculate crafting plan for {} x{}", key, missing, completed.exceptionNow());
+                    return;
+                }
+                if (completed.isCancelled()) return;
+                var plan = completed.resultNow();
+                if (plan == null) return;
+                var result = crafting.submitJob(plan, owner, null, false, machine.getActionSourceField());
+                if (result.successful()) link = result.link();
+            }
+
+            long stored() {
+                return GenericStack.getStackSizeOrZero(slot.getStock());
+            }
+
+            long target(long batches) {
+                return Math.min(slot.getCapacity(), LongMath.saturatedMultiply(amount, batches));
+            }
+        }
+
+        private boolean refund(MEStorage storage, ExportOnlyAESlot slot, GenericStack stack) {
+            long accepted = storage.insert(stack.what(), stack.amount(), Actionable.MODULATE, machine.getActionSourceField());
+            if (accepted == 0) return false;
+            long left = slot.getStock().amount() - accepted;
+            slot.setStock(left == 0 ? null : new GenericStack(stack.what(), left));
+            return accepted == stack.amount();
+        }
+
+        // 退料可能被拒收。旧样板的库存清空前禁用配置，避免参与新样板的配方匹配。
+        private boolean refundAll(@Nullable IGrid grid) {
+            boolean pending = false;
+            for (int i = 0; i < CONFIG_SLOTS * 2; i++) {
+                var slot = i < CONFIG_SLOTS ? exportOnlyItemList.getInventory()[i] : exportOnlyFluidList.getInventory()[i - CONFIG_SLOTS];
+                var stock = slot.getStock();
+                if (stock != null && (grid == null || !refund(grid.getStorageService().getInventory(), slot, stock))) pending = true;
+            }
+            if (refundPending != pending) {
+                refundPending = pending;
+                machine.onChanged();
+            }
+            return !pending;
+        }
+
+        private void discardCalculations() {
+            for (int i = 0; i < inputs.size(); i++) inputs.get(i).discardCalculation();
+        }
+
+        private void cancelRequests() {
+            for (int i = 0; i < inputs.size(); i++) {
+                var input = inputs.get(i);
+                input.discardCalculation();
+                if (input.link != null) {
+                    input.link.cancel();
+                    input.link = null;
+                }
             }
         }
 
         @Override
         public void onPatternChange() {
-            refund();
+            cancelRequests();
+            clearConfig();
+            refundAll(machine.getMainNode().getGrid());
             setRecipe(null);
-            for (var job : craftingTracker.getRequestedJobs()) {
-                job.cancel();
-            }
             reloadConfig();
         }
 
-        public boolean isEmitterMode() {
-            if (reportingKey == null) return false;
-            return isEmitterMode;
+        // 保留旧存档的两个字段。旧版允许同时勾选，实际由发信合成优先。
+        public RestockMode getMode() {
+            if (isEmitterMode) return RestockMode.EMITTER;
+            if (minThreshold < 0) return RestockMode.ALWAYS;
+            return highStock ? RestockMode.HIGH : RestockMode.LOW;
         }
 
-        // 以下设置项只有 @SaveToDisk（没有 @SyncToClient，不会被自动标脏），改动后必须 machine.onChanged() 才会存盘
-
-        /// 发信合成监听的是样板主产物的下单请求：槽里没有处理样板时无从监听，不能开启
-        public boolean canUseEmitterMode() {
-            return reportingKey != null;
+        public void setMode(RestockMode mode) {
+            if (mode == getMode() || mode == RestockMode.EMITTER && reportingKey == null) return;
+            cancelRequests();
+            boolean wasEmitter = isEmitterMode;
+            isEmitterMode = mode == RestockMode.EMITTER;
+            highStock = mode == RestockMode.HIGH;
+            minThreshold = mode == RestockMode.ALWAYS ? -1 : Math.max(0, minThreshold);
+            if (wasEmitter != isEmitterMode) machine.configureWatchers();
+            else machine.onChanged();
         }
 
-        public void setEmitterMode(boolean emitterMode) {
-            // 没有样板时拒绝开启（否则开关看起来没反应，却把隐藏的状态存成开启，放入样板后突然生效）
-            if (emitterMode && !canUseEmitterMode()) return;
-            if (isEmitterMode == emitterMode) return;
-            isEmitterMode = emitterMode;
-            machine.configureWatchers();
+        public boolean monitorsStock() {
+            return !isEmitterMode && minThreshold >= 0;
+        }
+
+        public @Nullable AEKey getMonitoredKey() {
+            if (!monitorsStock()) return null;
+            if (monitorKey != null) return monitorKey;
+            if (highStock) return inputs.isEmpty() ? null : inputs.get(0).key;
+            return reportingKey;
+        }
+
+        public void setMonitorKey(@Nullable AEKey key) {
+            if (monitorKey == key) return;
+            cancelRequests();
+            monitorKey = key;
+            machine.onChanged();
+        }
+
+        public void setKeepStock(boolean keepStock) {
+            if (this.keepStock == keepStock) return;
+            cancelRequests();
+            this.keepStock = keepStock;
+            machine.onChanged();
         }
 
         public void setMinThreshold(long minThreshold) {
-            if (this.minThreshold == minThreshold) return;
+            if (this.minThreshold == minThreshold || !monitorsStock()) return;
             this.minThreshold = minThreshold;
             machine.onChanged();
         }
 
         public void setMultiplier(long multiplier) {
             if (this.multiplier == multiplier) return;
+            cancelRequests();
             this.multiplier = multiplier;
             machine.onChanged();
             reloadConfig();
@@ -537,6 +643,7 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
 
         public void setUseRequest(boolean useRequest) {
             if (this.useRequest == useRequest) return;
+            if (!useRequest) cancelRequests();
             this.useRequest = useRequest;
             machine.onChanged();
         }
@@ -553,127 +660,177 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
             }
             var newPattern = machine.getInternalPatternInventory().getStackInSlot(index);
             var details = machine.decodePattern(newPattern, index);
-            // 编辑样板可减少输入项，先清掉旧配置，避免尾部继续请求已移除的原料。
-            clearConfig();
-            if (details == null) {
-                reportingKey = null;
-                if (notifyWatchers && oldWatcher != null) {
-                    machine.configureWatchers();
+            var pattern = details instanceof AEProcessingPattern processing ? processing : null;
+            var definition = pattern == null ? null : pattern.getDefinition();
+            if (patternKey != definition) {
+                cancelRequests();
+                inputs.clear();
+                if (patternKey != null) {
+                    setRecipe(null);
+                    if (pattern != null) MEPatternVirtualInputHelper.readRecipeTag(newPattern, this::setRecipe);
                 }
-                return;
+                patternKey = definition;
+                if (pattern != null) readInputs(pattern);
             }
-            if (details instanceof AEProcessingPattern aeProcessingPattern) {
-                reportingKey = aeProcessingPattern.getPrimaryOutput().what();
+            reportingKey = pattern == null ? null : pattern.getPrimaryOutput().what();
+            if (reportingKey != null) {
                 machine.watcher2SlotMap.put(reportingKey, this);
                 machine.slot2WatcherMap.put(this, reportingKey);
+            }
+            clearConfig();
+            // 终端改写样板和读档都可能跳过 onPatternChange。退完异种库存和已移除的尾槽后再开放配方。
+            if (!refundPending && hasIncompatibleStock()) {
+                cancelRequests();
+                refundAll(machine.getMainNode().getGrid());
+            }
+            if (reportingKey != null && !refundPending) configureInputs();
+            if (notifyWatchers && oldWatcher != reportingKey) machine.configureWatchers();
+        }
 
-                if (newPattern.getOrCreateTag().tags.get("recipe") instanceof StringTag stringTag) {
-                    var recipe = RecipeBuilder.get(RLUtils.parse(stringTag.getAsString()));
-                    setRecipe(recipe);
-                }
-
-                int itemIdx = 0, fluidIdx = 0;
-                for (var ingredient : aeProcessingPattern.getSparseInputs()) {
-                    var key = ingredient.what();
-                    if (key instanceof AEItemKey itemKey && MEPatternVirtualInputHelper.isVirtualProvider(itemKey)) continue;
-                    var amount = ingredient.amount();
-                    var configStack = new GenericStack(key, amount * multiplier);
-                    if (key instanceof AEItemKey) {
-                        if (itemIdx >= exportOnlyItemList.getInventory().length) continue;
-                        exportOnlyItemList.getInventory()[itemIdx++].setConfig(configStack);
-                    } else if (key instanceof AEFluidKey) {
-                        if (fluidIdx >= exportOnlyFluidList.getInventory().length) continue;
-                        exportOnlyFluidList.getInventory()[fluidIdx++].setConfig(configStack);
-                    }
+        private void readInputs(AEProcessingPattern pattern) {
+            int items = 0, fluids = 0;
+            for (var ingredient : pattern.getSparseInputs()) {
+                if (ingredient == null || ingredient.amount() <= 0) continue;
+                var key = ingredient.what();
+                if (key instanceof AEItemKey item && !MEPatternVirtualInputHelper.isVirtualProvider(item) && items < CONFIG_SLOTS) {
+                    inputs.add(new Input(exportOnlyItemList.getInventory()[items++], key, ingredient.amount()));
+                } else if (key instanceof AEFluidKey && fluids < CONFIG_SLOTS) {
+                    inputs.add(new Input(exportOnlyFluidList.getInventory()[fluids++], key, ingredient.amount()));
                 }
             }
-            if (notifyWatchers && oldWatcher != reportingKey) {
-                machine.configureWatchers();
+        }
+
+        private boolean hasIncompatibleStock() {
+            int items = 0, fluids = 0;
+            for (int i = 0; i < inputs.size(); i++) {
+                var input = inputs.get(i);
+                var stock = input.slot.getStock();
+                if (stock != null && stock.what() != input.key) return true;
+                if (input.key instanceof AEItemKey) items++;
+                else fluids++;
             }
+            return hasStockAfter(exportOnlyItemList.getInventory(), items) || hasStockAfter(exportOnlyFluidList.getInventory(), fluids);
+        }
+
+        private static boolean hasStockAfter(ExportOnlyAESlot[] slots, int used) {
+            for (int i = used; i < slots.length; i++) {
+                if (slots[i].getStock() != null) return true;
+            }
+            return false;
+        }
+
+        private void configureInputs() {
+            for (int i = 0; i < inputs.size(); i++) {
+                var input = inputs.get(i);
+                input.slot.setConfig(new GenericStack(input.key, LongMath.saturatedMultiply(input.amount, multiplier)));
+            }
+            configured = true;
         }
 
         private void clearConfig() {
-            for (var slot : exportOnlyItemList.getInventory()) {
-                slot.setConfig(null);
-            }
-            for (var slot : exportOnlyFluidList.getInventory()) {
-                slot.setConfig(null);
-            }
+            for (var slot : exportOnlyItemList.getInventory()) slot.setConfig(null);
+            for (var slot : exportOnlyFluidList.getInventory()) slot.setConfig(null);
+            configured = false;
         }
 
         private boolean shouldSync(IGrid grid) {
-            if (reportingKey == null) {
-                return false;
+            if (isEmitterMode) return grid.getCraftingService().isRequesting(reportingKey);
+            if (minThreshold < 0) return true;
+            var key = getMonitoredKey();
+            if (key == null) return false;
+            long stock = grid.getStorageService().getCachedInventory().get(key);
+            return highStock ? stock > minThreshold : stock < minThreshold;
+        }
+
+        public boolean canKeepStock() {
+            if (getMode() != RestockMode.HIGH) return false;
+            var key = getMonitoredKey();
+            for (int i = 0; i < inputs.size(); i++) {
+                if (inputs.get(i).key == key) return true;
             }
-            if (isEmitterMode) {
-                return grid.getCraftingService().isRequesting(reportingKey);
+            return false;
+        }
+
+        // 同一原料可占多个样板格。共用一次实时提取预算，网络缓存可能尚未反映前一槽的扣款。
+        private long supplySurplus(MEStorage storage, AEKey key, boolean active) {
+            long perBatch = 0, stored = 0, batches = multiplier;
+            for (int i = 0; i < inputs.size(); i++) {
+                var input = inputs.get(i);
+                batches = Math.min(batches, input.slot.getCapacity() / input.amount);
+                if (input.key == key) {
+                    perBatch = LongMath.saturatedAdd(perBatch, input.amount);
+                    stored = LongMath.saturatedAdd(stored, input.stored());
+                }
             }
-            if (minThreshold < 0) {
-                return true;
+            if (!active || stored / perBatch >= batches) return Math.min(batches, stored / perBatch);
+            var source = machine.getActionSourceField();
+            long available = storage.extract(key, Long.MAX_VALUE, Actionable.SIMULATE, source);
+            long total = LongMath.saturatedAdd(stored, Math.max(0, available - minThreshold));
+            batches = Math.min(batches, total / perBatch);
+            long remaining = batches * perBatch - stored;
+            for (int i = 0; i < inputs.size() && remaining > 0; i++) {
+                var input = inputs.get(i);
+                if (input.key != key) continue;
+                long need = Math.min(remaining, input.amount * batches - input.stored());
+                if (need <= 0) continue;
+                long received = extract(storage, input, need);
+                stored += received;
+                remaining -= received;
             }
-            var last = grid.getStorageService().getCachedInventory().get(reportingKey);
-            return last < minThreshold;
+            // 实提可能少于模拟量，只为已入仓的整批原料配齐辅料。
+            return Math.min(batches, stored / perBatch);
+        }
+
+        private long extract(MEStorage storage, Input input, long amount) {
+            long received = storage.extract(input.key, amount, Actionable.MODULATE, machine.getActionSourceField());
+            if (received > 0) input.slot.setStock(new GenericStack(input.key, input.stored() + received));
+            return received;
         }
 
         private void syncME(@NotNull IGrid grid) {
-            if (!shouldSync(grid)) {
-                if (disconnected) {
-                    return;
-                }
-                disconnected = true;
+            if (refundPending && !refundAll(grid)) {
                 machine.disconnectStates[index] = true;
-                clearConfig();
-            } else {
-                if (disconnected) {
-                    reloadConfig();
-                }
-                disconnected = false;
-                machine.disconnectStates[index] = false;
+                return;
             }
-            var cg = grid.getCraftingService();
-            MEStorage networkInv = grid.getStorageService().getInventory();
-            for (int i = 0; i < exportOnlyItemList.getConfigurableSlots(); i++) {
-                var aeSlot = exportOnlyItemList.getInventory()[i];
-                GenericStack exceedItem = aeSlot.exceedStack();
-                if (exceedItem != null) {
-                    long inserted = networkInv.insert(exceedItem.what(), exceedItem.amount(), Actionable.MODULATE, machine.getActionSourceField());
-                    if (inserted > 0) {
-                        aeSlot.extract(inserted, false, true);
-                        continue;
-                    }
-                }
-                GenericStack reqItem = aeSlot.requestStack();
-                if (reqItem != null) {
-                    long extracted = networkInv.extract(reqItem.what(), reqItem.amount(), Actionable.MODULATE, machine.getActionSourceField());
-                    if (useRequest && extracted < reqItem.amount()) {
-                        craftingTracker.handleCrafting(i, reqItem.what(), reqItem.amount() - extracted,
-                                machine.getLevel(), cg, machine.getActionSourceField());
-                    }
-                    if (extracted != 0) {
-                        aeSlot.addStack(new GenericStack(reqItem.what(), extracted));
-                    }
-                }
+            if (reportingKey == null) {
+                machine.disconnectStates[index] = true;
+                return;
             }
-            for (int i = 0; i < exportOnlyFluidList.size(); i++) {
-                ExportOnlyAEFluidSlot aeTank = exportOnlyFluidList.getInventory()[i];
-                GenericStack exceedFluid = aeTank.exceedStack();
-                if (exceedFluid != null) {
-                    long inserted = networkInv.insert(exceedFluid.what(), exceedFluid.amount(), Actionable.MODULATE, machine.getActionSourceField());
-                    if (inserted > 0) {
-                        aeTank.extract(inserted, false, true);
-                        continue;
-                    }
+            boolean active = shouldSync(grid);
+            machine.disconnectStates[index] = !active;
+            boolean high = getMode() == RestockMode.HIGH;
+            if (!active && useRequest) discardCalculations();
+            if (!active && !high) {
+                if (configured) {
+                    clearConfig();
+                    refundAll(grid);
                 }
-                GenericStack reqFluid = aeTank.requestStack();
-                if (reqFluid != null) {
-                    long extracted = networkInv.extract(reqFluid.what(), reqFluid.amount(), Actionable.MODULATE, machine.getActionSourceField());
-                    if (useRequest && extracted < reqFluid.amount()) {
-                        craftingTracker.handleCrafting(i + exportOnlyItemList.getConfigurableSlots(), reqFluid.what(), reqFluid.amount() - extracted,
-                                machine.getLevel(), cg, machine.getActionSourceField());
-                    }
-                    if (extracted > 0) {
-                        aeTank.addStack(new GenericStack(reqFluid.what(), extracted));
-                    }
+                return;
+            }
+            // 高存量暂停时保留配置，机器仍能消耗已拉入的原料。
+            if (!configured) configureInputs();
+            boolean protect = keepStock && canKeepStock();
+            if (!active && !protect) return;
+            var storage = grid.getStorageService().getInventory();
+            var monitored = high ? getMonitoredKey() : null;
+            long batches = protect ? supplySurplus(storage, monitored, active) : multiplier;
+            if (batches == 0) {
+                if (active && useRequest) discardCalculations();
+                return;
+            }
+            for (int i = 0; i < inputs.size(); i++) {
+                var input = inputs.get(i);
+                if (protect && input.key == monitored) continue;
+                var excess = input.slot.exceedStack();
+                if (excess != null) {
+                    input.discardCalculation();
+                    if (active) refund(storage, input.slot, excess);
+                    continue;
+                }
+                long need = input.target(batches) - input.stored();
+                if (need > 0) need -= extract(storage, input, need);
+                if (active && useRequest && input.key != monitored) {
+                    input.request(this, grid, Math.max(0, need));
                 }
             }
         }
@@ -763,7 +920,12 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
 
         @Override
         public ImmutableSet<ICraftingLink> getRequestedJobs() {
-            return craftingTracker.getRequestedJobs();
+            var jobs = ImmutableSet.<ICraftingLink>builder();
+            for (int i = 0; i < inputs.size(); i++) {
+                var link = inputs.get(i).link;
+                if (link != null) jobs.add(link);
+            }
+            return jobs.build();
         }
 
         @Override
@@ -773,7 +935,13 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
 
         @Override
         public void jobStateChange(ICraftingLink link) {
-            craftingTracker.jobStateChange(link);
+            for (int i = 0; i < inputs.size(); i++) {
+                var input = inputs.get(i);
+                if (input.link == link) {
+                    input.link = null;
+                    break;
+                }
+            }
             machine.updateSubscription();
         }
 
