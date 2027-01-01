@@ -84,7 +84,7 @@ public final class DysonSphereSavaedData extends SavedData {
         } else if (team == null) {
             if (data.legacy == null) data.legacy = INSTANCE.new Sphere(data, false);
             sphere = data.legacy;
-        } else if (party && (data.archived.containsKey(team) || (Mods.FTBTEAMS.isLoaded() && Teams.disbanded(team)))) {
+        } else if (party && (data.archived.containsKey(team) || disbandedParty(team))) {
             sphere = data.archived.computeIfAbsent(team, t -> INSTANCE.new Sphere(data, false));
         } else {
             sphere = data.getOrCreate(team);
@@ -137,6 +137,21 @@ public final class DysonSphereSavaedData extends SavedData {
         return true;
     }
 
+    /** 只供已开工的配方找回原球。恢复归档时所有旧队伍的指向已更新为最终接收者。 */
+    @Nullable
+    public static Sphere findForResume(UUID team, Galaxy galaxy) {
+        var data = INSTANCE.galaxies.get(galaxy);
+        if (data == null) return null;
+        var recipient = data.recipients.get(team);
+        if (recipient != null) team = recipient;
+        var sphere = data.active.get(team);
+        return sphere == null ? data.archived.get(team) : sphere;
+    }
+
+    public static boolean disbandedParty(UUID team) {
+        return Mods.FTBTEAMS.isLoaded() && Teams.disbanded(team);
+    }
+
     public static boolean wasArchived(UUID team, Galaxy galaxy) {
         var data = INSTANCE.galaxies.get(galaxy);
         return data != null && (data.archived.containsKey(team) || data.recipients.containsKey(team));
@@ -146,7 +161,7 @@ public final class DysonSphereSavaedData extends SavedData {
         for (var data : galaxies.values()) {
             var sphere = data.active.remove(team);
             if (sphere == null) continue;
-            sphere.holder = null;
+            // 归档与恢复沿用同一个球。运行中的机器仍须结算损耗并自行释放占用。
             data.updateMaximum(sphere.deployed(), 0);
             sphere.active = false;
             if (sphere.count == 0 && !data.receivesLaunches(team)) continue;
@@ -252,7 +267,16 @@ public final class DysonSphereSavaedData extends SavedData {
         }
 
         public boolean acquire(Object machine) {
-            if (deployed() == 0 || (holder != null && holder != machine)) return false;
+            return active && acquireForResume(machine, 1);
+        }
+
+        public boolean archived() {
+            return !active;
+        }
+
+        /** 归档只允许结清在途配方，和恢复后的新配方共用同一个占用。 */
+        public boolean acquireForResume(Object machine, int requiredModules) {
+            if (folded || requiredModules <= 0 || count < requiredModules || (holder != null && holder != machine)) return false;
             holder = machine;
             return true;
         }

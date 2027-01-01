@@ -46,7 +46,7 @@ public final class SpaceProbeSurfaceReceptionMachine extends DysonSphereConsumer
         long amount = Keys.multiply(outputs.amount(0), multiplier);
         if (amount <= outputs.amount(0)) return recipe;
         recipe.fluidOutputs = outputs.withAmount(0, amount);
-        return usingSphere(recipe, team);
+        return usingSphere(recipe, team, multiplier * 100);
     }
 
     @Override

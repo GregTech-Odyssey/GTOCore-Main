@@ -3337,6 +3337,8 @@
   "gtocore.issue.dyson_sphere_in_use.desc": "本队的另一台机器正在使用该星系的戴森球。",
   "gtocore.issue.dyson_sphere_no_owner": "未绑定所有者",
   "gtocore.issue.dyson_sphere_no_owner.desc": "请先绑定机器所有者。",
+  "gtocore.issue.dyson_sphere_short": "戴森球模块不足",
+  "gtocore.issue.dyson_sphere_short.desc": "继续运行需要 %s 个模块，当前有 %s 个。",
   "gtocore.issue.electrochemical_charge_mismatch": "两侧半反应的净电荷符号相同",
   "gtocore.issue.electrochemical_charge_mismatch.desc": "两侧产生与消耗离子的净电荷必须一正一负，才能配平反应。",
   "gtocore.issue.electrochemical_electrolyte_mismatch": "两侧电解质类型不一致",

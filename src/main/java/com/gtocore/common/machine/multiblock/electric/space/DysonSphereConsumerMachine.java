@@ -36,6 +36,7 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
     private GTRecipe sphereRecipe;
     @Nullable
     private UUID candidateTeam;
+    private int candidateModules;
     @Nullable
     private Sphere heldSphere;
     private boolean waitingForSphere;
@@ -46,6 +47,12 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
     @SaveToDisk
     @Nullable
     private UUID activeTeam;
+
+    @SaveToDisk(defaultValue = "false")
+    private boolean activeParty;
+
+    @SaveToDisk(defaultValue = "0")
+    private int requiredModules;
 
     DysonSphereConsumerMachine(MetaMachineBlockEntity holder) {
         super(holder);
@@ -79,9 +86,10 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
     }
 
     // 匹配标记只跟随本次运行时配方，不写入共享定义、配方数据或存档。
-    final GTRecipe usingSphere(GTRecipe recipe, UUID team) {
+    final GTRecipe usingSphere(GTRecipe recipe, UUID team, int modules) {
         sphereRecipe = recipe;
         candidateTeam = team;
+        candidateModules = modules;
         return recipe;
     }
 
@@ -107,6 +115,8 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
         releaseSphere();
         use = false;
         activeTeam = null;
+        activeParty = false;
+        requiredModules = 0;
         setWaitingForSphere(false);
     }
 
@@ -135,6 +145,7 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
             } finally {
                 consumer.sphereRecipe = null;
                 consumer.candidateTeam = null;
+                consumer.candidateModules = 0;
             }
         }
 
@@ -147,9 +158,11 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
             var team = consumer.candidateTeam;
             if (team == null || !team.equals(DysonSphereSavaedData.team(getOwnerUUID()))) return false;
             var sphere = DysonSphereSavaedData.find(team, GTODimensions.getGalaxy(consumer.getDimension()));
-            if (sphere == null || !sphere.acquire(consumer)) return false;
+            if (sphere == null || sphere.deployed() < consumer.candidateModules || !sphere.acquire(consumer)) return false;
             consumer.heldSphere = sphere;
             consumer.activeTeam = team;
+            consumer.activeParty = !team.equals(getOwnerUUID());
+            consumer.requiredModules = consumer.candidateModules;
             consumer.use = true;
             boolean started = false;
             try {
@@ -184,9 +197,15 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
             // 旧档探测器的 use=true 已保存增产后的输出，但没有开工队伍。直接续跑，不重新加成或绑定现队。
             if (lastRecipe != null && status != IDLE && consumer.use && consumer.activeTeam != null && consumer.heldSphere == null) {
                 var galaxy = GTODimensions.getGalaxy(consumer.getDimension());
-                var sphere = DysonSphereSavaedData.find(consumer.activeTeam, galaxy);
-                // 空球不写入存档。只有确认原队已归档时，才允许已扣料配方无占用地完成一次。
-                if (sphere == null ? !DysonSphereSavaedData.wasArchived(consumer.activeTeam, galaxy) : !sphere.acquire(consumer)) {
+                var sphere = DysonSphereSavaedData.findForResume(consumer.activeTeam, galaxy);
+                int required = consumer.requiredModules;
+                // 空球可能因重启而缺失。个人进度和仍存在的队伍可以补建，解散后的归档无法自行补建或展开。
+                if (required <= 0 || (sphere == null && consumer.activeParty && DysonSphereSavaedData.disbandedParty(consumer.activeTeam)) ||
+                        (sphere != null && sphere.archived() && (sphere.folded() || sphere.count() < required))) {
+                    resetRecipeLogic();
+                    return;
+                }
+                if (sphere == null || !sphere.acquireForResume(consumer, required)) {
                     unsubscribe();
                     consumer.setWaitingForSphere(true);
                     if (!isWaiting()) {
@@ -196,6 +215,7 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
                     }
                     if (sphere == null || sphere.count() == 0) IdleReason.DYSON_SPHERE_EMPTY.setReason(consumer);
                     else if (sphere.folded()) IdleReason.DYSON_SPHERE_FOLDED.setReason(consumer);
+                    else if (sphere.count() < required) IdleReason.DYSON_SPHERE_SHORT.setReason(consumer, required, sphere.count());
                     else IdleReason.DYSON_SPHERE_IN_USE.setReason(consumer);
                     return;
                 }

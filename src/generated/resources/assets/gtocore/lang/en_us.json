@@ -3337,6 +3337,8 @@
   "gtocore.issue.dyson_sphere_in_use.desc": "Another machine is using your team's Dyson sphere in this galaxy.",
   "gtocore.issue.dyson_sphere_no_owner": "No Owner",
   "gtocore.issue.dyson_sphere_no_owner.desc": "Assign an owner to this machine first.",
+  "gtocore.issue.dyson_sphere_short": "Not Enough Dyson Sphere Modules",
+  "gtocore.issue.dyson_sphere_short.desc": "Requires %s modules to resume, currently %s available.",
   "gtocore.issue.electrochemical_charge_mismatch": "Half Reactions Have the Same Net Charge Sign",
   "gtocore.issue.electrochemical_charge_mismatch.desc": "The net charge of produced and consumed ions must be positive on one side and negative on the other to balance the reaction.",
   "gtocore.issue.electrochemical_electrolyte_mismatch": "Electrolyte Types Differ",

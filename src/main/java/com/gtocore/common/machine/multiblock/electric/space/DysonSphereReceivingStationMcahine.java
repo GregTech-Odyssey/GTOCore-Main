@@ -107,7 +107,8 @@ public final class DysonSphereReceivingStationMcahine extends DysonSphereConsume
         recipe = super.getRealRecipe(unit, recipe);
         if (recipe == null) return null;
         var team = DysonSphereSavaedData.team(getOwnerUUID());
-        return team == null ? null : usingSphere(recipe, team);
+        var sphere = DysonSphereSavaedData.find(team, GTODimensions.getGalaxy(getDimension()));
+        return sphere == null ? null : usingSphere(recipe, team, sphere.deployed());
     }
 
     @Override
