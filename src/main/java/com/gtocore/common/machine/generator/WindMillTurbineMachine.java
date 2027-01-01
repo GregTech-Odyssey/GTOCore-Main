@@ -28,6 +28,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -133,6 +134,7 @@ public final class WindMillTurbineMachine extends TieredEnergyMachine implements
     private void checkEnergy() {
         Level level = getLevel();
         if (level == null) return;
+        boolean wasGenerating = generatedEnergy > 0;
         generatedEnergy = 0;
         obstructed = false;
         ItemStack stack = inventory.storage.getStackInSlot(0);
@@ -205,10 +207,8 @@ public final class WindMillTurbineMachine extends TieredEnergyMachine implements
                 requestSync();
             }
         } else {
-            if (hasRotor) {
-                this.requestSync();
-                inventory.storage.setStackInSlot(0, ItemStack.EMPTY);
-            }
+            if (hasRotor || wasGenerating) requestSync();
+            if (hasRotor) inventory.storage.setStackInSlot(0, ItemStack.EMPTY);
             spinSpeed = 0;
             hasRotor = false;
         }
@@ -223,24 +223,40 @@ public final class WindMillTurbineMachine extends TieredEnergyMachine implements
         // 转子占 3×3×1 格。所有可能与它相交的机身都在向外扩一格的范围内。
         var cursor = new BlockPos.MutableBlockPos();
         var source = level.getChunkSource();
-        for (int x = (int) bounds.minX - 1; x <= bounds.maxX; x++) {
-            for (int z = (int) bounds.minZ - 1; z <= bounds.maxZ; z++) {
-                var chunk = source.getChunkNow(x >> 4, z >> 4);
+        boolean blocked = false;
+        int maxChunkX = (int) bounds.maxX >> 4;
+        int maxChunkZ = (int) bounds.maxZ >> 4;
+        for (int cx = ((int) bounds.minX - 1) >> 4; cx <= maxChunkX; cx++) {
+            for (int cz = ((int) bounds.minZ - 1) >> 4; cz <= maxChunkZ; cz++) {
+                var chunk = source.getChunkNow(cx, cz);
                 if (chunk == null) return RotorSpace.UNLOADED;
+                // 发现障碍后仍要确认其余区块已加载，否则本轮不结算碰撞。
+                if (!blocked) blocked = isRotorBlocked(chunk, bounds, cursor);
+            }
+        }
+        return blocked ? RotorSpace.BLOCKED : RotorSpace.CLEAR;
+    }
+
+    private boolean isRotorBlocked(LevelChunk chunk, AABB bounds, BlockPos.MutableBlockPos cursor) {
+        var pos = chunk.getPos();
+        int maxX = Math.min((int) bounds.maxX, pos.getMaxBlockX());
+        int maxZ = Math.min((int) bounds.maxZ, pos.getMaxBlockZ());
+        for (int x = Math.max((int) bounds.minX - 1, pos.getMinBlockX()); x <= maxX; x++) {
+            for (int z = Math.max((int) bounds.minZ - 1, pos.getMinBlockZ()); z <= maxZ; z++) {
                 for (int y = (int) bounds.minY - 1; y <= bounds.maxY; y++) {
                     cursor.set(x, y, z);
                     if (bounds.contains(x + 0.5, y + 0.5, z + 0.5)) {
-                        if (!chunk.getBlockState(cursor).isAir()) return RotorSpace.BLOCKED;
+                        if (!chunk.getBlockState(cursor).isAir()) return true;
                     } else if (chunk.getBlockEntities().get(cursor) instanceof MetaMachineBlockEntity holder &&
                             holder.getMetaMachine() instanceof WindMillTurbineMachine other && other != this &&
                             other.hasUsableRotor() &&
                             bounds.intersects(WindTurbineBalance.rotorBounds(cursor, other.getFrontFacing()))) {
-                                return RotorSpace.BLOCKED;
+                                return true;
                             }
                 }
             }
         }
-        return RotorSpace.CLEAR;
+        return false;
     }
 
     @Override
