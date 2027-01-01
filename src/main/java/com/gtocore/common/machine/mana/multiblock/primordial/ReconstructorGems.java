@@ -44,8 +44,6 @@ final class ReconstructorGems {
 
     private ReconstructorGems() {}
 
-    private static final int SYNTHESIS_SCAN_LIMIT = 16;
-    private static final int CRUSHING_SCAN_LIMIT = 64;
     private static final List<ResourceLocation> APOTHEOSIS_RARITY_IDS = List.of(
             ResourceLocation.fromNamespaceAndPath("apotheosis", "common"),
             ResourceLocation.fromNamespaceAndPath("apotheosis", "uncommon"),
@@ -73,10 +71,9 @@ final class ReconstructorGems {
 
     static final class SynthesisCache {
 
-        private final Object2ObjectLinkedOpenHashMap<GemKey, GemGroup> groups = new Object2ObjectLinkedOpenHashMap<>(SYNTHESIS_SCAN_LIMIT);
+        private final Object2ObjectLinkedOpenHashMap<GemKey, GemGroup> groups = new Object2ObjectLinkedOpenHashMap<>();
         private final Reference2LongOpenHashMap<Item> materials = new Reference2LongOpenHashMap<>(6);
-        private final GemGroup[] pool = new GemGroup[SYNTHESIS_SCAN_LIMIT];
-        private int scanned;
+        private final ObjectArrayList<GemGroup> pool = new ObjectArrayList<>();
 
         GTRecipeDefinition synthesize(RecipeHandlerUnit unit) {
             try {
@@ -84,16 +81,20 @@ final class ReconstructorGems {
             } finally {
                 // 按首次出现顺序复用分组，不能将库存或物品键保留到下一批。
                 for (int i = 0; i < groups.size(); i++) {
-                    pool[i].inputs.clear();
-                    pool[i].count = 0;
+                    var group = pool.get(i);
+                    group.inputs.clear();
+                    group.count = 0;
                 }
                 groups.clear();
                 materials.clear();
-                scanned = 0;
             }
         }
 
         private GTRecipeDefinition collect(RecipeHandlerUnit unit) {
+            var dust = KeyIngredient.item(Adventure.Items.GEM_DUST.get());
+            long availableDust = unit.count(dust, true);
+            if (availableDust <= 0) return null;
+
             // 按首次出现的顺序分配共享材料。相同宝石的不同 NBT 可配对，扣料保留原始键。
             unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
                 var itemKey = (AEItemKey) key;
@@ -104,21 +105,18 @@ final class ReconstructorGems {
                         var group = groups.get(id);
                         if (group == null) {
                             int index = groups.size();
-                            if (pool[index] == null) pool[index] = new GemGroup();
-                            group = pool[index];
+                            if (index == pool.size()) pool.add(new GemGroup());
+                            group = pool.get(index);
                             groups.put(id, group);
                         }
                         group.count = Keys.add(group.count, amount);
                         group.inputs.insert(itemKey, amount);
                     }
                 }
-                return ++scanned >= SYNTHESIS_SCAN_LIMIT;
+                return false;
             });
             if (groups.isEmpty()) return null;
 
-            var dust = KeyIngredient.item(Adventure.Items.GEM_DUST.get());
-            long availableDust = unit.count(dust, true);
-            if (availableDust <= 0) return null;
             long remainingDust = availableDust;
             RecipeBuilder builder = RecipeBuilder.ofRaw();
             for (var it = groups.object2ObjectEntrySet().fastIterator(); it.hasNext();) {
@@ -169,7 +167,6 @@ final class ReconstructorGems {
         RecipeBuilder builder = RecipeBuilder.ofRaw();
 
         LongHolder totalDust = new LongHolder(0);
-        IntHolder scanned = new IntHolder();
         unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
             var itemKey = (AEItemKey) key;
             if (amount > 0 && itemKey.getItem() == Adventure.Items.GEM.get()) {
@@ -180,7 +177,7 @@ final class ReconstructorGems {
                     totalDust.value += count * dust;
                 }
             }
-            return ++scanned.value >= CRUSHING_SCAN_LIMIT;
+            return totalDust.value == Long.MAX_VALUE;
         });
         if (totalDust.value == 0) return null;
         builder.outputItems(KeyIngredient.item(Adventure.Items.GEM_DUST.get()), totalDust.value);
@@ -189,42 +186,38 @@ final class ReconstructorGems {
     }
 
     /**
-     * 为未达到世界规则上限的物品添加一个镶孔。
+     * 按可用符石和世界规则的剩余孔位批量打孔。
      */
     static GTRecipeDefinition addSocket(RecipeHandlerUnit unit) {
         int maxSockets = getSocketLimit();
         if (maxSockets == 0) return null;
 
         Item sigil = Adventure.Items.SIGIL_OF_SOCKETING.get();
+        long available = unit.count(KeyIngredient.item(sigil), true);
+        if (available <= 0) return null;
         ObjHolder<ItemStack> target = new ObjHolder<>();
-        IntHolder nextSocketCount = new IntHolder();
-        BooleanHolder hasSigil = new BooleanHolder();
+        IntHolder currentSockets = new IntHolder();
         unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
             var itemKey = (AEItemKey) key;
             Item item = itemKey.getItem();
-            if (item == GTItems.PROGRAMMED_CIRCUIT.asItem()) return false;
-            if (item == sigil) {
-                if (amount > 0) hasSigil.set(true);
-                return target.value != null && hasSigil.get();
-            }
-            if (amount > 0 && target.value == null && !isRarityMaterial(item)) {
-                ItemStack stack = itemKey.toStack(1);
-                int currentSockets = Math.max(0, SocketHelper.getSockets(stack));
-                if (currentSockets >= maxSockets) return false;
-                target.value = stack;
-                nextSocketCount.value = currentSockets + 1;
-            }
-            return target.value != null && hasSigil.get();
+            if (amount <= 0 || item == GTItems.PROGRAMMED_CIRCUIT.asItem() || item == sigil || isRarityMaterial(item)) return false;
+            ItemStack stack = itemKey.toStack(1);
+            int sockets = Math.max(0, SocketHelper.getSockets(stack));
+            if (sockets >= maxSockets) return false;
+            target.value = stack;
+            currentSockets.value = sockets;
+            return true;
         });
-        if (target.value == null || !hasSigil.get()) return null;
+        if (target.value == null) return null;
 
+        int added = (int) Math.min(available, maxSockets - currentSockets.value);
         ItemStack output = target.value.copy();
         ensureApotheosisRarity(output);
-        SocketHelper.setSockets(output, nextSocketCount.value);
+        SocketHelper.setSockets(output, currentSockets.value + added);
 
         RecipeBuilder builder = RecipeBuilder.ofRaw();
         addTargetInput(builder, target.value);
-        builder.inputItems(sigil);
+        builder.inputItems(sigil, added);
         builder.outputItems(output);
         builder.duration(5);
         builder.MANAt(512);

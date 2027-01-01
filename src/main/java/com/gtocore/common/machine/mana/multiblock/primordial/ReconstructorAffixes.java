@@ -6,6 +6,7 @@ import com.gtocore.common.item.AffixCanvas;
 import com.gtolib.api.recipe.RecipeBuilder;
 
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
+import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
 import com.gregtechceu.gtceu.common.data.GTItems;
 
@@ -38,8 +39,8 @@ final class ReconstructorAffixes {
 
     private ReconstructorAffixes() {}
 
-    private static final int MAX_AFFIXES_PER_CANVAS = 6;
-    private static final int MAX_AFFIXES_PER_ITEM = 6;
+    private static final int MAX_AFFIXES_PER_CANVAS = 9;
+    private static final int MAX_AFFIXES_PER_ITEM = 9;
 
     /**
      * 刻印精粹合成铭刻之布配方
@@ -152,18 +153,24 @@ final class ReconstructorAffixes {
         ItemStack output = target.value.copy();
         DynamicHolder<LootRarity> currentRarity = ensureApotheosisRarity(output);
         if (!currentRarity.isBound()) return null;
-        DynamicHolder<LootRarity> nextRarity = RarityRegistry.next(currentRarity);
-        if (!nextRarity.isBound() || nextRarity.getId().equals(currentRarity.getId())) return null;
 
-        RecipeBuilder builder = RecipeBuilder.ofRaw();
-        addTargetInput(builder, target.value);
-        builder.inputItems(nextRarity.get().getMaterial().asItem(), 2);
-        builder.inputItems(Adventure.Items.SIGIL_OF_REBIRTH.get());
-        AffixHelper.setRarity(output, nextRarity.get());
-        builder.outputItems(output);
-        builder.duration(5);
-        builder.MANAt(512);
+        // 多档材料共存时，选能支付的最高档，不消耗中间档材料。
+        var rarities = RarityRegistry.INSTANCE.getOrderedRarities();
+        for (int i = rarities.size() - 1; i > currentRarity.get().ordinal(); i--) {
+            var rarity = rarities.get(i).get();
+            var material = KeyIngredient.item(rarity.getMaterial());
+            if (unit.count(material, true) < 2) continue;
 
-        return builder.build();
+            RecipeBuilder builder = RecipeBuilder.ofRaw();
+            addTargetInput(builder, target.value);
+            builder.inputItems(material, 2L);
+            builder.inputItems(Adventure.Items.SIGIL_OF_REBIRTH.get());
+            AffixHelper.setRarity(output, rarity);
+            builder.outputItems(output);
+            builder.duration(5);
+            builder.MANAt(512);
+            return builder.build();
+        }
+        return null;
     }
 }
