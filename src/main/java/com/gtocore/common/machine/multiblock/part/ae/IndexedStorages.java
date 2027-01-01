@@ -21,10 +21,15 @@ public final class IndexedStorages {
 
     public static long limitByBytes(long amount, double freeBytes, int perByte) {
         if (freeBytes <= 0) return 0;
-        return (long) Math.min(amount, freeBytes * perByte);
+        return Math.min(amount, (long) (freeBytes * perByte));
     }
 
     /// 把网络里其它真实存储的内容搬进 target；target 的 insert 会自己增量记账，调用方不需要再补字节
+    public static void transferFromNetwork(IGrid grid, IStorageProvider self, MEStorage target, IActionSource source) {
+        // 访问仓和磁盘箱的模拟插入已精确限容，避免用两个 double 相减再限一次。
+        transferFromNetwork(grid, self, target, Double.POSITIVE_INFINITY, source);
+    }
+
     public static void transferFromNetwork(IGrid grid, IStorageProvider self, MEStorage target, double freeBytes, IActionSource source) {
         var identities = new ReferenceOpenHashSet<>();
         var own = target.getResourceIdentity();
@@ -41,6 +46,7 @@ public final class IndexedStorages {
             var provider = node.getService(IStorageProvider.class);
             if (provider != null && provider != self) provider.mountInventories(mounts);
         }
+        boolean limited = freeBytes != Double.POSITIVE_INFINITY;
         double usedBytes = 0;
         var content = new KeyCounter();
         for (var storage : sources) {
@@ -48,8 +54,8 @@ public final class IndexedStorages {
             storage.getAvailableStacks(content);
             for (var entry : content) {
                 var what = entry.getKey();
-                int perByte = what.getAmountPerByte();
-                long want = limitByBytes(entry.getLongValue(), freeBytes - usedBytes, perByte);
+                long want = entry.getLongValue();
+                if (limited) want = limitByBytes(want, freeBytes - usedBytes, what.getAmountPerByte());
                 if (want < 1) continue;
                 long possible = target.insert(what, want, Actionable.SIMULATE, source);
                 if (possible < 1) continue;
@@ -57,7 +63,7 @@ public final class IndexedStorages {
                 if (extracted < 1) continue;
                 long inserted = target.insert(what, extracted, Actionable.MODULATE, source);
                 if (inserted < extracted) storage.insert(what, extracted - inserted, Actionable.MODULATE, source);
-                usedBytes += (double) inserted / perByte;
+                if (limited) usedBytes += (double) inserted / what.getAmountPerByte();
             }
         }
     }

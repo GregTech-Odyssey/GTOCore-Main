@@ -237,7 +237,7 @@ public final class MEDiskBoxMachine extends MetaMachine
     /// 已用字节在插入/取出时增量维护，这里只把本 tick 的变更标记进存盘
     private void flushPendingChanges() {
         if (dirty) {
-            dataStorage.setDirty();
+            dataStorage.setSaveDirty();
             dirty = false;
         }
     }
@@ -295,24 +295,27 @@ public final class MEDiskBoxMachine extends MetaMachine
 
     @Override
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
-        if (amount == 0) return 0;
+        if (amount < 1) return 0;
         ensureIndex();
         var data = cellStorage();
         if (data == CellDataStorage.EMPTY) return 0;
-        double free = capacity - data.getBytes();
-        if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
+        amount = data.limitByCapacity(what, amount, capacity);
         if (amount < 1) return 0;
-        if (mode == Actionable.MODULATE) {
-            var map = data.getStoredMap();
-            if (map == null) {
-                map = new AEKeyLongMap<>();
-                data.setStoredMap(map);
-            }
-            map.insert(what, amount);
-            data.addBytes(what, amount);
+        var map = data.getStoredMap();
+        if (mode == Actionable.SIMULATE) {
+            return map == null ? amount : Math.min(amount, Long.MAX_VALUE - map.getAmount(what));
+        }
+        if (map == null) {
+            map = new AEKeyLongMap<>();
+            data.setStoredMap(map);
+        }
+        long inserted = map.insert(what, amount, Long.MAX_VALUE);
+        if (inserted > 0) {
+            data.addBytes(what, inserted);
+            data.markChanged(what);
             dirty = true;
         }
-        return amount;
+        return inserted;
     }
 
     @Override
@@ -325,6 +328,7 @@ public final class MEDiskBoxMachine extends MetaMachine
             long extracted = map.extract(what, amount);
             if (extracted > 0) {
                 data.addBytes(what, -extracted);
+                data.markChanged(what);
                 dirty = true;
             }
             return extracted;
@@ -358,7 +362,7 @@ public final class MEDiskBoxMachine extends MetaMachine
         if (data == CellDataStorage.EMPTY) return;
         var grid = getMainNode().getGrid();
         if (grid == null) return;
-        IndexedStorages.transferFromNetwork(grid, this, this, capacity - data.getBytes(), IActionSource.ofMachine(this));
+        IndexedStorages.transferFromNetwork(grid, this, this, IActionSource.ofMachine(this));
         onChanged();
     }
 

@@ -168,7 +168,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         if (isRemote() || uuid == null || !isOnline) return;
         var grid = getMainNode().getGrid();
         if (grid == null) return;
-        IndexedStorages.transferFromNetwork(grid, this, this, isInfinite ? Double.POSITIVE_INFINITY : capacity - getBytes(), IActionSource.ofMachine(this));
+        IndexedStorages.transferFromNetwork(grid, this, this, IActionSource.ofMachine(this));
         onChanged();
     }
 
@@ -333,13 +333,10 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
         }
 
         final long insertLimited(AEKey what, long amount, Actionable mode, long limit) {
-            if (amount == 0 || uuid == null) return 0;
+            if (amount < 1 || uuid == null) return 0;
             var data = getCellStorage();
             if (data == CellDataStorage.EMPTY) return 0;
-            if (!isInfinite) {
-                double free = capacity - data.getBytes();
-                if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
-            }
+            if (!isInfinite) amount = data.limitByCapacity(what, amount, capacity);
             if (amount < 1) return 0;
             var map = data.getStoredMap();
             if (mode == Actionable.SIMULATE) {
@@ -628,26 +625,27 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
         @Override
         public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
-            if (amount == 0 || uuid == null) return 0;
+            if (amount < 1 || uuid == null) return 0;
             var data = getCellStorage();
             if (data == BigCellDataStorage.EMPTY) return 0;
-            if (!isInfinite) {
-                double free = capacity - data.getBytes();
-                if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
-            }
+            if (!isInfinite) amount = data.limitByCapacity(what, amount, capacity);
             if (amount < 1) return 0;
-            if (mode == Actionable.MODULATE) {
-                var map = data.getStoredMap();
-                if (map == null) {
-                    map = new AEKeyBigMap<>();
-                    data.setStoredMap(map);
-                }
-                amount = map.addTo(what, amount);
-                if (amount > 0) data.addBytes(what, amount);
-                data.markChanged(what);
+            var map = data.getStoredMap();
+            if (mode == Actionable.SIMULATE) {
+                var stored = map == null ? null : map.getAmount(what);
+                // 高位已满时，低位剩余空间才可能小于本次请求。
+                return stored != null && stored.hi() == U126.LIMB_MAX ? Math.min(amount, U126.LIMB_MAX - stored.lo()) : amount;
+            }
+            if (map == null) {
+                map = new AEKeyBigMap<>();
+                data.setStoredMap(map);
+            }
+            long inserted = map.addTo(what, amount);
+            if (inserted > 0) {
+                data.onAmountChanged(what, inserted);
                 dirty = true;
             }
-            return amount;
+            return inserted;
         }
 
         @Override
@@ -659,8 +657,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             if (mode == Actionable.MODULATE) {
                 amount = map.extractLong(what, amount);
                 if (amount > 0) {
-                    data.addBytes(what, -amount);
-                    data.markChanged(what);
+                    data.onAmountChanged(what, -amount);
                     dirty = true;
                 }
                 return amount;

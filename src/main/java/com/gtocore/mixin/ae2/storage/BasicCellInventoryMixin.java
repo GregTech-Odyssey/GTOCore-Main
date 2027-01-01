@@ -49,9 +49,6 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     private CellDataStorage gtolib$cache;
 
     @Unique
-    private AEKeyLongMap<AEKey> gtocore$aeKeyMap;
-
-    @Unique
     private UUID gtolib$uuid;
 
     @Unique
@@ -138,23 +135,9 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Unique
     @NotNull
     private AEKeyLongMap<AEKey> gtolib$getCellStoredMap() {
-        if (gtocore$aeKeyMap == null) {
-            CellDataStorage storage = gtolib$getCellStorage();
-            if (storage == CellDataStorage.EMPTY) return AEKeyLongMap.EMPTY;
-            gtocore$aeKeyMap = storage.getStoredMap();
-            if (gtocore$aeKeyMap == null) {
-                gtocore$aeKeyMap = new AEKeyLongMap<>();
-                storage.setStoredMap(gtocore$aeKeyMap);
-            } else {
-                // 已用字节在 CellDataStorage 加载时算好，之后随插入/取出增量维护，这里直接取用，不再全表求和
-                var tag = i.getTag();
-                if (tag != null) {
-                    tag.putLong(USED_BYTE, (long) storage.getBytes());
-                    tag.putInt(USED_TYPE, gtocore$aeKeyMap.size());
-                }
-            }
-        }
-        return gtocore$aeKeyMap;
+        // 迁移可能清空或替换表。只缓存存储对象，不能继续操作迁移前的表。
+        var map = gtolib$getCellStorage().getStoredMap();
+        return map == null ? AEKeyLongMap.EMPTY : map;
     }
 
     @Unique
@@ -164,7 +147,14 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         if (GTCEu.isClientThread()) return CellDataStorage.EMPTY;
         UUID uuid = gtolib$getUUID();
         if (uuid == null) return gtolib$cache = CellDataStorage.EMPTY;
-        return gtolib$cache = CellDataStorage.get(uuid);
+        gtolib$cache = CellDataStorage.get(uuid);
+        var map = gtolib$cache.getStoredMap();
+        var tag = i.getTag();
+        if (map != null && tag != null) {
+            tag.putLong(USED_BYTE, (long) gtolib$cache.getBytes());
+            tag.putInt(USED_TYPE, map.size());
+        }
+        return gtolib$cache;
     }
 
     @Override
@@ -270,7 +260,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     public boolean drainChanges(Object reader, ObjLongConsumer<AEKey> changed) {
         var data = gtolib$getCellStorage();
         var map = gtolib$getCellStoredMap();
-        return data.cache.drainChanges(reader, key -> changed.accept(key, map == null ? 0 : map.getAmount(key)));
+        return data.cache.drainChanges(reader, key -> changed.accept(key, map.getAmount(key)));
     }
 
     /**
@@ -297,7 +287,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
      */
     @Overwrite(remap = false)
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
-        if (amount == 0 || !keyType.contains(what)) return 0;
+        if (amount < 1 || !keyType.contains(what)) return 0;
         if (!this.partitionList.matchesFilter(what, this.partitionListMode)) return 0;
         if (this.cellType.isBlackListed(this.i, what)) return 0;
         long inserted = innerInsert(what, amount, mode);
@@ -320,10 +310,14 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         }
         var data = gtolib$getCellStorage();
         if (data == CellDataStorage.EMPTY) return 0;
-        var map = gtolib$getCellStoredMap();
-        amount = Math.min(gtolib$totalAmount - (long) (data.getBytes() * keyType.getAmountPerByte()), amount);
+        amount = data.limitByCapacity(what, amount, gtolib$totalbytes);
         if (amount < 1) return 0;
+        var map = data.getStoredMap();
         if (mode == Actionable.MODULATE) {
+            if (map == null) {
+                map = new AEKeyLongMap<>();
+                data.setStoredMap(map);
+            }
             amount = map.insert(what, amount, maxItemsPerType);
             if (amount > 0) {
                 data.addBytes(what, amount);
@@ -331,7 +325,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
                 saveChanges();
             }
         } else if (maxItemsPerType < gtolib$totalAmount) {
-            amount = Math.max(0L, Math.min(amount, maxItemsPerType - map.getAmount(what)));
+            amount = Math.max(0L, Math.min(amount, maxItemsPerType - (map == null ? 0 : map.getAmount(what))));
         }
         return amount;
     }
@@ -342,11 +336,13 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
      */
     @Overwrite(remap = false)
     public long extract(AEKey what, long amount, Actionable mode, IActionSource source) {
-        var map = gtolib$getCellStoredMap();
+        if (amount < 1) return 0;
+        var storage = gtolib$getCellStorage();
+        var map = storage.getStoredMap();
+        if (map == null || map.isEmpty()) return 0;
         if (mode == Actionable.MODULATE) {
             var extract = map.extract(what, amount);
             if (extract > 0) {
-                var storage = gtolib$getCellStorage();
                 storage.addBytes(what, -extract);
                 storage.markDirty(what);
                 this.saveChanges();

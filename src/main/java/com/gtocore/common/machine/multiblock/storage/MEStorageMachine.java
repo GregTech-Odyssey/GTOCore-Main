@@ -4,7 +4,6 @@ import com.gtocore.api.pattern.GTOPredicates;
 import com.gtocore.common.data.GTOItems;
 import com.gtocore.common.machine.multiblock.part.ae.StorageAccessPartMachine;
 
-import com.gtolib.api.ae2.storage.BigCellDataStorage;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.machine.feature.multiblock.IStorageMultiblock;
@@ -25,16 +24,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import appeng.api.stacks.AEKey;
-import appeng.api.stacks.U126;
-
 import com.gto.datasynclib.annotations.SaveToDisk;
 
 import com.hepdd.gtmthings.api.capability.IBindable;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -53,7 +47,6 @@ public class MEStorageMachine extends NoRecipeLogicMultiblockMachine implements 
     @SaveToDisk(defaultValue = "false")
     protected boolean player = false;
     protected StorageAccessPartMachine accessPartMachine;
-    private final List<Reference2ObjectMap.Entry<AEKey, U126>> list = new ArrayList<>();
 
     public MEStorageMachine(MetaMachineBlockEntity holder) {
         super(holder);
@@ -161,18 +154,12 @@ public class MEStorageMachine extends NoRecipeLogicMultiblockMachine implements 
             textList.add(Component.literal(String.valueOf(accessPartMachine.getTypes())).withStyle(ChatFormatting.AQUA).append(Component.literal(" ").append(Component.translatable("gui.ae2.Types").withStyle(ChatFormatting.GRAY))));
             if (accessPartMachine instanceof StorageAccessPartMachine.Big machine) {
                 var data = machine.getCellStorage();
-                if (data == BigCellDataStorage.EMPTY) return;
                 var map = data.getStoredMap();
-                if (map == null) return;
-                list.clear();
-                map.reference2ObjectEntrySet().forEach(entry -> {
-                    // 只看超过 long 的那些，值本身是表内的 126 位视图
-                    if (entry.getValue().isAboveLong()) {
-                        list.add(entry);
-                    }
-                });
-                list.sort((e1, e2) -> e2.getValue().compareTo(e1.getValue()));
-                list.forEach(entry -> textList.add(entry.getKey().getDisplayName().copy().append(": ").append(NumberUtils.numberText(entry.getValue().doubleValue())).withStyle(ChatFormatting.GRAY)));
+                var keys = data.aboveLongKeys();
+                for (int i = 0; i < keys.size(); i++) {
+                    var key = keys.get(i);
+                    textList.add(key.getDisplayName().copy().append(": ").append(NumberUtils.numberText(map.getAmount(key).doubleValue())).withStyle(ChatFormatting.GRAY));
+                }
             }
         }
     }
