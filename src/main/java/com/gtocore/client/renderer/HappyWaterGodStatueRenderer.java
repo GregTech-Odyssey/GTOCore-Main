@@ -47,6 +47,7 @@ import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 
+import com.google.common.cache.CacheBuilder;
 import com.mojang.authlib.Agent;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.ProfileLookupCallback;
@@ -72,7 +73,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class HappyWaterGodStatueRenderer implements BlockEntityRenderer<HappyWaterGodStatue.Entity> {
 
@@ -86,7 +86,7 @@ public final class HappyWaterGodStatueRenderer implements BlockEntityRenderer<Ha
     private static final float BEAM_RANGE = 64.0F;
     private static final Vector3f[] BEAM_DIRS = sphere(64);
     private static final Component NAMEPLATE = Component.translatable(HappyWaterGodStatue.NAMEPLATE);
-    private static final Map<String, Skin> SKINS = new ConcurrentHashMap<>();
+    private static final Map<String, Skin> SKINS = CacheBuilder.newBuilder().maximumSize(256).<String, Skin>build().asMap();
     private static final Map<String, Boolean> BUNDLED_SKINS = Map.of("suriedxinxin", true, "powsdssag", true, "hophenby", true, "alcox233", true,
             "maple197", true, "bnw_neurs", true, "qwerty54188", true, "ratonhagaton", false, "muuushin", true);
     private static final Component WARNING = Component.translatable(HappyWaterGodStatue.WARNING).withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
