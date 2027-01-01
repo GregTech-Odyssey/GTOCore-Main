@@ -34,6 +34,7 @@ import com.gto.datasynclib.annotations.SaveToDisk;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongArrays;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import org.jetbrains.annotations.Nullable;
 
@@ -107,8 +108,19 @@ public final class PHNeutralizationPurificationUnitMachine extends WaterPurifica
     @Override
     public void beforeWorking(RecipeHandlerUnit unit, GTRecipe recipe) {
         super.beforeWorking(unit, recipe);
-        this.unit = unit;
         reagentSources = rememberSources(unit);
+        this.unit = reagentInput(unit);
+    }
+
+    // 样板内部槽可参与三级水配方，但直接投药时 consume 会跳过它，计数也必须排除。保留原仓以实时响应红石。
+    private static RecipeHandlerUnit reagentInput(RecipeHandlerUnit input) {
+        for (var handler : input.allHandlers) {
+            if (!handler.isOnlyRecipe()) continue;
+            var handlers = new ObjectArrayList<>(input.allHandlers);
+            handlers.removeIf(IRecipeHandler::isOnlyRecipe);
+            return RecipeHandlerUnit.of(IO.IN, handlers);
+        }
+        return input;
     }
 
     private long[] rememberSources(RecipeHandlerUnit input) {
@@ -140,6 +152,7 @@ public final class PHNeutralizationPurificationUnitMachine extends WaterPurifica
         } else {
             unit = restoreInput(inputs);
         }
+        if (unit != null) unit = reagentInput(unit);
     }
 
     @Nullable
@@ -204,7 +217,7 @@ public final class PHNeutralizationPurificationUnitMachine extends WaterPurifica
     private static boolean canSupply(IRecipeHandler[] handlers, GenericStack reagent) {
         var key = reagent.what();
         for (var handler : handlers) {
-            if (handler.isNotConsumable() || !handler.isActive() && !isRedstoneBlocked(handler)) continue;
+            if (handler.isOnlyRecipe() || handler.isNotConsumable() || !handler.isActive() && !isRedstoneBlocked(handler)) continue;
             var storage = handler.storage(key.getType());
             if (storage != null) {
                 if (storage.indexOf(key) >= 0 || storage.insertKey(key, 1, Actionable.SIMULATE) > 0) return true;
