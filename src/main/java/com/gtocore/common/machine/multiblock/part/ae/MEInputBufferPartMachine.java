@@ -824,7 +824,7 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
 
         @Override
         public boolean findRecipe(GTRecipeType recipeType, BiPredicate<RecipeHandlerUnit, GTRecipeDefinition> canHandle) {
-            if (slot.isEmpty()) return false;
+            if (slot.isEmpty() || !slot.isRecipeProcessingEnabled()) return false;
             var cachedRecipe = getCachedRecipe();
             if (cachedRecipe != null) {
                 if (canHandle.test(this, cachedRecipe)) {

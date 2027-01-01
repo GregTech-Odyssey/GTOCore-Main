@@ -223,10 +223,11 @@ public class MEInputBusPartMachine extends StatusTrackedMEPartMachine {
     }
 
     private void setDataStickSettings(MEInputSettings settings) {
-        setDistinct(settings.distinct());
         int circuit = settings.circuit();
         Circuits.set(circuitInventory.storage, 0, circuit >= 0 && circuit <= Circuits.MAX ? circuit : -1);
         settings.applyConfigs(aeItemHandler.getInventory());
+        // 库存仓在 setDistinct 中查重，必须检查粘贴后的槽位。
+        setDistinct(settings.distinct());
         aeItemHandler.onContentsChanged();
         updateInventorySubscription();
     }

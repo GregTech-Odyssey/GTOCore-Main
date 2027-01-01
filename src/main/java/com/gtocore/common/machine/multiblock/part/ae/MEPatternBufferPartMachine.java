@@ -431,8 +431,17 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
                     if (slots[i].recipe == null) reloadPatternRecipe(i);
                 }
             }
-            for (var c : getControllers()) {
-                if (c instanceof IRecipeLogicMachine machine) {
+            markControllersRecipeDirty();
+        }
+    }
+
+    @Override
+    protected void markControllersRecipeDirty() {
+        super.markControllersRecipeDirty();
+        for (var proxy : proxyMachines) {
+            if (proxy.isRemoved()) continue;
+            for (var controller : proxy.getControllers()) {
+                if (controller instanceof IRecipeLogicMachine machine) {
                     machine.getRecipeLogic().markLastRecipeDirty();
                     machine.getRecipeLogic().updateTickSubscription();
                 }
@@ -536,6 +545,7 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
         // 改样板物品的 NBT 不会触发物品栏回调，要标记同步和存盘
         getPatternInventory().onContentsChanged(slot);
         onChanged();
+        if (!isRemote()) markControllersRecipeDirty();
     }
 
     @Override
@@ -595,6 +605,7 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
                                     if (!(getPatternInventory().getStackInSlot(index).getItem() instanceof ProcessingPatternItem)) return;
                                     slot.setRecipe(null);
                                     onChanged();
+                                    markControllersRecipeDirty();
                                 })
                                 .tooltips(CLEAR_RECIPE_SLOT)));
     }
@@ -735,11 +746,7 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
             slots[i].setRecipe(null);
             reloadPatternRecipe(i);
         }
-        getControllers().forEach(controller -> {
-            if (controller instanceof IRecipeLogicMachine rlm) {
-                rlm.getRecipeLogic().updateTickSubscription();
-            }
-        });
+        markControllersRecipeDirty();
     }
 
     @Override

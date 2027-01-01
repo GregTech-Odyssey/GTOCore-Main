@@ -22,7 +22,10 @@ public abstract class DualHatchPartMachineMixin extends ItemBusPartMachine {
         if (cir.getReturnValue() && getLevel() != null &&
                 getLevel().getBlockEntity(getHolder().pos()) instanceof MetaMachineBlockEntity newHolder &&
                 newHolder.getMetaMachine() instanceof DualHatchPartMachine newMachine) {
-            newMachine.setPaintingColor(this.getPaintingColor());
+            int color = this.getPaintingColor();
+            if (newMachine.getPaintingColor() != color) {
+                newMachine.setPaintingColor(color);
+            }
         }
     }
 }

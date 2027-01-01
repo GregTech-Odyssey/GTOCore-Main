@@ -25,6 +25,7 @@ import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeDefinition;
 import com.gregtechceu.gtceu.api.recipe.handler.ICustomRecipeLogicHolder;
 import com.gregtechceu.gtceu.api.recipe.handler.RecipeHandlerUnit;
+import com.gregtechceu.gtceu.api.recipe.info.RecipeInfo;
 import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
@@ -135,6 +136,11 @@ public class LargeSteamSolarBoilerMachine extends WorkableMultiblockMachine impl
 
     @Override
     public boolean matchRecipeOutput(GTRecipe recipe) {
+        return true;
+    }
+
+    @Override
+    public boolean canVoidRecipeOutputs(RecipeInfo capability) {
         return true;
     }
 
