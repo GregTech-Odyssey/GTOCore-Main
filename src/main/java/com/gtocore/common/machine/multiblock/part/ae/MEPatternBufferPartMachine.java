@@ -744,8 +744,13 @@ public class MEPatternBufferPartMachine extends MEPatternPartMachine<MEPatternBu
 
     @Override
     public void clearPatternRecipeCache() {
-        for (var pattern : getInternalPatternInventory()) {
-            pattern.getOrCreateTag().remove("recipe");
+        var inventory = getInternalPatternInventory();
+        for (int slot = inventory.nextOccupiedSlot(0); slot >= 0; slot = inventory.nextOccupiedSlot(slot + 1)) {
+            var tag = inventory.getStackInSlot(slot).getTag();
+            if (tag != null && tag.contains("recipe")) {
+                tag.remove("recipe");
+                getPatternInventory().onContentsChanged(slot);
+            }
         }
         ICraftingProvider.requestUpdate(getMainNode());
         clearMachineRecipeCache();
