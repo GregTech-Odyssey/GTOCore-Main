@@ -13,7 +13,6 @@ import com.gregtechceu.gtceu.common.data.GTItems;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKeyTypes;
@@ -21,16 +20,15 @@ import appeng.api.stacks.AEKeyTypes;
 import com.gto.datasynclib.util.holder.ObjHolder;
 
 import dev.shadowsoffire.apotheosis.adventure.Adventure;
-import dev.shadowsoffire.apotheosis.adventure.affix.Affix;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
-import dev.shadowsoffire.apotheosis.adventure.affix.AffixInstance;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixRegistry;
+import dev.shadowsoffire.apotheosis.adventure.loot.LootCategory;
 import dev.shadowsoffire.apotheosis.adventure.loot.LootRarity;
 import dev.shadowsoffire.apotheosis.adventure.loot.RarityRegistry;
 import dev.shadowsoffire.placebo.reload.DynamicHolder;
 import it.unimi.dsi.fastutil.objects.*;
 
-import java.util.*;
+import java.util.List;
 
 import static com.gtocore.common.machine.mana.multiblock.primordial.ReconstructorItems.*;
 import static com.gtocore.data.record.ApotheosisAffixRecord.AFFIX_ITEM_MAP;
@@ -48,22 +46,19 @@ final class ReconstructorAffixes {
     static GTRecipeDefinition makeCanvas(RecipeHandlerUnit unit) {
         RecipeBuilder builder = RecipeBuilder.ofRaw();
 
-        ReferenceOpenHashSet<Item> uniqueItems = new ReferenceOpenHashSet<>();
+        var uniqueItems = new ReferenceOpenHashSet<Item>(MAX_AFFIXES_PER_CANVAS);
+        var affixIds = new ObjectArrayList<ResourceLocation>(MAX_AFFIXES_PER_CANVAS);
         unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
             Item stackItem = ((AEItemKey) key).getItem();
             var affix = AFFIX_ITEM_MAP.get(stackItem);
-            if (affix != null && uniqueItems.size() < MAX_AFFIXES_PER_CANVAS) uniqueItems.add(stackItem);
-            return uniqueItems.size() >= MAX_AFFIXES_PER_CANVAS;
-        });
-        if (uniqueItems.isEmpty()) return null;
+            if (affix == null || !uniqueItems.add(stackItem)) return false;
 
-        ObjectArrayList<ResourceLocation> affixIds = new ObjectArrayList<>(uniqueItems.size());
-        for (Item item : uniqueItems) {
-            ResourceLocation affixId = ResourceLocation.tryParse(AFFIX_ITEM_MAP.get(item).affixId());
-            if (affixId == null) continue;
+            ResourceLocation affixId = ResourceLocation.tryParse(affix.affixId());
+            if (affixId == null || AffixRegistry.INSTANCE.getValue(affixId) == null) return false;
             affixIds.add(affixId);
-            builder.inputItems(item);
-        }
+            builder.inputItems(stackItem);
+            return affixIds.size() >= MAX_AFFIXES_PER_CANVAS;
+        });
         if (affixIds.isEmpty()) return null;
 
         addTargetInput(builder, new ItemStack(GTOItems.AFFIX_CANVAS));
@@ -104,18 +99,24 @@ final class ReconstructorAffixes {
         List<ResourceLocation> affixIds = AffixCanvas.readAffixes(inputAffixCanvas);
         if (affixIds.isEmpty()) return null;
 
-        Map<DynamicHolder<? extends Affix>, AffixInstance> affixes = new HashMap<>(AffixHelper.getAffixes(output));
-        var remaining = new ObjectArrayList<ResourceLocation>();
+        // 神化读取时会过滤当前不生效的刻印，直接在输出副本上追加，保留旧刻印及其等级。
+        var data = output.getOrCreateTagElement(AffixHelper.AFFIX_DATA);
+        var affixes = data.getCompound(AffixHelper.AFFIXES);
+        if (affixes.size() >= MAX_AFFIXES_PER_ITEM) return null;
+        var category = LootCategory.forItem(output);
+        var remaining = new ObjectArrayList<ResourceLocation>(affixIds.size());
         for (ResourceLocation affixId : affixIds) {
-            DynamicHolder<Affix> affix = AffixRegistry.INSTANCE.holder(affixId);
-            if (affixes.size() >= MAX_AFFIXES_PER_ITEM || !affix.isBound() || affixes.containsKey(affix)) {
+            var affix = AffixRegistry.INSTANCE.getValue(affixId);
+            String id = affixId.toString();
+            if (affixes.size() >= MAX_AFFIXES_PER_ITEM || affix == null || affixes.contains(id) ||
+                    !affix.canApplyTo(output, category, rarity.get())) {
                 remaining.add(affixId);
                 continue;
             }
-            affixes.put(affix, new AffixInstance(affix, output, rarity, 1.0f));
+            affixes.putFloat(id, 1.0f);
         }
         if (remaining.size() == affixIds.size()) return null;
-        AffixHelper.setAffixes(output, affixes);
+        data.put(AffixHelper.AFFIXES, affixes);
 
         RecipeBuilder builder = RecipeBuilder.ofRaw();
         builder.inputItems(inputAffixCanvas);
