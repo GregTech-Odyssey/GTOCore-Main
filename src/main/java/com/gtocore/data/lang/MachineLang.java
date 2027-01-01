@@ -52,7 +52,7 @@ final class MachineLang {
         }
         addCNEN("gtocore.machine.dimensionally_transcendent_plasma_forge.coil", "当前配方模式无法使用该线圈", "Current recipe mode cannot use this coil");
         addCNEN("gtocore.machine.duration_multiplier.tooltip", "耗时乘数: %s", "Duration Multiplication: %s");
-        addCNEN("gtocore.machine.dyson_sphere.amount", "该星系发射次数: %s / 100000", "Launch Times: %s / 100000");
+        addCNEN("gtocore.machine.dyson_sphere.amount", "本队在该星系的模块数: %s / 100000", "Team modules in this system: %s / 100000");
         addCNEN("gtocore.machine.dyson_sphere.voltage", "最大能量输出: %s", "Maximum Energy Output: %s");
         addCNEN("gtocore.machine.efficiency.tooltip", "§7效率: §r%s", "§7Efficiency: §r%s");
         addCNEN("gtocore.machine.eut_multiplier.tooltip", "耗能乘数: %s", "Energy Consumption Multiplier: %s");

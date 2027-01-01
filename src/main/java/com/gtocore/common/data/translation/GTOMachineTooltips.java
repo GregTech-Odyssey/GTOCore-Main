@@ -1076,11 +1076,11 @@ public final class GTOMachineTooltips {
         t.requirement(t.tr("只能运行在星球轨道上", "Can only operate in orbit"));
 
         t.heading(t.tr("戴森球连接", "Dyson Sphere Connection"));
-        t.feature(t.tr("自动连接星系内未使用的戴森球", "Automatically connects to unused Dyson spheres in the galaxy"));
-        t.bonus(t.tr("根据戴森球模块数量提升产出", "Increases production based on Dyson sphere module count"));
+        t.feature(t.tr("自动连接本队在该星系已展开且空闲的戴森球", "Automatically connects to your team's idle, deployed Dyson sphere in this system"));
+        t.bonus(t.tr("至少需要 200 个模块才能增产", "At least 200 modules are needed to boost output"));
         t.formula(t.tr("产出乘数 = max(1, floor(模块数量 / 100))", "Output multiplier = max(1, ⌊module count / 100⌋)"));
         t.supported(t.tr("该操作不会损坏戴森球", "This operation will not damage the Dyson sphere"));
-        t.requirement(t.tr("一个星系只能有一个接收单元提升产出", "Only one Receiver per orbit can increase output"));
+        t.requirement(t.tr("每座戴森球同时只能为一台接收单元增产，增产时无法发电", "Each Dyson sphere can boost one receiver at a time. It cannot generate power while boosting output"));
     });
 
     // 鸿蒙之眼

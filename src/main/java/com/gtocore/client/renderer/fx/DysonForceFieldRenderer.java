@@ -44,7 +44,7 @@ public final class DysonForceFieldRenderer {
         var minecraft = Minecraft.getInstance();
         var level = minecraft.level;
         if (level == null || level.dimension() != Dimension.SOLAR_SURFACE.getOrbit()) return;
-        int launched = StarMapDysonSync.launched(level);
+        int launched = StarMapDysonSync.visible(level);
         if (launched <= 0) return;
         var shader = GTORenderTypes.getShader(GTORenderTypes.DYSON_FORCE_FIELD_SHADER_LOCATION);
         if (shader == null) return;

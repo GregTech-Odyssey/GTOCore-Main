@@ -10,6 +10,8 @@ import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.config.ConfigHolder;
 
+import net.minecraftforge.fml.loading.FMLEnvironment;
+
 import dev.toma.configuration.Configuration;
 import dev.toma.configuration.config.Config;
 import dev.toma.configuration.config.Configurable;
@@ -245,8 +247,23 @@ public final class GTOConfig {
         });
     }
 
+    public enum DysonSphereMode {
+        FULL,
+        EXEMPT_OVERWORLD,
+        VISUAL_ONLY,
+        OFF
+    }
+
     @DataGeneratorScanned
     public static class GamePlay {
+
+        @Configurable
+        @Configurable.Comment({ "由服务端决定戴森球遮光效果，星图始终显示本队进度。",
+                "FULL 完整遮光，EXEMPT_OVERWORLD 主世界豁免，VISUAL_ONLY 仅显示本队特效，OFF 关闭特效和遮光。",
+                "The server controls shading. The star map always shows your team's progress.",
+                "FULL affects all planets. EXEMPT_OVERWORLD excludes the Overworld. VISUAL_ONLY shows your team's effects without affecting gameplay. OFF disables shading and effects." })
+        @RegisterLanguage(namePrefix = "config.gtocore.option", en = "Dyson Sphere Shading", cn = "戴森球遮光模式")
+        public DysonSphereMode dysonSphereMode = FMLEnvironment.dist.isClient() ? DysonSphereMode.FULL : DysonSphereMode.VISUAL_ONLY;
 
         @Configurable
         @Configurable.Comment({ "启用自我约束模式以限制任何形式的作弊指令使用（警告：一旦开启，游玩的存档将永久锁定自我约束模式！）", "Enable Self Restraint Mode to restrict the use of any form of cheat commands (Warning: Once enabled, the played save will be permanently locked in Self Restraint Mode!)" })
