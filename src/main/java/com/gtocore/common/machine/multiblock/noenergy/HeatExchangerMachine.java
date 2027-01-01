@@ -62,21 +62,28 @@ public final class HeatExchangerMachine extends NoEnergyMultiblockMachine implem
     }
 
     private static ContentList selectOutputs(GTRecipe recipe, boolean warmedUp) {
+        boolean water = usesWater(recipe.fluidInputs);
+        var steam = GTOMaterials.HighPressureSteam;
+        if (water && !warmedUp) steam = GTMaterials.Steam;
+        else if (!water && warmedUp) steam = GTOMaterials.SupercriticalSteam;
+
+        // 编辑器会跳过空槽，只有一档蒸汽时不能靠输出位置判断档位。
         var outputs = recipe.fluidOutputs;
-        if (!warmedUp && outputs.size() >= 2) return outputs.trimFirst(2);
-        if (outputs.size() == 3) return outputs.toBuilder().remove(1).build();
+        var fluid = steam.getFluid();
+        if (outputs.size() > 1 && outputs.outputKey(1) instanceof AEFluidKey key && key.getFluid() == fluid) {
+            return outputs.trimFirst(2);
+        }
+        var result = new ContentList.Builder(2).add(outputs.ingredient(0), outputs.amount(0), outputs.chance(0), outputs.boost(0), outputs.rollUnit(0));
+        for (int i = 2; i < outputs.size(); i++) {
+            if (outputs.outputKey(i) instanceof AEFluidKey key && key.getFluid() == fluid) {
+                return result.add(outputs.ingredient(i), outputs.amount(i), outputs.chance(i), outputs.boost(i), outputs.rollUnit(i)).build();
+            }
+        }
 
         // 旧自定义配方未登记当前档蒸汽时，沿用原来的单份热量换算。
-        var result = new ContentList.Builder(2).add(outputs.ingredient(0), outputs.amount(0), outputs.chance(0), outputs.boost(0), outputs.rollUnit(0));
         long eu = recipe.data.getLong(GTORecipeDataKeys.EU);
-        if (usesWater(recipe.fluidInputs)) {
-            if (warmedUp) result.add(KeyIngredient.fluid(GTOMaterials.HighPressureSteam.getFluid()), eu / 2);
-            else result.add(KeyIngredient.fluid(GTMaterials.Steam.getFluid()), eu * 2);
-        } else {
-            if (warmedUp) result.add(KeyIngredient.fluid(GTOMaterials.SupercriticalSteam.getFluid()), eu / 8);
-            else result.add(KeyIngredient.fluid(GTOMaterials.HighPressureSteam.getFluid()), eu / 2);
-        }
-        return result.build();
+        long amount = steam == GTMaterials.Steam ? eu * 2 : steam == GTOMaterials.SupercriticalSteam ? eu / 8 : eu / 2;
+        return result.add(KeyIngredient.fluid(fluid), amount).build();
     }
 
     private static boolean usesWater(ContentList inputs) {
