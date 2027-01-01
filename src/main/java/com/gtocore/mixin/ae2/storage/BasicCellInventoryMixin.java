@@ -19,10 +19,12 @@ import appeng.api.stacks.KeyCounter;
 import appeng.api.stacks.KeyVisitor;
 import appeng.api.storage.StorageCells;
 import appeng.api.storage.cells.IBasicCellItem;
+import appeng.api.storage.cells.ICellWorkbenchItem;
 import appeng.api.storage.cells.ISaveProvider;
 import appeng.api.storage.cells.StorageCell;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.core.definitions.AEItems;
+import appeng.items.storage.CreativeCellItem;
 import appeng.me.cells.BasicCellInventory;
 import appeng.util.ConfigInventory;
 import appeng.util.prioritylist.IPartitionList;
@@ -79,6 +81,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Final
     private AEKeyType keyType;
 
+    @Mutable
     @Shadow(remap = false)
     @Final
     private boolean hasVoidUpgrade;
@@ -106,6 +109,10 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     private void gtolib$init(IBasicCellItem cellType, ItemStack o, ISaveProvider container, CallbackInfo ci) {
         gtolib$totalbytes = Math.min(262144, cellType.getBytes(o));
         gtolib$totalAmount = (long) gtolib$totalbytes * keyType.getAmountPerByte();
+        // 黑名单不完整时只允许实际存入，破坏面板预检也读取同一销毁开关。
+        if (hasVoidUpgrade && partitionListMode == IncludeExclude.BLACKLIST && getConfigInventory().hasUnresolvedStacks()) {
+            hasVoidUpgrade = false;
+        }
         var upgrades = getUpgradesInventory();
         if (upgrades.isInstalled(AEItems.EQUAL_DISTRIBUTION_CARD)) {
             long maxTypes;
@@ -324,9 +331,15 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         if (this.cellType.isBlackListed(this.i, what)) return 0;
         // 缺失资源的字节倍率未知，恢复前只允许取出，也不能让销毁卡吞掉输入。
         if (gtolib$getCellStorage().hasUnresolved()) return 0;
-        if (what instanceof AEItemKey item && item.getItem() instanceof IBasicCellItem && item.hasTag()) {
-            var nested = StorageCells.getCellInventory(item.toStack(), null);
-            if (nested != null && !nested.canFitInsideCell()) return 0;
+        if (what instanceof AEItemKey item && item.getItem() instanceof ICellWorkbenchItem cell && item.hasTag()) {
+            var stack = item.toStack();
+            if (cell instanceof CreativeCellItem) {
+                // 创造元件的库存只列出可解析的键，配置中暂时缺失的资源也要阻止嵌套。
+                if (!cell.getConfigInventory(stack).isEmpty()) return 0;
+            } else {
+                var nested = StorageCells.getCellInventory(stack, null);
+                if (nested != null && !nested.canFitInsideCell()) return 0;
+            }
         }
         long inserted = innerInsert(what, amount, mode);
         if (!hasVoidUpgrade) return inserted;
