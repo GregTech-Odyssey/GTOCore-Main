@@ -54,10 +54,12 @@ import appeng.api.storage.StorageHelper;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
+import com.gto.datasynclib.blockentity.SaveToItem;
 
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import lombok.Getter;
 import lombok.Setter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -65,7 +67,7 @@ import java.util.UUID;
 import java.util.function.ObjLongConsumer;
 
 @DataGeneratorScanned
-public abstract class StorageAccessPartMachine extends AmountConfigurationPartMachine implements IMachineLife, MEStorage, IGridConnectedMachine, IStorageProvider, MEStorageProvider {
+public abstract class StorageAccessPartMachine extends AmountConfigurationPartMachine implements IMachineLife, IndexedStorages.TransferTarget, IGridConnectedMachine, IStorageProvider, MEStorageProvider {
 
     /** tick 耗时监控（只有被 Jade 查看时才计时）。 */
     private TickTimeMonitor meStorageMonitor = holder.monitorTick(GTOTickTimeMonitors.ME_STORAGE, this::tickUpdate);
@@ -118,6 +120,13 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
     @SaveToDisk
     private final GridNodeHolder nodeHolder;
     private final ConditionalSubscriptionHandler tickSubs;
+    @Getter
+    @Setter
+    @SaveToDisk
+    @SaveToItem(saveOnClone = false)
+    @Nullable
+    private GenericStack pendingTransfer;
+    private boolean transferring;
 
     StorageAccessPartMachine(MetaMachineBlockEntity holder) {
         super(holder, GTValues.HV, Integer.MIN_VALUE + 1, Integer.MAX_VALUE - 1);
@@ -165,10 +174,15 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
     }
 
     private void transferFromNetwork() {
-        if (isRemote() || uuid == null || !isOnline) return;
+        if (transferring || isRemote() || uuid == null || !isOnline) return;
         var grid = getMainNode().getGrid();
         if (grid == null) return;
-        IndexedStorages.transferFromNetwork(grid, this, this, IActionSource.ofMachine(this));
+        transferring = true;
+        try {
+            IndexedStorages.transferFromNetwork(grid, this, this, IActionSource.ofMachine(this));
+        } finally {
+            transferring = false;
+        }
         onChanged();
     }
 

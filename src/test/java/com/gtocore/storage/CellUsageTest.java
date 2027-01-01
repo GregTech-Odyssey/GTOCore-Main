@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class CellUsageTest {
 
     private static final Key ITEM = new Key(8);
-    private static final Key FLUID = new Key(8000);
+    static final AEKey FLUID = new Key(8000);
 
     @Test
     void borrowsAcrossLowLimbWithoutLosingFluid() {
