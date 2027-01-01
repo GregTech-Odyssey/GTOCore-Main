@@ -17,11 +17,18 @@ public interface TravelAnchorRenderer<T extends ITravelTarget> extends TravelRen
 
     @Override
     default void render(T travelData, LevelRenderer levelRenderer, PoseStack poseStack, double distanceSquared, boolean active) {
-        var renderInfo = getRenderInfo(travelData);
+        BlockHighlightMarker.renderFrame(Minecraft.getInstance(), poseStack, travelData.getPos(), distanceSquared, active);
+    }
+
+    @Override
+    default boolean renderLabel(T travelData, PoseStack poseStack, double distanceSquared, boolean active) {
+        var info = getRenderInfo(travelData);
+        var name = info.name().trim();
+        if (name.isEmpty() && info.icon() == Items.AIR) return false;
         var minecraft = Minecraft.getInstance();
-        var camera = minecraft.gameRenderer.getMainCamera();
-        var icon = renderInfo.icon() == Items.AIR ? ItemStack.EMPTY : new ItemStack(renderInfo.icon());
-        BlockHighlightMarker.render(minecraft, camera, poseStack, travelData.getPos(), distanceSquared, active, renderInfo.name().trim(), icon);
+        var icon = info.icon() == Items.AIR ? ItemStack.EMPTY : new ItemStack(info.icon());
+        BlockHighlightMarker.renderLabel(minecraft, minecraft.gameRenderer.getMainCamera(), poseStack, travelData.getPos(), distanceSquared, active, name, icon, null);
+        return true;
     }
 
     record RenderInfo(String name, Item icon) {}

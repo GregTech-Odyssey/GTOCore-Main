@@ -28,7 +28,11 @@ public interface TravelUtils {
         ItemStack staff = TravelHandler.getHeldStaff(player);
         int mask = TravelTargetType.getMask(staff);
         boolean showHidden = TravelTargetType.showsHidden(staff);
-        return targets.filter(target -> target.getTargetType().isEnabled(mask) && (showHidden || target.canTeleportTo()));
+        return targets.filter(target -> isTargetEnabled(target, mask, showHidden));
+    }
+
+    static boolean isTargetEnabled(ITravelTarget target, int mask, boolean showHidden) {
+        return target.getTargetType().isEnabled(mask) && (showHidden || target.canTeleportTo());
     }
 
     static Optional<Double> gto$isTeleportPositionAndSurroundingClear(BlockGetter level, BlockPos target) {

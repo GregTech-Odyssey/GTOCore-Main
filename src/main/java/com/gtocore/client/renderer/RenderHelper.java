@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
 
 import com.lowdragmc.lowdraglib.client.utils.RenderBufferUtils;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -23,7 +24,6 @@ import com.mojang.blaze3d.vertex.*;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
-import org.joml.Vector4f;
 
 @OnlyIn(Dist.CLIENT)
 public final class RenderHelper {
@@ -317,55 +317,50 @@ public final class RenderHelper {
         flushHighlights();
     }
 
-    // Render-thread scratch buffers. Flush before drawing another overlay or changing render state.
-    private static final BufferBuilder HIGHLIGHT_FACES = new BufferBuilder(8192);
-    private static final BufferBuilder HIGHLIGHT_LINES = new BufferBuilder(8192);
+    // 渲染线程按框写入填充和边线，保持透明混合顺序。切换线宽或绘制其他图层前提交。
+    private static final BufferBuilder HIGHLIGHTS = new BufferBuilder(8192);
     private static float highlightLineWidth;
-    private static final Matrix4f HIGHLIGHT_TRANSFORM = new Matrix4f();
-    private static final Vector4f HIGHLIGHT_CORNER = new Vector4f();
-    private static final HighlightBounds PENDING_LINES = new HighlightBounds();
-    private static final HighlightBounds CURRENT_BOX = new HighlightBounds();
+    private static final VertexConsumer HIGHLIGHT_FACES = new VertexConsumerWrapper(HIGHLIGHTS) {
 
-    private static final class HighlightBounds {
+        @Override
+        public void endVertex() {
+            parent.normal(0, 0, 0).endVertex();
+        }
+    };
+    private static final VertexConsumer HIGHLIGHT_LINES = new HighlightLines();
 
-        private float left, right, bottom, top;
+    // 原版 LINES 自动复制端点。这里用 QUADS 与填充共用一个缓冲，每个端点写两次供着色器向两侧展开。
+    private static final class HighlightLines extends VertexConsumerWrapper {
 
-        private void project(PoseStack poseStack, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-            var projection = RenderSystem.getProjectionMatrix();
-            HIGHLIGHT_TRANSFORM.set(projection).mul(RenderSystem.getModelViewMatrix()).mul(poseStack.last().pose());
-            left = bottom = Float.POSITIVE_INFINITY;
-            right = top = Float.NEGATIVE_INFINITY;
-            for (int i = 0; i < 8; i++) {
-                var point = HIGHLIGHT_CORNER.set((i & 1) == 0 ? minX : maxX, (i & 2) == 0 ? minY : maxY, (i & 4) == 0 ? minZ : maxZ, 1);
-                HIGHLIGHT_TRANSFORM.transform(point);
-                // 透视除法跨过相机平面，或非标准投影下线着色器的视图缩放可能改变轮廓。
-                if (point.w <= 0 || projection.m33() != 0 || projection.m30() != 0 || projection.m31() != 0) {
-                    left = bottom = Float.NEGATIVE_INFINITY;
-                    right = top = Float.POSITIVE_INFINITY;
-                    return;
-                }
-                float x = point.x / point.w;
-                float y = point.y / point.w;
-                left = Math.min(left, x);
-                right = Math.max(right, x);
-                bottom = Math.min(bottom, y);
-                top = Math.max(top, y);
-            }
+        private double x, y, z;
+        private int red, green, blue, alpha;
+
+        private HighlightLines() {
+            super(HIGHLIGHTS);
         }
 
-        private boolean overlaps(HighlightBounds box) {
-            return left <= box.right && right >= box.left && bottom <= box.top && top >= box.bottom;
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            return this;
         }
 
-        private void includeLines(HighlightBounds box, float lineWidth, boolean first) {
-            var window = Minecraft.getInstance().getWindow();
-            // NDC 跨度为 2，按半线宽向外扩展并留一像素余量。
-            float dx = (lineWidth + 2) / window.getWidth();
-            float dy = (lineWidth + 2) / window.getHeight();
-            left = first ? box.left - dx : Math.min(left, box.left - dx);
-            right = first ? box.right + dx : Math.max(right, box.right + dx);
-            bottom = first ? box.bottom - dy : Math.min(bottom, box.bottom - dy);
-            top = first ? box.top + dy : Math.max(top, box.top + dy);
+        @Override
+        public VertexConsumer color(int red, int green, int blue, int alpha) {
+            this.red = red;
+            this.green = green;
+            this.blue = blue;
+            this.alpha = alpha;
+            return this;
+        }
+
+        @Override
+        public VertexConsumer normal(float nx, float ny, float nz) {
+            parent.vertex(x, y, z).color(red, green, blue, alpha).normal(nx, ny, nz).endVertex();
+            parent.vertex(x, y, z).color(red, green, blue, alpha).normal(nx, ny, nz);
+            return this;
         }
     }
 
@@ -383,38 +378,28 @@ public final class RenderHelper {
         maxX -= pos.x;
         maxY -= pos.y;
         maxZ -= pos.z;
-        // 即使两个框配色相同，前一个框的线也不能越过后一个框的浅色填充。
-        CURRENT_BOX.project(poseStack, (float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ);
-        if (HIGHLIGHT_LINES.building() && (highlightLineWidth != lineWidth || (fillAlpha > 0 && PENDING_LINES.overlaps(CURRENT_BOX)))) {
-            flushHighlights();
-        }
-        PENDING_LINES.includeLines(CURRENT_BOX, lineWidth, !HIGHLIGHT_LINES.building());
-        if (fillAlpha > 0) {
-            if (!HIGHLIGHT_FACES.building()) HIGHLIGHT_FACES.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            RenderBufferUtils.renderCubeFace(poseStack, HIGHLIGHT_FACES, (float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, fillR, fillG, fillB, fillAlpha, fillInside);
-        }
-        if (!HIGHLIGHT_LINES.building()) {
+        if (HIGHLIGHTS.building() && highlightLineWidth != lineWidth) flushHighlights();
+        if (!HIGHLIGHTS.building()) {
             highlightLineWidth = lineWidth;
-            HIGHLIGHT_LINES.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+            HIGHLIGHTS.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+        }
+        if (fillAlpha > 0) {
+            RenderBufferUtils.renderCubeFace(poseStack, HIGHLIGHT_FACES, (float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, fillR, fillG, fillB, fillAlpha, fillInside);
         }
         LevelRenderer.renderLineBox(poseStack, HIGHLIGHT_LINES, minX, minY, minZ, maxX, maxY, maxZ, frameR, frameG, frameB, frameAlpha);
     }
 
     public static void flushHighlights() {
-        if (!HIGHLIGHT_LINES.building()) return;
+        if (!HIGHLIGHTS.building()) return;
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        if (HIGHLIGHT_FACES.building()) {
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            BufferUploader.drawWithShader(HIGHLIGHT_FACES.end());
-        }
-        RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
-        RenderSystem.lineWidth(highlightLineWidth);
-        BufferUploader.drawWithShader(HIGHLIGHT_LINES.end());
-        RenderSystem.lineWidth(1);
+        RenderSystem.setShader(() -> GTORenderTypes.getShader(GTORenderTypes.HIGHLIGHT_BOX));
+        // 原版只为 LINES 自动写入线宽。
+        RenderSystem.getShader().LINE_WIDTH.set(highlightLineWidth);
+        BufferUploader.drawWithShader(HIGHLIGHTS.end());
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
         RenderSystem.enableDepthTest();
