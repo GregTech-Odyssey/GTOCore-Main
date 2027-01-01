@@ -1584,6 +1584,7 @@ public final class GTOMachineTooltips {
     public static final TipSpec PHNeutralizationPurificationUnitTooltips = GTOTips.of("ph_neutralization_purification_unit", t -> {
         t.feature(ComponentSlang.PurifyLevel(4));
         t.heading(ComponentSlang.RunningRequirements);
+        t.feature(t.tr("三级水和盐酸需分槽输入，可共用一个多槽输入仓", "Use separate tanks for Grade 3 water and hydrochloric acid. A single multi-tank input hatch works."));
         t.feature(t.tr("每个周期的初始pH值在4.5至9.5之间变化", "The initial pH value of each cycle varies between 4.5 to 9.5."));
         t.supported(t.tr("机器工作时可使用pH传感器读取当前pH值并输出红石信号", "During operation, use pH sensor to read current pH and output redstone signal."));
         t.attention(t.tr("每秒消耗所有输入的§e氢氧化钠§r和§e盐酸§r", "Consumes all input Sodium Hydroxide and Hydrochloric Acid every second."));

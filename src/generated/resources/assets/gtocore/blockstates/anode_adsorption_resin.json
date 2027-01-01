@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gtocore:block/anode_adsorption_resin"
+    }
+  }
+}
