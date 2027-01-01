@@ -9,8 +9,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import com.gto.datasynclib.util.ItemStackHashStrategy;
-
 import lombok.experimental.UtilityClass;
 
 import java.util.Objects;
@@ -43,9 +41,16 @@ public class StxckUtil {
     }
 
     public boolean areMergable(ItemEntity itemEntity, ItemEntity itemEntity1) {
+        var stack = itemEntity.getItem();
+        var otherStack = itemEntity1.getItem();
+        // 分开比较 ITEM_AND_TAG 的物品和标签，物品不同就不读额外数量，容量不足时跳过 NBT 比较。
+        if (stack.getItem() != otherStack.getItem()) return false;
+
+        int extra = getExtraItemCount(itemEntity);
+        int otherExtra = getExtraItemCount(itemEntity1);
         var max = getMaxSize();
-        if (max - getExtraItemCount(itemEntity) < getTotalCount(itemEntity1) && max - getExtraItemCount(itemEntity1) < getTotalCount(itemEntity)) return false;
-        return ItemStackHashStrategy.ITEM_AND_TAG.equals(itemEntity.getItem(), itemEntity1.getItem());
+        if (max - extra < otherStack.getCount() + otherExtra && max - otherExtra < stack.getCount() + extra) return false;
+        return Objects.equals(stack.getTag(), otherStack.getTag());
     }
 
     public void grow(ItemEntity entity, int count) {

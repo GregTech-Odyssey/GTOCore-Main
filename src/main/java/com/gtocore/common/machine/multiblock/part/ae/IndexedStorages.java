@@ -41,6 +41,8 @@ public final class IndexedStorages {
             var provider = node.getService(IStorageProvider.class);
             if (provider != null && provider != self) provider.mountInventories(mounts);
         }
+        // 挂载时会解析共享存储的身份。容量耗尽后只跳过库存枚举。
+        if (freeBytes <= 0) return;
         double usedBytes = 0;
         var content = new KeyCounter();
         for (var storage : sources) {
@@ -58,6 +60,7 @@ public final class IndexedStorages {
                 long inserted = target.insert(what, extracted, Actionable.MODULATE, source);
                 if (inserted < extracted) storage.insert(what, extracted - inserted, Actionable.MODULATE, source);
                 usedBytes += (double) inserted / perByte;
+                if (usedBytes >= freeBytes) return;
             }
         }
     }

@@ -24,15 +24,18 @@ import java.util.Set;
 
 public class PigmentMixer extends ElectricMultiblockMachine implements IMultiFluidRendererMachine {
 
-    @SyncToClient(autoDetect = false)
+    private static final FluidGroup[] NO_FLUIDS = new FluidGroup[0];
+    private FluidGroup[] fluidRenderGroups;
+
+    @SyncToClient(autoDetect = false, listener = "onOffsetsSynced")
     final Set<BlockPos> cachedYellowOffsets = new OpenCacheHashSet<>();
-    @SyncToClient(autoDetect = false)
+    @SyncToClient(autoDetect = false, listener = "onOffsetsSynced")
     final Set<BlockPos> cachedCyanOffsets = new OpenCacheHashSet<>();
-    @SyncToClient(autoDetect = false)
+    @SyncToClient(autoDetect = false, listener = "onOffsetsSynced")
     final Set<BlockPos> cachedMagentaOffsets = new OpenCacheHashSet<>();
-    @SyncToClient(autoDetect = false)
+    @SyncToClient(autoDetect = false, listener = "onOffsetsSynced")
     final Set<BlockPos> cachedBlackOffsets = new OpenCacheHashSet<>();
-    @SyncToClient(autoDetect = false)
+    @SyncToClient(autoDetect = false, listener = "onOffsetsSynced")
     final Set<BlockPos> cachedWhiteOffsets = new OpenCacheHashSet<>();
 
     public PigmentMixer(MetaMachineBlockEntity metaMachineBlockEntity) {
@@ -42,6 +45,7 @@ public class PigmentMixer extends ElectricMultiblockMachine implements IMultiFlu
     @Override
     public void onStructureFormed() {
         super.onStructureFormed();
+        fluidRenderGroups = null;
         cachedYellowOffsets.addAll(getAssembly().getOrDefault(GTOPredicates.DataKeys.YELLOW, Collections.emptySet()));
         cachedCyanOffsets.addAll(getAssembly().getOrDefault(GTOPredicates.DataKeys.CYAN, Collections.emptySet()));
         cachedMagentaOffsets.addAll(getAssembly().getOrDefault(GTOPredicates.DataKeys.MAGENTA, Collections.emptySet()));
@@ -53,12 +57,27 @@ public class PigmentMixer extends ElectricMultiblockMachine implements IMultiFlu
     @Override
     public void onStructureInvalid() {
         super.onStructureInvalid();
+        fluidRenderGroups = null;
         cachedYellowOffsets.clear();
         cachedCyanOffsets.clear();
         cachedMagentaOffsets.clear();
         cachedBlackOffsets.clear();
         cachedWhiteOffsets.clear();
         markFieldsForSync("cachedYellowOffsets", "cachedYellowOffsets", "cachedCyanOffsets", "cachedMagentaOffsets", "cachedWhiteOffsets");
+    }
+
+    private void onOffsetsSynced(Set<BlockPos> current, Set<BlockPos> previous) {
+        // DataSyncLib 原地更新集合，同一引用也可能已换过坐标。
+        fluidRenderGroups = null;
+    }
+
+    @Override
+    public FluidGroup[] getFluidRenderGroups(BlockPos origin) {
+        if (!getRecipeLogic().isWorking()) return NO_FLUIDS;
+        if (fluidRenderGroups == null) {
+            fluidRenderGroups = IMultiFluidRendererMachine.super.getFluidRenderGroups(origin);
+        }
+        return fluidRenderGroups;
     }
 
     @Override
