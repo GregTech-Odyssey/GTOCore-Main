@@ -946,7 +946,7 @@ public final class GTOOres {
         }
 
         private Material selectMaterial() {
-            int randomValue = GTValues.RNG.nextInt(this.totalWeight);
+            int randomValue = GTValues.RNG.nextInt(this.totalWeight) + 1;
             int index = Collections.binarySearch(this.cumulativeWeights, randomValue);
             if (index < 0) {
                 index = -index - 1;
