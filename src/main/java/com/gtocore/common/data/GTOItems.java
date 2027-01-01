@@ -487,10 +487,14 @@ public final class GTOItems {
     public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK4 = item("data_crystal_mk4", "样本晶片 MK IV", p -> new DataCrystalItem(p, 4)).lang("Sample Crystal MK IV").register();
     public static final ItemEntry<DataCrystalItem> DATA_CRYSTAL_MK5 = item("data_crystal_mk5", "样本晶片 MK V", p -> new DataCrystalItem(p, 5)).lang("Sample Crystal MK V").register();
 
-    public static final ItemEntry<KineticRotorItem> WOOD_ROTOR = registerRotor("wood_kinetic_rotor", "木", 2400, 4, 10, 0);
-    public static final ItemEntry<KineticRotorItem> IRON_ROTOR = registerRotor("iron_kinetic_rotor", "铁", 14000, 10, 20, 1);
-    public static final ItemEntry<KineticRotorItem> STEEL_ROTOR = registerRotor("steel_kinetic_rotor", "钢", 16000, 10, 30, 1);
-    public static final ItemEntry<KineticRotorItem> CARBON_ROTOR = registerRotor("carbon_kinetic_rotor", "碳", 24000, 2, 40, 2);
+    public static final ItemEntry<KineticRotorItem> WOOD_ROTOR = registerWindRotor("wood_kinetic_rotor", "木", 2400, 4, 14, 0, ULV, 100);
+    public static final ItemEntry<KineticRotorItem> IRON_ROTOR = registerWindRotor("iron_kinetic_rotor", "铁", 14000, 8, 24, 1, LV, 110);
+    public static final ItemEntry<KineticRotorItem> STEEL_ROTOR = registerWindRotor("steel_kinetic_rotor", "钢", 16000, 8, 36, 1, MV, 120);
+    public static final ItemEntry<KineticRotorItem> CARBON_ROTOR = registerWindRotor("carbon_kinetic_rotor", "碳", 24000, 6, 48, 2, HV, 135);
+
+    private static ItemEntry<KineticRotorItem> registerWindRotor(String id, String name, int durability, int minWind, int maxWind, int material, int outputTier, int efficiencyPercent) {
+        return item(id, name + "动力转子", properties -> new KineticRotorItem(properties, durability, minWind, maxWind, material, outputTier, efficiencyPercent)).register();
+    }
 
     public static final ItemEntry<Item> BIOWARE_PROCESSOR = registerCircuit("bioware_processor", "生物活性处理器", CustomTags.ZPM_CIRCUITS, () -> StringUtils.dark_green(I18n.get("gtocore.tooltip.item.tier_circuit", "ZPM")));
     public static final ItemEntry<Item> BIOWARE_ASSEMBLY = registerCircuit("bioware_assembly", "生物活性处理器集群", CustomTags.UV_CIRCUITS, () -> StringUtils.dark_green(I18n.get("gtocore.tooltip.item.tier_circuit", "UV")));

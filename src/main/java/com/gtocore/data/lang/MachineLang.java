@@ -109,8 +109,8 @@ final class MachineLang {
         addCNEN("gtocore.machine.uev_fusion_reactor.description", "核聚变反应堆MK-V是台大型多方块结构，用于融合元素形成更重的元素。它仅可使用UEV等级的能源仓。每个能源仓可增加160MEU的能量缓存，最大能量缓存为2560MEU。", "The Fusion Reactor MK V is a large multiblock structure used for fusing elements into heavier ones. It can only use UEV Energy Hatches. For every Hatch it has, its buffer increases by 160M EU, and has a maximum of 2560M.");
         addCNEN("gtocore.machine.uhv_fusion_reactor.description", "核聚变反应堆MK-IV是台大型多方块结构，用于融合元素形成更重的元素。它仅可使用UHV等级的能源仓。每个能源仓可增加80MEU的能量缓存，最大能量缓存为1280MEU。", "The Fusion Reactor MK-IV is a large multiblock structure used for fusing elements into heavier ones. It can only use UHV Energy Hatches. For every Hatch it has, its buffer increases by 80M EU, and has a maximum of 1280M.");
         addCNEN("gtocore.machine.wind_mill_turbine.actualPower", "能量输出: %s", "Energy Output: %s");
-        addCNEN("gtocore.machine.wind_mill_turbine.tooltip.0", "风速低于转子最小值无法工作，高于最大值转子将快速损坏", "The rotor cannot operate below the minimum wind speed, and it will be damaged quickly above the maximum wind speed");
-        addCNEN("gtocore.machine.wind_mill_turbine.tooltip.1", "风速加成: 雨天x1.5，雷雨天x2，风速决定最高转速", "Wind Speed Bonus: x1.5 for rainy days, x2 for thunderstorms, the wind speed determines the maximum rotation speed");
+        addCNEN("gtocore.machine.wind_mill_turbine.tooltip.0", "风力超过转子上限时会加速磨损。", "Wind above the rotor's limit increases wear.");
+        addCNEN("gtocore.machine.wind_mill_turbine.tooltip.1", "雨天风力为1.5倍，雷雨天为2倍。出力受机身和转子的等级限制。", "Rain multiplies wind speed by 1.5 and thunderstorms by 2. The machine and rotor tiers limit power.");
         addCNEN("gtocore.machine.wind_mill_turbine.wind", "当前风力: %s", "Current Wind Speed: %s");
         addCNEN("gtocore.machine.water_purification_plant.bind", "已绑定机器:", "Bound Machine:");
         addCNEN("gtocore.machine.water_purification_unit.success_chance", "成功率: %s%%", "Success Chance: %s%%");

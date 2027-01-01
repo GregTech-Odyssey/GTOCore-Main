@@ -302,7 +302,7 @@ public final class GTOMachines {
                     .tips(Tips.warning(Component.translatable("gtocore.machine.wind_mill_turbine.tooltip.0")))
                     .tips(Tips.bonus(Component.translatable("gtocore.machine.wind_mill_turbine.tooltip.1")))
                     .tips(Tips.stat(Component.translatable("gtceu.universal.tooltip.voltage_out", ElectricText.voltage(V[tier], tier))))
-                    .tips(Tips.energy(StatKind.ENERGY_CAPACITY, V[tier] << 6, tier))
+                    .tips(Tips.dynamic(() -> Tips.energy(StatKind.ENERGY_CAPACITY, WindMillTurbineMachine.getBufferCapacity(tier), tier)))
                     .register(),
             ULV, LV, MV, HV);
 

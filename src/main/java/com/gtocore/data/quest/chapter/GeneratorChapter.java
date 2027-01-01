@@ -83,8 +83,9 @@ public final class GeneratorChapter {
             .at(-9, -12)
             .icon(GTOMachines.WIND_MILL_TURBINE[GTValues.ULV])
             .desc(d -> d
-                    .line("风力发电机中，风力取决于发电机自身的Y轴高度，在雨天会进行1.5倍风力加成，暴雨则是2倍风力加成.")
-                    .line("{注意，发电机会因为风力过大导致过载爆炸.具体表现为:将原始风力发电机放在511高度下会立马爆炸.}", RED))
+                    .line("风机装得越高，风力越强。雨天风力为1.5倍，雷雨天为2倍。")
+                    .line("木、铁、钢、碳转子的功率上限依次对应 ULV、LV、MV、HV。")
+                    .line("{风力过强会加速磨损。缓冲区满时停止发电磨损。}", RED))
             .task(
                     Task.item(GTOMachines.WIND_MILL_TURBINE[GTValues.ULV]),
                     Task.item(GTOItems.WOOD_ROTOR),
