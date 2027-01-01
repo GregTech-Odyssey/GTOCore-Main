@@ -96,7 +96,7 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
     @Override
     protected void postChange(AEKey what) {
         lastModifiedOnTick = TickHandler.instance().getCurrentTick();
-        if (what != null) {
+        if (job != null && what != null) {
             stockVersions.addTo(what, 1);
         }
         if (listener != null) {
