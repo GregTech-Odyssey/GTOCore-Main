@@ -43,6 +43,5 @@ public final class TeammateHeadRenderer {
         model.renderToBuffer(poseStack, buffer.getBuffer(RenderType.entityCutoutNoCull(teammate.getSkinTextureLocation())),
                 LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 1, 1, 1, 1);
         poseStack.popPose();
-        buffer.endBatch();
     }
 }

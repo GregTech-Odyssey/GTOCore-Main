@@ -139,7 +139,11 @@ public final class PixelPen {
     }
 
     public void ellipse(int centerX, int centerY, float radius, float tilt, int color, int dotEvery) {
-        PixelEllipse.draw(graphics, centerX, centerY, radius, tilt, color, dotEvery, clipLeft, clipTop, clipRight, clipBottom);
+        if (queueEllipse(centerX, centerY, radius, tilt, color, dotEvery)) graphics.flush();
+    }
+
+    boolean queueEllipse(int centerX, int centerY, float radius, float tilt, int color, int dotEvery) {
+        return PixelEllipse.draw(graphics, centerX, centerY, radius, tilt, color, dotEvery, clipLeft, clipTop, clipRight, clipBottom);
     }
 
     public void line(int x0, int y0, int x1, int y1, int thickness, int color) {

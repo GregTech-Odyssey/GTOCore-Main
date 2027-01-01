@@ -64,12 +64,14 @@ public final class SystemLayer implements CanvasLayer {
             catalog.systemBounds(s, box);
             if (!painter.isVisible(box[0] - margin, box[1] - margin, box[2] + 2 * margin, box[3] + 2 * margin)) continue;
             int color = catalog.systemColor(s), cx = pen.x(catalog.systemX(s)), cy = pen.y(catalog.systemY(s));
+            boolean drewOrbits = false;
             for (int order = 0; order < catalog.ringCount(s); order++) {
                 boolean selected = litRing(selectedBody, s, order), lit = selected || litRing(hoveredBody, s, order);
                 int orbit = selected ? color : lit ? PixelPen.mix(UITheme.MAP_ORBIT, color, 0.5f) :
                         decorator.orbitColor(s, order, scale < StarGeometry.FOLD_SCALE ? UITheme.MAP_ORBIT_FAR : UITheme.MAP_ORBIT);
-                pen.ellipse(cx, cy, catalog.ringRadius(s, order) * scale, StarGeometry.TILT, orbit, lit ? 2 : 3);
+                drewOrbits |= pen.queueEllipse(cx, cy, catalog.ringRadius(s, order) * scale, StarGeometry.TILT, orbit, lit ? 2 : 3);
             }
+            if (drewOrbits) painter.graphics().flush();
             boolean shell = galaxy != null && catalog.systems.get(s).galaxy == galaxy && launched > 0;
             if (shell) {
                 dyson.prepare(launched, millis);

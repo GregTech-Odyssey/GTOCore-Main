@@ -246,6 +246,7 @@ public final class GTORenderTypes extends RenderType {
 
     public static final ResourceLocation BLACK_HOLE_EVENT_HORIZON_SHADER_LOCATION = GTOCore.id("black_hole_event_horizon");
     public static final ResourceLocation DIMENSIONALLY_TRANSCENDENT_OVERLAY_SHADER_LOCATION = GTOCore.id("dimensionally_transcendent_overlay");
+    public static final ResourceLocation HIGHLIGHT_BOX = GTOCore.id("highlight_box");
     public static final ResourceLocation STELLAR_FORGE_VORTEX_SHADER_LOCATION = GTOCore.id("stellar_forge_vortex");
     public static final ResourceLocation SOLAR_SURFACE_VORTEX_SHADER_LOCATION = GTOCore.id("solar_surface_vortex");
     public static final ResourceLocation SOLAR_STORM_HEAT_SHADER_LOCATION = GTOCore.id("solar_storm_heat");

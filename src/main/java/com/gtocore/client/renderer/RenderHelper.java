@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
 
 import com.lowdragmc.lowdraglib.client.utils.RenderBufferUtils;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -293,10 +294,15 @@ public final class RenderHelper {
     }
 
     public static void highlightBlock(Camera camera, PoseStack poseStack, float r, float g, float b, float lineWidth, BlockPos start, BlockPos end) {
+        queueHighlightBlock(camera, poseStack, r, g, b, lineWidth, start, end);
+        flushHighlights();
+    }
+
+    public static void queueHighlightBlock(Camera camera, PoseStack poseStack, float r, float g, float b, float lineWidth, BlockPos start, BlockPos end) {
         float lightR = (1.0f + r * 4f) / 5.0f;
         float lightG = (1.0f + g * 4f) / 5.0f;
         float lightB = (1.0f + b * 4f) / 5.0f;
-        highlightBox(camera, poseStack, lightR, lightG, lightB, 0.25f, r, g, b, 0.5f, lineWidth, true,
+        queueHighlightBox(camera, poseStack, lightR, lightG, lightB, 0.25f, r, g, b, 0.5f, lineWidth, true,
                 start.getX(), start.getY(), start.getZ(), end.getX() + 1, end.getY() + 1, end.getZ() + 1);
     }
 
@@ -306,6 +312,64 @@ public final class RenderHelper {
                                     float lineWidth, boolean fillInside,
                                     double minX, double minY, double minZ,
                                     double maxX, double maxY, double maxZ) {
+        queueHighlightBox(camera, poseStack, fillR, fillG, fillB, fillAlpha, frameR, frameG, frameB, frameAlpha,
+                lineWidth, fillInside, minX, minY, minZ, maxX, maxY, maxZ);
+        flushHighlights();
+    }
+
+    // 渲染线程按框写入填充和边线，保持透明混合顺序。切换线宽或绘制其他图层前提交。
+    private static final BufferBuilder HIGHLIGHTS = new BufferBuilder(8192);
+    private static float highlightLineWidth;
+    private static final VertexConsumer HIGHLIGHT_FACES = new VertexConsumerWrapper(HIGHLIGHTS) {
+
+        @Override
+        public void endVertex() {
+            parent.normal(0, 0, 0).endVertex();
+        }
+    };
+    private static final VertexConsumer HIGHLIGHT_LINES = new HighlightLines();
+
+    // 原版 LINES 自动复制端点。这里用 QUADS 与填充共用一个缓冲，每个端点写两次供着色器向两侧展开。
+    private static final class HighlightLines extends VertexConsumerWrapper {
+
+        private double x, y, z;
+        private int red, green, blue, alpha;
+
+        private HighlightLines() {
+            super(HIGHLIGHTS);
+        }
+
+        @Override
+        public VertexConsumer vertex(double x, double y, double z) {
+            this.x = x;
+            this.y = y;
+            this.z = z;
+            return this;
+        }
+
+        @Override
+        public VertexConsumer color(int red, int green, int blue, int alpha) {
+            this.red = red;
+            this.green = green;
+            this.blue = blue;
+            this.alpha = alpha;
+            return this;
+        }
+
+        @Override
+        public VertexConsumer normal(float nx, float ny, float nz) {
+            parent.vertex(x, y, z).color(red, green, blue, alpha).normal(nx, ny, nz).endVertex();
+            parent.vertex(x, y, z).color(red, green, blue, alpha).normal(nx, ny, nz);
+            return this;
+        }
+    }
+
+    public static void queueHighlightBox(Camera camera, PoseStack poseStack,
+                                         float fillR, float fillG, float fillB, float fillAlpha,
+                                         float frameR, float frameG, float frameB, float frameAlpha,
+                                         float lineWidth, boolean fillInside,
+                                         double minX, double minY, double minZ,
+                                         double maxX, double maxY, double maxZ) {
         Vec3 pos = camera.getPosition();
         // Subtract in double precision before vertices are converted to floats.
         minX -= pos.x;
@@ -314,26 +378,28 @@ public final class RenderHelper {
         maxX -= pos.x;
         maxY -= pos.y;
         maxZ -= pos.z;
+        if (HIGHLIGHTS.building() && highlightLineWidth != lineWidth) flushHighlights();
+        if (!HIGHLIGHTS.building()) {
+            highlightLineWidth = lineWidth;
+            HIGHLIGHTS.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR_NORMAL);
+        }
+        if (fillAlpha > 0) {
+            RenderBufferUtils.renderCubeFace(poseStack, HIGHLIGHT_FACES, (float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, fillR, fillG, fillB, fillAlpha, fillInside);
+        }
+        LevelRenderer.renderLineBox(poseStack, HIGHLIGHT_LINES, minX, minY, minZ, maxX, maxY, maxZ, frameR, frameG, frameB, frameAlpha);
+    }
+
+    public static void flushHighlights() {
+        if (!HIGHLIGHTS.building()) return;
         RenderSystem.disableDepthTest();
         RenderSystem.depthMask(false);
         RenderSystem.enableBlend();
         RenderSystem.disableCull();
         RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
-        Tesselator tesselator = Tesselator.getInstance();
-        BufferBuilder buffer = tesselator.getBuilder();
-        if (fillAlpha > 0) {
-            buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-            RenderSystem.setShader(GameRenderer::getPositionColorShader);
-            RenderBufferUtils.renderCubeFace(poseStack, buffer, (float) minX, (float) minY, (float) minZ, (float) maxX, (float) maxY, (float) maxZ, fillR, fillG, fillB, fillAlpha, fillInside);
-            tesselator.end();
-        }
-        buffer.begin(VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
-        RenderSystem.setShader(GameRenderer::getRendertypeLinesShader);
-        RenderSystem.lineWidth(lineWidth);
-        // The line shader needs edge directions transformed by the same pose as the vertices.
-        LevelRenderer.renderLineBox(poseStack, buffer, minX, minY, minZ, maxX, maxY, maxZ, frameR, frameG, frameB, frameAlpha);
-        tesselator.end();
-        RenderSystem.lineWidth(1);
+        RenderSystem.setShader(() -> GTORenderTypes.getShader(GTORenderTypes.HIGHLIGHT_BOX));
+        // 原版只为 LINES 自动写入线宽。
+        RenderSystem.getShader().LINE_WIDTH.set(highlightLineWidth);
+        BufferUploader.drawWithShader(HIGHLIGHTS.end());
         RenderSystem.enableCull();
         RenderSystem.disableBlend();
         RenderSystem.enableDepthTest();

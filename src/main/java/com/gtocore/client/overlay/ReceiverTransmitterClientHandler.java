@@ -107,7 +107,7 @@ public final class ReceiverTransmitterClientHandler {
                 highlightConnection(event, connection, DATA_RED, DATA_GREEN, DATA_BLUE);
             }
         }
-
+        RenderHelper.flushHighlights();
         ThickPolylineRenderer.drawSegments(
                 event.getPoseStack(), event.getCamera(), COMPUTATION_LINE_COLOR, LINE_WIDTH, COMPUTATION_SEGMENTS);
         ThickPolylineRenderer.drawSegments(
@@ -117,19 +117,21 @@ public final class ReceiverTransmitterClientHandler {
         HIGHLIGHTED_PATTERN_BUFFERS.clear();
         for (Connection connection : patternConnections) {
             if (HIGHLIGHTED_PATTERN_BUFFERS.add(connection.targetPos().asLong())) {
-                RenderHelper.highlightBlock(event.getCamera(), event.getPoseStack(),
+                RenderHelper.queueHighlightBlock(event.getCamera(), event.getPoseStack(),
                         PATTERN_BUFFER_RED, PATTERN_BUFFER_GREEN, PATTERN_BUFFER_BLUE, 1.5F,
                         connection.targetPos(), connection.targetPos());
             }
-            RenderHelper.highlightBlock(event.getCamera(), event.getPoseStack(),
+            RenderHelper.queueHighlightBlock(event.getCamera(), event.getPoseStack(),
                     PATTERN_PROXY_RED, PATTERN_PROXY_GREEN, PATTERN_PROXY_BLUE, 1.5F,
                     connection.proxyPos(), connection.proxyPos());
         }
+        RenderHelper.flushHighlights();
         GradientThickPolylineRenderer.drawSegments(
                 event.getPoseStack(), event.getCamera(), PATTERN_BUFFER_LINE_COLOR, PATTERN_PROXY_LINE_COLOR,
                 LINE_WIDTH, PATTERN_SEGMENTS);
         renderMirrors(event, dimension);
         renderStoredPositions(event, level, dataStick.getTag());
+        RenderHelper.flushHighlights();
     }
 
     public static void clear() {
@@ -164,9 +166,9 @@ public final class ReceiverTransmitterClientHandler {
 
     private static void highlightConnection(RenderLevelStageEvent event, ReceiverTransmitterHandler.Connection connection,
                                             float red, float green, float blue) {
-        RenderHelper.highlightBlock(event.getCamera(), event.getPoseStack(), red, green, blue, 1.5F,
+        RenderHelper.queueHighlightBlock(event.getCamera(), event.getPoseStack(), red, green, blue, 1.5F,
                 connection.transmitter(), connection.transmitter());
-        RenderHelper.highlightBlock(event.getCamera(), event.getPoseStack(), red, green, blue, 1.5F,
+        RenderHelper.queueHighlightBlock(event.getCamera(), event.getPoseStack(), red, green, blue, 1.5F,
                 connection.receiver(), connection.receiver());
     }
 
@@ -209,12 +211,13 @@ public final class ReceiverTransmitterClientHandler {
         HIGHLIGHTED_MIRROR_TARGETS.clear();
         for (var connection : connections) {
             if (HIGHLIGHTED_MIRROR_TARGETS.add(connection.targetPos().asLong())) {
-                RenderHelper.highlightBlock(event.getCamera(), event.getPoseStack(),
+                RenderHelper.queueHighlightBlock(event.getCamera(), event.getPoseStack(),
                         MIRROR_TARGET_RED, MIRROR_TARGET_GREEN, MIRROR_TARGET_BLUE, 1.5F, connection.targetPos(), connection.targetPos());
             }
-            RenderHelper.highlightBlock(event.getCamera(), event.getPoseStack(),
+            RenderHelper.queueHighlightBlock(event.getCamera(), event.getPoseStack(),
                     MIRROR_RED, MIRROR_GREEN, MIRROR_BLUE, 1.5F, connection.proxyPos(), connection.proxyPos());
         }
+        RenderHelper.flushHighlights();
         GradientThickPolylineRenderer.drawSegments(event.getPoseStack(), event.getCamera(),
                 MIRROR_TARGET_LINE_COLOR, MIRROR_LINE_COLOR, LINE_WIDTH, MIRROR_SEGMENTS);
     }
@@ -248,7 +251,7 @@ public final class ReceiverTransmitterClientHandler {
     private static void highlightStored(RenderLevelStageEvent event, @Nullable BlockPos pos,
                                         float pulse, float red, float green, float blue) {
         if (pos == null) return;
-        RenderHelper.highlightBlock(event.getCamera(), event.getPoseStack(),
+        RenderHelper.queueHighlightBlock(event.getCamera(), event.getPoseStack(),
                 Mth.lerp(pulse, red, 1.0F), Mth.lerp(pulse, green, 1.0F), Mth.lerp(pulse, blue, 1.0F),
                 3.0F, pos, pos);
     }

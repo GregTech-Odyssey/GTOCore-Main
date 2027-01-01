@@ -395,6 +395,11 @@ public final class ClientProxy extends CommonProxy {
                     event.getResourceProvider(),
                     GTORenderTypes.SOLAR_SURFACE_VORTEX_SHADER_LOCATION,
                     com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX), GTORenderTypes::setSolarSurfaceVortexShader);
+            event.registerShader(new net.minecraft.client.renderer.ShaderInstance(
+                    event.getResourceProvider(),
+                    GTORenderTypes.HIGHLIGHT_BOX,
+                    com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_COLOR_NORMAL),
+                    shader -> GTORenderTypes.setShader(GTORenderTypes.HIGHLIGHT_BOX, shader));
             registerCustomItemShader(event, GTORenderTypes.CRUPTIX);
             registerCustomItemShader(event, GTORenderTypes.SOLAR_STORM_HEAT_SHADER_LOCATION);
             registerCustomItemShader(event, GTORenderTypes.DYSON_FORCE_FIELD_SHADER_LOCATION);

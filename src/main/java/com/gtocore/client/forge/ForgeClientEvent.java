@@ -93,7 +93,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import earth.terrarium.adastra.client.screens.PlanetsScreen;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
-import snownee.jade.util.Color;
 
 import java.util.List;
 
@@ -248,15 +247,17 @@ public final class ForgeClientEvent {
             }
             CUstomHighlightNeeds.object2IntEntrySet().fastForEach(
                     entry -> {
-                        Color color = Color.rgb(entry.getKey().color);
-                        RenderHelper.highlightBlock(camera, poseStack, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, entry.getKey().start, entry.getKey().end);
+                        int rgb = entry.getKey().color;
+                        RenderHelper.queueHighlightBlock(camera, poseStack, (rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f, 3, entry.getKey().start, entry.getKey().end);
                     });
             if (ClientCache.machineNotFormedHighlight) {
+                var pos = new BlockPos.MutableBlockPos();
                 MultiblockControllerMachine.getHighlightCache(level).forEach(p -> {
-                    var pos = BlockPos.of(p);
-                    RenderHelper.highlightBlock(camera, poseStack, 1, 0.1f, 0.1f, pos, pos);
+                    pos.set(p);
+                    RenderHelper.queueHighlightBlock(camera, poseStack, 1, 0.1f, 0.1f, 3, pos, pos);
                 });
             }
+            RenderHelper.flushHighlights();
         }
     }
 

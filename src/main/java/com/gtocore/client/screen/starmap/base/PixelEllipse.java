@@ -21,9 +21,9 @@ final class PixelEllipse {
 
     private PixelEllipse() {}
 
-    static void draw(GuiGraphics graphics, int cx, int cy, float radius, float tilt, int color, int dotEvery, int l, int t, int r, int b) {
+    static boolean draw(GuiGraphics graphics, int cx, int cy, float radius, float tilt, int color, int dotEvery, int l, int t, int r, int b) {
         int rx = Math.round(radius), ry = Math.round(radius * tilt);
-        if (rx <= 0 || cx + rx < l || cx - rx >= r || cy + ry < t || cy - ry >= b) return;
+        if (rx <= 0 || cx + rx < l || cx - rx >= r || cy + ry < t || cy - ry >= b) return false;
         int steps = Math.max(16, (int) Math.ceil(2 * Math.PI * rx));
         int arcs = Mth.clamp(steps / ARC_STEPS, 1, MAX_ARCS);
         double bulge = rx * (1 - Math.cos(Math.PI / arcs)) + 2;
@@ -43,7 +43,7 @@ final class PixelEllipse {
                 if (count++ % dotEvery == 0 && x >= l && x < r && y >= t && y < b) quad(consumer, matrix, x, y, x + 1, y + 1, color);
             }
         }
-        graphics.flush();
+        return true;
     }
 
     private static boolean arcVisible(int cx, int cy, int rx, int ry, int from, int to, int steps, double bulge, int l, int t, int r, int b) {

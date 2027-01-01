@@ -118,8 +118,10 @@ public final class JerPlantRecipe implements EmiRecipe {
     @Override
     public void addWidgets(WidgetHolder widgets) {
         widgets.addDrawable(0, 0, 60, 50, (g, mouseX, mouseY, delta) -> {
-            renderBlock(g, soil.defaultBlockState(), 30, 30, -10);
-            renderBlock(g, plantState(), 30, 12, 10);
+            var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+            renderBlock(g, buffers, soil.defaultBlockState(), 30, 30, -10);
+            renderBlock(g, buffers, plantState(), 30, 12, 10);
+            buffers.endBatch();
         });
         widgets.addSlot(input, 80, 11);
         for (int i = 0; i < drops.size(); i++) {
@@ -142,8 +144,7 @@ public final class JerPlantRecipe implements EmiRecipe {
         return state;
     }
 
-    private static void renderBlock(GuiGraphics g, BlockState block, float x, float y, float z) {
-        Minecraft mc = Minecraft.getInstance();
+    private static void renderBlock(GuiGraphics g, MultiBufferSource.BufferSource buffers, BlockState block, float x, float y, float z) {
         PoseStack pose = g.pose();
         pose.pushPose();
         pose.translate(x, y, z);
@@ -154,9 +155,7 @@ public final class JerPlantRecipe implements EmiRecipe {
         pose.mulPose(Axis.YP.rotationDegrees(20F));
         pose.translate(-0.5F, 0, 0.5F);
         pose.translate(0, 0, -1);
-        MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
-        mc.getBlockRenderer().renderSingleBlock(block, pose, buffers, 15728880, OverlayTexture.NO_OVERLAY);
-        buffers.endBatch();
+        Minecraft.getInstance().getBlockRenderer().renderSingleBlock(block, pose, buffers, 15728880, OverlayTexture.NO_OVERLAY);
         pose.popPose();
     }
 
