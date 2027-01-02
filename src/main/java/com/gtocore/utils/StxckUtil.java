@@ -48,8 +48,8 @@ public class StxckUtil {
 
         int extra = getExtraItemCount(itemEntity);
         int otherExtra = getExtraItemCount(itemEntity1);
-        var max = getMaxSize();
-        if (max - extra < otherStack.getCount() + otherExtra && max - otherExtra < stack.getCount() + extra) return false;
+        long remaining = (long) getMaxSize() - extra - otherExtra;
+        if (remaining < otherStack.getCount() && remaining < stack.getCount()) return false;
         return Objects.equals(stack.getTag(), otherStack.getTag());
     }
 

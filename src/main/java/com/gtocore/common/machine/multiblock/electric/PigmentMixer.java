@@ -51,7 +51,7 @@ public class PigmentMixer extends ElectricMultiblockMachine implements IMultiFlu
         cachedMagentaOffsets.addAll(getAssembly().getOrDefault(GTOPredicates.DataKeys.MAGENTA, Collections.emptySet()));
         cachedBlackOffsets.addAll(getAssembly().getOrDefault(GTOPredicates.DataKeys.BLACK, Collections.emptySet()));
         cachedWhiteOffsets.addAll(getAssembly().getOrDefault(GTOPredicates.DataKeys.WHITE, Collections.emptySet()));
-        markFieldsForSync("cachedYellowOffsets", "cachedYellowOffsets", "cachedCyanOffsets", "cachedMagentaOffsets", "cachedWhiteOffsets");
+        markFieldsForSync("cachedYellowOffsets", "cachedBlackOffsets", "cachedCyanOffsets", "cachedMagentaOffsets", "cachedWhiteOffsets");
     }
 
     @Override
@@ -63,7 +63,7 @@ public class PigmentMixer extends ElectricMultiblockMachine implements IMultiFlu
         cachedMagentaOffsets.clear();
         cachedBlackOffsets.clear();
         cachedWhiteOffsets.clear();
-        markFieldsForSync("cachedYellowOffsets", "cachedYellowOffsets", "cachedCyanOffsets", "cachedMagentaOffsets", "cachedWhiteOffsets");
+        markFieldsForSync("cachedYellowOffsets", "cachedBlackOffsets", "cachedCyanOffsets", "cachedMagentaOffsets", "cachedWhiteOffsets");
     }
 
     private void onOffsetsSynced(Set<BlockPos> current, Set<BlockPos> previous) {

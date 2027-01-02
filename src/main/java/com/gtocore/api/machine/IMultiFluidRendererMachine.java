@@ -3,11 +3,11 @@ package com.gtocore.api.machine;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.material.Fluid;
 
+import com.gto.fastcollection.fastutil.OpenCacheHashSet;
+
 import com.google.common.collect.Multimap;
 
-import java.util.Objects;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public interface IMultiFluidRendererMachine {
 
@@ -19,8 +19,11 @@ public interface IMultiFluidRendererMachine {
         var groups = new FluidGroup[entries.size()];
         int i = 0;
         for (var entry : entries) {
-            // 构建快照时沿用原收集方式，保持透明流体的绘制顺序。
-            var offsets = entry.getValue().stream().filter(Objects::nonNull).map(pos -> pos.subtract(origin)).collect(Collectors.toSet());
+            var positions = entry.getValue();
+            var offsets = new OpenCacheHashSet<BlockPos>(positions.size());
+            for (var pos : positions) {
+                if (pos != null) offsets.add(pos.subtract(origin));
+            }
             groups[i++] = new FluidGroup(entry.getKey(), offsets);
         }
         return groups;
