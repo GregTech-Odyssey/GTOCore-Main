@@ -22,6 +22,7 @@ public enum Mods {
     FTBQUESTS("ftbquests"),
     FTBTEAMS("ftbteams"),
     FTBLIBRARY("ftblibrary"),
+    FTB_ESSENTIALS("ftbessentials"),
     CONSTRUCTION_WAND("constructionwand"),
     JECHARACTERS("jecharacters"),
     LANG("moremorelang"),
