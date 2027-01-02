@@ -525,7 +525,9 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
                 var plan = completed.resultNow();
                 if (plan == null) return;
                 var result = crafting.submitJob(plan, owner, null, false, machine.getActionSourceField());
-                if (result.successful()) link = result.link();
+                if (!result.successful()) return;
+                var submitted = result.link();
+                if (submitted != null && !submitted.isDone() && !submitted.isCanceled()) link = submitted;
             }
 
             long stored() {
@@ -628,13 +630,13 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
         }
 
         public void setMinThreshold(long minThreshold) {
-            if (this.minThreshold == minThreshold || !monitorsStock()) return;
+            if (minThreshold < 0 || this.minThreshold == minThreshold || !monitorsStock()) return;
             this.minThreshold = minThreshold;
             machine.onChanged();
         }
 
         public void setMultiplier(long multiplier) {
-            if (this.multiplier == multiplier) return;
+            if (multiplier <= 0 || this.multiplier == multiplier) return;
             cancelRequests();
             this.multiplier = multiplier;
             machine.onChanged();
@@ -756,6 +758,14 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
             long perBatch = 0, stored = 0, batches = multiplier;
             for (int i = 0; i < inputs.size(); i++) {
                 var input = inputs.get(i);
+                // 降低倍率或容量后先退超额，避免监控原料或整批数为零时跳过退料。
+                if (active) {
+                    var excess = input.slot.exceedStack();
+                    if (excess != null) {
+                        input.discardCalculation();
+                        refund(storage, input.slot, excess);
+                    }
+                }
                 batches = Math.min(batches, input.slot.getCapacity() / input.amount);
                 if (input.key == key) {
                     perBatch = LongMath.saturatedAdd(perBatch, input.amount);
@@ -821,7 +831,7 @@ public class MEInputBufferPartMachine extends MEPatternPartMachine<MEInputBuffer
             for (int i = 0; i < inputs.size(); i++) {
                 var input = inputs.get(i);
                 if (protect && input.key == monitored) continue;
-                var excess = input.slot.exceedStack();
+                var excess = protect && active ? null : input.slot.exceedStack();
                 if (excess != null) {
                     input.discardCalculation();
                     if (active) refund(storage, input.slot, excess);
