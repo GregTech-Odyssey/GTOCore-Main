@@ -100,25 +100,71 @@ public final class NanitesIntegratedMachine extends CoilCrossRecipeMultiblockMac
         chance = Math.min(100, (int) (getStorageStack().getCount() * MATERIAL_MAP.get(material)));
     }
 
-    static void trimRecipe(GTRecipe recipe, int chance) {
-        if (GTValues.RNG.nextInt(100) < chance) {
-            recipe.itemInputs = recipe.itemInputs.trimLast(recipe.itemInputs.size() - 1);
-            recipe.itemOutputs = recipe.itemOutputs.trimLast(recipe.itemOutputs.size() - 1);
+    // 纳米配方的首个物品输入、输出分别是同材质的干净蜂群和污染蜂群。
+    static void useNanitesCatalyst(GTRecipe recipe) {
+        var inputs = recipe.itemInputs;
+        recipe.itemInputs = inputs.toBuilder().set(0, inputs.ingredient(0), 1, 0, 0).build();
+        recipe.itemOutputs = recipe.itemOutputs.range(1, recipe.itemOutputs.size());
+    }
+
+    private static long pollutedAmount(long amount, int immunity, int roll) {
+        // 先拆成整百和余数，避免大并行下直接乘百分比溢出。
+        int rate = 100 - immunity;
+        long tail = amount % 100 * rate;
+        return amount / 100 * rate + tail / 100 + (roll < tail % 100 ? 1 : 0);
+    }
+
+    static GTRecipe reservePollution(GTRecipe recipe, int immunity) {
+        if (recipe == null || recipe.itemOutputs.isEmpty()) return null;
+        if (immunity == 0) return recipe;
+
+        // 保留全量输入做库存校验。合并线程检查输出时按上限预留，避免仓满时只有低污染的批次能开工。
+        long amount = recipe.itemInputs.effective(0, recipe.scale);
+        long maximum = pollutedAmount(amount, immunity, 0);
+        if (maximum < amount) {
+            recipe.bake();
+            recipe.itemOutputs = recipe.itemOutputs.withAmount(0, maximum);
+        }
+        return recipe;
+    }
+
+    static void applyPollution(GTRecipe recipe, int immunity) {
+        if (immunity == 0 || immunity == 100) return;
+        long amount = recipe.itemInputs.effective(0, recipe.scale);
+        long polluted = pollutedAmount(amount, immunity, GTValues.RNG.nextInt(100));
+        if (polluted == 0) {
+            recipe.itemInputs = recipe.itemInputs.range(1, recipe.itemInputs.size());
+            recipe.itemOutputs = recipe.itemOutputs.range(1, recipe.itemOutputs.size());
+        } else if (polluted < amount) {
+            recipe.bake();
+            recipe.itemInputs = recipe.itemInputs.withAmount(0, polluted);
+            if (polluted != recipe.itemOutputs.amount(0)) {
+                recipe.itemOutputs = recipe.itemOutputs.withAmount(0, polluted);
+            }
         }
     }
 
     @Override
-    public GTRecipe fullModifyRecipe(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipeDefinition definition) {
-        if (module.contains(definition.data.getInt(GTORecipeDataKeys.MODULE))) {
-            var recipe = super.fullModifyRecipe(unit, definition);
-            if (recipe != null) {
-                trimRecipe(recipe, chance);
-                return recipe;
-            }
-        } else {
-            var moduleDefinition = MODULE_MAP.get(definition.data.getInt(GTORecipeDataKeys.MODULE));
-            IdleReason.NANITES_MODULE_MISSING.setReason(this, moduleDefinition == null ? Component.literal("—") : Component.translatable(moduleDefinition.getDescriptionId()));
+    public GTRecipe getRealRecipe(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipe recipe) {
+        if (chance == 100) {
+            useNanitesCatalyst(recipe);
+            return super.getRealRecipe(unit, recipe);
         }
+        return reservePollution(super.getRealRecipe(unit, recipe), chance);
+    }
+
+    @Override
+    public boolean handleRecipeInput(RecipeHandlerUnit unit, GTRecipe recipe) {
+        applyPollution(recipe, chance);
+        return super.handleRecipeInput(unit, recipe);
+    }
+
+    @Override
+    public GTRecipe fullModifyRecipe(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipeDefinition definition) {
+        int type = definition.data.getInt(GTORecipeDataKeys.MODULE);
+        if (module.contains(type)) return super.fullModifyRecipe(unit, definition);
+        var moduleDefinition = MODULE_MAP.get(type);
+        IdleReason.NANITES_MODULE_MISSING.setReason(this, moduleDefinition == null ? Component.literal("—") : Component.translatable(moduleDefinition.getDescriptionId()));
         return null;
     }
 
