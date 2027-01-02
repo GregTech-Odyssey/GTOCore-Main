@@ -4,7 +4,6 @@ import com.gtocore.common.data.GTOItems;
 import com.gtocore.integration.ae.CraftingCpuHelperExtended;
 import com.gtocore.integration.ae.hooks.ITemporaryCraftableService;
 
-import com.gtolib.GTOCore;
 import com.gtolib.ae2.pattern.ParallelAEProcessingPattern;
 import com.gtolib.api.ae2.BlockingType;
 import com.gtolib.api.ae2.IPatternProviderLogic;
@@ -96,19 +95,26 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     @Override
     public ICraftingSubmitResult trySubmitJob(IGrid grid, ICraftingPlan plan, IActionSource src, ICraftingRequester requester) {
-        if (this.job != null) return CraftingSubmitResult.CPU_BUSY;
+        if (hasJob()) return CraftingSubmitResult.CPU_BUSY;
         if (!cluster.isActive()) return CraftingSubmitResult.CPU_OFFLINE;
         if (cluster.getAvailableStorage() < plan.bytes()) return CraftingSubmitResult.CPU_TOO_SMALL;
 
-        if (!inventory.list.isEmpty()) GTOCore.LOGGER.error("Crafting CPU inventory is not empty yet a job was submitted.");
-
         KeyCounter missingIng;
-        if (AEConfig.instance().isAllowMissingCraftingJobs() && src.player().isPresent()) {
-            missingIng = CraftingCpuHelperExtended.tryExtractInitialItemsIgnoreMissing(plan, grid, inventory, src);
-        } else {
-            var missingIngredient = CraftingCpuHelper.tryExtractInitialItems(plan, grid, inventory, src);
-            if (missingIngredient != null) return CraftingSubmitResult.missingIngredient(missingIngredient);
-            missingIng = new KeyCounter();
+        try {
+            if (AEConfig.instance().isAllowMissingCraftingJobs() && src.player().isPresent()) {
+                missingIng = CraftingCpuHelperExtended.tryExtractInitialItemsIgnoreMissing(plan, grid, inventory, src);
+            } else {
+                var missingIngredient = CraftingCpuHelper.tryExtractInitialItems(plan, grid, inventory, src);
+                if (missingIngredient != null) {
+                    if (!inventory.list.isEmpty()) cluster.markDirty();
+                    return CraftingSubmitResult.missingIngredient(missingIngredient);
+                }
+                missingIng = new KeyCounter();
+            }
+        } catch (Throwable t) {
+            // 退料被网络拒收时，空闲 CPU 要在下次重试前保存余量。
+            if (!inventory.list.isEmpty()) cluster.markDirty();
+            throw t;
         }
 
         var playerId = src.player()
@@ -741,7 +747,8 @@ public class OptimizedCraftingCpuLogic extends CraftingCpuLogic {
 
     @Override
     public boolean hasJob() {
-        return this.job != null;
+        // 集群按此状态选取 CPU，退料未清空时不能接新单。
+        return this.job != null || !inventory.list.isEmpty();
     }
 
     public long getJobStartedAt() {

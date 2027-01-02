@@ -11,15 +11,20 @@ import net.minecraft.world.item.ItemStack;
 import appeng.api.config.Actionable;
 import appeng.api.config.IncludeExclude;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
 import appeng.api.stacks.AEKeyType;
 import appeng.api.stacks.KeyCounter;
+import appeng.api.stacks.KeyVisitor;
+import appeng.api.storage.StorageCells;
 import appeng.api.storage.cells.IBasicCellItem;
+import appeng.api.storage.cells.ICellWorkbenchItem;
 import appeng.api.storage.cells.ISaveProvider;
 import appeng.api.storage.cells.StorageCell;
 import appeng.api.upgrades.IUpgradeInventory;
 import appeng.core.definitions.AEItems;
+import appeng.items.storage.CreativeCellItem;
 import appeng.me.cells.BasicCellInventory;
 import appeng.util.ConfigInventory;
 import appeng.util.prioritylist.IPartitionList;
@@ -76,6 +81,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Final
     private AEKeyType keyType;
 
+    @Mutable
     @Shadow(remap = false)
     @Final
     private boolean hasVoidUpgrade;
@@ -103,6 +109,10 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     private void gtolib$init(IBasicCellItem cellType, ItemStack o, ISaveProvider container, CallbackInfo ci) {
         gtolib$totalbytes = Math.min(262144, cellType.getBytes(o));
         gtolib$totalAmount = (long) gtolib$totalbytes * keyType.getAmountPerByte();
+        // 黑名单不完整时只允许实际存入，破坏面板预检也读取同一销毁开关。
+        if (hasVoidUpgrade && partitionListMode == IncludeExclude.BLACKLIST && getConfigInventory().hasUnresolvedStacks()) {
+            hasVoidUpgrade = false;
+        }
         var upgrades = getUpgradesInventory();
         if (upgrades.isInstalled(AEItems.EQUAL_DISTRIBUTION_CARD)) {
             long maxTypes;
@@ -150,7 +160,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
                 var tag = i.getTag();
                 if (tag != null) {
                     tag.putLong(USED_BYTE, (long) storage.getBytes());
-                    tag.putInt(USED_TYPE, gtocore$aeKeyMap.size());
+                    tag.putInt(USED_TYPE, storage.getStoredTypes());
                 }
             }
         }
@@ -189,7 +199,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     public boolean canHoldNewItem() {
         var data = gtolib$getCellStorage();
-        return data.getBytes() <= gtolib$totalbytes;
+        return !data.hasUnresolved() && data.getBytes() < gtolib$totalbytes;
     }
 
     /**
@@ -216,6 +226,16 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     }
 
     /**
+     * @author GTO
+     * @reason 多掉落预检与实际插入共用精确余量，避免先截断已用字节的小数部分。
+     */
+    @Overwrite(remap = false)
+    public long getRemainingItemCount() {
+        double usedBytes = GTCEu.isClientThread() ? getUsedBytes() : gtolib$getCellStorage().getBytes();
+        return Math.max(0L, gtolib$totalAmount - (long) (usedBytes * keyType.getAmountPerByte()));
+    }
+
+    /**
      * @author .
      * @reason .
      */
@@ -226,7 +246,8 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
             if (tag == null) return 0;
             return tag.getLong(USED_TYPE);
         }
-        return gtolib$getCellStoredMap().size();
+        gtolib$getCellStoredMap();
+        return gtolib$getCellStorage().getStoredTypes();
     }
 
     /**
@@ -236,11 +257,10 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     public void persist() {
         var storage = gtolib$getCellStorage();
-        var map = gtolib$getCellStoredMap();
         var tag = i.getTag();
         if (tag != null) {
             tag.putLong(USED_BYTE, (long) storage.getBytes());
-            tag.putInt(USED_TYPE, map.size());
+            tag.putInt(USED_TYPE, storage.getStoredTypes());
         }
     }
 
@@ -292,6 +312,15 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     }
 
     /**
+     * @author GTO
+     * @reason 遍历实际存储，避免从物品 NBT 初始化另一份库存并干扰破坏面板的容量预检。
+     */
+    @Overwrite(remap = false)
+    public boolean forEachKey(KeyVisitor visitor) {
+        return gtolib$getCellStoredMap().forEachKey(visitor);
+    }
+
+    /**
      * @author .
      * @reason .
      */
@@ -300,8 +329,22 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         if (amount == 0 || !keyType.contains(what)) return 0;
         if (!this.partitionList.matchesFilter(what, this.partitionListMode)) return 0;
         if (this.cellType.isBlackListed(this.i, what)) return 0;
+        // 缺失资源的字节倍率未知，恢复前只允许取出，也不能让销毁卡吞掉输入。
+        if (gtolib$getCellStorage().hasUnresolved()) return 0;
+        if (what instanceof AEItemKey item && item.getItem() instanceof ICellWorkbenchItem cell && item.hasTag()) {
+            var stack = item.toStack();
+            if (cell instanceof CreativeCellItem) {
+                // 创造元件的库存只列出可解析的键，配置中暂时缺失的资源也要阻止嵌套。
+                if (!cell.getConfigInventory(stack).isEmpty()) return 0;
+            } else {
+                var nested = StorageCells.getCellInventory(stack, null);
+                if (nested != null && !nested.canFitInsideCell()) return 0;
+            }
+        }
         long inserted = innerInsert(what, amount, mode);
-        return hasVoidUpgrade ? amount : inserted;
+        if (!hasVoidUpgrade) return inserted;
+        if (inserted == 0 && partitionList.isEmpty() && gtolib$getCellStoredMap().getAmount(what) == 0) return 0;
+        return amount;
     }
 
     /**
@@ -311,6 +354,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
     @Overwrite(remap = false)
     private long innerInsert(AEKey what, long amount, Actionable mode) {
         if (gtolib$getUUID() == null) {
+            if (GTCEu.isClientThread()) return 0;
             if (mode == Actionable.SIMULATE) {
                 return Math.min(amount, Math.min(gtolib$totalAmount, maxItemsPerType));
             }
@@ -321,7 +365,7 @@ public abstract class BasicCellInventoryMixin implements StorageCell {
         var data = gtolib$getCellStorage();
         if (data == CellDataStorage.EMPTY) return 0;
         var map = gtolib$getCellStoredMap();
-        amount = Math.min(gtolib$totalAmount - (long) (data.getBytes() * keyType.getAmountPerByte()), amount);
+        amount = Math.min(getRemainingItemCount(), amount);
         if (amount < 1) return 0;
         if (mode == Actionable.MODULATE) {
             amount = map.insert(what, amount, maxItemsPerType);

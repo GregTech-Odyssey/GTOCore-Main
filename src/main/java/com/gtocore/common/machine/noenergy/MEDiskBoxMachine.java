@@ -36,6 +36,7 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
 import appeng.api.stacks.AEKeyType;
+import appeng.api.stacks.AEKeyTypes;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.IStorageMounts;
 import appeng.api.storage.IStorageProvider;
@@ -289,6 +290,14 @@ public final class MEDiskBoxMachine extends MetaMachine
     }
 
     @Override
+    public long getSharedItemCapacity() {
+        var data = cellStorage();
+        // 首次实际尝试插入时才给机器创建索引。无主的玩家模式则无法写入。
+        if ((data == CellDataStorage.EMPTY && player) || data.hasUnresolved()) return 0;
+        return IndexedStorages.limitByBytes(Long.MAX_VALUE, capacity - data.getBytes(), AEKeyTypes.ITEMS.getAmountPerByte());
+    }
+
+    @Override
     public int operationTime() {
         return 1;
     }
@@ -298,7 +307,7 @@ public final class MEDiskBoxMachine extends MetaMachine
         if (amount == 0) return 0;
         ensureIndex();
         var data = cellStorage();
-        if (data == CellDataStorage.EMPTY) return 0;
+        if (data == CellDataStorage.EMPTY || data.hasUnresolved()) return 0;
         double free = capacity - data.getBytes();
         if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
         if (amount < 1) return 0;
@@ -391,12 +400,11 @@ public final class MEDiskBoxMachine extends MetaMachine
                 FormattingUtil.formatNumbers(componentStorage.storage.getStackInSlot(0).getCount()),
                 NumberUtils.formatDouble(capacity)).withStyle(ChatFormatting.GRAY));
         // 数据索引还没建（机器模式还没存过东西）时按已用 0 算，用量与种类这一行照样显示
-        var map = data == CellDataStorage.EMPTY ? null : data.getStoredMap();
         double used = data == CellDataStorage.EMPTY ? 0 : data.getBytes();
         textList.add(Component.translatable("gui.ae2.BytesUsed",
                 NumberUtils.numberText(used).append(" / ").append(NumberUtils.formatDouble(capacity)))
                 .withStyle(ChatFormatting.GRAY));
-        textList.add(Component.literal(String.valueOf(map == null ? 0 : map.size())).withStyle(ChatFormatting.AQUA)
+        textList.add(Component.literal(String.valueOf(data.getStoredTypes())).withStyle(ChatFormatting.AQUA)
                 .append(Component.literal(" ").append(Component.translatable("gui.ae2.Types").withStyle(ChatFormatting.GRAY))));
     }
 

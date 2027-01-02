@@ -275,7 +275,7 @@ object AdvMathExpParser {
                             }
 
                             // limit base number to 1e9
-                            if (a > MAX_BASE) {
+                            if (a.abs() > MAX_BASE) {
                                 throw ArithmeticException("Base too large")
                             }
 
@@ -288,18 +288,18 @@ object AdvMathExpParser {
 
                         Op.L_SHIFT -> {
                             val bi = a.toBigInteger()
-                            val shift = b.toInt()
-                            if (shift > MAX_SHIFT) {
-                                throw ArithmeticException("Shift amount too large")
+                            val shift = b.intValueExact()
+                            if (shift < 0 || shift > MAX_SHIFT) {
+                                throw ArithmeticException("Shift amount out of range")
                             }
                             BigDecimal(bi.shiftLeft(shift))
                         }
 
                         Op.R_SHIFT -> {
                             val bi = a.toBigInteger()
-                            val shift = b.toInt()
-                            if (shift > MAX_SHIFT) {
-                                throw ArithmeticException("Shift amount too large")
+                            val shift = b.intValueExact()
+                            if (shift < 0 || shift > MAX_SHIFT) {
+                                throw ArithmeticException("Shift amount out of range")
                             }
                             BigDecimal(bi.shiftRight(shift))
                         }
