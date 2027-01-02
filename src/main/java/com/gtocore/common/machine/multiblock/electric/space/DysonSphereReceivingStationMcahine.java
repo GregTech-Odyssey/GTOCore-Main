@@ -2,10 +2,11 @@ package com.gtocore.common.machine.multiblock.electric.space;
 
 import com.gtocore.common.data.GTOFluids;
 import com.gtocore.common.saved.DysonSphereSavaedData;
+import com.gtocore.common.saved.DysonSphereSavaedData.Sphere;
 import com.gtocore.data.IdleReason;
 
 import com.gtolib.api.data.GTODimensions;
-import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
+import com.gtolib.api.scope.MachineScopeTrait;
 
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -18,97 +19,96 @@ import com.gregtechceu.gtceu.uiwidgets.multiblock.MultiblockPage;
 
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.level.Level;
 
-import it.unimi.dsi.fastutil.ints.IntIntImmutablePair;
+import com.suried.gtoutils.scope.Poll;
+import com.suried.gtoutils.scope.Scope;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Objects;
 
-public final class DysonSphereReceivingStationMcahine extends ElectricMultiblockMachine implements ICustomRecipeLogicHolder {
-
-    private ResourceKey<Level> dimension;
+public final class DysonSphereReceivingStationMcahine extends DysonSphereConsumerMachine implements ICustomRecipeLogicHolder {
 
     public DysonSphereReceivingStationMcahine(MetaMachineBlockEntity holder) {
         super(holder);
     }
 
-    private ResourceKey<Level> getDimension() {
-        if (dimension == null) {
-            var currentDimension = Objects.requireNonNull(getLevel()).dimension();
-            dimension = GTODimensions.isOverworld(currentDimension) ? Level.OVERWORLD : currentDimension;
-        }
-        return dimension;
-    }
-
     @Override
-    public void beforeWorking(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipe recipe) {
-        DysonSphereSavaedData.setDysonUse(getDimension(), true);
-        super.beforeWorking(unit, recipe);
-    }
-
-    @Override
-    public void afterWorking() {
-        super.afterWorking();
-        DysonSphereSavaedData.setDysonUse(getDimension(), false);
-        applyDamage();
-        updateSignal();
-    }
-
-    @Override
-    public void onStructureInvalid() {
-        super.onStructureInvalid();
-        DysonSphereSavaedData.setDysonUse(getDimension(), false);
-        updateSignal();
+    void watchSphere(Scope scope, MachineScopeTrait<DysonSphereConsumerMachine> self) {
+        scope.watch(() -> {
+            if (!self.formed()) return 0;
+            Poll.every(20);
+            return signalStrength(getDamage());
+        }, strength -> updateSignal());
     }
 
     @Override
     public void customText(@NotNull List<Component> textList) {
         super.customText(textList);
         if (MultiblockPage.isScreenText()) return;
-        IntIntImmutablePair pair = DysonSphereSavaedData.getDimensionData(getDimension());
-        textList.add(Component.translatable("gtocore.machine.dyson_sphere.amount", pair.leftInt()));
-        textList.add(Component.translatable("gtocore.machine.dyson_sphere.voltage", ElectricText.power(pair.leftInt() > 0 ? getOverclockVoltage() : 0)));
-        textList.add(Component.translatable("gtocore.machine.fission_reactor.damaged", pair.rightInt()).append("%"));
+        var sphere = sphere();
+        textList.add(Component.translatable("gtocore.machine.dyson_sphere.amount", sphere == null ? 0 : sphere.count()));
+        textList.add(Component.translatable("gtocore.machine.dyson_sphere.voltage", ElectricText.power(sphere != null && sphere.deployed() > 0 ? getOverclockVoltage() : 0)));
+        textList.add(Component.translatable("gtocore.machine.fission_reactor.damaged", sphere == null ? 0 : sphere.damage()).append("%"));
     }
 
     @Override
     public void addScreenReadouts(MultiblockPage page) {
         super.addScreenReadouts(page);
-        page.addReading("gtocore.machine.dyson_sphere.amount", MultiblockPage.numberText(() -> DysonSphereSavaedData.getDimensionLaunchData(getDimension()), ""));
-        page.addReading("gtocore.machine.dyson_sphere.voltage", MultiblockPage.cached(() -> DysonSphereSavaedData.getDimensionLaunchData(getDimension()) > 0 ? getOverclockVoltage() : 0, ElectricText::power));
+        page.addReading("gtocore.machine.dyson_sphere.amount", MultiblockPage.numberText(this::moduleCount, ""));
+        page.addReading("gtocore.machine.dyson_sphere.voltage", MultiblockPage.cached(() -> {
+            var sphere = sphere();
+            return sphere != null && sphere.deployed() > 0 ? getOverclockVoltage() : 0L;
+        }, ElectricText::power));
         page.addReading("gtocore.machine.fission_reactor.damaged", MultiblockPage.percentText(this::getDamage))
                 .bindLevel(() -> getDamage() > 60 ? com.gregtechceu.gtceu.uipro.Level.WARNING : com.gregtechceu.gtceu.uipro.Level.NORMAL);
     }
 
     private int getDamage() {
-        return DysonSphereSavaedData.getDimensionData(getDimension()).rightInt();
+        var sphere = sphere();
+        return sphere == null ? 0 : sphere.damage();
     }
 
     @Override
     public GTRecipeDefinition createCustomRecipe(RecipeHandlerUnit unit) {
-        if (DysonSphereSavaedData.getDimensionUse(getDimension())) {
-            IdleReason.DYSON_SPHERE_IN_USE.setReason(this);
+        var team = DysonSphereSavaedData.team(getOwnerUUID());
+        if (team == null) {
+            IdleReason.DYSON_SPHERE_NO_OWNER.setReason(this);
             return null;
         }
-        IntIntImmutablePair pair = DysonSphereSavaedData.getDimensionData(getDimension());
-        if (pair.leftInt() < 1) {
+        var sphere = DysonSphereSavaedData.find(team, GTODimensions.getGalaxy(getDimension()));
+        if (sphere == null || sphere.count() == 0) {
             IdleReason.DYSON_SPHERE_EMPTY.setReason(this);
             return null;
         }
-        int integer = GTODimensions.getPlanetDistances(getDimension());
-        if (integer == 0) {
+        if (sphere.folded()) {
+            IdleReason.DYSON_SPHERE_FOLDED.setReason(this);
+            return null;
+        }
+        if (sphere.inUse()) {
+            IdleReason.DYSON_SPHERE_IN_USE.setReason(this);
+            return null;
+        }
+        int distance = GTODimensions.getPlanetDistances(getDimension());
+        if (distance == 0) {
             IdleReason.ONLY_ON_PLANET.setReason(this);
             return null;
         }
+        int modules = sphere.deployed();
         return getRecipeBuilder().duration(20)
-                .CWUt(Math.max(1, pair.leftInt() * integer / 10))
-                .EUt(-GTValues.V[GTValues.MAX] * pair.leftInt() * (50 - Math.max(0, pair.rightInt() - 60)) / 50)
-                .inputFluids(GTOFluids.GELID_CRYOTHEUM.get(), Math.max(1, (int) Math.sqrt(pair.leftInt())))
+                .CWUt(Math.max(1, modules * distance / 10))
+                .EUt(-GTValues.V[GTValues.MAX] * modules * (50 - Math.max(0, sphere.damage() - 60)) / 50)
+                .inputFluids(GTOFluids.GELID_CRYOTHEUM.get(), Math.max(1, (int) Math.sqrt(modules)))
                 .build();
+    }
+
+    @Override
+    protected GTRecipe getRealRecipe(RecipeHandlerUnit unit, GTRecipe recipe) {
+        recipe = super.getRealRecipe(unit, recipe);
+        if (recipe == null) return null;
+        var team = DysonSphereSavaedData.team(getOwnerUUID());
+        var sphere = DysonSphereSavaedData.find(team, GTODimensions.getGalaxy(getDimension()));
+        return sphere == null ? null : usingSphere(recipe, team, sphere.deployed());
     }
 
     @Override
@@ -120,21 +120,13 @@ public final class DysonSphereReceivingStationMcahine extends ElectricMultiblock
         return getComputationProvider().requestCWU(cwut, simulate);
     }
 
-    private void applyDamage() {
-        IntIntImmutablePair pair = DysonSphereSavaedData.getDimensionData(getDimension());
-        if (GTValues.RNG.nextFloat() >= 0.01F * (1 + (double) pair.leftInt() / 128)) {
-            return;
-        }
-
-        if (pair.rightInt() > 99) {
-            int count = pair.leftInt() - 1;
-            if (count < 1) {
-                DysonSphereSavaedData.setDysonData(getDimension(), 0, 0);
-            } else {
-                DysonSphereSavaedData.setDysonData(getDimension(), count, 0);
-            }
+    @Override
+    void onSphereFinished(Sphere sphere) {
+        if (GTValues.RNG.nextFloat() >= 0.01F * (1 + (double) sphere.count() / 128)) return;
+        if (sphere.damage() > 99) {
+            sphere.setData(sphere.count() - 1, 0);
         } else {
-            DysonSphereSavaedData.setDysonData(getDimension(), pair.leftInt(), pair.rightInt() + 1);
+            sphere.setData(sphere.count(), sphere.damage() + 1);
         }
     }
 
@@ -143,7 +135,10 @@ public final class DysonSphereReceivingStationMcahine extends ElectricMultiblock
         if (!isFormed() || side != getFrontFacing().getOpposite()) {
             return 0;
         }
-        int damage = DysonSphereSavaedData.getDimensionData(getDimension()).rightInt();
+        return signalStrength(getDamage());
+    }
+
+    private static int signalStrength(int damage) {
         if (damage <= 60) {
             return 0;
         }
@@ -153,6 +148,11 @@ public final class DysonSphereReceivingStationMcahine extends ElectricMultiblock
     @Override
     public boolean canConnectRedstone(@NotNull Direction side) {
         return side == getFrontFacing();
+    }
+
+    @Override
+    public boolean keepSubscribing() {
+        return true;
     }
 
     @Override

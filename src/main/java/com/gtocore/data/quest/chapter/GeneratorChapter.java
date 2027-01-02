@@ -347,7 +347,13 @@ public final class GeneratorChapter {
             .at(13.5, -6.5)
             .nodeScale(1)
             .desc(d -> d
-                    .line("用于发射，发电部分在接收器"))
+                    .line("在行星上发射模块，为本队建设戴森球。每个星系单独计算进度。")
+                    .line("用 /gtocore space dyson info 查看本队进度和星系代号。")
+                    .line("先停止发电或探测器增产，再在发射井面板收起戴森球。模块和损伤都会保留。")
+                    .line("以太阳系为例，输入 /gtocore space dyson fold SOLAR 收起。")
+                    .line("输入 /gtocore space dyson unfold SOLAR 重新展开。")
+                    .line("旧存档的单人房主可用 /gtocore space dyson info legacy 查询未认领的进度。")
+                    .line("用 /gtocore space dyson assign SOLAR 为本队认领太阳系进度。多人服请联系管理员。"))
             .task(Task.item(GeneratorMultiblock.DYSON_SPHERE_LAUNCH_SILO))
             .dependsOn(UevChapter.EXOTIC_MAINFRAME));
 
@@ -355,7 +361,9 @@ public final class GeneratorChapter {
             .at(13.5, -8.5)
             .nodeScale(1.5)
             .desc(d -> d
-                    .line("每次发射功率增加1A{ MAX}", RED))
+                    .line("每个展开的模块提供 1A{ MAX} 基础功率。", RED)
+                    .line("本队在同一星系只能用戴森球给一台接收站发电，或给一台探测器增产。")
+                    .line("其他队伍可以同时使用自己的戴森球。"))
             .task(Task.item(GeneratorMultiblock.DYSON_SPHERE_RECEIVING_STATION).consume())
             .dependsOn(DYSON_SPHERE_LAUNCH_SILO));
 

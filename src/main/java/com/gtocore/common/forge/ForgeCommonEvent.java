@@ -156,6 +156,7 @@ public final class ForgeCommonEvent {
         AnimalsRevengeEvent.init();
         WirelessEvents.init();
         GridRegistryEvents.init();
+        DysonSphereSavaedData.init();
         PartProxyConnections.init();
         QuestServer.init();
         BotaniaDev36Migration.init();

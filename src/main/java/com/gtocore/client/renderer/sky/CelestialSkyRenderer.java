@@ -118,7 +118,7 @@ public final class CelestialSkyRenderer {
         float daylight = environment != null && environment.oxygen() ? 1 - Math.min(1, level.getStarBrightness(partialTick) * 2) : 0;
         int count = collect(observer, orbit, level.getGameTime() + partialTick, daylight);
         if (count == 0) return;
-        int launched = StarMapDysonSync.launched(level);
+        int launched = StarMapDysonSync.visible(level);
         if (launched > 0) DYSON.prepare(launched, UIClock.millis());
         var phase = IrisState.enterCustomSky();
         draw(poseStack, count, level.getTimeOfDay(partialTick) * 360, (float) Math.toDegrees(observer.getObliquity()),
@@ -151,7 +151,7 @@ public final class CelestialSkyRenderer {
     public static boolean renderVanillaSun(BufferBuilder.RenderedBuffer sun, PoseStack poseStack, float partialTick) {
         var level = Minecraft.getInstance().level;
         if (level == null || observer(level) != CelestialBody.EARTH || inOrbit(level)) return false;
-        int launched = StarMapDysonSync.launched(level);
+        int launched = StarMapDysonSync.visible(level);
         if (launched <= 0) return false;
         DYSON.prepare(launched, UIClock.millis());
         float alpha = 1 - level.getRainLevel(partialTick);

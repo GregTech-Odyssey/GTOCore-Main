@@ -3,7 +3,7 @@ package com.gtocore.common.machine.multiblock.electric.space;
 import com.gtocore.common.saved.DysonSphereSavaedData;
 import com.gtocore.data.IdleReason;
 
-import com.gtolib.api.machine.multiblock.ElectricMultiblockMachine;
+import com.gtolib.api.data.GTODimensions;
 import com.gtolib.utils.MachineUtils;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
@@ -15,55 +15,17 @@ import com.gregtechceu.gtceu.uiwidgets.multiblock.MultiblockPage;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-
-import com.gto.datasynclib.annotations.SaveToDisk;
 
 import earth.terrarium.adastra.api.planets.PlanetApi;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
-import java.util.Objects;
 
-public final class SpaceProbeSurfaceReceptionMachine extends ElectricMultiblockMachine {
-
-    private ResourceKey<Level> dimension;
-
-    @SaveToDisk(defaultValue = "false")
-    private boolean use;
+public final class SpaceProbeSurfaceReceptionMachine extends DysonSphereConsumerMachine {
 
     public SpaceProbeSurfaceReceptionMachine(MetaMachineBlockEntity holder) {
         super(holder);
-    }
-
-    private ResourceKey<Level> getDimension() {
-        if (dimension == null) dimension = Objects.requireNonNull(getLevel()).dimension();
-        return dimension;
-    }
-
-    @Override
-    public void beforeWorking(@NotNull RecipeHandlerUnit unit, @NotNull GTRecipe recipe) {
-        if (use) DysonSphereSavaedData.setDysonUse(getDimension(), true);
-        super.beforeWorking(unit, recipe);
-    }
-
-    @Override
-    public void afterWorking() {
-        super.afterWorking();
-        if (use) {
-            DysonSphereSavaedData.setDysonUse(getDimension(), false);
-            use = false;
-        }
-    }
-
-    @Override
-    public void onStructureInvalid() {
-        super.onStructureInvalid();
-        if (use) {
-            DysonSphereSavaedData.setDysonUse(getDimension(), false);
-            use = false;
-        }
     }
 
     @Override
@@ -74,19 +36,17 @@ public final class SpaceProbeSurfaceReceptionMachine extends ElectricMultiblockM
         }
         recipe = RecipeModifier.perfectOverclocking(this, unit, recipe);
         if (recipe == null) return null;
-        if (!DysonSphereSavaedData.getDimensionUse(getDimension())) {
-            double number = (double) DysonSphereSavaedData.getDimensionData(getDimension()).leftInt() / 100;
-            if (number > 1) {
-                use = true;
-                var outputs = recipe.fluidOutputs;
-                if (!outputs.isEmpty()) {
-                    var first = outputs.range(0, 1);
-                    recipe.fluidOutputs = first.chance(0) == 0 ? first : first.withAmount(0, Keys.multiply(first.amount(0), (long) number));
-                }
-                return recipe;
-            }
-        }
-        return recipe;
+        var team = DysonSphereSavaedData.team(getOwnerUUID());
+        if (team == null) return recipe;
+        var sphere = DysonSphereSavaedData.find(team, GTODimensions.getGalaxy(getDimension()));
+        if (sphere == null || sphere.inUse()) return recipe;
+        int multiplier = sphere.deployed() / 100;
+        var outputs = recipe.fluidOutputs;
+        if (multiplier < 2 || outputs.isEmpty() || outputs.chance(0) == 0) return recipe;
+        long amount = Keys.multiply(outputs.amount(0), multiplier);
+        if (amount <= outputs.amount(0)) return recipe;
+        recipe.fluidOutputs = outputs.withAmount(0, amount);
+        return usingSphere(recipe, team, multiplier * 100);
     }
 
     @Override
@@ -114,12 +74,12 @@ public final class SpaceProbeSurfaceReceptionMachine extends ElectricMultiblockM
     @Override
     public void customText(@NotNull List<Component> textList) {
         super.customText(textList);
-        if (!MultiblockPage.isScreenText()) textList.add(Component.translatable("gtocore.machine.dyson_sphere.amount", DysonSphereSavaedData.getDimensionData(getDimension()).leftInt()));
+        if (!MultiblockPage.isScreenText()) textList.add(Component.translatable("gtocore.machine.dyson_sphere.amount", moduleCount()));
     }
 
     @Override
     public void addScreenReadouts(MultiblockPage page) {
         super.addScreenReadouts(page);
-        page.addReading("gtocore.machine.dyson_sphere.amount", MultiblockPage.numberText(() -> DysonSphereSavaedData.getDimensionLaunchData(getDimension()), ""));
+        page.addReading("gtocore.machine.dyson_sphere.amount", MultiblockPage.numberText(this::moduleCount, ""));
     }
 }

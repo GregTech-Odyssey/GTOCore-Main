@@ -476,16 +476,18 @@ public final class GTOMachineTooltipsA {
 
     public static final TipSpec dysonSphereReceivingStationTooltips = GTOTips.of("dyson_sphere_receiving_station", t -> {
         t.heading(MainFunction);
-        t.feature(t.tr("发射戴森球模块后开始工作", "Starts working after launching Dyson Sphere modules"));
+        t.feature(t.tr("使用本队在该星系已展开的戴森球发电", "Generates power from your team's deployed Dyson sphere in this system"));
+        t.requirement(t.tr("同一座戴森球同时只能供一台接收站发电或一台探测器增产", "Each Dyson sphere can power one station or boost one probe at a time"));
         t.requirement(t.tr("需要输入极寒之凛冰作为冷却剂", "Requires Gelid Cryotheum as a coolant"));
-        t.feature(t.tr("产能功率，和需求算力由发射的模块数量决定", "Power capacity and demand computing power are determined by the number of launched modules"));
-        t.bonus(t.tr("每次发射可使功率增加1A MAX", "Each launch can increase power by 1A MAX"));
+        t.feature(t.tr("模块越多，发电功率和所需算力越高", "More modules increase power output and computation requirements"));
+        t.bonus(t.tr("每个模块提供 1A MAX 基础功率", "Each module provides 1A of base output at MAX voltage"));
 
-        t.heading(t.tr("损坏机制", "Damage Mechanics"));
-        t.warning(t.tr("每次运行都有(模块数量/128 + 1)%的概率损坏一次模块", "Each run has a (Module Count / 128 + 1)% chance to damage a module"));
-        t.penalty(t.tr("当损坏高于60%时，输出效率随损坏值由100%逐渐降低到20%，并输出随损坏值增强的红石信号", "When damage exceeds 60%, output efficiency gradually decreases from 100% to 20% with damage value, and outputs a redstone signal enhanced by the damage value"));
-        t.penalty(t.tr("当损坏达到100%时减少一次模块发射数量，并重置损坏值", "When damage reaches 100%, it reduces the number of module launches by one and resets the damage value"));
-        t.feature(t.tr("在损坏值高于60%时发射不会增加发射次数，但会重置损坏值", "When damage value is above 60%, launching will not increase the launch count but will reset the damage value"));
+        t.heading(t.tr("损伤机制", "Damage Mechanics"));
+        t.warning(t.tr("每次发电的受损概率为 (模块数量 / 128 + 1)%", "Damage chance per cycle is (module count / 128 + 1)%"));
+        t.penalty(t.tr("损伤超过 60% 后，发电效率逐渐降至 20%，红石信号逐渐增强", "Above 60% damage, efficiency falls to 20% as the redstone signal grows stronger"));
+        t.penalty(t.tr("损伤达到 100% 后，下一次受损会损失一个模块并重置损伤", "At 100% damage, the next hit destroys one module and resets damage"));
+        t.feature(t.tr("损伤超过 60% 时，新发射的第一个模块用于修复戴森球", "Above 60% damage, the first newly launched module repairs the Dyson sphere"));
+        t.feature(t.tr("收起戴森球会保留模块和损伤", "Folding the Dyson sphere preserves its modules and damage"));
     });
 
     public static final TipSpec virtualIngredientProviderTooltips = GTOTips.of("virtual_ingredient_provider", t -> {

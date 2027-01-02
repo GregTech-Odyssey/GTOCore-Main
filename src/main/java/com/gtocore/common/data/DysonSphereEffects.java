@@ -1,6 +1,8 @@
 package com.gtocore.common.data;
 
 import com.gtocore.common.saved.DysonSphereSavaedData;
+import com.gtocore.config.GTOConfig;
+import com.gtocore.config.GTOConfig.DysonSphereMode;
 
 import com.gtolib.api.data.Dimension;
 
@@ -12,20 +14,39 @@ public final class DysonSphereEffects {
 
     private DysonSphereEffects() {}
 
+    /** 只在服务端解析配置，客户端使用所在维度的同步结果。 */
+    static DysonSphereMode serverMode(Level level) {
+        var mode = GTOConfig.INSTANCE.gamePlay.dysonSphereMode;
+        if (mode != DysonSphereMode.EXEMPT_OVERWORLD) return mode;
+        return level.dimension() == Level.OVERWORLD ? DysonSphereMode.OFF : DysonSphereMode.FULL;
+    }
+
+    /** 世界亮度与白天配方共享同一份遮光量，不受当前观察者所属队伍影响。 */
+    public static int logicalModules(Level level) {
+        if (!isPlanet(level)) return 0;
+        if (level.isClientSide) return StarMapDysonSync.logical(level);
+        return serverMode(level) == DysonSphereMode.FULL ? DysonSphereSavaedData.worldDeployed(level.dimension()) : 0;
+    }
+
+    private static boolean isPlanet(Level level) {
+        var dimension = Dimension.getIncludingOrbits(level.dimension());
+        var body = dimension == null ? null : dimension.getBody();
+        return body != null && !body.isStar();
+    }
+
+    private static float daylight(Level level, float partialTick) {
+        return Mth.clamp(Mth.cos(level.getSunAngle(partialTick)) * 2 + 0.5f, 0, 1);
+    }
+
     public static float transmission(Level level, float partialTick) {
         float sunlight = sunlightTransmission(level);
-        if (sunlight == 1) return 1;
-        float daylight = Mth.clamp(Mth.cos(level.getSunAngle(partialTick)) * 2 + 0.5f, 0, 1);
-        return 1 - (1 - sunlight) * daylight;
+        return sunlight == 1 ? 1 : 1 - (1 - sunlight) * daylight(level, partialTick);
     }
 
     /** 晨昏散射来自太阳，遮蔽比例不随日光亮度衰退而恢复。 */
     public static float sunlightTransmission(Level level) {
-        var dimension = Dimension.getIncludingOrbits(level.dimension());
-        var body = dimension == null ? null : dimension.getBody();
-        if (body == null || body.isStar()) return 1;
-        int launched = level.isClientSide ? StarMapDysonSync.launched(level) : DysonSphereSavaedData.getDimensionLaunchData(level.dimension());
-        return sunlightTransmission(launched);
+        int visible = level.isClientSide ? StarMapDysonSync.visible(level) : logicalModules(level);
+        return visible == 0 || !isPlanet(level) ? 1 : sunlightTransmission(visible);
     }
 
     static float sunlightTransmission(int launched) {
@@ -37,7 +58,9 @@ public final class DysonSphereEffects {
     }
 
     public static int skyDarken(Level level, int original) {
-        return skyDarken(original, transmission(level, 1));
+        int modules = logicalModules(level);
+        if (modules == 0) return original;
+        return skyDarken(original, transmission(modules, daylight(level, 1)));
     }
 
     static int skyDarken(int original, float transmission) {
