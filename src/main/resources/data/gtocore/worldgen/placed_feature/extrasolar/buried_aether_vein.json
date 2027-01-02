@@ -1,0 +1,64 @@
+{
+  "feature": {
+    "type": "minecraft:ore",
+    "config": {
+      "size": 7,
+      "discard_chance_on_air_exposure": 1,
+      "targets": [
+        {
+          "target": {
+            "predicate_type": "minecraft:block_match",
+            "block": "gtocore:penumbra_stone"
+          },
+          "state": {
+            "Name": "gtocore:luminous_aether_vein"
+          }
+        },
+        {
+          "target": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:deepslate"
+          },
+          "state": {
+            "Name": "gtocore:luminous_aether_vein"
+          }
+        }
+      ]
+    }
+  },
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 4
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 20
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": -12
+        },
+        "max_inclusive": {
+          "absolute": 22
+        }
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["gtocore:penumbra_stone", "minecraft:deepslate"]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

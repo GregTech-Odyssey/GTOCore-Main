@@ -98,17 +98,21 @@ public final class StarNavigator {
     }
 
     public void pan(@Nullable Screen screen) {
+        lastPan = pan(canvas, screen, lastPan);
+    }
+
+    static long pan(PlanarView canvas, @Nullable Screen screen, long lastPan) {
         long now = UIClock.millis();
         float seconds = lastPan == 0 ? 0 : Math.min(0.1f, (now - lastPan) / 1000f);
-        lastPan = now;
         var minecraft = Minecraft.getInstance();
-        if (seconds <= 0 || screen == null || minecraft.screen != screen) return;
+        if (seconds <= 0 || screen == null || minecraft.screen != screen) return now;
         var options = minecraft.options;
         int dx = (held(options.keyRight, GLFW.GLFW_KEY_RIGHT) ? 1 : 0) - (held(options.keyLeft, GLFW.GLFW_KEY_LEFT) ? 1 : 0);
         int dy = (held(options.keyDown, GLFW.GLFW_KEY_DOWN) ? 1 : 0) - (held(options.keyUp, GLFW.GLFW_KEY_UP) ? 1 : 0);
-        if (dx == 0 && dy == 0) return;
+        if (dx == 0 && dy == 0) return now;
         float speed = PAN_SPEED * seconds / canvas.scale() * (Screen.hasShiftDown() ? 2.5f : 1);
         canvas.panBy(dx * speed, dy * speed);
+        return now;
     }
 
     private static boolean held(KeyMapping mapping, int arrow) {

@@ -1,0 +1,32 @@
+{
+  "feature": "minecraft:fossil_coal",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 12
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 10
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "absolute": 24
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["minecraft:tuff"]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8160716,
+    "fog_color": 12569042,
+    "water_color": 4941948,
+    "water_fog_color": 1778487
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/precursor_ring", "gtocore:extrasolar/precursor_core"]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.71,
+  "downfall": 0.68,
+  "effects": {
+    "sky_color": 11320021,
+    "fog_color": 15981750,
+    "water_color": 8356238,
+    "water_fog_color": 7755582,
+    "grass_color": 13151821,
+    "foliage_color": 15112262
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_tilth"],
+    ["gtocore:extrasolar/rg2_carrots"]
+  ]
+}

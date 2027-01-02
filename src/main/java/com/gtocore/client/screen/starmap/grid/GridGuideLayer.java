@@ -48,36 +48,31 @@ final class GridGuideLayer implements CanvasLayer {
     }
 
     private boolean guides(int selected, int body) {
-        return body != selected && body >= 0 && body < catalog.size() && !geometry.isFolded(body) && !model.isNeighbor(selected, body);
+        return body != selected && body >= 0 && body < catalog.size() && geometry.pixels(body) > 0 && !geometry.isFolded(body) && !model.isNeighbor(selected, body);
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public void draw(CanvasPainter painter, @Nullable CanvasItem hovered) {
         int selected = client.selected();
-        if (selected < 0 || selected >= catalog.size()) return;
+        if (selected < 0 || selected >= catalog.size() || geometry.pixels(selected) == 0) return;
         this.painter = painter;
         pen.begin(painter.graphics(), client.canvas());
         pen.beginFine();
         int sx = pen.fineX(model.worldX(selected)), sy = pen.fineY(model.worldY(selected)), target = client.hoveredBody();
-        int color = GridStyle.guide();
-        for (int body = 0; body < catalog.size(); body++) {
-            if (body != target && guides(selected, body)) guide(sx, sy, body, color, false);
-        }
-        if (guides(selected, target)) guide(sx, sy, target, UITheme.MAP_GUIDE_HOVER, true);
+        if (guides(selected, target)) guide(sx, sy, target, UITheme.MAP_GUIDE_HOVER);
         painter.flush();
         pen.endFine();
         pen.end();
     }
 
-    private void guide(int sx, int sy, int body, int color, boolean solid) {
+    private void guide(int sx, int sy, int body, int color) {
         int x = pen.fineX(model.worldX(body)), y = pen.fineY(model.worldY(body)), d = pen.density();
         float dx = x - sx, dy = y - sy, length = (float) Math.sqrt(dx * dx + dy * dy);
         if (length <= CLEAR_RADIUS * d) return;
         float t = CLEAR_RADIUS * d / length;
         int fromX = sx + Math.round(dx * t), fromY = sy + Math.round(dy * t);
-        if (solid) pen.fineLine(fromX, fromY, x, y, 1, color);
-        else dotted(fromX, fromY, x, y, 1, 2 * d - 1, color);
+        pen.fineLine(fromX, fromY, x, y, 1, color);
     }
 
     private void dotted(int x0, int y0, int x1, int y1, int on, int off, int color) {
@@ -105,8 +100,11 @@ final class GridGuideLayer implements CanvasLayer {
             int color = UITheme.MAP_PATH, d = pen.density();
             for (int l = 0; l < model.lineCount(); l++) {
                 if (!flow.carries(l) || !model.isPlaced(l)) continue;
-                int a = model.lineA(l), b = model.lineB(l);
-                dotted(pen.fineX(model.worldX(a)), pen.fineY(model.worldY(a)), pen.fineX(model.worldX(b)), pen.fineY(model.worldY(b)), DASH_ON * d, DASH_OFF * d, color);
+                var arcs = client.links().arcs;
+                if (!arcs.active(l)) continue;
+                for (int i = 1; i <= GridArcs.STEPS; i++) {
+                    dotted(pen.fineX(arcs.x(l, i - 1)), pen.fineY(arcs.y(l, i - 1)), pen.fineX(arcs.x(l, i)), pen.fineY(arcs.y(l, i)), DASH_ON * d, DASH_OFF * d, color);
+                }
             }
             painter.flush();
             pen.endFine();

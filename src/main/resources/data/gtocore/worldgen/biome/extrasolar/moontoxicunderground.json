@@ -1,0 +1,32 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1317919,
+    "fog_color": 2633771,
+    "water_color": 7898165,
+    "water_fog_color": 3424025
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/lunar_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/desert_moon_pitchblende",
+      "gtocore:lunar_deepslate",
+      "gtocore:extrasolar/strata_toxic_marl"
+    ],
+    [],
+    [],
+    []
+  ]
+}

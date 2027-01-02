@@ -1,0 +1,12 @@
+{
+  "type": "gtocore:stepped_basin",
+  "config": {
+    "replaceable": "#gtocore:extrasolar/tarball_pan_replaceables",
+    "rim": {
+      "Name": "gtocore:pitch_crust"
+    },
+    "floor": {
+      "Name": "gtocore:tar_sludge"
+    }
+  }
+}

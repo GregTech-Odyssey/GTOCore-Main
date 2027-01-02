@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.7,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 5467011,
+    "fog_color": 7968153,
+    "water_color": 1200225,
+    "water_fog_color": 600372
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/tidewater_coral", "gtocore:extrasolar/reef_pickles"]
+  ]
+}

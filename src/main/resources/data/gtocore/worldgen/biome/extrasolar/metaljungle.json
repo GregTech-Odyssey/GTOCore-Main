@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1383469,
+    "fog_color": 4481390,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/lunar_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/lunar_magnetite"],
+    [],
+    [],
+    ["gtocore:extrasolar/metallicmoon_mast"]
+  ]
+}

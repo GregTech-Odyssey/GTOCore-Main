@@ -1,0 +1,30 @@
+{
+  "feature": "gtocore:extrasolar/desert_scrub",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 1
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 18
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["minecraft:air"]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

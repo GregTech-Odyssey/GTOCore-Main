@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.23,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 4803933,
+    "fog_color": 7699341,
+    "water_color": 5330552,
+    "water_fog_color": 2632508
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg1_metalworksundergroundmoon_seams"],
+    [],
+    [],
+    []
+  ]
+}

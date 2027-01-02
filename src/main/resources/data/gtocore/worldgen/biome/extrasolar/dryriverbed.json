@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 13997921,
+    "fog_color": 13402208,
+    "water_color": 3575442,
+    "water_fog_color": 1397085
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/gypsum_lens", "gtocore:extrasolar/strata_sandstone"],
+    [],
+    [],
+    ["gtocore:extrasolar/desert_scrub"]
+  ]
+}

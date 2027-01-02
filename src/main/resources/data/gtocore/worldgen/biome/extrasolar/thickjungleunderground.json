@@ -1,0 +1,26 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.95,
+  "downfall": 1,
+  "effects": {
+    "sky_color": 8302282,
+    "fog_color": 11195587,
+    "water_color": 3375227,
+    "water_fog_color": 1391421
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/bog_fossil"],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

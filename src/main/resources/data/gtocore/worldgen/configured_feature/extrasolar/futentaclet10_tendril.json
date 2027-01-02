@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:block_column",
+  "config": {
+    "direction": "down",
+    "prioritize_tip": true,
+    "allowed_placement": {
+      "type": "minecraft:matching_blocks",
+      "blocks": ["minecraft:air"]
+    },
+    "layers": [
+      {
+        "height": {
+          "type": "minecraft:uniform",
+          "value": {
+            "min_inclusive": 4,
+            "max_inclusive": 7
+          }
+        },
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:decaying_tissue"
+          }
+        }
+      },
+      {
+        "height": {
+          "type": "minecraft:uniform",
+          "value": {
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          }
+        },
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:protoplasm_nodule"
+          }
+        }
+      },
+      {
+        "height": 1,
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:incandescent_nodule"
+          }
+        }
+      }
+    ]
+  }
+}

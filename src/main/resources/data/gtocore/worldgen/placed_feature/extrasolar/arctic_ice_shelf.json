@@ -1,0 +1,21 @@
+{
+  "feature": "gtocore:extrasolar/arctic_ice_shelf",
+  "placement": [
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 13
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "absolute": 61
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

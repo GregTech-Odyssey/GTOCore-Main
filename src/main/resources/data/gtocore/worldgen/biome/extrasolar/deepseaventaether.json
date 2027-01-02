@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.51,
+  "downfall": 0.22,
+  "effects": {
+    "sky_color": 7699895,
+    "fog_color": 6507671,
+    "water_color": 3746162,
+    "water_fog_color": 2103880
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_vent_shale", "gtocore:extrasolar/rg3_vent_collar"],
+    ["gtocore:extrasolar/aether_vent", "gtocore:extrasolar/rg3_aether_chimney"]
+  ]
+}

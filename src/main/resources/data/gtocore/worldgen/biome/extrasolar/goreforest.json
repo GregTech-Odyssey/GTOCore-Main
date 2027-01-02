@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.96,
+  "downfall": 0.81,
+  "effects": {
+    "sky_color": 9909844,
+    "fog_color": 6299958,
+    "water_color": 8465733,
+    "water_fog_color": 4199970,
+    "grass_color": 10833465,
+    "foliage_color": 10833465
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg5_goreforest_ground"],
+    ["gtocore:extrasolar/rg5_mixed_caps", "gtocore:extrasolar/rg5_spore_cover"]
+  ]
+}

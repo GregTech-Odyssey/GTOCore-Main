@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:block_column",
+  "config": {
+    "direction": "up",
+    "prioritize_tip": false,
+    "allowed_placement": {
+      "type": "minecraft:matching_blocks",
+      "blocks": ["minecraft:water"]
+    },
+    "layers": [
+      {
+        "height": 2,
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:banded_basalt"
+          }
+        }
+      },
+      {
+        "height": 1,
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:sulfur_crust"
+          }
+        }
+      }
+    ]
+  }
+}

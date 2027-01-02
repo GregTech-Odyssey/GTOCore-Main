@@ -1,0 +1,25 @@
+{
+  "has_precipitation": false,
+  "temperature": 0,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 395541,
+    "fog_color": 1446689,
+    "water_color": 1578033,
+    "water_fog_color": 263438
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_penumbra_shale"],
+    [],
+    ["gtocore:extrasolar/imported_penumbra_shale_patch"]
+  ]
+}

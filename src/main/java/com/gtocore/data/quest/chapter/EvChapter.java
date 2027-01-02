@@ -201,9 +201,47 @@ public final class EvChapter {
             .desc(d -> d
                     .line("火星是需要乘载T2火箭到达的星球，简称T2星球")
                     .line()
-                    .line("从火星上获得大量白钨矿，开始你的第一个产线挑战"))
+                    .line("从火星上获得大量白钨矿，开始你的第一个产线挑战")
+                    .line("去{火星河谷}找白钨矿脉的机会更大。", GOLD)
+                    .line("领取{3支采样管}，沿途收集样本。", YELLOW))
             .task(Task.dimension(Dimension.MARS).title("{访问火星}", LIGHT_PURPLE).icon(ModItems.MARS_GLOBE.get()))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE, 3))
             .dependsOn(TIER_2_ROCKET));
+
+    public static final Quest MARTIAN_EXPEDITION = CHAPTER.quest("martian_expedition", q -> q
+            .at(6.5, 2)
+            .title("火星地质考察")
+            .subtitle("从荒原到极冠")
+            .icon(GTOItems.MARTIAN_ROCK_SAMPLE)
+            .desc(d -> d
+                    .line("主手拿{采样管}，对准目标方块。", GOLD)
+                    .line("{长按右键一秒}取样。每次消耗一支采样管。", YELLOW)
+                    .line()
+                    .line("在{火星荒原}，沙尘暴中可直接采集露天火星沙。", GOLD)
+                    .line("用天气预报仪查看沙尘暴时段。")
+                    .line("任何天气都能从侧面挖开沙层取样。")
+                    .line("保留上方至少三层火星沙。")
+                    .line()
+                    .line("在{火星河谷}找两端为黑石的白色矿带。", GOLD)
+                    .line("沿露头下挖，在 Y 20–60 采集火星石。")
+                    .line("目标 3 格内至少要有两块白钨矿。")
+                    .line()
+                    .line("在{火星极冠}采集低于 160 K 的雪块。", GOLD)
+                    .line("白天可挖开雪层，从侧面采集背阴的雪块。")
+                    .line("夜间或沙尘暴中也可试试表层雪块。")
+                    .page()
+                    .line("将样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("扫描会{消耗样本}，为全队解锁对应工艺。", YELLOW)
+                    .line("荒原砂样解锁四氟乙烯直接合成。")
+                    .line("大型化学反应釜使用 25 号电路。")
+                    .line("河谷岩样解锁白钨矿快速浸出。")
+                    .line("极冠雪样解锁氮气和氧气直接液化。")
+                    .line("每种样本首次扫描可得 2 点星际工程学识。"))
+            .task(Task.item(GTOItems.MARTIAN_SAND_SAMPLE).consume(false),
+                    Task.item(GTOItems.MARTIAN_ROCK_SAMPLE).consume(false),
+                    Task.item(GTOItems.MARTIAN_SNOW_SAMPLE).consume(false))
+            .dependsOn(VISIT_MARS)
+            .optional());
 
     public static final Quest RAW_SCHEELITE = CHAPTER.quest("raw_scheelite", q -> q
             .at(5, 1.75)
@@ -258,6 +296,46 @@ public final class EvChapter {
             .icon(GTMaterials.Radon.getBucket())
             .task(Task.item(GTMaterials.Radon.getBucket()).optional(), Task.checkmark())
             .dependsOn(VISIT_MARS));
+
+    public static final Quest EARTH_ORBIT_EXPERIMENTS = CHAPTER.quest("earth_orbit_experiments", q -> q
+            .at(-3.5, 2)
+            .title("轨道实验")
+            .subtitle("微重力下的腐蚀与合成")
+            .icon(GTOItems.ORBITAL_PTFE_SAMPLE)
+            .desc(d -> d
+                    .line("在任意空间站内放置{轨道实验平台}。", GOLD)
+                    .line("两项试验都需要外太空环境，地表模拟失重无效。")
+                    .line("用{采样管}多采几份砂样。每次开始消耗一份。", YELLOW)
+                    .line()
+                    .line("耐蚀试验使用{火星荒原砂样}。", link(MARTIAN_EXPEDITION))
+                    .line("加入一块聚四氟乙烯板和 1000 mB 王水。")
+                    .line("选中耐蚀试验后，平台可与外部设备传热。")
+                    .line("下方接电力加热器，侧面接水冷降温器。")
+                    .line("用热阀控制热流。预热至{40–60°C}再投料。", GOLD)
+                    .line("加快循环可带走气泡和热量。超声脉冲消泡时会升温。")
+                    .line("保持温度在目标范围内，气泡覆盖率不超过 30%。")
+                    .line("60 秒内累计达标 30 秒即可。超过 70°C 会损坏试样。")
+                    .line("关闭界面后耐蚀试验{仍在进行}。", YELLOW)
+                    .line()
+                    .line("三氯硅烷合成试验使用{月球荒原砂样}。", link(HvChapter.LUNAR_EXPEDITION))
+                    .line("加入一份酸洗后的电子级硅粉和 1000 mB 盐酸。")
+                    .line("调节进料速度，将压力维持在{4–6 bar}以提高纯度。", GOLD)
+                    .line("排杂能降压提纯。压力超过 10 bar 时试验失败。")
+                    .line("压力达到 3 bar 即可收集。收集后压力和纯度都会下降。")
+                    .line("60 秒内收集 4 批，平均纯度需达到{90%}。", GOLD)
+                    .line("关闭界面后合成试验仍会继续。")
+                    .line()
+                    .line("将试样和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("扫描消耗试样，为全队解锁对应工艺。")
+                    .line("每种试样首次扫描可得 2 点星际工程学识。")
+                    .line()
+                    .line("解锁后，在工厂使用{25 号电路}。", YELLOW)
+                    .line("聚合反应器用氧气聚合四氟乙烯，耗时减半。")
+                    .line("化学反应釜合成高纯三氯硅烷，耗时减半。"))
+            .task(Task.item(GTOItems.ORBITAL_PTFE_SAMPLE).consume(false),
+                    Task.item(GTOItems.ORBITAL_TRICHLOROSILANE_SAMPLE).consume(false))
+            .dependsOn(SpaceStationChapter.WE_NEED_A_HOUSE_IN_SPACE)
+            .optional());
 
     public static final Quest QUANTUM_EYE = CHAPTER.quest("quantum_eye", q -> q
             .at(-2, -1)

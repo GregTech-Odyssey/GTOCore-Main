@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.54,
+  "downfall": 0.55,
+  "effects": {
+    "sky_color": 7695990,
+    "fog_color": 7038315,
+    "water_color": 5461860,
+    "water_fog_color": 2630962,
+    "grass_color": 9602442,
+    "foliage_color": 9602442
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_calcite_ribs",
+      "gtocore:extrasolar/rg4_nest_diorite"
+    ],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_ceiling_web"]
+  ]
+}

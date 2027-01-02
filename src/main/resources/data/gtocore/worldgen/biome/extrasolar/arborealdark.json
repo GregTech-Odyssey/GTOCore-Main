@@ -1,0 +1,35 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.7,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 2503241,
+    "fog_color": 3688019,
+    "water_color": 3230042,
+    "water_fog_color": 1581360,
+    "grass_color": 4614480,
+    "foliage_color": 2443059
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_primeval_moss_patch"],
+    [
+      "gtocore:extrasolar/primeval_giant",
+      "gtocore:extrasolar/dark_primeval_oak",
+      "gtocore:extrasolar/dark_primeval_understory",
+      "gtocore:extrasolar/shaded_mushrooms",
+      "gtocore:extrasolar/luminous_fungus",
+      "gtocore:extrasolar/woodland_moss"
+    ]
+  ]
+}

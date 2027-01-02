@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.75,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 7913978,
+    "fog_color": 16048617,
+    "water_color": 5417162,
+    "water_fog_color": 1141110,
+    "grass_color": 10800481,
+    "foliage_color": 8107099
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_bog_peat"],
+    [],
+    ["gtocore:extrasolar/imported_grass_block_patch"],
+    ["gtocore:extrasolar/eden_cherry", "gtocore:extrasolar/eden_flowers"]
+  ]
+}

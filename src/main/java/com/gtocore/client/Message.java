@@ -6,9 +6,13 @@ import com.gtocore.api.research.techtree.ui.TechTreeBrowser;
 import com.gtocore.common.data.CelestialOrbits;
 import com.gtocore.common.data.GTOCodecs;
 import com.gtocore.common.forge.ServerLangHook;
+import com.gtocore.integration.Mods;
 import com.gtocore.integration.ae.hooks.ICraftAmountMenu;
 import com.gtocore.integration.ae.hooks.IExtendedPatternEncodingTerm;
 
+import com.gtolib.api.data.GTODimensions;
+import com.gtolib.api.dimension.DimensionManager;
+import com.gtolib.api.misc.PlanetManagement;
 import com.gtolib.api.network.NetworkPack;
 import com.gtolib.utils.ServerUtils;
 
@@ -16,9 +20,11 @@ import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.IUIMachine;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -35,6 +41,8 @@ import appeng.blockentity.networking.CableBusBlockEntity;
 import appeng.client.gui.me.items.PatternEncodingTermScreen;
 import appeng.menu.me.common.MEStorageMenu;
 
+import com.gto.datasynclib.util.ByteBufCodecExtends;
+
 import dev.ftb.mods.ftbteams.api.FTBTeamsAPI;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,6 +58,7 @@ public final class Message {
             b.readOptional(buf -> Direction.from3DDataValue(buf.readByte())).orElse(null)));
 
     private static void tryOpenMetaMachineUI(ServerPlayer p, GlobalPos globalPos, @Nullable Direction side) {
+        if (!DimensionManager.get(p.server).canAccess(p, globalPos.dimension())) return;
         Level level = p.getServer().getLevel(globalPos.dimension());
         if (level != null && level.isLoaded(globalPos.pos())) {
             var be = level.getBlockEntity(globalPos.pos());
@@ -127,6 +136,25 @@ public final class Message {
         Client.patternOutputsReceived(requestId, outputs);
     });
 
+    private static final NetworkPack PLANET_SCAN_S2C = NetworkPack.registerS2C("planetScanS2C", (p, b) -> {
+        var planet = GTODimensions.getDimensionKey(ByteBufCodecExtends.RESOURCE_LOCATION_CODEC.decode(b));
+        PlanetManagement.clientUnlock(planet);
+        Client.showPlanetScanToast(planet);
+    });
+
+    public static void sendPlanetScanToast(UUID chipOwner, ResourceKey<Level> planet) {
+        if (Mods.FTB_TEAMS.isLoaded() && FTBTeamsAPI.api().isManagerLoaded()) {
+            var team = FTBTeamsAPI.api().getManager().getTeamForPlayerID(chipOwner).orElse(null);
+            if (team != null) {
+                var members = team.getOnlineMembers();
+                if (!members.isEmpty()) PLANET_SCAN_S2C.send(b -> ByteBufCodecExtends.RESOURCE_LOCATION_CODEC.encode(b, planet.location()), members);
+                return;
+            }
+        }
+        var player = ServerUtils.getServer().getPlayerList().getPlayer(chipOwner);
+        if (player != null) PLANET_SCAN_S2C.send(b -> ByteBufCodecExtends.RESOURCE_LOCATION_CODEC.encode(b, planet.location()), player);
+    }
+
     public static final NetworkPack SEND_RESEARCH_S2C = NetworkPack.registerS2C("sendResearchS2C", (p, b) -> {
         var isUnlock = b.readBoolean();
         var node = GTOCodecs.TECH_NODE_STREAM_CODEC.decode(b);
@@ -136,6 +164,10 @@ public final class Message {
     });
 
     public static void sendResearchToast(UUID teamid, TechNode node, boolean isUnlock) {
+        if (!Mods.FTB_TEAMS.isLoaded() || !FTBTeamsAPI.api().isManagerLoaded()) {
+            sendResearchToastTo(teamid, node, isUnlock);
+            return;
+        }
         var teamManager = FTBTeamsAPI.api().getManager();
         var team = teamManager.getTeamByID(teamid).orElse(teamManager.getTeamForPlayerID(teamid).orElse(null));
         if (team == null) {
@@ -237,6 +269,12 @@ public final class Message {
             if (Minecraft.getInstance().screen instanceof PatternEncodingTermScreen<?> screen) {
                 ((IExtendedPatternEncodingTerm) screen).gto$getPatternDestDisplay().setOutputs(requestId, outputs);
             }
+        }
+
+        private static void showPlanetScanToast(ResourceKey<Level> planet) {
+            var minecraft = Minecraft.getInstance();
+            minecraft.getToasts().addToast(SystemToast.multiline(minecraft, SystemToast.SystemToastIds.PERIODIC_NOTIFICATION,
+                    Component.translatable("gtocore.planet_scan.unlocked"), Component.translatable(GTODimensions.getTranslationKey(planet))));
         }
 
         public static void addToast(TechNode node, boolean isUnlock) {

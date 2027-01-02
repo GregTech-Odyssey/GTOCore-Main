@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.82,
+  "downfall": 0.53,
+  "effects": {
+    "sky_color": 10571923,
+    "fog_color": 7157342,
+    "water_color": 10634613,
+    "water_fog_color": 5317178,
+    "grass_color": 13135266,
+    "foliage_color": 13135266
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg5_futentacle_ground"],
+    ["gtocore:extrasolar/rg5_gel_tendrils"]
+  ]
+}

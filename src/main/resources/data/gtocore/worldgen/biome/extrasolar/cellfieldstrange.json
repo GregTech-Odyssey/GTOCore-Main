@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7706538,
+    "fog_color": 16760778,
+    "water_color": 6480331,
+    "water_fog_color": 2453368
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_spore_mat_patch"],
+    ["gtocore:extrasolar/wart_cover"]
+  ]
+}

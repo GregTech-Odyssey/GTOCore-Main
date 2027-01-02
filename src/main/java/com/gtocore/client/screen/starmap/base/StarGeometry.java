@@ -35,6 +35,39 @@ public final class StarGeometry {
     private float[] xs = new float[0], ys = new float[0], parentXs = new float[0], parentYs = new float[0], moonDistances = new float[0];
     private float[] anchorXs = new float[0], anchorYs = new float[0];
     private int[] pixels = new int[0];
+    private float[] projectedDepth;
+    private float[] projectedStars;
+
+    void beginProjection(float[] stars, float[] depth) {
+        update(1);
+        projectedStars = stars;
+        projectedDepth = depth;
+    }
+
+    void projectBody(int body, float x, float y, float parentX, float parentY, int size) {
+        xs[body] = x;
+        ys[body] = y;
+        parentXs[body] = parentX;
+        parentYs[body] = parentY;
+        pixels[body] = size;
+    }
+
+    void projectAnchor(int anchor, float x, float y) {
+        anchorXs[anchor] = x;
+        anchorYs[anchor] = y;
+    }
+
+    float depth(int body) {
+        return projectedDepth == null ? -ys[body] : projectedDepth[body];
+    }
+
+    public float starX(int system) {
+        return projectedStars == null ? catalog.systemX(system) : projectedStars[system * 2];
+    }
+
+    public float starY(int system) {
+        return projectedStars == null ? catalog.systemY(system) : projectedStars[system * 2 + 1];
+    }
 
     public StarGeometry(StarCatalog catalog) {
         this.catalog = catalog;
@@ -53,6 +86,13 @@ public final class StarGeometry {
     }
 
     public void update(float scale) {
+        if (projectedDepth != null) {
+            if (revision != catalog.revision()) {
+                allocate();
+                revision = catalog.revision();
+            }
+            return;
+        }
         scale = Math.max(0.01f, scale);
         if (scale == this.scale && revision == catalog.revision()) return;
         this.scale = scale;

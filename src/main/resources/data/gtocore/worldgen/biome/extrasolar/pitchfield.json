@@ -1,0 +1,27 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.92,
+  "downfall": 0.14,
+  "effects": {
+    "sky_color": 7827819,
+    "fog_color": 6314332,
+    "water_color": 4868162,
+    "water_fog_color": 2433321,
+    "grass_color": 8680009,
+    "foliage_color": 8680009
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_bituminous_seam"],
+    [],
+    ["gtocore:extrasolar/rg4_pitch_pans"]
+  ]
+}

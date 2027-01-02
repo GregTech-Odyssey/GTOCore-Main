@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "gtocore:block/extrasolar/frost_stem",
+    "side": "gtocore:block/extrasolar/frost_stem"
+  }
+}

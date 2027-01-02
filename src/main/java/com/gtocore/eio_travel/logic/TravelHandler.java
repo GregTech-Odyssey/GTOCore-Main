@@ -7,10 +7,13 @@ import com.gtocore.eio_travel.api.ITravelTarget;
 import com.gtocore.eio_travel.api.TravelTargetType;
 import com.gtocore.eio_travel.network.TravelNetworks;
 
+import com.gtolib.GTOCore;
+import com.gtolib.api.dimension.DimensionManager;
+import com.gtolib.api.dimension.lifecycle.DimensionLifecycle;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -34,6 +37,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 
 /**
  * Thanks to the developers of
@@ -112,29 +116,23 @@ public class TravelHandler {
      * 但仍要求该锚在旅行网络中可见（与旅行手杖默认行为一致）。
      */
     public static boolean bookmarkTeleport(Player player, ResourceKey<Level> dimension, BlockPos pos) {
-        if (player.level().isClientSide()) {
+        if (!(player instanceof ServerPlayer serverPlayer)) return false;
+        var manager = DimensionManager.get(serverPlayer.server);
+        ServerLevel targetLevel;
+        try {
+            if (!manager.mayTransfer(serverPlayer, dimension)) return false;
+            targetLevel = manager.load(dimension).getNow(null);
+        } catch (CompletionException | IllegalStateException failure) {
+            GTOCore.LOGGER.error("Cannot load bookmarked dimension {}", dimension.location(), failure);
             return false;
         }
-        MinecraftServer server = player.getServer();
-        if (server == null) {
-            return false;
+        if (targetLevel == null) return false;
+        try (var lease = manager.keepAlive(dimension, DimensionLifecycle.KeepAlive.TRANSFER)) {
+            // 收藏可能早于锚点被隐藏，加载后按当前状态再校验一次。
+            var target = TravelSavedData.getTravelData(targetLevel).getTravelTarget(pos).orElse(null);
+            return target != null && target.getTargetType() == TravelTargetType.ANCHOR && target.canTeleportTo() &&
+                    teleportAround(serverPlayer, targetLevel, pos);
         }
-        ServerLevel targetLevel = server.getLevel(dimension);
-        if (targetLevel == null) {
-            return false;
-        }
-        ITravelTarget target = TravelSavedData.getTravelData(targetLevel).getTravelTarget(pos).orElse(null);
-        if (target == null || target.getTargetType() != TravelTargetType.ANCHOR) {
-            return false;
-        }
-        // 收藏可能早于锚点被隐藏，这里按锚点当前状态再校验一次
-        if (!target.canTeleportTo()) {
-            return false;
-        }
-        if (!(player instanceof ServerPlayer serverPlayer)) {
-            return false;
-        }
-        return teleportAround(serverPlayer, targetLevel, pos);
     }
 
     public static boolean teleportAround(ServerPlayer player, ServerLevel targetLevel, BlockPos pos) {

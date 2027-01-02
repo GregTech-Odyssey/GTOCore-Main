@@ -1,0 +1,33 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 9813441,
+    "fog_color": 12505007,
+    "water_color": 5340519,
+    "water_fog_color": 2243896,
+    "grass_color": 7969865,
+    "foliage_color": 7969865
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_bog_peat"],
+    [],
+    ["gtocore:extrasolar/imported_bog_peat_patch"],
+    [
+      "gtocore:extrasolar/bog_kelp",
+      "gtocore:extrasolar/bog_lily_pad",
+      "gtocore:extrasolar/bog_reeds",
+      "gtocore:extrasolar/bog_seagrass"
+    ]
+  ]
+}

@@ -6,7 +6,6 @@ import com.gtolib.api.wireless.energy.view.GridView;
 
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
 import com.gregtechceu.gtceu.uipro.UIElement;
-import com.gregtechceu.gtceu.uipro.canvas.CanvasView;
 import com.gregtechceu.gtceu.uipro.data.RPC;
 import com.gregtechceu.gtceu.uipro.data.SyncValue;
 import com.gregtechceu.gtceu.uipro.elements.Button;
@@ -54,7 +53,7 @@ public final class GridMapRoot extends UIElement implements GridMapView {
     private final RPC<Integer> pick;
     private final RPC<Unit> back;
     private final RPC<ResourceKey<Level>> equipment;
-    private final CanvasView canvas;
+    private final GridMapCanvas canvas;
     private final CardHost card;
     private final Dock dock;
     private final Dock hud;
@@ -72,7 +71,7 @@ public final class GridMapRoot extends UIElement implements GridMapView {
         back = addRPC(ctx::handleBack).limit(1);
         equipment = addRPC(GridView.DIMENSION, ctx::handleEquipment).limit(1);
         card = new CardHost("gridmap.card", this::createCard);
-        canvas = new CanvasView("gridmap", ScreenHost.SERVER_WIDTH, ScreenHost.SERVER_HEIGHT);
+        canvas = new GridMapCanvas(ScreenHost.SERVER_WIDTH, ScreenHost.SERVER_HEIGHT);
         canvas.setFrame(false, 0);
         canvas.setResizable(false);
         canvas.setRememberView(false);
@@ -235,7 +234,7 @@ public final class GridMapRoot extends UIElement implements GridMapView {
     }
 
     @Override
-    public CanvasView canvas() {
+    public GridMapCanvas canvas() {
         return canvas;
     }
 

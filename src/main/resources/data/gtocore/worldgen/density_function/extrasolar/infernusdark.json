@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:add",
+  "argument1": "gtocore:extrasolar/infernus",
+  "argument2": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:clamp",
+      "input": {
+        "type": "minecraft:add",
+        "argument1": -0.25,
+        "argument2": {
+          "type": "minecraft:mul",
+          "argument1": 2,
+          "argument2": {
+            "type": "minecraft:abs",
+            "argument": "gtocore:extrasolar/lunar_mineral_belts"
+          }
+        }
+      },
+      "min": -0.25,
+      "max": 0
+    }
+  }
+}

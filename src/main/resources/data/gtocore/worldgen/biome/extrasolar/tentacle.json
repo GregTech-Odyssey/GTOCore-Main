@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 4731980,
+    "fog_color": 7946081,
+    "water_color": 9781355,
+    "water_fog_color": 3284035,
+    "grass_color": 11295622,
+    "foliage_color": 8598366
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/cellular_seam"],
+    [],
+    [],
+    ["gtocore:extrasolar/tentacle_arm", "gtocore:extrasolar/rose_nodules"]
+  ]
+}

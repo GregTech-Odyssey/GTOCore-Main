@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.55,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1117213,
+    "fog_color": 3416123,
+    "water_color": 6297908,
+    "water_fog_color": 2493216
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_bone_matrix_patch"],
+    ["gtocore:extrasolar/volcanic_ruby_spire"]
+  ]
+}

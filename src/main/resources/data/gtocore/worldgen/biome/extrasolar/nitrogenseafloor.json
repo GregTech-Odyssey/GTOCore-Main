@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 4022921,
+    "fog_color": 7905217,
+    "water_color": 2449807,
+    "water_fog_color": 1586262
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_dense_glacial_ice"],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/nitrogen_coral",
+      "gtocore:extrasolar/coral_shelf_seagrass"
+    ]
+  ]
+}

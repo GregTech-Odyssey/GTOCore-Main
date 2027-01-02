@@ -68,7 +68,7 @@ final class GridNodeTags implements CanvasLayer {
         if (tags) forced(current, true);
         for (int rank = 0; rank < model.nodeCount(); rank++) {
             int node = model.byCapacity(rank), body = model.body(node);
-            if (body < 0 || body == selected || tags && body == current || geometry.isFolded(body)) continue;
+            if (body < 0 || geometry.pixels(body) == 0 || model.marked(body) || body == selected || tags && body == current || geometry.isFolded(body)) continue;
             boolean shown = place(node, body, tags ? desired(body) : NAME, false);
             if (tags && (layout.dot(body) || !shown && pen.scale() < StarGeometry.LABEL_MIN_SCALE && !model.isLineOnly(node))) dot(node, body);
         }
@@ -148,7 +148,7 @@ final class GridNodeTags implements CanvasLayer {
 
     private void forced(int body, boolean tags) {
         int node = model.node(body);
-        if (node < 0 || !onScreen(body)) return;
+        if (node < 0 || geometry.pixels(body) == 0 || model.marked(body) || !onScreen(body)) return;
         for (int k = 0; k < layout.placed(); k++) {
             if (placedBody[k] == body) return;
         }

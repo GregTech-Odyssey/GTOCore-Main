@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "gtocore:block/aether_stem_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "gtocore:block/aether_stem"
+    },
+    "axis=z": {
+      "model": "gtocore:block/aether_stem_horizontal",
+      "x": 90
+    }
+  }
+}

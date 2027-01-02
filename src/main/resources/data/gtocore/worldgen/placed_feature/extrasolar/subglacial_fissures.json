@@ -1,0 +1,40 @@
+{
+  "feature": {
+    "type": "minecraft:ore",
+    "config": {
+      "size": 7,
+      "discard_chance_on_air_exposure": 0,
+      "targets": [
+        {
+          "target": {
+            "predicate_type": "minecraft:block_match",
+            "block": "minecraft:basalt"
+          },
+          "state": { "Name": "gtocore:fissured_magma_rock" }
+        }
+      ]
+    }
+  },
+  "placement": [
+    { "type": "minecraft:count", "count": 4 },
+    { "type": "minecraft:in_square" },
+    { "type": "gtocore:outside_origin", "radius": 20 },
+    { "type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG" },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": {
+        "type": "minecraft:uniform",
+        "value": { "min_inclusive": -11, "max_inclusive": -7 }
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["minecraft:basalt"]
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

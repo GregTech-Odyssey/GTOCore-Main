@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.03,
+  "downfall": 0.57,
+  "effects": {
+    "sky_color": 14447976,
+    "fog_color": 10373703,
+    "water_color": 12868948,
+    "water_fog_color": 6434346,
+    "grass_color": 15183238,
+    "foliage_color": 15183238
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg5_fuatropustentacle_ground"],
+    ["gtocore:extrasolar/rg5_rib_tentacles"]
+  ]
+}

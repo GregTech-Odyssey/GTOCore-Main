@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.6,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 2569803,
+    "fog_color": 4350846,
+    "water_color": 2985390,
+    "water_fog_color": 993083
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_calcite"],
+    [],
+    [],
+    ["gtocore:extrasolar/ffunknown_vault_tree"]
+  ]
+}

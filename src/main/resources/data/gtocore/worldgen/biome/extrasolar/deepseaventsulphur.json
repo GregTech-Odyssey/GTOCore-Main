@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.1,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 11314789,
+    "fog_color": 14142854,
+    "water_color": 6579746,
+    "water_fog_color": 3419922
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/sulphuricocean_ore"],
+    [],
+    [],
+    ["gtocore:extrasolar/sulfuric_vent"]
+  ]
+}

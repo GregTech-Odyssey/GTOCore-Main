@@ -1,0 +1,101 @@
+{
+  "feature": {
+    "type": "minecraft:block_column",
+    "config": {
+      "direction": "up",
+      "prioritize_tip": false,
+      "allowed_placement": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["minecraft:air"]
+      },
+      "layers": [
+        {
+          "height": {
+            "type": "minecraft:uniform",
+            "value": {
+              "min_inclusive": 2,
+              "max_inclusive": 4
+            }
+          },
+          "provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "gtocore:fungal_stalk"
+            }
+          }
+        },
+        {
+          "height": 1,
+          "provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "gtocore:scarlet_mushroom_cap"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 9
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 16
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE_WG"
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["gtocore:spore_mat"],
+            "offset": [0, -1, 0]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"],
+            "offset": [0, 1, 0]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"],
+            "offset": [0, 2, 0]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"],
+            "offset": [0, 3, 0]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"],
+            "offset": [0, 4, 0]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["minecraft:air"],
+            "offset": [0, 5, 0]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

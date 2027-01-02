@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.85,
+  "downfall": 0.38,
+  "effects": {
+    "sky_color": 9018259,
+    "fog_color": 9012309,
+    "water_color": 4674349,
+    "water_fog_color": 2567972
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_vent_bed", "gtocore:extrasolar/rg3_sulfur_shore"],
+    ["gtocore:extrasolar/rg3_water_vent", "gtocore:extrasolar/rg3_sulfur_spike"]
+  ]
+}

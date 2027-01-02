@@ -1,0 +1,5 @@
+{
+  "parent": "forge:item/bucket",
+  "fluid": "gtocore:irradiated_leachate",
+  "loader": "forge:fluid_container"
+}

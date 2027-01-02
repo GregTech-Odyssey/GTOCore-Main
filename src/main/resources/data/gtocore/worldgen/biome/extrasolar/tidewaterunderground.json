@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0.78,
+  "effects": {
+    "sky_color": 6653347,
+    "fog_color": 4610930,
+    "water_color": 1586762,
+    "water_fog_color": 925747
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_basalt", "gtocore:extrasolar/rg3_abyss"],
+    [],
+    [],
+    []
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.4,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1052965,
+    "fog_color": 2230850,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/snowdark_ice_lens",
+      "gtocore:extrasolar/strata_calcite"
+    ],
+    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
+    ["gtocore:extrasolar/lunari_tree"]
+  ]
+}

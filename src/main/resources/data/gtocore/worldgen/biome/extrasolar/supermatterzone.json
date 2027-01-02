@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 2038076,
+    "fog_color": 4207446,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/lunar_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
+    ["gtocore:extrasolar/icemoon_blue_topaz_spire"]
+  ]
+}

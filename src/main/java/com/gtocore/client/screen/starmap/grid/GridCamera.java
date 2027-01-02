@@ -1,15 +1,15 @@
 package com.gtocore.client.screen.starmap.grid;
 
+import com.gtocore.client.screen.starmap.base.GridProjection;
 import com.gtocore.client.screen.starmap.base.StarCatalog;
-import com.gtocore.client.screen.starmap.base.StarGeometry;
 import com.gtocore.client.screen.starmap.base.StarNavigator;
+import com.gtocore.common.wireless.energy.map.GridMapCanvas;
 import com.gtocore.common.wireless.energy.map.GridMapNavigator;
 
 import com.gtolib.api.data.Galaxy;
+import com.gtolib.api.galaxy.OrbitCamera;
 import com.gtolib.api.wireless.energy.view.GridView;
 
-import com.gregtechceu.gtceu.uipro.canvas.CanvasRect;
-import com.gregtechceu.gtceu.uipro.canvas.CanvasView;
 import com.gregtechceu.gtceu.uipro.view.PlanarView;
 
 import net.minecraft.client.gui.screens.Screen;
@@ -26,23 +26,23 @@ import org.jetbrains.annotations.Nullable;
 @OnlyIn(Dist.CLIENT)
 final class GridCamera implements GridMapNavigator {
 
-    private static final int DOCK_ROOM = 28;
-
+    private int system = -1;
     private final GridMapClient client;
-    private final CanvasView canvas;
+    private final GridMapCanvas canvas;
     private final StarCatalog catalog;
-    private final StarGeometry geometry;
+    private final GridProjection projection;
     private final GridModel model;
     private final StarNavigator navigator;
     private final Reference2IntOpenHashMap<Galaxy> galaxySystems = new Reference2IntOpenHashMap<>();
 
-    GridCamera(GridMapClient client, CanvasView canvas) {
+    GridCamera(GridMapClient client, GridMapCanvas canvas) {
         this.client = client;
         this.canvas = canvas;
         this.catalog = client.catalog();
-        this.geometry = client.geometry();
+        this.projection = client.projection();
+        canvas.install(client::project, this::overview);
         this.model = client.model();
-        this.navigator = new StarNavigator(canvas, geometry);
+        this.navigator = new StarNavigator(canvas, client.geometry());
         galaxySystems.defaultReturnValue(-1);
         for (var galaxy : Galaxy.all()) {
             if (galaxy == Galaxy.NONE) continue;
@@ -54,34 +54,68 @@ final class GridCamera implements GridMapNavigator {
         }
     }
 
-    void look(float worldX, float worldY, boolean animated) {
-        float scale = StarNavigator.VIEW_SCALE, center = canvas.unobstructedLeft() + canvas.unobstructedWidth() / 2f;
-        canvas.setView(worldX - center / scale, worldY - (canvas.viewportHeight() - DOCK_ROOM) / (2 * scale), scale, animated);
+    void system(int index, boolean animated) {
+        if (index < 0) return;
+        system = index;
+        projection.realms(false);
+        var center = catalog.systemPosition(index);
+        canvas.focus(center.x(), center.y(), center.z(), catalog.systemRadius(index) * 1.18f, animated, false);
+    }
+
+    private void overview() {
+        system = -1;
+        projection.realms(false);
+        canvas.focus(0, 0, 0, OrbitCamera.MAX_SPAN, true, false);
+    }
+
+    @Override
+    public boolean realms() {
+        return projection.realms();
+    }
+
+    @Override
+    public void toggleRealms() {
+        if (realms()) {
+            system(Math.max(0, system >= 0 ? system : catalog.focusSystem()), false);
+        } else {
+            projection.realms(true);
+            canvas.focus(0, 0, 0, 190, false, true);
+        }
     }
 
     void locate(int body, boolean animated) {
         if (body < 0) return;
-        geometry.update(StarNavigator.VIEW_SCALE);
-        look(geometry.x(body), geometry.y(body), animated);
+        boolean realm = catalog.isRealm(body);
+        boolean sameLayer = realms() == realm;
+        projection.realms(realm);
+        if (!realm) system = catalog.system(body);
+        canvas.focus(projection.coordinate(body, 0), projection.coordinate(body, 1), projection.coordinate(body, 2),
+                realm ? 115 : catalog.isMoon(body) ? 110 : 240, animated && sameLayer, realm);
     }
 
     void reveal(int body) {
         if (body < 0) return;
-        if (geometry.isFolded(body)) locate(body, true);
-        else navigator.reveal(body);
+        var geo = client.geometry();
+        if (geo.pixels(body) == 0 || geo.x(body) < canvas.unobstructedLeft() + 36 || geo.x(body) > canvas.unobstructedLeft() + canvas.unobstructedWidth() - 36 ||
+                geo.y(body) < 30 || geo.y(body) > canvas.viewportHeight() - 55)
+            locate(body, true);
     }
 
     void initialView(PlanarView planar) {
+        planar.setView(0, 0, 1, false);
         var focus = GridView.dimension(client.view().focusDimRef());
         int body = focus == null ? -1 : catalog.indexOf(focus);
-        if (body < 0) body = catalog.current();
         if (body >= 0) locate(body, false);
-        else if (catalog.focusSystem() >= 0) look(catalog.systemX(catalog.focusSystem()), catalog.systemY(catalog.focusSystem()), false);
-        else planar.fitContent(false);
+        else if (catalog.isRealm(catalog.current())) toggleRealms();
+        else if (catalog.focusSystem() >= 0) system(catalog.focusSystem(), false);
+        else if (catalog.systemCount() > 0) system(0, false);
     }
 
     void fitAnchor(int anchor) {
-        navigator.fitAnchor(anchor);
+        int s = catalog.anchorSystem(anchor);
+        var pos = catalog.systemPosition(s);
+        float radius = catalog.ringRadius(s, catalog.anchorOrder(anchor));
+        canvas.focus(pos.x(), pos.y(), pos.z(), radius * 1.25f, true, false);
     }
 
     void pan(@Nullable Screen screen) {
@@ -96,13 +130,13 @@ final class GridCamera implements GridMapNavigator {
     @Override
     public boolean isGalaxyShown(Galaxy galaxy) {
         int system = galaxySystems.getInt(galaxy);
-        return system >= 0 && navigator.viewedSystem() == system;
+        return !realms() && system >= 0 && this.system == system && canvas.camera().span() <= catalog.systemRadius(system) * 1.4f;
     }
 
     @Override
     public void showGalaxy(Galaxy galaxy) {
         int system = galaxySystems.getInt(galaxy);
-        if (system >= 0) look(catalog.systemX(system), catalog.systemY(system), true);
+        system(system, !realms());
     }
 
     @Override
@@ -114,11 +148,20 @@ final class GridCamera implements GridMapNavigator {
     @Override
     public void focusLine(int line) {
         if (line < 0 || line >= model.lineCount() || !model.isPlaced(line)) return;
-        geometry.update(canvas.scale());
+        client.pin(line);
         int a = model.lineA(line), b = model.lineB(line);
-        float x0 = Math.min(model.worldX(a), model.worldX(b)), y0 = Math.min(model.worldY(a), model.worldY(b));
-        float x1 = Math.max(model.worldX(a), model.worldX(b)), y1 = Math.max(model.worldY(a), model.worldY(b));
-        canvas.focus(CanvasRect.of(x0, y0, Math.max(1, x1 - x0), Math.max(1, y1 - y0)), true);
+        if (catalog.isRealm(a) != catalog.isRealm(b)) {
+            locate(projection.remote(a) ? a : b, true);
+            return;
+        }
+        boolean realm = catalog.isRealm(a);
+        boolean sameLayer = realms() == realm;
+        projection.realms(realm);
+        system = catalog.system(a) == catalog.system(b) ? catalog.system(a) : -1;
+        float x = projection.coordinate(a, 0), y = projection.coordinate(a, 1), z = projection.coordinate(a, 2);
+        float dx = projection.coordinate(b, 0) - x, dy = projection.coordinate(b, 1) - y, dz = projection.coordinate(b, 2) - z;
+        float span = Math.max(105, (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * 0.78f);
+        canvas.focus(x + dx / 2, y + dy / 2, z + dz / 2, span, sameLayer, realm);
     }
 
     @Override

@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.88,
+  "downfall": 0.88,
+  "effects": {
+    "sky_color": 9011528,
+    "fog_color": 5658421,
+    "water_color": 6969906,
+    "water_fog_color": 3484953,
+    "grass_color": 8946746,
+    "foliage_color": 8946746
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_necrotic_tissue",
+      "gtocore:extrasolar/rg5_sludge_pockets"
+    ]
+  ]
+}

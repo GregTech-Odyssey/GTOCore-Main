@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.66,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 5264481,
+    "fog_color": 7632770,
+    "water_color": 3821671,
+    "water_fog_color": 1910835
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg1_metalworks3_ground"],
+    ["gtocore:extrasolar/rg1_metalworks3_remnant"]
+  ]
+}

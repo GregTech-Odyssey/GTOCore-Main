@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": -1,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7576517,
+    "fog_color": 12378090,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/dark_ice_lens",
+      "gtocore:extrasolar/glacial_nodule_pockets"
+    ]
+  ]
+}

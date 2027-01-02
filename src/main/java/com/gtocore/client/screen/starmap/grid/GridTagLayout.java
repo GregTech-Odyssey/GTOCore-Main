@@ -6,8 +6,6 @@ import com.gtocore.client.screen.starmap.base.StarGeometry;
 
 import com.gtolib.api.wireless.energy.view.GridView;
 
-import com.gregtechceu.gtceu.uipro.render.UISegments;
-
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -28,7 +26,6 @@ final class GridTagLayout {
     private final StarGeometry geometry;
     private final PixelPen pen;
     private final int[] spot = new int[2];
-    private final float[] range = new float[2];
     private final int[] rects = new int[CAPACITY * 4];
     private int[] blocks = new int[0], owners = new int[0];
     private int blockCount, placed;
@@ -119,7 +116,7 @@ final class GridTagLayout {
     private boolean above(int body, int x, int y, int h, int width) {
         if (catalog.isRealm(body)) return false;
         int system = catalog.system(body), starHalf = geometry.starPixels() / 2 + 1, below = y + h + 4, labelHalf = width / 2 + 2;
-        int starX = pen.x(catalog.systemX(system)), starY = pen.y(catalog.systemY(system));
+        int starX = pen.x(geometry.starX(system)), starY = pen.y(geometry.starY(system));
         return below - 1 < starY + starHalf && below + 9 > starY - starHalf && x - labelHalf < starX + starHalf && x + labelHalf > starX - starHalf;
     }
 
@@ -198,10 +195,7 @@ final class GridTagLayout {
         var links = client.links();
         for (int l = 0; l < model.lineCount(); l++) {
             if (!model.touches(l, owner) || !links.isStablyShown(l)) continue;
-            int a = model.lineA(l), b = model.lineB(l);
-            if (UISegments.clip(pen.x(model.worldX(a)), pen.y(model.worldY(a)), pen.x(model.worldX(b)), pen.y(model.worldY(b)), left, top, right, bottom,
-                    range))
-                return true;
+            if (links.crosses(l, left, top, right, bottom)) return true;
         }
         return false;
     }

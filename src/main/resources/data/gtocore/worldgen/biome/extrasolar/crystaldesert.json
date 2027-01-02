@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 13537445,
+    "fog_color": 12747155,
+    "water_color": 3575442,
+    "water_fog_color": 1397085,
+    "grass_color": 11302540,
+    "foliage_color": 11302540
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/quartzite_lens"],
+    [],
+    ["gtocore:extrasolar/imported_crystal_crust_patch"],
+    ["gtocore:extrasolar/amethyst_spire"]
+  ]
+}

@@ -1,5 +1,7 @@
 package com.hepdd.gtmthings.common.cover;
 
+import com.gtolib.api.dimension.hooks.DimensionRemoteTarget;
+
 import com.gregtechceu.gtceu.api.capability.ICoverable;
 import com.gregtechceu.gtceu.api.cover.CoverBehavior;
 import com.gregtechceu.gtceu.api.cover.CoverDefinition;
@@ -15,12 +17,8 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
@@ -32,11 +30,7 @@ import com.hepdd.gtmthings.common.item.Behaviour.WirelessTransferCoverPlaceBehav
 import com.suried.gtoutils.schedule.Task;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Objects;
-
 import javax.annotation.ParametersAreNonnullByDefault;
-
-import static net.minecraft.resources.ResourceLocation.tryParse;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -132,10 +126,9 @@ public class WirelessTransferCover extends CoverBehavior implements IWirelessTra
     }
 
     private void getTargetLevel() {
-        if (this.dimensionId == null) return;
-        ResourceLocation resLoc = tryParse(this.dimensionId);
-        ResourceKey<Level> resKey = ResourceKey.create(Registries.DIMENSION, resLoc);
-        target.bind(Objects.requireNonNull(coverHolder.getLevel().getServer()).getLevel(resKey), targetPos);
+        var address = getBoundTarget();
+        if (address == null || coverHolder.isRemote()) return;
+        ((DimensionRemoteTarget) (Object) target).gtolib$bindDimension(coverHolder.getLevel().getServer(), address.dimension(), address.pos());
     }
 
     @Override

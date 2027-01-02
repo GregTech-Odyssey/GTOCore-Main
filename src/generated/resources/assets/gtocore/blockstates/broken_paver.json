@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "gtocore:block/broken_paver"
+      },
+      {
+        "model": "gtocore:block/broken_paver",
+        "y": 180
+      },
+      {
+        "model": "gtocore:block/broken_paver_mirrored"
+      },
+      {
+        "model": "gtocore:block/broken_paver_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

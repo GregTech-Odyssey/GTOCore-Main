@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": 0,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1053475,
+    "fog_color": 5663108,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/lunar_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/lunar_ilmenite",
+      "gtocore:extrasolar/glacial_blue_lens"
+    ],
+    [],
+    [],
+    ["gtocore:extrasolar/glacial_frost_spire"]
+  ]
+}

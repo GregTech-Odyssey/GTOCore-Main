@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.52,
+  "downfall": 0.25,
+  "effects": {
+    "sky_color": 10657493,
+    "fog_color": 11897036,
+    "water_color": 7490219,
+    "water_fog_color": 4008806
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_cells"],
+    ["gtocore:extrasolar/rg3_cell_bud", "gtocore:extrasolar/rg3_cell_tuft"]
+  ]
+}

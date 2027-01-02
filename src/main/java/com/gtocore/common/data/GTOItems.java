@@ -32,6 +32,8 @@ import com.gtocore.integration.apotheosis.ApotheosisGemFilter;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.ae2.me2in1.Wireless;
+import com.gtolib.api.galaxy.SampleTubeItem;
+import com.gtolib.api.weather.WeatherForecastItem;
 import com.gtolib.quest.QuestBookItem;
 import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.StringUtils;
@@ -444,6 +446,48 @@ public final class GTOItems {
     public static final ItemEntry<PlanetDataChipItem> PLANET_DATA_CHIP = item("planet_data_chip", "星球数据芯片", PlanetDataChipItem::new)
             .register();
 
+    public static final ItemEntry<SampleTubeItem> SAMPLE_TUBE = item("sample_tube", "采样管", SampleTubeItem::new)
+            .lang("Sample Tube")
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), GTOCore.id("item/lunar_sample"))
+                    .texture("sample", RLUtils.mc("block/light_blue_stained_glass")))
+            .register();
+
+    public static final ItemEntry<Item> EARTH_GEOLOGICAL_SAMPLE = fieldSample("earth_geological_sample", "地球地质样本", "Earth Geological Sample", RLUtils.mc("block/dirt"));
+    public static final ItemEntry<Item> LUNAR_HIGHLAND_SAMPLE = fieldSample("lunar_highland_sample", "月球高地岩样", "Lunar Highlands Rock Sample", RLUtils.ad("block/moon_stone"));
+    public static final ItemEntry<Item> LUNAR_WASTELAND_SAMPLE = fieldSample("lunar_wasteland_sample", "月球荒原砂样", "Lunar Wastelands Sand Sample", RLUtils.ad("block/moon_sand"));
+    public static final ItemEntry<Item> LUNAR_DEEPSLATE_SAMPLE = fieldSample("lunar_deepslate_sample", "月球深板岩样本", "Lunar Deepslate Sample", RLUtils.ad("block/moon_deepslate"));
+    public static final ItemEntry<Item> MARTIAN_SAND_SAMPLE = fieldSample("martian_sand_sample", "火星荒原砂样", "Martian Wastelands Sand Sample", RLUtils.ad("block/mars_sand"));
+    public static final ItemEntry<Item> MARTIAN_ROCK_SAMPLE = fieldSample("martian_rock_sample", "火星河谷岩样", "Martian Canyon Rock Sample", RLUtils.ad("block/mars_stone"));
+    public static final ItemEntry<Item> MARTIAN_SNOW_SAMPLE = fieldSample("martian_snow_sample", "火星极冠雪样", "Martian Polar Snow Sample", RLUtils.mc("block/snow"));
+    public static final ItemEntry<Item> ORBITAL_PTFE_SAMPLE = fieldSample("orbital_ptfe_sample", "轨道聚四氟乙烯试样", "Orbital PTFE Test Sample", RLUtils.mc("block/white_concrete"));
+    public static final ItemEntry<Item> ORBITAL_TRICHLOROSILANE_SAMPLE = fieldSample("orbital_trichlorosilane_sample", "轨道三氯硅烷样本", "Orbital Trichlorosilane Sample", RLUtils.mc("block/cyan_stained_glass"));
+    public static final ItemEntry<Item> ORBITAL_YTTRIUM_SAMPLE = fieldSample("orbital_yttrium_sample", "轨道富钇样本", "Yttrium-Rich Orbital Sample", RLUtils.mc("block/yellow_stained_glass"));
+    public static final ItemEntry<Item> ORBITAL_HOT_YBCO_SAMPLE = fieldSample("orbital_hot_ybco_sample", "轨道钇钡铜氧热样", "Hot Orbital YBCO Sample", RLUtils.mc("block/magma"));
+    public static final ItemEntry<Item> ORBITAL_YBCO_SAMPLE = fieldSample("orbital_ybco_sample", "钇钡铜氧淬冷试样", "Quenched YBCO Sample", RLUtils.mc("block/amethyst_block"));
+    public static final ItemEntry<Item> IO_ROCK_SAMPLE = fieldSample("io_rock_sample", "木卫一岩样", "Io Rock Sample", GTOCore.id("block/stone/io_stone"));
+    public static final ItemEntry<Item> IO_WASTE_SAMPLE = fieldSample("io_waste_sample", "木卫一核废料对照样本", "Io Nuclear Waste Comparison Sample", RLUtils.mc("block/lime_stained_glass"));
+    public static final ItemEntry<Item> SEALED_CRYSTAL_SEED = fieldSample("sealed_crystal_seed", "密封晶种", "Sealed Crystal Seed", RLUtils.mc("block/prismarine"));
+    public static final ItemEntry<Item> ORBITAL_CRYSTAL_SAMPLE = fieldSample("orbital_crystal_sample", "轨道晶种样本", "Orbital Seed Crystal Sample", RLUtils.mc("block/diamond_block"));
+    public static final ItemEntry<Item> GLACIO_SNOW_SAMPLE = fieldSample("glacio_snow_sample", "霜原星雪样", "Glacio Snow Sample", RLUtils.mc("block/packed_ice"));
+    public static final ItemEntry<Item> GLACIO_ROCK_SAMPLE = fieldSample("glacio_rock_sample", "霜原星深层岩样", "Glacio Deep Rock Sample", RLUtils.ad("block/glacio_stone"));
+    public static final ItemEntry<Item> GLACIO_COOLANT_SAMPLE = fieldSample("glacio_coolant_sample", "低温冷却液试样", "Low-Temperature Coolant Sample", RLUtils.mc("block/blue_ice"));
+    public static final ItemEntry<Item> GLACIO_FIBER_SAMPLE = fieldSample("glacio_fiber_sample", "光纤杂质试样", "Optical Fiber Impurity Sample", RLUtils.mc("block/magenta_stained_glass"));
+    public static final ItemEntry<Item> JUPITER_AIR_SAMPLE = fieldSample("jupiter_air_sample", "木星浅层大气样本", "Jovian Upper Atmosphere Sample", RLUtils.mc("block/orange_stained_glass"));
+    public static final ItemEntry<Item> BARNARD_SEALED_SAMPLE = fieldSample("barnard_sealed_sample", "巴纳德 C 无菌封样", "Sterile Barnard C Sample", RLUtils.mc("block/cyan_stained_glass"));
+    public static final ItemEntry<Item> BARNARD_IRRADIATED_SAMPLE = fieldSample("barnard_irradiated_sample", "巴纳德 C 辐照试样", "Irradiated Barnard C Sample", RLUtils.mc("block/sea_lantern"));
+
+    private static ItemEntry<Item> fieldSample(String id, String cn, String en, ResourceLocation texture) {
+        return item(id, cn).lang(en)
+                .model((ctx, prov) -> prov.withExistingParent(ctx.getName(), GTOCore.id("item/lunar_sample"))
+                        .texture("sample", texture))
+                .register();
+    }
+
+    public static final ItemEntry<WeatherForecastItem> WEATHER_FORECASTER = item("weather_forecaster", "天气预报仪", WeatherForecastItem::new)
+            .lang("Weather Forecaster")
+            .properties(p -> p.stacksTo(1))
+            .register();
+
     public static final ItemEntry<DimensionDataItem> DIMENSION_DATA = item("dimension_data", "维度数据", DimensionDataItem::new).register();
 
     public static final ItemEntry<ComponentItem> OPTICAL_DATA_STICK = item("optical_data_stick", "光学闪存", ComponentItem::create)
@@ -722,6 +766,9 @@ public final class GTOItems {
     public static final ItemEntry<Item> SCRAP = register("scrap", "废料");
     public static final ItemEntry<Item> SCRAP_BOX = register("scrap_box", "废料盒");
     public static final ItemEntry<Item> NUCLEAR_WASTE = register("nuclear_waste", "核废料");
+    public static final ItemEntry<Item> COMPACTED_NUCLEAR_WASTE = item("compacted_nuclear_waste", "核废料压块").lang("Compacted Nuclear Waste")
+            .model((ctx, prov) -> prov.generated(ctx, RLUtils.mc("block/iron_block"), GTOCore.id("item/nuclear_waste")))
+            .register();
     public static final ItemEntry<Item> RESONATING_GEM = register("resonating_gem", "共振宝石");
     public static final ItemEntry<Item> PLASMA_CONTAINMENT_CELL = register("plasma_containment_cell", "等离子体密闭容器");
     public static final ItemEntry<Item> RHENIUM_PLASMA_CONTAINMENT_CELL = register("rhenium_plasma_containment_cell", "铼等离子体密闭容器");

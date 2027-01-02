@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.93,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 14772794,
+    "fog_color": 11357486,
+    "water_color": 10702393,
+    "water_fog_color": 4857371,
+    "grass_color": 11821620,
+    "foliage_color": 11821620
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_basalt_bands",
+      "gtocore:extrasolar/rg4_amber_nodes"
+    ],
+    [],
+    ["gtocore:extrasolar/rg4_hellfire_crust"],
+    ["gtocore:extrasolar/scoria_basalt_column"]
+  ]
+}

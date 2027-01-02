@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.22,
+  "downfall": 0.24,
+  "effects": {
+    "sky_color": 2696260,
+    "fog_color": 3157843,
+    "water_color": 3685990,
+    "water_fog_color": 1381934,
+    "grass_color": 6380674,
+    "foliage_color": 6380674
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_shadow_stone",
+      "gtocore:extrasolar/rg4_shadow_shale"
+    ]
+  ]
+}

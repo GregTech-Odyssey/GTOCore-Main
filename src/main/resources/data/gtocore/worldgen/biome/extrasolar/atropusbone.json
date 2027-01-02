@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 11295073,
+    "fog_color": 14131607,
+    "water_color": 10695238,
+    "water_fog_color": 4263457
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/coastal_ossified_rib"],
+    []
+  ]
+}

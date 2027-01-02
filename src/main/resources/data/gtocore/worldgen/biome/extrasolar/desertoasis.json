@@ -1,0 +1,32 @@
+{
+  "has_precipitation": false,
+  "temperature": 1,
+  "downfall": 0.7,
+  "effects": {
+    "sky_color": 8502264,
+    "fog_color": 14413269,
+    "water_color": 2930610,
+    "water_fog_color": 2107260,
+    "grass_color": 8961868,
+    "foliage_color": 6926149
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    ["gtocore:extrasolar/eden_pool"],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_sandstone"],
+    [],
+    ["gtocore:extrasolar/imported_grass_block_patch"],
+    [
+      "gtocore:extrasolar/eden_lily",
+      "gtocore:extrasolar/eden_flowers",
+      "gtocore:extrasolar/savannah_acacia"
+    ]
+  ]
+}

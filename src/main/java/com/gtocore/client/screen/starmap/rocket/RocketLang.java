@@ -18,11 +18,17 @@ public final class RocketLang {
     public static final Component CURRENT = Component.translatable("gtocore.starmap.current");
     @RegisterLanguage(cn = "已解锁", en = "Unlocked")
     public static final Component UNLOCKED = Component.translatable("gtocore.starmap.unlocked");
-    @RegisterLanguage(cn = "未解锁：需要先用行星扫描卫星取得该星球的数据", en = "Locked: scan this planet with a planet scan satellite first")
+    @RegisterLanguage(cn = "先用行星扫描卫星获取星球数据。", en = "Use a Planet Scan Satellite to gather data first.")
     public static final Component LOCKED = Component.translatable("gtocore.starmap.locked");
     @RegisterLanguage(cn = "点击查看详情", en = "Click for details")
     public static final Component CLICK_FOR_DETAILS = Component.translatable("gtocore.starmap.click_for_details");
-    @RegisterLanguage(cn = "点击星球查看详情并前往", en = "Click a planet to see its details and travel there")
+    @RegisterLanguage(cn = "宇宙", en = "Universe")
+    public static final Component UNIVERSE = Component.translatable("gtocore.starmap.universe");
+    @RegisterLanguage(cn = "银河系", en = "Milky Way")
+    public static final Component GALAXY = Component.translatable("gtocore.starmap.galaxy");
+    @RegisterLanguage(cn = "左键拖动旋转，右键拖动平移，滚轮缩放", en = "Left-drag to orbit, right-drag to pan, scroll to zoom")
+    public static final Component ORBIT = Component.translatable("gtocore.starmap.orbit");
+    @RegisterLanguage(cn = "点击恒星进入星系，点击星球查看详情", en = "Click a star to enter its system or a planet for details")
     public static final Component HELP = Component.translatable("gtocore.starmap.help");
     @RegisterLanguage(cn = "前往", en = "Travel")
     public static final Component LAND = Component.translatable("gtocore.starmap.land");
@@ -46,6 +52,10 @@ public final class RocketLang {
     public static final Component LABEL_TEMPERATURE = Component.translatable("gtocore.starmap.label.temperature");
     @RegisterLanguage(cn = "太阳能", en = "Solar power")
     public static final Component LABEL_SOLAR = Component.translatable("gtocore.starmap.label.solar");
+    @RegisterLanguage(cn = "地表群系", en = "Surface biome")
+    public static final Component LABEL_SURFACE = Component.translatable("gtocore.starmap.label.surface");
+    @RegisterLanguage(cn = "%s行星", en = "Planet in the %s")
+    public static final String PLANET_IN = "gtocore.starmap.planet_in";
     @RegisterLanguage(cn = "发射的戴森球总数", en = "Total Dyson spheres launched")
     public static final Component LABEL_DYSON_LAUNCHED = Component.translatable("gtocore.starmap.label.dyson_launched");
     @RegisterLanguage(cn = "%s/%s（%s%%）", en = "%s/%s (%s%%)")
@@ -66,15 +76,27 @@ public final class RocketLang {
     public static final Component HELP_KEYS = Component.translatable("gtocore.starmap.help_keys");
     @RegisterLanguage(cn = "需要 T%s 火箭", en = "Needs a T%s rocket")
     public static final String REQUIRED_ROCKET = "gtocore.starmap.required_rocket";
-    @RegisterLanguage(cn = "当前火箭：T%s", en = "Your rocket: T%s")
+    @RegisterLanguage(cn = "当前使用 T%s 火箭", en = "You have a T%s rocket.")
     public static final String CURRENT_ROCKET = "gtocore.starmap.current_rocket";
     @RegisterLanguage(cn = "当前火箭", en = "Your rocket")
     public static final Component LABEL_CURRENT_ROCKET = Component.translatable("gtocore.starmap.label.current_rocket");
     @RegisterLanguage(cn = "火箭等级不够，换更高阶的火箭才能前往", en = "Your rocket tier is too low for this destination")
     public static final Component ROCKET_TOO_LOW = Component.translatable("gtocore.starmap.rocket_too_low");
 
-    @RegisterLanguage(cn = "异界维度", en = "Other Dimensions")
+    @RegisterLanguage(cn = "异界维度", en = "Other Realms")
     public static final Component REALMS = Component.translatable("gtocore.starmap.realms");
+    @RegisterLanguage(cn = "收藏夹", en = "Favorites")
+    public static final Component FAVORITES = Component.translatable("gtocore.starmap.favorites");
+    @RegisterLanguage(cn = "全部目的地", en = "All destinations")
+    public static final Component DESTINATIONS = Component.translatable("gtocore.starmap.destinations");
+    @RegisterLanguage(cn = "加入收藏", en = "Add to favorites")
+    public static final Component ADD_FAVORITE = Component.translatable("gtocore.starmap.add_favorite");
+    @RegisterLanguage(cn = "取消收藏", en = "Remove from favorites")
+    public static final Component REMOVE_FAVORITE = Component.translatable("gtocore.starmap.remove_favorite");
+    @RegisterLanguage(cn = "点击地球返回太阳系", en = "Click Earth to return to the Solar System")
+    public static final Component RETURN_TO_SOL = Component.translatable("gtocore.starmap.return_to_sol");
+    @RegisterLanguage(cn = "实例 %s", en = "Instance %s")
+    public static final String INSTANCE = "gtocore.starmap.instance";
     @RegisterLanguage(cn = "无法乘火箭前往", en = "Cannot be reached by rocket")
     public static final Component NOT_TRAVELABLE = Component.translatable("gtocore.starmap.not_travelable");
     @RegisterLanguage(cn = "%s K", en = "%s K")

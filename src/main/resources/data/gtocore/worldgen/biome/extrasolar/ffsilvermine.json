@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.38,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 6716305,
+    "fog_color": 10926022,
+    "water_color": 5144986,
+    "water_fog_color": 2572365
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_ffsilvermine_diorite",
+      "gtocore:extrasolar/rg1_ffsilvermine_deepslate_silver_ore"
+    ],
+    [],
+    [],
+    []
+  ]
+}

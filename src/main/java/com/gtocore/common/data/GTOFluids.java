@@ -7,6 +7,7 @@ import com.gtocore.common.fluid.types.GelidCryotheumFluidType;
 
 import com.gtolib.GTOCore;
 import com.gtolib.api.registries.GTORegistration;
+import com.gtolib.mc.world.DenseFluidSource;
 
 import com.gregtechceu.gtceu.GTCEu;
 
@@ -32,6 +33,7 @@ import com.gto.registrate.builders.FluidBuilder;
 import com.gto.registrate.providers.DataGenContext;
 import com.gto.registrate.providers.RegistrateItemModelProvider;
 import com.gto.registrate.util.entry.FluidEntry;
+import com.gto.registrate.util.nullness.NonNullFunction;
 
 import java.util.Map;
 
@@ -50,6 +52,14 @@ public final class GTOFluids {
     public static final RegistryObject<FlowingFluid> BLAZING_PYROTHEUM = FLUID.register("blazing_pyrotheum", BlazingPyrotheumFluid.Source::new);
     public static final RegistryObject<FlowingFluid> FLOWING_GELID_CRYOTHEUM = FLUID.register("flowing_gelid_cryotheum", GelidCryotheumFluid.Flowing::new);
     public static final RegistryObject<FlowingFluid> FLOWING_BLAZING_PYROTHEUM = FLUID.register("flowing_blazing_pyrotheum", BlazingPyrotheumFluid.Flowing::new);
+
+    public static final FluidEntry<? extends ForgeFlowingFluid> LUNAR_EFFLUENT = planetFluid("lunar_effluent", "月岩污液", 295);
+    public static final FluidEntry<? extends ForgeFlowingFluid> IRRADIATED_LEACHATE = planetFluid("irradiated_leachate", "辐照浸出液", 304);
+    public static final FluidEntry<? extends ForgeFlowingFluid> ATROPUS_ICHOR = planetFluid("atropus_ichor", "血肉星脓液", 305);
+    public static final FluidEntry<? extends ForgeFlowingFluid> CELLULAR_BRINE = planetFluid("cellular_brine", "细胞盐卤", 295);
+    public static final FluidEntry<? extends ForgeFlowingFluid> ATROPUS_SERUM = planetFluid("atropus_serum", "血肉海浆液", 305);
+    public static final FluidEntry<? extends ForgeFlowingFluid> SULFURIC_BRINE = planetFluid("sulfuric_brine", "硫酸盐卤水", 320);
+    public static final FluidEntry<? extends ForgeFlowingFluid> ABYSSAL_ICHOR = planetFluid("abyssal_ichor", "深海血浆", 305, DenseFluidSource::new);
 
     public static final FluidEntry<? extends ForgeFlowingFluid> NUTRIENT_DISTILLATION = fluid("nutrient_distillation", "营养精华液")
             .properties(p -> p.density(1500).viscosity(3000))
@@ -90,9 +100,23 @@ public final class GTOFluids {
             .properties(p -> p.density(1000).viscosity(1200))
             .register();
 
+    private static FluidEntry<? extends ForgeFlowingFluid> planetFluid(String name, String cn, int temperature) {
+        return planetFluid(name, cn, temperature, ForgeFlowingFluid.Source::new);
+    }
+
+    private static FluidEntry<? extends ForgeFlowingFluid> planetFluid(String name, String cn, int temperature,
+                                                                       NonNullFunction<ForgeFlowingFluid.Properties, ? extends ForgeFlowingFluid> source) {
+        return withBucket(baseFluid(name, cn, source))
+                .properties(p -> p.temperature(temperature))
+                .register();
+    }
+
     private static FluidBuilder<? extends ForgeFlowingFluid, Registrate> fluid(String name, String cn) {
-        return baseFluid(name, cn)
-                .bucket()
+        return withBucket(baseFluid(name, cn));
+    }
+
+    private static FluidBuilder<? extends ForgeFlowingFluid, Registrate> withBucket(FluidBuilder<? extends ForgeFlowingFluid, Registrate> builder) {
+        return builder.bucket()
                 .model(GTOFluids::bucketModel)
                 .tab(GTOCreativeModeTabs.GTO_MATERIAL_FLUID.getKey())
                 .build();
@@ -107,13 +131,18 @@ public final class GTOFluids {
     }
 
     private static FluidBuilder<? extends ForgeFlowingFluid, Registrate> baseFluid(String name, String cn) {
+        return baseFluid(name, cn, ForgeFlowingFluid.Source::new);
+    }
+
+    private static FluidBuilder<? extends ForgeFlowingFluid, Registrate> baseFluid(String name, String cn,
+                                                                                   NonNullFunction<ForgeFlowingFluid.Properties, ? extends ForgeFlowingFluid> source) {
         var thing = GTORegistration.GTO.fluid(name, GTOCore.id("block/fluid/fluid_" + name + "_still"),
                 GTOCore.id("block/fluid/fluid_" + name + "_flowing"));
         if (FMLEnvironment.dist.isClient()) {
             thing.renderType(RenderType::translucent);
         }
         if (LANG != null) LANG.put(name, cn);
-        return thing.source(ForgeFlowingFluid.Source::new)
+        return thing.source(source)
                 .block()
                 .build();
     }

@@ -5,6 +5,16 @@
     "gtocore:io_ash",
     "gtocore:saturn_ring_grunt",
     "gtocore:ganymede_grunt",
-    "gtocore:ceres_grunt"
+    "gtocore:ceres_grunt",
+    "gtocore:frosted_regolith",
+    "gtocore:compacted_ash",
+    "gtocore:ferric_sand",
+    "gtocore:cracked_silt",
+    "gtocore:bog_peat",
+    "gtocore:estuary_silt",
+    "gtocore:leached_clay",
+    "gtocore:rootbound_loam",
+    "gtocore:tar_sludge",
+    "gtocore:viridian_clay"
   ]
 }

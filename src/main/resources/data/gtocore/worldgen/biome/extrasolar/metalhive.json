@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.48,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 5399670,
+    "fog_color": 8425882,
+    "water_color": 4547706,
+    "water_fog_color": 2241085
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_metalhive_dark_scoria",
+      "gtocore:extrasolar/rg1_metalhive_cracked_deck_plate"
+    ],
+    [],
+    ["gtocore:extrasolar/rg1_metalhive_ground"],
+    ["gtocore:extrasolar/rg1_metalhive_remnant"]
+  ]
+}

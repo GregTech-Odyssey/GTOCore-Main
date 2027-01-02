@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.57,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 5132628,
+    "fog_color": 7106671,
+    "water_color": 4085865,
+    "water_fog_color": 2042932
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_ffcoalmine_blackstone",
+      "gtocore:extrasolar/rg1_ffcoalmine_deepslate_coal_ore"
+    ],
+    [],
+    [],
+    []
+  ]
+}

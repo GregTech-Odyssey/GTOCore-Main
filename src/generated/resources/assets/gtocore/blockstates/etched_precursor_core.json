@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "gtocore:block/etched_precursor_core"
+    }
+  }
+}

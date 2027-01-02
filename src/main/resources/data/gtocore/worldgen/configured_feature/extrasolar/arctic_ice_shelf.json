@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:disk",
+  "config": {
+    "radius": 6,
+    "half_height": 2,
+    "state_provider": {
+      "fallback": {
+        "type": "minecraft:simple_state_provider",
+        "state": {
+          "Name": "gtocore:glacial_ice"
+        }
+      },
+      "rules": [
+        {
+          "if_true": {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 1, 0],
+            "blocks": ["minecraft:air"]
+          },
+          "then": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "minecraft:snow_block"
+            }
+          }
+        },
+        {
+          "if_true": {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 4, 0],
+            "blocks": ["minecraft:snow_block"]
+          },
+          "then": {
+            "type": "minecraft:simple_state_provider",
+            "state": {
+              "Name": "gtocore:dense_glacial_ice"
+            }
+          }
+        }
+      ]
+    },
+    "target": {
+      "type": "minecraft:matching_blocks",
+      "blocks": ["minecraft:water"]
+    }
+  }
+}

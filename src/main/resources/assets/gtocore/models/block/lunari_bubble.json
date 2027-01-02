@@ -1,0 +1,46 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#crystal",
+    "crystal": "gtocore:block/extrasolar/lunari_bubble"
+  },
+  "elements": [
+    {
+      "from": [3, 0, 3],
+      "to": [13, 16, 13],
+      "faces": {
+        "north": { "texture": "#crystal" },
+        "east": { "texture": "#crystal" },
+        "south": { "texture": "#crystal" },
+        "west": { "texture": "#crystal" },
+        "up": { "texture": "#crystal" },
+        "down": { "texture": "#crystal" }
+      }
+    },
+    {
+      "from": [1, 2, 1],
+      "to": [15, 14, 15],
+      "faces": {
+        "north": { "texture": "#crystal" },
+        "east": { "texture": "#crystal" },
+        "south": { "texture": "#crystal" },
+        "west": { "texture": "#crystal" },
+        "up": { "texture": "#crystal" },
+        "down": { "texture": "#crystal" }
+      }
+    },
+    {
+      "from": [2.25, 3, 2.25],
+      "to": [13.75, 13, 13.75],
+      "rotation": { "origin": [8, 8, 8], "axis": "y", "angle": 45 },
+      "faces": {
+        "north": { "texture": "#crystal" },
+        "east": { "texture": "#crystal" },
+        "south": { "texture": "#crystal" },
+        "west": { "texture": "#crystal" },
+        "up": { "texture": "#crystal" },
+        "down": { "texture": "#crystal" }
+      }
+    }
+  ]
+}

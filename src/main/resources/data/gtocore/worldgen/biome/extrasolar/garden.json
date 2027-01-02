@@ -1,0 +1,34 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.65,
+  "effects": {
+    "sky_color": 8571380,
+    "fog_color": 14282472,
+    "water_color": 4366782,
+    "water_fog_color": 1394034,
+    "grass_color": 9621078,
+    "foliage_color": 6204486
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/bog_fossil"],
+    [],
+    [],
+    ["gtocore:extrasolar/garden_coal"],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/garden_melon",
+      "gtocore:extrasolar/garden_sunflower",
+      "gtocore:extrasolar/garden_oak",
+      "gtocore:extrasolar/autumn_pumpkin",
+      "gtocore:extrasolar/garden_forage"
+    ]
+  ]
+}

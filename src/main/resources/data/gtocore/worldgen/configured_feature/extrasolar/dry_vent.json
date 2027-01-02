@@ -1,0 +1,12 @@
+{
+  "type": "gtocore:stepped_basin",
+  "config": {
+    "replaceable": "#gtocore:extrasolar/frozen_vent_replaceables",
+    "rim": {
+      "Name": "minecraft:blackstone"
+    },
+    "floor": {
+      "Name": "minecraft:magma_block"
+    }
+  }
+}

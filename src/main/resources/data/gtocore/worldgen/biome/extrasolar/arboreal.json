@@ -1,0 +1,36 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.8,
+  "downfall": 0.9,
+  "effects": {
+    "sky_color": 9551325,
+    "fog_color": 12966325,
+    "water_color": 3902617,
+    "water_fog_color": 1456704,
+    "grass_color": 7185475,
+    "foliage_color": 4096568
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rootbound_pocket",
+      "gtocore:extrasolar/strata_rooted_dirt"
+    ],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/primeval_giant",
+      "gtocore:extrasolar/primeval_understory",
+      "gtocore:extrasolar/woodland_azalea",
+      "gtocore:extrasolar/woodland_moss"
+    ]
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "gtocore:block/extrasolar/primeval_log_top",
+    "side": "gtocore:block/extrasolar/primeval_log"
+  }
+}

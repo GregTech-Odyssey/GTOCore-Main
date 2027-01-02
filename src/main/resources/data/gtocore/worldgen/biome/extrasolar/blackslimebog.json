@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.76,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 5994371,
+    "fog_color": 3490103,
+    "water_color": 2439986,
+    "water_fog_color": 1385255
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_bog_blackstone", "gtocore:extrasolar/rg3_bog_gel"],
+    [],
+    ["gtocore:extrasolar/rg3_peat", "gtocore:extrasolar/rg3_spores"],
+    ["gtocore:extrasolar/rg3_tendrils", "gtocore:extrasolar/rg3_bog_algae"]
+  ]
+}

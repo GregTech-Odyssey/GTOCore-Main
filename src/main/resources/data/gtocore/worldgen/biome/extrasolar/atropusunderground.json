@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 5710640,
+    "fog_color": 4597292,
+    "water_color": 10695238,
+    "water_fog_color": 4263457
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/atropus_cinnabar",
+      "gtocore:extrasolar/atropus_deep_cinnabar"
+    ],
+    [],
+    [],
+    []
+  ]
+}

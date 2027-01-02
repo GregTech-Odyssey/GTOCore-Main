@@ -1,0 +1,25 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.48,
+  "downfall": 0.38,
+  "effects": {
+    "sky_color": 7641803,
+    "fog_color": 8625570,
+    "water_color": 5541060,
+    "water_fog_color": 4940404,
+    "grass_color": 10336643,
+    "foliage_color": 9481906
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_calcite", "gtocore:extrasolar/rg2_basalt"]
+  ]
+}

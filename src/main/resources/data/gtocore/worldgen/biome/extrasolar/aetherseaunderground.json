@@ -1,0 +1,23 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1708840,
+    "fog_color": 6244215,
+    "water_color": 6373794,
+    "water_fog_color": 2496323
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/astral_luminous_lens"]
+  ]
+}

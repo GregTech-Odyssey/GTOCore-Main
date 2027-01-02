@@ -1,0 +1,73 @@
+{
+  "feature": {
+    "type": "minecraft:block_column",
+    "config": {
+      "direction": "up",
+      "prioritize_tip": false,
+      "allowed_placement": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["gtocore:raw_aether"]
+      },
+      "layers": [
+        {
+          "height": 3,
+          "provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": { "Name": "gtocore:aether_shale" }
+          }
+        },
+        {
+          "height": 1,
+          "provider": {
+            "type": "minecraft:simple_state_provider",
+            "state": { "Name": "gtocore:luminous_aether_vein" }
+          }
+        }
+      ]
+    }
+  },
+  "placement": [
+    { "type": "minecraft:count", "count": 8 },
+    { "type": "minecraft:in_square" },
+    { "type": "gtocore:outside_origin", "radius": 16 },
+    { "type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR_WG" },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, -1, 0],
+            "blocks": ["minecraft:blackstone"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["gtocore:raw_aether"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 1, 0],
+            "blocks": ["gtocore:raw_aether"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 2, 0],
+            "blocks": ["gtocore:raw_aether"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 3, 0],
+            "blocks": ["gtocore:raw_aether"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 4, 0],
+            "blocks": ["gtocore:raw_aether"]
+          }
+        ]
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

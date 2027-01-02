@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.34,
+  "downfall": 0.08,
+  "effects": {
+    "sky_color": 5588108,
+    "fog_color": 3483228,
+    "water_color": 5456772,
+    "water_fog_color": 2695490,
+    "grass_color": 8546749,
+    "foliage_color": 8546749
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_abyssal_pockets",
+      "gtocore:extrasolar/rg5_buried_gel"
+    ]
+  ]
+}

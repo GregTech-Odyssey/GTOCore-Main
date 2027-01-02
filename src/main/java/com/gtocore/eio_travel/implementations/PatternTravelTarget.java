@@ -113,7 +113,7 @@ public class PatternTravelTarget extends AbstractTravelTarget {
 
     @Override
     public String getName() {
-        if (isClient || (dimension != null && !Objects.requireNonNull(getServer().getLevel(dimension)).isLoaded(getPos()))) {
+        if (!isHostLoaded()) {
             // 客户端只保留快照，避免旅行目标通过机器持有旧世界。
             return super.getName();
         }
@@ -142,7 +142,7 @@ public class PatternTravelTarget extends AbstractTravelTarget {
 
     @Override
     public Item getIcon() {
-        if (isClient || (dimension != null && !Objects.requireNonNull(getServer().getLevel(dimension)).isLoaded(getPos()))) {
+        if (!isHostLoaded()) {
             return super.getIcon();
         }
         return getAdjacentMachineIcon();
@@ -150,11 +150,18 @@ public class PatternTravelTarget extends AbstractTravelTarget {
 
     @Override
     public boolean getVisibility() {
-        if (isClient || (dimension != null && !Objects.requireNonNull(getServer().getLevel(dimension)).isLoaded(getPos()))) {
+        if (!isHostLoaded()) {
             return super.getVisibility();
         }
         return patternBufferHost != null ? patternBufferHost.getShowInTravelNetwork() :
                 patternProviderLogicHost.isVisibleInTerminal();
+    }
+
+    private boolean isHostLoaded() {
+        if (isClient) return false;
+        if (dimension == null) return true;
+        var level = getServer().getLevel(dimension);
+        return level != null && level.isLoaded(getPos());
     }
 
     @Nullable

@@ -1,11 +1,12 @@
 package com.gtocore.client.screen.starmap.grid;
 
 import com.gtocore.client.screen.starmap.base.BodyLayer;
+import com.gtocore.client.screen.starmap.base.GridProjection;
 import com.gtocore.client.screen.starmap.base.PixelPen;
 import com.gtocore.client.screen.starmap.base.StarCatalog;
 import com.gtocore.client.screen.starmap.base.StarGeometry;
 import com.gtocore.client.screen.starmap.base.StarSky;
-import com.gtocore.client.screen.starmap.base.SystemLayer;
+import com.gtocore.common.data.CelestialOrbits;
 import com.gtocore.common.wireless.energy.map.GridMapView;
 
 import com.gtolib.api.wireless.energy.view.GridView;
@@ -35,7 +36,9 @@ public final class GridMapClient implements CanvasLayer {
     private final CanvasView canvas;
     private final StarCatalog catalog;
     private final StarGeometry geometry;
+    private final GridProjection projection;
     private final GridModel model;
+    private int pinned = -1;
     private final GridPairFlow pairFlow;
     private final GridDecorator decorator;
     private final GridCamera camera;
@@ -54,31 +57,33 @@ public final class GridMapClient implements CanvasLayer {
     private GridMapClient(GridMapView view) {
         this.view = view;
         this.canvas = view.canvas();
-        this.catalog = StarCatalog.build(StarCatalog.CatalogFilter.UNREACHABLE);
+        var filter = StarCatalog.CatalogFilter.UNREACHABLE;
+        this.catalog = CelestialOrbits.hasClientSeed() ? StarCatalog.rocket(filter, CelestialOrbits.clientSeed()) : StarCatalog.build(filter);
         this.geometry = new StarGeometry(catalog);
-        this.model = new GridModel(view, catalog, geometry);
+        this.projection = new GridProjection(geometry, view.canvas().camera(), canvas);
+        projection.sync();
+        this.model = new GridModel(view, catalog, projection);
         this.pairFlow = new GridPairFlow(model, catalog);
         this.selection = new GridSelection(view, catalog, model);
         this.decorator = new GridDecorator(this, catalog, model);
         this.bodies = new BodyLayer(geometry, decorator, pen, canvas);
         this.links = new GridLinkLayer(this);
         this.obstructions = new GridObstructions(view, canvas);
-        this.camera = new GridCamera(this, canvas);
+        this.camera = new GridCamera(this, view.canvas());
         syncModel();
-        var systems = new SystemLayer(geometry, decorator, bodies, pen, canvas);
         var guides = new GridGuideLayer(this);
         var particles = new GridParticles(this, links);
         tags = new GridNodeTags(this);
         hover = new GridHoverCard(this);
         edges = new GridEdgeChips(this);
-        canvas.setScaleRange(0.02f, 4f);
+        canvas.setScaleRange(1, 1);
         canvas.setMinScaleFits(false);
         canvas.setLodThresholds(0, 0);
         canvas.setFitPadding(FIT_PADDING);
         canvas.setInitialView(this::initialView);
         canvas.setOnClientItemClick(this::onItemClick);
         canvas.setOnClientBackgroundClick(this::onBackgroundClick);
-        canvas.setScene(scene -> scene.addLayer(this).addLayer(systems).addLayer(guides).addLayer(links).addLayer(particles)
+        canvas.setScene(scene -> scene.addLayer(this).addLayer(guides).addLayer(links).addLayer(particles)
                 .addLayer(guides.path()).addLayer(bodies).addLayer(tags).addLayer(edges)
                 .addLayer(hover));
         view.setNavigator(camera);
@@ -89,7 +94,30 @@ public final class GridMapClient implements CanvasLayer {
     }
 
     private void syncModel() {
-        if (model.sync()) canvas.invalidateContentBounds();
+        if (model.sync()) {
+            pinned = hoveredLine = cardLine = -1;
+            projection.sync();
+            canvas.invalidateContentBounds();
+        }
+    }
+
+    GridProjection projection() {
+        return projection;
+    }
+
+    void pin(int line) {
+        pinned = line;
+    }
+
+    void project() {
+        syncModel();
+        var gui = canvas.getGui();
+        camera.pan(gui == null ? null : gui.getModularUIGui());
+        projection.project(UIClock.millis(), hoveredBody >= 0 || !view.toggles().isMotion());
+        bodies.sortByDepth();
+        obstructions.refresh();
+        edges.prepare();
+        links.prepare();
     }
 
     private void initialView(PlanarView planar) {
@@ -171,30 +199,26 @@ public final class GridMapClient implements CanvasLayer {
 
     boolean isDimmed(int line) {
         int selected = selection.selected();
-        return selected >= 0 && !model.touches(line, selected) && !isEmphasized(line);
+        return (pinned >= 0 || selected >= 0 && !model.touches(line, selected)) && !isEmphasized(line);
     }
 
     boolean isEmphasized(int line) {
-        return line == hoveredLine || line == cardLine;
+        return line == hoveredLine || line == cardLine || line == pinned;
     }
 
     @Override
     @OnlyIn(Dist.CLIENT)
     public void draw(CanvasPainter painter, @Nullable CanvasItem hovered) {
-        syncModel();
-        geometry.update(painter.scale());
         if (selection.reconcile()) camera.reveal(selection.selected());
         hover(painter, hovered);
         int line = view.hoveredCardLine();
         cardLine = line >= 0 && line < model.lineCount() && model.isPlaced(line) ? line : -1;
         pairFlow.update(selection.selected(), hoveredBody);
-        var gui = canvas.getGui();
-        camera.pan(gui == null ? null : gui.getModularUIGui());
         painter.flush();
-        obstructions.refresh();
         hover.prepare(painter);
         pen.begin(painter.graphics(), canvas);
         sky.draw(pen.graphics(), canvas.viewportX(), canvas.viewportY(), canvas.viewportWidth(), canvas.viewportHeight(), canvas);
+        projection.draw(pen, decorator);
         pen.end();
     }
 
@@ -209,6 +233,7 @@ public final class GridMapClient implements CanvasLayer {
         hoveredBody = bodies.bodyOf(hovered);
         hoveredAnchor = bodies.anchorOf(hovered);
         hoveredLine = links.lineOf(hovered);
+        if (hoveredLine < 0) hoveredLine = edges.lineOf(hovered);
         lineLostAt = 0;
     }
 
@@ -223,6 +248,7 @@ public final class GridMapClient implements CanvasLayer {
     }
 
     private void onItemClick(CanvasItem item, int button, float worldX, float worldY) {
+        pinned = -1;
         if (button == 1 && !decorator.isPicking()) {
             int body = bodies.bodyOf(item);
             if (body >= 0 && selection.toggle(body)) camera.reveal(body);
@@ -231,8 +257,9 @@ public final class GridMapClient implements CanvasLayer {
         if (button != 0) return;
         int edge = edges.edgeOf(item);
         if (edge >= 0) {
-            if (!decorator.isPicking()) selection.open(edge);
-            camera.reveal(edge);
+            int line = edges.lineOf(item);
+            if (line >= 0) camera.focusLine(line);
+            else camera.locate(edge, true);
             return;
         }
         int body = bodies.bodyOf(item);
@@ -251,7 +278,13 @@ public final class GridMapClient implements CanvasLayer {
 
     private void onBackgroundClick(float worldX, float worldY, int button) {
         if (button != 0 || decorator.isPicking()) return;
-        int orbit = geometry.orbitAt(worldX, worldY, canvas.scale(), body -> catalog.orbit(body) != null);
+        pinned = -1;
+        int system = projection.systemAt(worldX, worldY);
+        if (system >= 0) {
+            camera.system(system, !projection.realms());
+            return;
+        }
+        int orbit = projection.orbitAt(worldX, worldY);
         if (orbit >= 0) {
             view.openEquipment(catalog.orbit(orbit));
             return;

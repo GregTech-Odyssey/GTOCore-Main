@@ -6,6 +6,11 @@ import com.gtocore.client.screen.starmap.base.StarEntries.SystemEntry;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.data.GTODimensions;
+import com.gtolib.api.galaxy.ExtrasolarChart;
+import com.gtolib.api.galaxy.UniversePosition;
+import com.gtolib.api.misc.PlanetManagement;
+
+import com.gregtechceu.gtceu.GTCEu;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -52,6 +57,7 @@ public final class StarCatalog {
     private final int bodyCount;
     private float realmRadius;
     private int current = -1, focus = -1, revision;
+    private boolean inOrbit;
 
     private StarCatalog(ObjectArrayList<SystemEntry> systems) {
         this.systems = systems;
@@ -72,7 +78,9 @@ public final class StarCatalog {
             }
         }
         placeRealms();
-        for (var body : bodies) byDimension.putIfAbsent(body.key, body.index);
+        for (var body : bodies) {
+            if (body.key != null) byDimension.putIfAbsent(body.key, body.index);
+        }
         for (var body : bodies) {
             if (body.orbit != null) byDimension.putIfAbsent(body.orbit, body.index);
         }
@@ -83,6 +91,21 @@ public final class StarCatalog {
         var systems = StarLayout.systems();
         StarLayout.layoutPlanets(systems, filter);
         return new StarCatalog(systems);
+    }
+
+    public static StarCatalog rocket(CatalogFilter filter, long seed) {
+        var systems = StarLayout.systems();
+        StarLayout.layoutPlanets(systems, filter);
+        StarLayout.appendExtrasolar(systems, seed);
+        return new StarCatalog(systems);
+    }
+
+    @Nullable
+    public ExtrasolarChart.Surface observation(int body) {
+        if (body < 0 || body >= bodyCount) return null;
+        var entry = bodies.get(body);
+        var chart = systems.get(entry.system).extrasolar;
+        return chart == null ? null : chart.surface(entry.order + 1);
     }
 
     public static Component planetName(ResourceKey<Level> dimension) {
@@ -120,16 +143,11 @@ public final class StarCatalog {
     private void locate() {
         var player = Minecraft.getInstance().player;
         var here = player == null ? null : player.level().dimension();
-        int realm = -1;
-        for (var body : bodies) {
-            if (here == null) break;
-            if (!body.realm && (body.key == here || body.orbit == here)) current = body.index;
-            if (body.realm && body.key == here) realm = body.index;
-        }
-        if (current >= 0) {
+        current = indexOf(here);
+        if (current >= 0 && !isRealm(current)) {
+            inOrbit = orbit(current) == here;
             focus = bodies.get(current).system;
         } else {
-            current = realm;
             var galaxy = here == null ? null : GTODimensions.getGalaxy(here);
             focus = systems.isEmpty() ? -1 : 0;
             for (var system : systems) {
@@ -221,12 +239,32 @@ public final class StarCatalog {
         return bodies.get(body).order;
     }
 
+    /** Generated worlds have no dimension key in the chart. Their system and orbital slot identify them. */
+    public String destinationId(int body) {
+        var dimension = dimension(body);
+        return dimension != null ? dimension.location().toString() : systems.get(system(body)).id + "#" + order(body);
+    }
+
     public Component systemName(int system) {
         return system < 0 || system >= systems.size() ? Component.empty() : systems.get(system).name;
     }
 
     public int systemColor(int system) {
         return systems.get(system).color();
+    }
+
+    public UniversePosition systemPosition(int system) {
+        return systems.get(system).position;
+    }
+
+    public boolean isSystemUnlocked(int system) {
+        if (systems.get(system).extrasolar != null) return true;
+        var player = Minecraft.getInstance().player;
+        if (system == focus || GTCEu.isDev() || player != null && (player.isCreative() || player.isSpectator())) return true;
+        for (int k = 0; k < systemBodyCount(system); k++) {
+            if (PlanetManagement.isClientUnlocked(dimension(systemBody(system, k)))) return true;
+        }
+        return false;
     }
 
     public float systemX(int system) {
@@ -289,6 +327,10 @@ public final class StarCatalog {
 
     public int current() {
         return current;
+    }
+
+    boolean inOrbit() {
+        return inOrbit;
     }
 
     public int focusSystem() {

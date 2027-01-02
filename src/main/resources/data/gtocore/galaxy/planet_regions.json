@@ -1,0 +1,7332 @@
+{
+  "regions": {
+    "abandonedmines": {
+      "complete": true,
+      "members": ["abandonedmines"]
+    },
+    "aetherbreakwater": {
+      "complete": true,
+      "members": ["aetherbreakwater"]
+    },
+    "aethersea": {
+      "complete": true,
+      "members": ["aethersea"]
+    },
+    "aetherseafloor": {
+      "complete": true,
+      "members": ["aetherseafloor"]
+    },
+    "aetherseaunderground": {
+      "complete": true,
+      "members": ["aetherseaunderground"]
+    },
+    "aliendesert": {
+      "complete": true,
+      "members": ["aliendesert"]
+    },
+    "alienforest": {
+      "complete": true,
+      "members": ["alienforest"]
+    },
+    "arboreal": {
+      "complete": true,
+      "members": ["arboreal"]
+    },
+    "arboreal2": {
+      "complete": true,
+      "members": ["arboreal2"]
+    },
+    "arboreal2underground": {
+      "complete": true,
+      "members": ["arboreal2underground"]
+    },
+    "arborealdark": {
+      "complete": true,
+      "members": ["arborealdark"]
+    },
+    "arborealunderground": {
+      "complete": true,
+      "members": ["arborealunderground"]
+    },
+    "arcticdark": {
+      "complete": true,
+      "members": ["arcticdark"]
+    },
+    "ashgarden": {
+      "complete": true,
+      "members": ["ashgarden"]
+    },
+    "astral": {
+      "complete": true,
+      "members": ["astral"]
+    },
+    "atropus": {
+      "complete": true,
+      "members": ["atropus"]
+    },
+    "atropusbone": {
+      "complete": true,
+      "members": ["atropusbone"]
+    },
+    "atropusbonecaves": {
+      "complete": true,
+      "members": ["atropusbonecaves"]
+    },
+    "atropusboneunderground": {
+      "complete": true,
+      "members": ["atropusboneunderground"]
+    },
+    "atropuscellcaves": {
+      "complete": true,
+      "members": ["atropuscellcaves"]
+    },
+    "atropuscellfield": {
+      "complete": true,
+      "members": ["atropuscellfield"]
+    },
+    "atropusdark": {
+      "complete": true,
+      "members": ["atropusdark"]
+    },
+    "atropuselder": {
+      "complete": true,
+      "members": ["atropuselder"]
+    },
+    "atropuselderunderground": {
+      "complete": true,
+      "members": ["atropuselderunderground"]
+    },
+    "atropusfleshcaves": {
+      "complete": true,
+      "members": ["atropusfleshcaves"]
+    },
+    "atropusgoreforest": {
+      "complete": true,
+      "members": ["atropusgoreforest"]
+    },
+    "atropushellhive": {
+      "complete": true,
+      "members": ["atropushellhive"]
+    },
+    "atropushellhiveunderground": {
+      "complete": true,
+      "members": ["atropushellhiveunderground"]
+    },
+    "atropusrot": {
+      "complete": true,
+      "members": ["atropusrot"]
+    },
+    "atropusrotunderground": {
+      "complete": true,
+      "members": ["atropusrotunderground"]
+    },
+    "atropusunderground": {
+      "complete": true,
+      "members": ["atropusunderground"]
+    },
+    "atropuswartfield": {
+      "complete": true,
+      "members": ["atropuswartfield"]
+    },
+    "autumnforest": {
+      "complete": true,
+      "members": ["autumnforest"]
+    },
+    "badlands": {
+      "complete": true,
+      "members": ["badlands"]
+    },
+    "barren": {
+      "complete": false,
+      "members": ["barren2", "barren3"]
+    },
+    "biowastes": {
+      "complete": true,
+      "members": ["biowastes"]
+    },
+    "birchforest": {
+      "complete": true,
+      "members": ["birchforest"]
+    },
+    "blackslimebog": {
+      "complete": true,
+      "members": ["blackslimebog"]
+    },
+    "blisterbushfield": {
+      "complete": true,
+      "members": ["blisterbushfield"]
+    },
+    "blooddesert": {
+      "complete": true,
+      "members": ["blooddesert"]
+    },
+    "bloodgulch": {
+      "complete": true,
+      "members": ["bloodgulch"]
+    },
+    "bloodstone": {
+      "complete": true,
+      "members": ["bloodstone"]
+    },
+    "bloodstonefield": {
+      "complete": true,
+      "members": ["bloodstonefield"]
+    },
+    "bloodstonesea": {
+      "complete": true,
+      "members": ["bloodstonesea"]
+    },
+    "bloodstoneseafloor": {
+      "complete": true,
+      "members": ["bloodstoneseafloor"]
+    },
+    "bloodstoneseafloorstrange": {
+      "complete": true,
+      "members": ["bloodstoneseafloor"]
+    },
+    "bloodstoneseastrange": {
+      "complete": true,
+      "members": ["bloodstonesea"]
+    },
+    "bloodstoneunderground": {
+      "complete": true,
+      "members": ["bloodstoneunderground"]
+    },
+    "bog": {
+      "complete": true,
+      "members": ["bog"]
+    },
+    "bogunderground": {
+      "complete": true,
+      "members": ["bogunderground"]
+    },
+    "breakwater": {
+      "complete": true,
+      "members": ["breakwater"]
+    },
+    "cactiplace": {
+      "complete": true,
+      "members": ["cactiplace"]
+    },
+    "calichefield": {
+      "complete": true,
+      "members": ["calichefield"]
+    },
+    "cellfield": {
+      "complete": true,
+      "members": ["cellfield"]
+    },
+    "cellfieldaether": {
+      "complete": true,
+      "members": ["cellfieldaether"]
+    },
+    "cellfieldstrange": {
+      "complete": true,
+      "members": ["cellfieldstrange"]
+    },
+    "chromatic": {
+      "complete": true,
+      "members": ["chromatic"]
+    },
+    "chromaticunderground": {
+      "complete": true,
+      "members": ["chromaticunderground"]
+    },
+    "cloudforest": {
+      "complete": true,
+      "members": ["cloudforest"]
+    },
+    "colorfulcave": {
+      "complete": true,
+      "members": ["colorfulcave"]
+    },
+    "coralcavern": {
+      "complete": true,
+      "members": ["fucoralcavern"]
+    },
+    "coralreef": {
+      "complete": true,
+      "members": ["coralreef"]
+    },
+    "coralreefdark": {
+      "complete": true,
+      "members": ["coralreefdark"]
+    },
+    "corrupt": {
+      "complete": true,
+      "members": ["corrupt"]
+    },
+    "corruptedforest": {
+      "complete": true,
+      "members": ["corruptedforest"]
+    },
+    "corruptmoon": {
+      "complete": true,
+      "members": ["corruptmoon"]
+    },
+    "corruptmoonunderground": {
+      "complete": true,
+      "members": ["corruptmoonunderground"]
+    },
+    "crystalcave": {
+      "complete": true,
+      "members": ["crystalcave"]
+    },
+    "crystaldesert": {
+      "complete": true,
+      "members": ["crystaldesert"]
+    },
+    "crystaldesertaether": {
+      "complete": true,
+      "members": ["crystaldesertaether"]
+    },
+    "crystaldesertaether2": {
+      "complete": true,
+      "members": ["crystaldesertaether2"]
+    },
+    "crystalmoon": {
+      "complete": true,
+      "members": ["crystalmoon"]
+    },
+    "crystalmoonunderground": {
+      "complete": true,
+      "members": ["crystalmoonunderground"]
+    },
+    "crystalplain": {
+      "complete": true,
+      "members": ["crystalplain"]
+    },
+    "crystalswamp": {
+      "complete": true,
+      "members": ["crystalswamp"]
+    },
+    "crystalswampaether": {
+      "complete": true,
+      "members": ["crystalswampaether"]
+    },
+    "crystalswampaether2": {
+      "complete": true,
+      "members": ["crystalswampaether2"]
+    },
+    "deadwood": {
+      "complete": true,
+      "members": ["deadwood"]
+    },
+    "deepseavent": {
+      "complete": true,
+      "members": ["deepseavent"]
+    },
+    "deepseaventaether": {
+      "complete": true,
+      "members": ["deepseaventaether"]
+    },
+    "deepseaventblood": {
+      "complete": true,
+      "members": ["deepseaventblood"]
+    },
+    "deepseaventdark": {
+      "complete": true,
+      "members": ["deepseaventdark"]
+    },
+    "deepseaventsulphur": {
+      "complete": true,
+      "members": ["deepseaventsulphur"]
+    },
+    "desertoasis": {
+      "complete": true,
+      "members": ["desertoasis"]
+    },
+    "desertwastes": {
+      "complete": true,
+      "members": ["desertwastes"]
+    },
+    "desertwastesdark": {
+      "complete": true,
+      "members": ["desertwastesdark"]
+    },
+    "dryriverbed": {
+      "complete": true,
+      "members": ["dryriverbed"]
+    },
+    "eden": {
+      "complete": true,
+      "members": ["eden"]
+    },
+    "elder": {
+      "complete": true,
+      "members": ["elder"]
+    },
+    "elderunderground": {
+      "complete": true,
+      "members": ["elderunderground"]
+    },
+    "energyorbforest": {
+      "complete": true,
+      "members": ["energyorbforest"]
+    },
+    "energyorbforestaether": {
+      "complete": true,
+      "members": ["energyorbforestaether"]
+    },
+    "estuary": {
+      "complete": true,
+      "members": ["estuary"]
+    },
+    "estuaryaether": {
+      "complete": true,
+      "members": ["estuaryaether"]
+    },
+    "estuarydark": {
+      "complete": true,
+      "members": ["estuarydark"]
+    },
+    "ffcellcaves": {
+      "complete": true,
+      "members": ["ffcellcaves"]
+    },
+    "ffcoalmine": {
+      "complete": true,
+      "members": ["ffcoalmine"]
+    },
+    "ffcoppermine": {
+      "complete": true,
+      "members": ["ffcoppermine"]
+    },
+    "ffcoralcave": {
+      "complete": true,
+      "members": ["ffcoralcave"]
+    },
+    "ffcrystalcavern": {
+      "complete": true,
+      "members": ["ffcrystalcavern"]
+    },
+    "ffcrystalrealm": {
+      "complete": true,
+      "members": ["ffcrystalrealm"]
+    },
+    "fffleshcaves": {
+      "complete": true,
+      "members": ["fffleshcaves"]
+    },
+    "fffrostcavern": {
+      "complete": true,
+      "members": ["fffrostcavern"]
+    },
+    "ffgoldmine": {
+      "complete": true,
+      "members": ["ffgoldmine"]
+    },
+    "ffhellhiveunderground": {
+      "complete": true,
+      "members": ["ffhellhiveunderground"]
+    },
+    "ffhive": {
+      "complete": true,
+      "members": ["ffhive"]
+    },
+    "ffhiveunderground": {
+      "complete": true,
+      "members": ["ffhiveunderground"]
+    },
+    "ffpoopit": {
+      "complete": true,
+      "members": ["ffpoopit"]
+    },
+    "ffshadow": {
+      "complete": true,
+      "members": ["ffshadow"]
+    },
+    "ffshadowmoon": {
+      "complete": true,
+      "members": ["ffshadowmoon"]
+    },
+    "ffsilvermine": {
+      "complete": true,
+      "members": ["ffsilvermine"]
+    },
+    "ffspidernest": {
+      "complete": true,
+      "members": ["ffspidernest"]
+    },
+    "ffsupermatter": {
+      "complete": true,
+      "members": ["ffsupermatter"]
+    },
+    "fftarpitmoon": {
+      "complete": true,
+      "members": ["fftarpitmoon"]
+    },
+    "fftarunderground": {
+      "complete": true,
+      "members": ["fftarpit"]
+    },
+    "ffvolcanic": {
+      "complete": true,
+      "members": ["ffvolcanic"]
+    },
+    "ffzen": {
+      "complete": true,
+      "members": ["ffzen"]
+    },
+    "fieldofbamboo": {
+      "complete": true,
+      "members": ["fieldofbamboo"]
+    },
+    "fieldofbanana": {
+      "complete": true,
+      "members": ["fieldofbanana"]
+    },
+    "fieldofbracken": {
+      "complete": true,
+      "members": ["fieldofbracken"]
+    },
+    "fieldofcarrots": {
+      "complete": true,
+      "members": ["fieldofcarrots"]
+    },
+    "fieldofcorn": {
+      "complete": true,
+      "members": ["fieldofcorn"]
+    },
+    "fieldofgrape": {
+      "complete": true,
+      "members": ["fieldofgrape"]
+    },
+    "fieldofpotato": {
+      "complete": true,
+      "members": ["fieldofpotato"]
+    },
+    "fieldofsugar": {
+      "complete": true,
+      "members": ["fieldofsugar"]
+    },
+    "fieldoftomato": {
+      "complete": true,
+      "members": ["fieldoftomato"]
+    },
+    "fieldofwheat": {
+      "complete": true,
+      "members": ["fieldofwheat"]
+    },
+    "finesand": {
+      "complete": true,
+      "members": ["finesand"]
+    },
+    "flowerforest": {
+      "complete": true,
+      "members": ["flowerforest"]
+    },
+    "frozenvolcanic": {
+      "complete": true,
+      "members": ["frozenvolcanic"]
+    },
+    "fuatropustentacle": {
+      "complete": true,
+      "members": ["fuatropustentacle"]
+    },
+    "fugasgiant": {
+      "complete": true,
+      "members": ["fugasgiant"]
+    },
+    "fugasgiant2": {
+      "complete": true,
+      "members": ["fugasgiant2"]
+    },
+    "fugasgiant3": {
+      "complete": true,
+      "members": ["fugasgiant3"]
+    },
+    "fugasgiant4": {
+      "complete": true,
+      "members": ["fugasgiant4"]
+    },
+    "fugasgiant5": {
+      "complete": true,
+      "members": ["fugasgiant5"]
+    },
+    "fugasgiantunderground": {
+      "complete": true,
+      "members": ["fugasgiantunderground"]
+    },
+    "fugasgiantunderground2": {
+      "complete": true,
+      "members": ["fugasgiantunderground2"]
+    },
+    "fugasgiantunderground3": {
+      "complete": true,
+      "members": ["fugasgiantunderground3"]
+    },
+    "fugasgiantunderground4": {
+      "complete": true,
+      "members": ["fugasgiantunderground4"]
+    },
+    "fugasgiantunderground5": {
+      "complete": true,
+      "members": ["fugasgiantunderground5"]
+    },
+    "fungus": {
+      "complete": true,
+      "members": ["fungus"]
+    },
+    "fungusunderground": {
+      "complete": true,
+      "members": ["fungusunderground"]
+    },
+    "furuinsunderground": {
+      "complete": true,
+      "members": ["furuinsunderground"]
+    },
+    "futentacle": {
+      "complete": true,
+      "members": ["futentacle"]
+    },
+    "futentaclet10": {
+      "complete": true,
+      "members": ["futentaclet10"]
+    },
+    "futentacleunderground": {
+      "complete": true,
+      "members": ["futentacleunderground"]
+    },
+    "glacial": {
+      "complete": true,
+      "members": ["glacial"]
+    },
+    "goreforest": {
+      "complete": true,
+      "members": ["goreforest"]
+    },
+    "hauntedforest": {
+      "complete": true,
+      "members": ["hauntedforest"]
+    },
+    "hauntedgraveyard": {
+      "complete": true,
+      "members": ["hauntedgraveyard"]
+    },
+    "hellfirefield": {
+      "complete": true,
+      "members": ["hellfirefield"]
+    },
+    "hellhive": {
+      "complete": true,
+      "members": ["hellhive"]
+    },
+    "highlands": {
+      "complete": true,
+      "members": ["highlands"]
+    },
+    "hiveold": {
+      "complete": true,
+      "members": ["hiveold"]
+    },
+    "hotsprings": {
+      "complete": true,
+      "members": ["hotsprings"]
+    },
+    "icecloudsmoonunderground": {
+      "complete": true,
+      "members": ["icecloudsmoonunderground"]
+    },
+    "icefire": {
+      "complete": true,
+      "members": ["icefire"]
+    },
+    "icemoon": {
+      "complete": true,
+      "members": ["icemoon"]
+    },
+    "icemoonheliumsea": {
+      "complete": true,
+      "members": ["icemoonunderground"]
+    },
+    "icemoonunderground": {
+      "complete": true,
+      "members": ["icemoonunderground"]
+    },
+    "icepines": {
+      "complete": true,
+      "members": ["icepines"]
+    },
+    "icewaste": {
+      "complete": true,
+      "members": ["icewaste"]
+    },
+    "icewastedark": {
+      "complete": true,
+      "members": ["icewastedark"]
+    },
+    "icewasteunderground": {
+      "complete": true,
+      "members": ["icewasteunderground"]
+    },
+    "infernus": {
+      "complete": true,
+      "members": ["infernus"]
+    },
+    "infernusdark": {
+      "complete": true,
+      "members": ["infernusdark"]
+    },
+    "infernusunderground": {
+      "complete": true,
+      "members": ["infernusunderground"]
+    },
+    "irradiated": {
+      "complete": true,
+      "members": ["irradiated"]
+    },
+    "irradiatedunderground": {
+      "complete": true,
+      "members": ["irradiatedunderground"]
+    },
+    "irradiatedwaste": {
+      "complete": true,
+      "members": ["irradiatedwaste"]
+    },
+    "kelpforest": {
+      "complete": true,
+      "members": ["kelpforest"]
+    },
+    "kelpforestdark": {
+      "complete": true,
+      "members": ["kelpforestdark"]
+    },
+    "lightless": {
+      "complete": true,
+      "members": ["lightless"]
+    },
+    "lightlessshadowsea": {
+      "complete": true,
+      "members": ["lightlessunderground"]
+    },
+    "lightlessunderground": {
+      "complete": true,
+      "members": ["lightlessunderground"]
+    },
+    "magicsnowland": {
+      "complete": true,
+      "members": ["magicsnowland"]
+    },
+    "magmadark": {
+      "complete": true,
+      "members": ["magmadark"]
+    },
+    "meadow": {
+      "complete": true,
+      "members": ["meadow"]
+    },
+    "metalhive": {
+      "complete": true,
+      "members": ["metalhive"]
+    },
+    "metaljungle": {
+      "complete": true,
+      "members": ["metaljungle"]
+    },
+    "metallicmoon": {
+      "complete": true,
+      "members": ["metallicmoon"]
+    },
+    "metallicmoonheliumsea": {
+      "complete": true,
+      "members": ["metallicunderground"]
+    },
+    "metallicmoonshadowsea": {
+      "complete": true,
+      "members": ["metallicunderground"]
+    },
+    "metallicunderground": {
+      "complete": true,
+      "members": ["metallicunderground"]
+    },
+    "metalworks": {
+      "complete": true,
+      "members": ["metalworks"]
+    },
+    "metalworks2": {
+      "complete": true,
+      "members": ["metalworks2"]
+    },
+    "metalworks3": {
+      "complete": true,
+      "members": ["metalworks3"]
+    },
+    "metalworks4": {
+      "complete": true,
+      "members": ["metalworks4"]
+    },
+    "metalworksunderground1": {
+      "complete": true,
+      "members": ["metalworksunderground1"]
+    },
+    "metalworksunderground2": {
+      "complete": true,
+      "members": ["metalworksunderground2"]
+    },
+    "metalworksunderground3": {
+      "complete": true,
+      "members": ["metalworksunderground3"]
+    },
+    "metalworksunderground4": {
+      "complete": true,
+      "members": ["metalworksunderground4"]
+    },
+    "metalworksundergroundmoon": {
+      "complete": true,
+      "members": ["metalworksundergroundmoon"]
+    },
+    "moon_desert": {
+      "complete": true,
+      "members": ["moon_desert"]
+    },
+    "moon_shadow": {
+      "complete": true,
+      "members": ["moon_shadow"]
+    },
+    "moon_stone": {
+      "complete": true,
+      "members": ["moon_stone"]
+    },
+    "moon_toxic": {
+      "complete": true,
+      "members": ["moon_toxic"]
+    },
+    "moon_volcanic": {
+      "complete": true,
+      "members": ["moon_volcanic"]
+    },
+    "moondesertunderground": {
+      "complete": true,
+      "members": ["moondesertunderground"]
+    },
+    "moonshadowunderground": {
+      "complete": true,
+      "members": ["moonshadowunderground"]
+    },
+    "moonstoneunderground": {
+      "complete": true,
+      "members": ["moonstoneunderground"]
+    },
+    "moontoxicunderground": {
+      "complete": true,
+      "members": ["moontoxicunderground"]
+    },
+    "moonvolcanicunderground": {
+      "complete": true,
+      "members": ["moonvolcanicunderground"]
+    },
+    "mountainous": {
+      "complete": true,
+      "members": ["mountainous", "mountainous2", "mountainous3", "mountainous4"]
+    },
+    "mountainousunderground": {
+      "complete": true,
+      "members": ["mountainousunderground"]
+    },
+    "murkyswamp": {
+      "complete": true,
+      "members": ["murkyswamp"]
+    },
+    "nitrogensea": {
+      "complete": true,
+      "members": ["nitrogensea"]
+    },
+    "nitrogenseafloor": {
+      "complete": true,
+      "members": ["nitrogenseafloor"]
+    },
+    "nitrogenseaunderground": {
+      "complete": true,
+      "members": ["nitrogenseaunderground"]
+    },
+    "orchardapple": {
+      "complete": true,
+      "members": ["orchardapple"]
+    },
+    "orchardcherry": {
+      "complete": true,
+      "members": ["orchardcherry"]
+    },
+    "orchardpeach": {
+      "complete": true,
+      "members": ["orchardpeach"]
+    },
+    "orchardpear": {
+      "complete": true,
+      "members": ["orchardpear"]
+    },
+    "parkinglot": {
+      "complete": true,
+      "members": ["parkinglot"]
+    },
+    "penumbra": {
+      "complete": true,
+      "members": ["penumbra"]
+    },
+    "penumbrashadowsea": {
+      "complete": true,
+      "members": ["penumbraunderground"]
+    },
+    "penumbraunderground": {
+      "complete": true,
+      "members": ["penumbraunderground"]
+    },
+    "pineforest": {
+      "complete": true,
+      "members": ["pineforest"]
+    },
+    "pineforest2": {
+      "complete": true,
+      "members": ["pineforest2"]
+    },
+    "pitchfield": {
+      "complete": true,
+      "members": ["pitchfield"]
+    },
+    "precursorsurface": {
+      "complete": true,
+      "members": ["precursorsurface"]
+    },
+    "precursorunderground": {
+      "complete": true,
+      "members": ["precursorunderground"]
+    },
+    "primevalforest": {
+      "complete": true,
+      "members": ["primevalforest"]
+    },
+    "protoworld": {
+      "complete": true,
+      "members": ["protoworld"]
+    },
+    "protoworlddark": {
+      "complete": true,
+      "members": ["protoworlddark"]
+    },
+    "protoworldunderground": {
+      "complete": true,
+      "members": ["protoworldunderground"]
+    },
+    "rainbowforest": {
+      "complete": true,
+      "members": ["rainbowforest"]
+    },
+    "reddesert": {
+      "complete": true,
+      "members": ["reddesert"]
+    },
+    "shroomcave": {
+      "complete": true,
+      "members": ["shroomcave"]
+    },
+    "shroomcaveunderground": {
+      "complete": true,
+      "members": ["shroomcave"]
+    },
+    "slimeworld": {
+      "complete": true,
+      "members": ["slimeworld"]
+    },
+    "slimeworldunderground": {
+      "complete": true,
+      "members": ["slimeworldunderground"]
+    },
+    "snowdark": {
+      "complete": true,
+      "members": ["snowdark"]
+    },
+    "snowyforest": {
+      "complete": true,
+      "members": ["snowyforest"]
+    },
+    "strangesea": {
+      "complete": true,
+      "members": ["strangesea"]
+    },
+    "strangeseafloor": {
+      "complete": true,
+      "members": ["strangeseafloor"]
+    },
+    "sulphuric": {
+      "complete": true,
+      "members": ["sulphuric"]
+    },
+    "sulphuricdark": {
+      "complete": true,
+      "members": ["sulphuricdark"]
+    },
+    "sulphuricmagma": {
+      "complete": true,
+      "members": ["sulphuricmagma"]
+    },
+    "sulphuricocean": {
+      "complete": true,
+      "members": ["sulphuricocean"]
+    },
+    "sulphuricoceandark": {
+      "complete": true,
+      "members": ["sulphuricoceandark"]
+    },
+    "sulphuricoceanfloor": {
+      "complete": true,
+      "members": ["sulphuricoceanfloor"]
+    },
+    "sulphuricoceanfloorstrange": {
+      "complete": true,
+      "members": ["sulphuricoceanfloor"]
+    },
+    "sulphuricplain": {
+      "complete": true,
+      "members": ["sulphuricplain"]
+    },
+    "sulphuricunderground": {
+      "complete": true,
+      "members": ["sulphuricunderground"]
+    },
+    "supermatterzone": {
+      "complete": true,
+      "members": ["supermatterzone"]
+    },
+    "supermatterzoneaether": {
+      "complete": true,
+      "members": ["supermatterzoneaether"]
+    },
+    "supermatterzoneaether2": {
+      "complete": true,
+      "members": ["supermatterzoneaether2"]
+    },
+    "supermatterzonemoon": {
+      "complete": true,
+      "members": ["supermatterzonemoon"]
+    },
+    "tabularasa": {
+      "complete": true,
+      "members": ["tabularasa"]
+    },
+    "taiga": {
+      "complete": true,
+      "members": ["taiga"]
+    },
+    "tarball": {
+      "complete": true,
+      "members": ["tarball"]
+    },
+    "thickjungle": {
+      "complete": true,
+      "members": ["thickjungle"]
+    },
+    "thickjungleunderground": {
+      "complete": true,
+      "members": ["thickjungleunderground"]
+    },
+    "tidewater": {
+      "complete": true,
+      "members": ["tidewater"]
+    },
+    "tidewaterfloor": {
+      "complete": true,
+      "members": ["tidewaterfloor"]
+    },
+    "tidewaterunderground": {
+      "complete": true,
+      "members": ["tidewaterunderground"]
+    },
+    "tundradark": {
+      "complete": true,
+      "members": ["tundradark"]
+    },
+    "urbanwasteland": {
+      "complete": true,
+      "members": ["urbanwasteland"]
+    },
+    "urbanwasteland2": {
+      "complete": true,
+      "members": ["urbanwasteland2"]
+    },
+    "wartfield": {
+      "complete": true,
+      "members": ["wartfield"]
+    },
+    "wastelandmini": {
+      "complete": true,
+      "members": ["wastelandmini"]
+    },
+    "wastelandminimoon": {
+      "complete": true,
+      "members": ["wastelandminimoon"]
+    },
+    "wastelandunderground": {
+      "complete": true,
+      "members": ["wastelandunderground"]
+    },
+    "zen": {
+      "complete": true,
+      "members": ["zen"]
+    }
+  },
+  "worlds": {
+    "aethersea": {
+      "shallow_y": 0,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["aethersea"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aetherbreakwater",
+            "cellfieldaether",
+            "crystaldesertaether",
+            "crystalswampaether",
+            "elder",
+            "energyorbforestaether",
+            "estuaryaether",
+            "hellhive",
+            "supermatterzoneaether"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseafloor"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystaldesertaether2",
+            "crystalswampaether2",
+            "deepseaventaether",
+            "supermatterzoneaether2"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseaunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "elderunderground",
+            "ffcellcaves",
+            "ffshadow",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "hiveold",
+            "lightlessunderground",
+            "penumbraunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseaunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "elderunderground",
+            "ffcellcaves",
+            "ffshadow",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "hiveold",
+            "lightlessunderground",
+            "penumbraunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseaunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "elderunderground",
+            "ffcellcaves",
+            "ffshadow",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "hiveold",
+            "lightlessunderground",
+            "penumbraunderground"
+          ]
+        }
+      }
+    },
+    "alien": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "ashgarden",
+            "badlands",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstonefield",
+            "cellfield",
+            "elder",
+            "energyorbforest",
+            "hauntedforest",
+            "hellhive",
+            "icefire",
+            "sulphuricmagma",
+            "wartfield"
+          ]
+        }
+      }
+    },
+    "arboreal": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["arboreal"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "birchforest",
+            "cactiplace",
+            "cloudforest",
+            "corruptedforest",
+            "crystalswamp",
+            "elder",
+            "ffhive",
+            "fieldofbracken",
+            "fieldofcorn",
+            "fieldofgrape",
+            "fieldofpotato",
+            "fieldofsugar",
+            "fieldoftomato",
+            "fieldofwheat",
+            "flowerforest",
+            "futentacle",
+            "pineforest",
+            "rainbowforest",
+            "snowyforest",
+            "wartfield"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "arboreal2": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["arboreal2"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "birchforest",
+            "cactiplace",
+            "corruptedforest",
+            "crystalswamp",
+            "deadwood",
+            "elder",
+            "ffhive",
+            "flowerforest",
+            "futentacle",
+            "goreforest",
+            "hellhive",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["arboreal2underground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["arboreal2underground", "furuinsunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["arboreal2underground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["arboreal2underground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "arborealdark": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealdark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "birchforest",
+            "cactiplace",
+            "corruptedforest",
+            "crystalswamp",
+            "deadwood",
+            "elder",
+            "flowerforest",
+            "futentacle",
+            "goreforest",
+            "hellhive",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground", "furuinsunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhellhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhellhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffhellhiveunderground",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "arctic": {
+      "shallow_y": -1
+    },
+    "arcticdark": {
+      "shallow_y": 0,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["arcticdark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "elder",
+            "goreforest",
+            "sulphuricmagma",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      }
+    },
+    "astral": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["astral"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseaunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseaunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "elderunderground",
+            "ffcellcaves",
+            "ffshadow",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "hiveold",
+            "lightlessunderground",
+            "penumbraunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseaunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "elderunderground",
+            "ffcellcaves",
+            "ffshadow",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "hiveold",
+            "lightlessunderground",
+            "penumbraunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["aetherseaunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "elderunderground",
+            "ffcellcaves",
+            "ffshadow",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "hiveold",
+            "lightlessunderground",
+            "penumbraunderground"
+          ]
+        }
+      }
+    },
+    "atropus": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["atropus"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbone",
+            "atropuscellfield",
+            "atropuselder",
+            "atropusgoreforest",
+            "atropushellhive",
+            "atropusrot",
+            "atropuswartfield",
+            "fuatropustentacle"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      }
+    },
+    "atropusdark": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusdark"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbone",
+            "atropuscellfield",
+            "atropuselder",
+            "atropusgoreforest",
+            "atropusrot",
+            "atropuswartfield",
+            "fuatropustentacle",
+            "hellhive"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropuselderunderground",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropuselderunderground",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropuselderunderground",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "atropusbonecaves",
+            "atropusboneunderground",
+            "atropuscellcaves",
+            "atropuselderunderground",
+            "atropusfleshcaves",
+            "atropushellhiveunderground",
+            "atropusrotunderground",
+            "bloodstoneunderground",
+            "corruptmoonunderground"
+          ]
+        }
+      }
+    },
+    "barren": {
+      "shallow_y": -1,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["barren"]
+        }
+      }
+    },
+    "bloodstone": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["bloodstone"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "blooddesert",
+            "bloodgulch",
+            "cellfield",
+            "corruptedforest",
+            "corruptmoon",
+            "crystalswamp",
+            "elder",
+            "ffhive",
+            "goreforest",
+            "hellhive",
+            "rainbowforest",
+            "reddesert",
+            "sulphuricmagma",
+            "supermatterzone",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["bloodstoneunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["bloodstoneunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "hiveold"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["bloodstoneunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "hiveold"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["bloodstoneunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "hiveold"
+          ]
+        }
+      }
+    },
+    "bloodstonesea": {
+      "shallow_y": 0,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["bloodstonesea"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["bloodstoneseafloor"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": ["deepseaventblood"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "bloodstoneunderground",
+            "corruptmoonunderground",
+            "ffcellcaves",
+            "fffleshcaves",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "hiveold"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "bloodstoneunderground",
+            "corruptmoonunderground",
+            "ffcellcaves",
+            "fffleshcaves",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "hiveold"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "bloodstoneunderground",
+            "corruptmoonunderground",
+            "ffcellcaves",
+            "fffleshcaves",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "hiveold"
+          ]
+        }
+      }
+    },
+    "bog": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["bog"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "blackslimebog",
+            "cactiplace",
+            "crystalswamp",
+            "deadwood",
+            "energyorbforest",
+            "ffhive",
+            "fieldofbracken",
+            "murkyswamp",
+            "pitchfield",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["bogunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["bogunderground", "furuinsunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "bogunderground",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "ffzen",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["bogunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "bogunderground",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "ffzen",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["bogunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "bogunderground",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffgoldmine",
+            "ffhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffsilvermine",
+            "ffspidernest",
+            "ffvolcanic",
+            "ffzen",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "chromatic": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["chromatic"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "birchforest",
+            "bloodgulch",
+            "cellfield",
+            "corruptedforest",
+            "crystaldesert",
+            "crystalswamp",
+            "elder",
+            "energyorbforest",
+            "ffhive",
+            "futentacle",
+            "goreforest",
+            "hellhive",
+            "icewaste",
+            "irradiated",
+            "precursorsurface",
+            "protoworld",
+            "reddesert",
+            "supermatterzone",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["chromaticunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["chromaticunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "ffzen",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["chromaticunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "ffzen",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["chromaticunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "ffzen",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "crystalmoon": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoon"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "bloodstonefield",
+            "cloudforest",
+            "corruptmoon",
+            "crystaldesert",
+            "crystalplain",
+            "crystalswamp",
+            "energyorbforest",
+            "ffhive",
+            "irradiatedwaste",
+            "rainbowforest",
+            "supermatterzone",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "furuinsunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "furuinsunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "furuinsunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "furuinsunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      }
+    },
+    "desert": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "badlands",
+            "cactiplace",
+            "calichefield",
+            "crystalswamp",
+            "desertoasis",
+            "dryriverbed",
+            "finesand",
+            "pitchfield"
+          ]
+        }
+      }
+    },
+    "desertwastes": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["desertwastes"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "badlands",
+            "cactiplace",
+            "calichefield",
+            "corruptmoon",
+            "crystaldesert",
+            "crystalswamp",
+            "desertoasis",
+            "dryriverbed",
+            "ffhive",
+            "finesand",
+            "futentacle",
+            "goreforest",
+            "hellfirefield",
+            "pitchfield",
+            "precursorsurface",
+            "reddesert",
+            "sulphuricplain",
+            "supermatterzone",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "underground1": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "desertwastesdark": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["desertwastesdark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "badlands",
+            "cactiplace",
+            "calichefield",
+            "corruptmoon",
+            "crystaldesert",
+            "crystalswamp",
+            "desertoasis",
+            "dryriverbed",
+            "energyorbforest",
+            "ffhive",
+            "finesand",
+            "futentacle",
+            "goreforest",
+            "hellfirefield",
+            "pitchfield",
+            "precursorsurface",
+            "reddesert",
+            "sulphuricplain",
+            "supermatterzone",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": false,
+          "members": ["furuinsunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": ["furuinsunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "furuinsunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "eden": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["eden"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "birchforest",
+            "cloudforest",
+            "fieldofbracken",
+            "fieldofcorn",
+            "fieldofgrape",
+            "fieldofpotato",
+            "fieldofsugar",
+            "fieldoftomato",
+            "fieldofwheat",
+            "flowerforest",
+            "pineforest",
+            "rainbowforest",
+            "snowyforest",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        }
+      },
+      "underground1": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffsilvermine",
+            "ffspidernest",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffsilvermine",
+            "ffspidernest",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffgoldmine",
+            "ffsilvermine",
+            "ffspidernest",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "ffunknown": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "arboreal",
+            "arboreal2",
+            "arborealdark",
+            "atropus",
+            "barren",
+            "bloodstone",
+            "bog",
+            "chromatic",
+            "crystalmoon",
+            "desertwastes",
+            "eden",
+            "icemoon",
+            "icewaste",
+            "icewastedark",
+            "infernus",
+            "irradiated",
+            "lightless",
+            "metallicmoon",
+            "mountainous",
+            "nitrogensea",
+            "penumbra",
+            "protoworld",
+            "sulphuric",
+            "sulphuricdark",
+            "tarball",
+            "thickjungle",
+            "tidewater",
+            "urbanwasteland"
+          ]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "ashgarden",
+            "badlands",
+            "barren",
+            "birchforest",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstonefield",
+            "breakwater",
+            "cactiplace",
+            "calichefield",
+            "cellfield",
+            "cloudforest",
+            "corrupt",
+            "corruptedforest",
+            "corruptmoon",
+            "crystalplain",
+            "crystalswamp",
+            "deadwood",
+            "desertoasis",
+            "dryriverbed",
+            "eden",
+            "elder",
+            "energyorbforest",
+            "estuary",
+            "ffhive",
+            "fieldofbracken",
+            "finesand",
+            "flowerforest",
+            "futentacle",
+            "goreforest",
+            "hauntedforest",
+            "hauntedgraveyard",
+            "hellfirefield",
+            "hellhive",
+            "icefire",
+            "irradiatedwaste",
+            "magicsnowland",
+            "meadow",
+            "metalhive",
+            "metaljungle",
+            "metalworks",
+            "metalworks2",
+            "metalworks3",
+            "metalworks4",
+            "mountainous",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "pineforest",
+            "pitchfield",
+            "precursorsurface",
+            "primevalforest",
+            "rainbowforest",
+            "reddesert",
+            "snowyforest",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "supermatterzone",
+            "taiga",
+            "tidewater",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal",
+            "arboreal2",
+            "arborealunderground",
+            "ashgarden",
+            "atropus",
+            "atropusunderground",
+            "badlands",
+            "barren",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstone",
+            "bloodstonefield",
+            "bloodstonesea",
+            "bloodstoneunderground",
+            "bog",
+            "bogunderground",
+            "calichefield",
+            "colorfulcave",
+            "corruptedforest",
+            "corruptmoonunderground",
+            "crystalcave",
+            "crystalmoon",
+            "crystalmoonunderground",
+            "crystalplain",
+            "deadwood",
+            "deepseavent",
+            "desertoasis",
+            "desertwastes",
+            "dryriverbed",
+            "elder",
+            "energyorbforest",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "flowerforest",
+            "hellfirefield",
+            "hellhive",
+            "hiveold",
+            "icefire",
+            "icemoon",
+            "icemoonheliumsea",
+            "icemoonunderground",
+            "icewaste",
+            "icewasteunderground",
+            "infernus",
+            "infernusunderground",
+            "irradiated",
+            "irradiatedunderground",
+            "irradiatedwaste",
+            "lightless",
+            "lightlessshadowsea",
+            "lightlessunderground",
+            "meadow",
+            "metallicmoon",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metallicunderground",
+            "moondesertunderground",
+            "moonshadowunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "mountainous",
+            "nitrogensea",
+            "nitrogenseafloor",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "penumbra",
+            "penumbraunderground",
+            "pineforest",
+            "pitchfield",
+            "primevalforest",
+            "protoworld",
+            "rainbowforest",
+            "slimeworldunderground",
+            "snowyforest",
+            "sulphuric",
+            "sulphuricoceanfloor",
+            "sulphuricplain",
+            "sulphuricunderground",
+            "taiga",
+            "tarball",
+            "thickjungle",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "urbanwasteland",
+            "wastelandunderground",
+            "zen"
+          ]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal",
+            "arborealunderground",
+            "ashgarden",
+            "atropus",
+            "atropusunderground",
+            "badlands",
+            "barren",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstone",
+            "bloodstonefield",
+            "bloodstonesea",
+            "bloodstoneunderground",
+            "bog",
+            "bogunderground",
+            "calichefield",
+            "colorfulcave",
+            "corruptedforest",
+            "crystalcave",
+            "crystalmoon",
+            "crystalmoonunderground",
+            "crystalplain",
+            "deadwood",
+            "deepseavent",
+            "desertoasis",
+            "dryriverbed",
+            "elder",
+            "energyorbforest",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "flowerforest",
+            "furuinsunderground",
+            "hellfirefield",
+            "hellhive",
+            "hiveold",
+            "icefire",
+            "icemoon",
+            "icemoonheliumsea",
+            "icemoonunderground",
+            "icewaste",
+            "icewasteunderground",
+            "infernus",
+            "infernusunderground",
+            "irradiated",
+            "irradiatedunderground",
+            "irradiatedwaste",
+            "lightless",
+            "lightlessshadowsea",
+            "lightlessunderground",
+            "meadow",
+            "metalhive",
+            "metallicmoon",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metallicunderground",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "moondesertunderground",
+            "moonshadowunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "mountainous",
+            "nitrogensea",
+            "nitrogenseafloor",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "penumbra",
+            "penumbraunderground",
+            "pineforest",
+            "pitchfield",
+            "primevalforest",
+            "protoworld",
+            "rainbowforest",
+            "slimeworldunderground",
+            "snowyforest",
+            "sulphuric",
+            "sulphuricoceanfloor",
+            "sulphuricplain",
+            "sulphuricunderground",
+            "taiga",
+            "thickjungle",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "urbanwasteland",
+            "wartfield",
+            "wastelandmini",
+            "wastelandunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal2",
+            "arborealunderground",
+            "atropusunderground",
+            "bloodstoneunderground",
+            "bogunderground",
+            "colorfulcave",
+            "corruptmoonunderground",
+            "crystalcave",
+            "crystalmoonunderground",
+            "deepseavent",
+            "desertwastes",
+            "ffcellcaves",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "fffrostcavern",
+            "ffgoldmine",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "hiveold",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "irradiatedunderground",
+            "lightlessunderground",
+            "metallicunderground",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "penumbraunderground",
+            "rainbowforest",
+            "slimeworldunderground",
+            "sulphuricunderground",
+            "tarball",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "wastelandunderground",
+            "zen"
+          ]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal",
+            "arborealunderground",
+            "ashgarden",
+            "atropus",
+            "atropusunderground",
+            "badlands",
+            "barren",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstone",
+            "bloodstonefield",
+            "bloodstonesea",
+            "bloodstoneunderground",
+            "bog",
+            "bogunderground",
+            "calichefield",
+            "colorfulcave",
+            "corruptedforest",
+            "crystalcave",
+            "crystalmoon",
+            "crystalmoonunderground",
+            "crystalplain",
+            "deadwood",
+            "deepseavent",
+            "desertoasis",
+            "dryriverbed",
+            "elder",
+            "energyorbforest",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "flowerforest",
+            "furuinsunderground",
+            "hellfirefield",
+            "hellhive",
+            "hiveold",
+            "icefire",
+            "icemoon",
+            "icemoonheliumsea",
+            "icemoonunderground",
+            "icewaste",
+            "icewasteunderground",
+            "infernus",
+            "infernusunderground",
+            "irradiated",
+            "irradiatedunderground",
+            "irradiatedwaste",
+            "lightless",
+            "lightlessshadowsea",
+            "lightlessunderground",
+            "meadow",
+            "metalhive",
+            "metallicmoon",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metallicunderground",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "mountainous",
+            "nitrogensea",
+            "nitrogenseafloor",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "penumbra",
+            "penumbraunderground",
+            "pineforest",
+            "pitchfield",
+            "precursorunderground",
+            "primevalforest",
+            "protoworld",
+            "rainbowforest",
+            "slimeworldunderground",
+            "snowyforest",
+            "sulphuric",
+            "sulphuricoceanfloor",
+            "sulphuricplain",
+            "sulphuricunderground",
+            "taiga",
+            "thickjungle",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "urbanwasteland",
+            "wartfield",
+            "wastelandmini",
+            "wastelandunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal2",
+            "arborealunderground",
+            "atropusunderground",
+            "bloodstoneunderground",
+            "bogunderground",
+            "colorfulcave",
+            "corruptmoonunderground",
+            "crystalcave",
+            "crystalmoonunderground",
+            "deepseavent",
+            "desertwastes",
+            "ffcellcaves",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "fffrostcavern",
+            "ffgoldmine",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "hiveold",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "irradiatedunderground",
+            "lightlessunderground",
+            "metallicunderground",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "penumbraunderground",
+            "rainbowforest",
+            "slimeworldunderground",
+            "sulphuricunderground",
+            "tarball",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "wastelandunderground",
+            "zen"
+          ]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal",
+            "arborealunderground",
+            "ashgarden",
+            "atropus",
+            "atropusunderground",
+            "badlands",
+            "barren",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstone",
+            "bloodstonefield",
+            "bloodstonesea",
+            "bloodstoneunderground",
+            "bog",
+            "bogunderground",
+            "calichefield",
+            "colorfulcave",
+            "corruptedforest",
+            "crystalcave",
+            "crystalmoon",
+            "crystalmoonunderground",
+            "crystalplain",
+            "deadwood",
+            "deepseavent",
+            "desertoasis",
+            "dryriverbed",
+            "elder",
+            "energyorbforest",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "flowerforest",
+            "furuinsunderground",
+            "hellfirefield",
+            "hellhive",
+            "hiveold",
+            "icefire",
+            "icemoon",
+            "icemoonheliumsea",
+            "icemoonunderground",
+            "icewaste",
+            "icewasteunderground",
+            "infernus",
+            "infernusunderground",
+            "irradiated",
+            "irradiatedunderground",
+            "irradiatedwaste",
+            "lightless",
+            "lightlessshadowsea",
+            "lightlessunderground",
+            "meadow",
+            "metalhive",
+            "metallicmoon",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metallicunderground",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "mountainous",
+            "nitrogensea",
+            "nitrogenseafloor",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "penumbra",
+            "penumbraunderground",
+            "pineforest",
+            "pitchfield",
+            "precursorunderground",
+            "primevalforest",
+            "protoworld",
+            "rainbowforest",
+            "slimeworldunderground",
+            "snowyforest",
+            "sulphuric",
+            "sulphuricoceanfloor",
+            "sulphuricplain",
+            "sulphuricunderground",
+            "taiga",
+            "thickjungle",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "urbanwasteland",
+            "wartfield",
+            "wastelandunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal2",
+            "arborealunderground",
+            "atropusunderground",
+            "bloodstoneunderground",
+            "bogunderground",
+            "colorfulcave",
+            "corruptmoonunderground",
+            "crystalcave",
+            "crystalmoonunderground",
+            "deepseavent",
+            "desertwastes",
+            "ffcellcaves",
+            "ffcoalmine",
+            "ffcoppermine",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "fffrostcavern",
+            "ffgoldmine",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "hiveold",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "irradiatedunderground",
+            "lightlessunderground",
+            "metallicunderground",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "penumbraunderground",
+            "rainbowforest",
+            "slimeworldunderground",
+            "sulphuricunderground",
+            "tarball",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "wastelandunderground",
+            "zen"
+          ]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "arboreal",
+            "arborealunderground",
+            "ashgarden",
+            "atropus",
+            "atropusunderground",
+            "badlands",
+            "barren",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstone",
+            "bloodstonefield",
+            "bloodstonesea",
+            "bloodstoneunderground",
+            "bog",
+            "bogunderground",
+            "calichefield",
+            "colorfulcave",
+            "corruptedforest",
+            "crystalcave",
+            "crystalmoon",
+            "crystalmoonunderground",
+            "crystalplain",
+            "deadwood",
+            "deepseavent",
+            "desertoasis",
+            "dryriverbed",
+            "elder",
+            "energyorbforest",
+            "ffcrystalrealm",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "flowerforest",
+            "furuinsunderground",
+            "hellfirefield",
+            "hellhive",
+            "hiveold",
+            "icefire",
+            "icemoon",
+            "icemoonheliumsea",
+            "icemoonunderground",
+            "icewaste",
+            "icewasteunderground",
+            "infernus",
+            "infernusunderground",
+            "irradiated",
+            "irradiatedunderground",
+            "irradiatedwaste",
+            "lightless",
+            "lightlessshadowsea",
+            "lightlessunderground",
+            "meadow",
+            "metalhive",
+            "metallicmoon",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metallicunderground",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground",
+            "mountainous",
+            "nitrogensea",
+            "nitrogenseafloor",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "penumbra",
+            "penumbraunderground",
+            "pineforest",
+            "pitchfield",
+            "precursorunderground",
+            "primevalforest",
+            "protoworld",
+            "rainbowforest",
+            "slimeworldunderground",
+            "snowyforest",
+            "sulphuric",
+            "sulphuricoceanfloor",
+            "sulphuricplain",
+            "sulphuricunderground",
+            "taiga",
+            "thickjungle",
+            "thickjungleunderground",
+            "tidewater",
+            "tidewaterfloor",
+            "tidewaterunderground",
+            "urbanwasteland",
+            "wartfield",
+            "wastelandunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "forest": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": false,
+          "members": ["autumnforest"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "birchforest",
+            "cloudforest",
+            "deadwood",
+            "energyorbforest",
+            "fieldofbracken",
+            "fieldofcarrots",
+            "fieldofcorn",
+            "fieldofgrape",
+            "fieldofpotato",
+            "fieldoftomato",
+            "fieldofwheat",
+            "flowerforest",
+            "hauntedforest",
+            "hauntedgraveyard",
+            "hellhive",
+            "meadow",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "pineforest",
+            "primevalforest",
+            "rainbowforest",
+            "snowyforest",
+            "taiga"
+          ]
+        }
+      }
+    },
+    "frozenvolcanic": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["frozenvolcanic"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ashgarden",
+            "corruptmoon",
+            "crystaldesert",
+            "crystalplain",
+            "elder",
+            "energyorbforest",
+            "futentacle",
+            "hellfirefield",
+            "infernus",
+            "pitchfield",
+            "precursorsurface",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "supermatterzone"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "precursorunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "precursorunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "precursorunderground",
+            "sulphuricunderground"
+          ]
+        }
+      }
+    },
+    "fugasgiant": {
+      "shallow_y": -1,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiant"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      }
+    },
+    "fugasgiant2": {
+      "shallow_y": -1,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiant2"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground2"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground2"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground2"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground2"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      }
+    },
+    "fugasgiant3": {
+      "shallow_y": -1,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiant3"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground3"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground3"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground3"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground3"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      }
+    },
+    "fugasgiant4": {
+      "shallow_y": -1,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiant4"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground4"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground4"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground4"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground4"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      }
+    },
+    "fugasgiant5": {
+      "shallow_y": -1,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiant5"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground5"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground5"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground5"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["fugasgiantunderground5"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      }
+    },
+    "fungus": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["fungus"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "birchforest",
+            "bloodgulch",
+            "cactiplace",
+            "corruptedforest",
+            "corruptmoon",
+            "energyorbforest",
+            "ffhive",
+            "fieldofbracken",
+            "flowerforest",
+            "futentacle",
+            "rainbowforest",
+            "reddesert",
+            "snowyforest",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["shroomcaveunderground"]
+        }
+      },
+      "underground1": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "crystalcave",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "hiveold",
+            "shroomcaveunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "crystalcave",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "hiveold",
+            "shroomcaveunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "crystalcave",
+            "ffpoopit",
+            "ffspidernest",
+            "ffsupermatter",
+            "hiveold",
+            "shroomcaveunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "futentaclet10": {
+      "shallow_y": -1,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["futentaclet10"]
+        }
+      },
+      "underground1": {
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground2": {
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": true,
+          "members": []
+        }
+      }
+    },
+    "garden": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "birchforest",
+            "fieldofbracken",
+            "fieldofcarrots",
+            "fieldofcorn",
+            "fieldofgrape",
+            "fieldofpotato",
+            "fieldoftomato",
+            "fieldofwheat",
+            "flowerforest",
+            "meadow",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "pineforest",
+            "snowyforest",
+            "taiga"
+          ]
+        }
+      }
+    },
+    "icemoon": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["icemoon"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "elder",
+            "energyorbforest",
+            "icefire",
+            "precursorsurface",
+            "supermatterzone"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["icecloudsmoonunderground", "icemoonunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["icemoonunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "icemoonheliumsea",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["icemoonunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "icemoonheliumsea",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["icemoonunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "icemoonheliumsea",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "icewaste": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["icewaste"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystaldesert",
+            "crystalswamp",
+            "elder",
+            "energyorbforest",
+            "futentacle",
+            "icefire",
+            "precursorsurface",
+            "supermatterzone"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "icewastedark": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["icewastedark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystaldesert",
+            "crystalswamp",
+            "elder",
+            "energyorbforest",
+            "icefire",
+            "precursorsurface",
+            "supermatterzone"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["icewasteunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "infernus": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["infernus"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "elder",
+            "energyorbforest",
+            "goreforest",
+            "precursorsurface",
+            "sulphuricmagma",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "infernusdark": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusdark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "elder",
+            "goreforest",
+            "precursorsurface",
+            "sulphuricmagma",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "irradiated": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["irradiated"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "biowastes",
+            "birchforest",
+            "bloodgulch",
+            "cellfield",
+            "corruptedforest",
+            "crystaldesert",
+            "crystalswamp",
+            "elder",
+            "ffhive",
+            "goreforest",
+            "hellhive",
+            "icewaste",
+            "precursorsurface",
+            "protoworld",
+            "reddesert",
+            "supermatterzone",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["irradiatedunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["irradiatedunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "ffzen",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["irradiatedunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "ffzen",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["irradiatedunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffhellhiveunderground",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "ffzen",
+            "furuinsunderground",
+            "precursorunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "jungle": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "badlands",
+            "birchforest",
+            "blackslimebog",
+            "bloodgulch",
+            "corruptedforest",
+            "crystalswamp",
+            "deadwood",
+            "elder",
+            "energyorbforest",
+            "ffhive",
+            "hotsprings",
+            "irradiatedwaste",
+            "meadow",
+            "pitchfield",
+            "primevalforest",
+            "reddesert",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      }
+    },
+    "lightless": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["lightless"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "bloodgulch",
+            "cellfield",
+            "corruptedforest",
+            "elder",
+            "futentacle",
+            "goreforest",
+            "hellhive",
+            "irradiated",
+            "precursorsurface",
+            "wartfield"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["lightlessunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["lightlessunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "corruptmoonunderground",
+            "elderunderground",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "fftarunderground",
+            "furuinsunderground",
+            "futentacleunderground",
+            "lightlessshadowsea",
+            "precursorunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["lightlessunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "corruptmoonunderground",
+            "elderunderground",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "fftarunderground",
+            "furuinsunderground",
+            "futentacleunderground",
+            "lightlessshadowsea",
+            "precursorunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["lightlessunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "colorfulcave",
+            "corruptmoonunderground",
+            "elderunderground",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "fftarunderground",
+            "furuinsunderground",
+            "lightlessshadowsea",
+            "precursorunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "magma": {
+      "shallow_y": -1
+    },
+    "magmadark": {
+      "shallow_y": 44,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["magmadark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "elder",
+            "goreforest",
+            "sulphuricmagma",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["infernusunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "metallicmoon": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["metallicmoon"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "metalhive",
+            "metaljungle",
+            "metalworks",
+            "metalworks2",
+            "metalworks3",
+            "metalworks4",
+            "precursorsurface"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffsupermatter",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffsupermatter",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffsupermatter",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffsupermatter",
+            "metallicmoonheliumsea",
+            "metallicmoonshadowsea",
+            "metalworksunderground1",
+            "metalworksunderground2",
+            "metalworksunderground3",
+            "metalworksunderground4",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "midnight": {
+      "shallow_y": -1
+    },
+    "moon": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": true,
+          "members": ["supermatterzonemoon", "wastelandminimoon"]
+        }
+      },
+      "subsurface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground"
+          ]
+        }
+      },
+      "underground1": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "moondesertunderground",
+            "moonstoneunderground",
+            "moontoxicunderground",
+            "moonvolcanicunderground"
+          ]
+        }
+      }
+    },
+    "moon_desert": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["moon_desert"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["moondesertunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moondesertunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moondesertunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moondesertunderground",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "moon_shadow": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["moon_shadow"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "cellfield",
+            "corruptmoon",
+            "elder",
+            "futentacle",
+            "hellhive",
+            "sulphuricmagma"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["moonshadowunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["moonshadowunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "corruptmoonunderground",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffspidernest",
+            "fftarunderground",
+            "lightlessshadowsea",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["moonshadowunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "corruptmoonunderground",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffspidernest",
+            "fftarunderground",
+            "lightlessshadowsea",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["moonshadowunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "corruptmoonunderground",
+            "ffcrystalrealm",
+            "ffshadow",
+            "ffspidernest",
+            "fftarunderground",
+            "lightlessshadowsea",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "moon_stone": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["moon_stone"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": ["supermatterzonemoon", "wastelandminimoon"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["moonstoneunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moonstoneunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moonstoneunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moonstoneunderground",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "moon_toxic": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["moon_toxic"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": ["supermatterzonemoon", "wastelandminimoon"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["moontoxicunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moontoxicunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moontoxicunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moontoxicunderground",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "moon_volcanic": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["moon_volcanic"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["moonvolcanicunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moonvolcanicunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moonvolcanicunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffshadowmoon",
+            "ffsupermatter",
+            "fftarpitmoon",
+            "fungusunderground",
+            "metalworksundergroundmoon",
+            "moonvolcanicunderground",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "mountainous": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["mountainous"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "birchforest",
+            "cellfield",
+            "cloudforest",
+            "ffhive",
+            "finesand",
+            "glacial",
+            "highlands",
+            "hotsprings",
+            "pineforest2",
+            "rainbowforest",
+            "reddesert",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["mountainousunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["mountainousunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "ffspidernest",
+            "furuinsunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["mountainousunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "ffspidernest",
+            "furuinsunderground",
+            "futentacleunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["mountainousunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "ffspidernest",
+            "furuinsunderground",
+            "futentacleunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "nitrogensea": {
+      "shallow_y": 0,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["nitrogensea"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": ["elder", "icewaste", "magicsnowland"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["nitrogenseafloor"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["nitrogenseaunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "icewasteunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["nitrogenseaunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "icewasteunderground",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["nitrogenseaunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "coralcavern",
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "icewasteunderground"
+          ]
+        }
+      }
+    },
+    "ocean": {
+      "shallow_y": 56,
+      "underground_y": 8,
+      "surface": {
+        "secondary": {
+          "complete": true,
+          "members": ["estuary"]
+        }
+      },
+      "subsurface": {
+        "secondary": {
+          "complete": true,
+          "members": ["coralreef", "deepseavent", "kelpforest"]
+        }
+      }
+    },
+    "penumbra": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["penumbra"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "blisterbushfield",
+            "bloodstonefield",
+            "corruptedforest",
+            "elder",
+            "energyorbforest",
+            "ffhive",
+            "futentacle",
+            "goreforest",
+            "hauntedforest",
+            "hauntedgraveyard",
+            "hellhive",
+            "icefire",
+            "irradiatedwaste",
+            "pitchfield",
+            "primevalforest",
+            "reddesert",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["penumbraunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["penumbraunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "ffhellhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "furuinsunderground",
+            "futentacleunderground",
+            "hiveold",
+            "penumbrashadowsea",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["penumbraunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "ffhellhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "furuinsunderground",
+            "futentacleunderground",
+            "hiveold",
+            "penumbrashadowsea",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["penumbraunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "corruptmoonunderground",
+            "ffhellhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "furuinsunderground",
+            "futentacleunderground",
+            "hiveold",
+            "penumbrashadowsea",
+            "zen"
+          ]
+        }
+      }
+    },
+    "protoworld": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworld"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "birchforest",
+            "blisterbushfield",
+            "bloodstonefield",
+            "cloudforest",
+            "corruptedforest",
+            "elder",
+            "energyorbforest",
+            "futentacle",
+            "hellhive",
+            "icefire",
+            "irradiatedwaste",
+            "pitchfield",
+            "primevalforest",
+            "rainbowforest",
+            "reddesert",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ffcellcaves",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "futentacleunderground",
+            "hiveold",
+            "irradiatedunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ffcellcaves",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "futentacleunderground",
+            "hiveold",
+            "irradiatedunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ffcellcaves",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "futentacleunderground",
+            "hiveold",
+            "irradiatedunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "protoworlddark": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworlddark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "birchforest",
+            "blisterbushfield",
+            "bloodstonefield",
+            "cloudforest",
+            "corruptedforest",
+            "elder",
+            "energyorbforest",
+            "futentacle",
+            "hellhive",
+            "icefire",
+            "irradiatedwaste",
+            "pitchfield",
+            "primevalforest",
+            "rainbowforest",
+            "reddesert",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ffcellcaves",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "futentacleunderground",
+            "hiveold",
+            "irradiatedunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ffcellcaves",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "futentacleunderground",
+            "hiveold",
+            "irradiatedunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["protoworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ffcellcaves",
+            "ffcrystalrealm",
+            "ffhellhiveunderground",
+            "fftarunderground",
+            "ffvolcanic",
+            "ffzen",
+            "futentacleunderground",
+            "hiveold",
+            "irradiatedunderground",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "savannah": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "badlands",
+            "birchforest",
+            "bloodgulch",
+            "cactiplace",
+            "calichefield",
+            "crystalswamp",
+            "ffhive",
+            "fieldofbracken",
+            "finesand",
+            "flowerforest",
+            "hauntedforest",
+            "hauntedgraveyard",
+            "irradiatedwaste",
+            "meadow",
+            "pitchfield",
+            "reddesert",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "wartfield"
+          ]
+        }
+      }
+    },
+    "scorchedcity": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": ["deadwood", "elder", "sulphuricmagma", "wastelandmini"]
+        }
+      }
+    },
+    "shadow": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "arborealdark",
+            "atropusdark",
+            "desertwastesdark",
+            "icewastedark",
+            "infernusdark",
+            "lightless",
+            "metallicmoon",
+            "moon_shadow",
+            "penumbra",
+            "protoworlddark",
+            "snowdark",
+            "sulphuricdark",
+            "tundradark"
+          ]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "atropus",
+            "corruptmoon",
+            "elder",
+            "energyorbforest",
+            "futentacle",
+            "metalhive",
+            "metaljungle",
+            "metalworks",
+            "metalworks2",
+            "metalworks3",
+            "metalworks4",
+            "pitchfield",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "supermatterzone",
+            "tarball",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": [
+            "atropusunderground",
+            "lightlessunderground",
+            "metallicunderground",
+            "moonshadowunderground",
+            "penumbraunderground"
+          ]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "elderunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": [
+            "atropusunderground",
+            "lightlessunderground",
+            "metallicunderground",
+            "moonshadowunderground",
+            "penumbraunderground"
+          ]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "elderunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": [
+            "atropusunderground",
+            "lightlessunderground",
+            "metallicunderground",
+            "moonshadowunderground",
+            "penumbraunderground"
+          ]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "elderunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": [
+            "atropusunderground",
+            "lightlessunderground",
+            "metallicunderground",
+            "moonshadowunderground",
+            "penumbraunderground"
+          ]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "elderunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold"
+          ]
+        }
+      }
+    },
+    "shoggothbiome": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["icewastedark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystaldesert",
+            "crystalswamp",
+            "elder",
+            "energyorbforest",
+            "icefire",
+            "supermatterzone"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["atropusunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcoralcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter"
+          ]
+        }
+      }
+    },
+    "slimeworld": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["slimeworld"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "blisterbushfield",
+            "bloodstonefield",
+            "cloudforest",
+            "corruptedforest",
+            "elder",
+            "energyorbforest",
+            "ffhive",
+            "futentacle",
+            "icefire",
+            "irradiatedwaste",
+            "pitchfield",
+            "primevalforest",
+            "rainbowforest",
+            "reddesert",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["slimeworldunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["slimeworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "colorfulcave",
+            "ffhiveunderground",
+            "ffpoopit",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["slimeworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "colorfulcave",
+            "ffhiveunderground",
+            "ffpoopit",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["slimeworldunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "colorfulcave",
+            "ffhiveunderground",
+            "ffpoopit",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      }
+    },
+    "snow": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": ["magicsnowland", "pineforest", "snowyforest", "taiga"]
+        }
+      }
+    },
+    "snowdark": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["snowdark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ashgarden",
+            "corruptmoon",
+            "crystaldesert",
+            "crystalplain",
+            "elder",
+            "energyorbforest",
+            "futentacle",
+            "hellfirefield",
+            "infernus",
+            "pitchfield",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "supermatterzone"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      }
+    },
+    "strangesea": {
+      "shallow_y": 0,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["strangesea"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "ashgarden",
+            "badlands",
+            "barren",
+            "birchforest",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstonefield",
+            "bloodstoneseastrange",
+            "breakwater",
+            "cactiplace",
+            "calichefield",
+            "cellfield",
+            "cellfieldstrange",
+            "cloudforest",
+            "corrupt",
+            "corruptedforest",
+            "corruptmoon",
+            "crystalplain",
+            "crystalswamp",
+            "deadwood",
+            "desertoasis",
+            "dryriverbed",
+            "eden",
+            "elder",
+            "energyorbforest",
+            "estuary",
+            "ffhive",
+            "fieldofbracken",
+            "finesand",
+            "flowerforest",
+            "goreforest",
+            "hauntedforest",
+            "hauntedgraveyard",
+            "hellfirefield",
+            "hellhive",
+            "icefire",
+            "irradiatedwaste",
+            "magicsnowland",
+            "meadow",
+            "metalhive",
+            "metaljungle",
+            "metalworks",
+            "metalworks2",
+            "metalworks3",
+            "metalworks4",
+            "mountainous",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "pineforest",
+            "pitchfield",
+            "primevalforest",
+            "rainbowforest",
+            "reddesert",
+            "snowyforest",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "supermatterzone",
+            "taiga",
+            "tidewater",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["strangeseafloor"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": ["bloodstoneseafloorstrange", "sulphuricoceanfloorstrange"]
+        }
+      },
+      "underground1": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "coralcavern",
+            "crystalcave",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "coralcavern",
+            "crystalcave",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "coralcavern",
+            "crystalcave",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "sulphuric": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuric"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystaldesert",
+            "crystalswamp",
+            "hellfirefield",
+            "infernus",
+            "sulphuricmagma",
+            "supermatterzone",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      }
+    },
+    "sulphuricdark": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricdark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystaldesert",
+            "crystalswamp",
+            "hellfirefield",
+            "infernus",
+            "sulphuricmagma",
+            "supermatterzone",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      }
+    },
+    "sulphuricocean": {
+      "shallow_y": 0,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricocean"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricoceanfloor"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": ["deepseaventsulphur"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["sulphuricunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "coralcavern",
+            "ffcrystalrealm",
+            "ffsupermatter",
+            "fftarunderground",
+            "ffvolcanic"
+          ]
+        }
+      }
+    },
+    "superdense": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": false,
+          "members": [
+            "atropus",
+            "bloodstone",
+            "crystalmoon",
+            "icewaste",
+            "infernus",
+            "metallicmoon",
+            "mountainous",
+            "sulphuric",
+            "urbanwasteland"
+          ]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "ashgarden",
+            "badlands",
+            "blackslimebog",
+            "blisterbushfield",
+            "bloodgulch",
+            "bloodstonefield",
+            "calichefield",
+            "corruptedforest",
+            "crystalplain",
+            "deadwood",
+            "desertoasis",
+            "dryriverbed",
+            "elder",
+            "energyorbforest",
+            "fieldofbracken",
+            "flowerforest",
+            "futentacle",
+            "hellfirefield",
+            "hellhive",
+            "icefire",
+            "irradiatedwaste",
+            "meadow",
+            "metalhive",
+            "metalworks",
+            "metalworks2",
+            "metalworks3",
+            "metalworks4",
+            "mountainous",
+            "orchardapple",
+            "orchardcherry",
+            "orchardpeach",
+            "orchardpear",
+            "pineforest",
+            "pitchfield",
+            "precursorsurface",
+            "primevalforest",
+            "reddesert",
+            "snowyforest",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "supermatterzone",
+            "taiga",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground", "metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold"
+          ]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground", "metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground", "metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold",
+            "precursorunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["crystalmoonunderground", "metallicunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffleshcaves",
+            "ffpoopit",
+            "ffshadow",
+            "ffspidernest",
+            "ffsupermatter",
+            "ffvolcanic",
+            "furuinsunderground",
+            "hiveold",
+            "precursorunderground"
+          ]
+        }
+      }
+    },
+    "tabularasa": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["tabularasa"]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": ["colorfulcave", "furuinsunderground", "shroomcave", "zen"]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": ["colorfulcave", "furuinsunderground", "shroomcave", "zen"]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["arborealunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "colorfulcave",
+            "ffspidernest",
+            "furuinsunderground",
+            "shroomcave",
+            "zen"
+          ]
+        }
+      }
+    },
+    "tarball": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["tarball"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "elder",
+            "futentacle",
+            "hellhive",
+            "sulphuricmagma",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["fftarunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["fftarunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffhiveunderground",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "futentacleunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["fftarunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffhiveunderground",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "futentacleunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["fftarunderground"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "crystalcave",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "ffhiveunderground",
+            "ffshadow",
+            "ffsupermatter",
+            "ffvolcanic",
+            "futentacleunderground"
+          ]
+        }
+      }
+    },
+    "tentacle": {
+      "shallow_y": -1
+    },
+    "thickjungle": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["thickjungle"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "alienforest",
+            "corruptedforest",
+            "deadwood",
+            "dryriverbed",
+            "ffhive",
+            "fieldofbamboo",
+            "fieldofbanana",
+            "fieldofbracken",
+            "fieldofcorn",
+            "fieldofgrape",
+            "fieldofpotato",
+            "fieldofsugar",
+            "fieldoftomato",
+            "fieldofwheat",
+            "flowerforest",
+            "futentacle",
+            "metaljungle",
+            "rainbowforest",
+            "reddesert",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["thickjungleunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["thickjungleunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffhellhiveunderground",
+            "ffhiveunderground",
+            "ffspidernest",
+            "ffvolcanic",
+            "futentacleunderground",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["thickjungleunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffhellhiveunderground",
+            "ffhiveunderground",
+            "ffspidernest",
+            "ffvolcanic",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffhiveunderground",
+            "ffspidernest",
+            "ffvolcanic",
+            "hiveold",
+            "zen"
+          ]
+        }
+      }
+    },
+    "tidewater": {
+      "shallow_y": 0,
+      "underground_y": 8,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["tidewater"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": [
+            "breakwater",
+            "corrupt",
+            "corruptedforest",
+            "corruptmoon",
+            "estuarydark",
+            "sulphuricoceandark"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["tidewaterfloor"]
+        },
+        "secondary": {
+          "complete": true,
+          "members": ["coralreefdark", "deepseaventdark", "kelpforestdark"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["tidewaterunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "coralcavern",
+            "corruptmoonunderground",
+            "crystalcave",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["tidewaterunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "coralcavern",
+            "corruptmoonunderground",
+            "crystalcave",
+            "hiveold",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["tidewaterunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "coralcavern",
+            "corruptmoonunderground",
+            "crystalcave",
+            "hiveold",
+            "zen"
+          ]
+        }
+      }
+    },
+    "toxic": {
+      "shallow_y": -1
+    },
+    "tundra": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "icepines",
+            "magicsnowland",
+            "pineforest",
+            "snowyforest",
+            "taiga"
+          ]
+        }
+      }
+    },
+    "tundradark": {
+      "shallow_y": 44,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["tundradark"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "ashgarden",
+            "corruptmoon",
+            "crystaldesert",
+            "crystalplain",
+            "elder",
+            "energyorbforest",
+            "futentacle",
+            "hellfirefield",
+            "infernus",
+            "pitchfield",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "supermatterzone"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": false,
+          "members": ["icewasteunderground", "nitrogenseafloor"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalcave",
+            "crystalmoonunderground",
+            "ffcrystalcavern",
+            "ffcrystalrealm",
+            "fffrostcavern",
+            "ffsupermatter",
+            "ffvolcanic",
+            "icemoonunderground",
+            "icewasteunderground",
+            "infernusunderground",
+            "sulphuricunderground"
+          ]
+        }
+      }
+    },
+    "urbanwasteland": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["urbanwasteland", "urbanwasteland2"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "bloodgulch",
+            "corruptedforest",
+            "crystalswamp",
+            "deadwood",
+            "ffhive",
+            "futentacle",
+            "hellhive",
+            "metalhive",
+            "metaljungle",
+            "metalworks",
+            "metalworks4",
+            "parkinglot",
+            "reddesert",
+            "sulphuricmagma",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffshadow",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "urbanwasteland2": {
+      "shallow_y": 0,
+      "surface": {
+        "primary": {
+          "complete": true,
+          "members": ["urbanwasteland", "urbanwasteland2"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "aliendesert",
+            "alienforest",
+            "bloodgulch",
+            "corruptedforest",
+            "crystalswamp",
+            "deadwood",
+            "ffhive",
+            "futentacle",
+            "hellhive",
+            "metalhive",
+            "metaljungle",
+            "metalworks",
+            "metalworks4",
+            "parkinglot",
+            "precursorsurface",
+            "reddesert",
+            "sulphuricmagma",
+            "wartfield",
+            "wastelandmini"
+          ]
+        }
+      },
+      "subsurface": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        }
+      },
+      "underground1": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground2": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffhiveunderground",
+            "ffshadow",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      },
+      "underground3": {
+        "primary": {
+          "complete": true,
+          "members": ["wastelandunderground"]
+        },
+        "secondary": {
+          "complete": false,
+          "members": [
+            "abandonedmines",
+            "crystalcave",
+            "ffshadow",
+            "ffspidernest",
+            "futentacleunderground",
+            "hiveold",
+            "precursorunderground",
+            "zen"
+          ]
+        }
+      }
+    },
+    "volcanic": {
+      "shallow_y": 44,
+      "surface": {
+        "secondary": {
+          "complete": false,
+          "members": [
+            "crystalswamp",
+            "elder",
+            "hellfirefield",
+            "hellhive",
+            "sulphuricmagma",
+            "sulphuricplain",
+            "wastelandmini"
+          ]
+        }
+      }
+    }
+  }
+}

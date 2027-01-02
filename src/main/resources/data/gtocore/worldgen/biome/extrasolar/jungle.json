@@ -1,0 +1,34 @@
+{
+  "has_precipitation": true,
+  "temperature": 1.2,
+  "downfall": 1,
+  "effects": {
+    "sky_color": 11261336,
+    "fog_color": 10140261,
+    "water_color": 5014617,
+    "water_fog_color": 2180146,
+    "grass_color": 4297527,
+    "foliage_color": 2323254
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/jungle_canopy",
+      "gtocore:extrasolar/rainforest_tree",
+      "gtocore:extrasolar/jungle_bush",
+      "gtocore:extrasolar/jungle_blossom",
+      "gtocore:extrasolar/woodland_azalea"
+    ]
+  ]
+}

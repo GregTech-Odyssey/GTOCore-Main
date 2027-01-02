@@ -1,0 +1,35 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1053475,
+    "fog_color": 7295801,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/lunar_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/lunar_magnetite",
+      "gtocore:extrasolar/volcanic_moon_sulfur"
+    ],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/infernus_lava_pan",
+      "gtocore:extrasolar/volcanic_ruby_spire",
+      "gtocore:extrasolar/volcanic_moon_tree"
+    ]
+  ]
+}

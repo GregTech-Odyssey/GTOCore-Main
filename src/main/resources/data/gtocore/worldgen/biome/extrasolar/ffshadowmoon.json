@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.22,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 2367810,
+    "fog_color": 4208474,
+    "water_color": 4537210,
+    "water_fog_color": 2235709
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg1_ffshadowmoon_penumbra_stone",
+      "gtocore:extrasolar/rg1_ffshadowmoon_crystal_crust"
+    ],
+    [],
+    [],
+    []
+  ]
+}

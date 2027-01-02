@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 8077632,
+    "fog_color": 13145716,
+    "water_color": 12812616,
+    "water_fog_color": 7747864
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    ["gtocore:extrasolar/abyssal_ichor"],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_bone_matrix"],
+    [],
+    [],
+    ["gtocore:extrasolar/membrane_blister", "gtocore:extrasolar/vascular_rib"]
+  ]
+}

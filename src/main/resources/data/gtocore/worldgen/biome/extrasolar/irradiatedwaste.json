@@ -1,0 +1,31 @@
+{
+  "has_precipitation": true,
+  "temperature": 1.2,
+  "downfall": 0.9,
+  "effects": {
+    "sky_color": 11457626,
+    "fog_color": 13031576,
+    "water_color": 5014617,
+    "water_fog_color": 2180146,
+    "grass_color": 9085516,
+    "foliage_color": 5206587
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/jungle_uraninite",
+      "gtocore:extrasolar/strata_toxic_marl"
+    ],
+    [],
+    ["gtocore:extrasolar/imported_protoplasm_patch"],
+    ["gtocore:extrasolar/irradiated_stalk"]
+  ]
+}

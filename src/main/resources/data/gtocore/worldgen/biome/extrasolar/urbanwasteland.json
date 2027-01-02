@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.65,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7501961,
+    "fog_color": 12036508,
+    "water_color": 4941948,
+    "water_fog_color": 1778487
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_compacted_ash"],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/urbanwasteland_ruins",
+      "gtocore:extrasolar/urban_salvage",
+      "gtocore:extrasolar/paver_moss"
+    ]
+  ]
+}

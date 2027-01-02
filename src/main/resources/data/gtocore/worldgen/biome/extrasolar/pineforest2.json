@@ -1,0 +1,32 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.34,
+  "downfall": 0.59,
+  "effects": {
+    "sky_color": 9352159,
+    "fog_color": 11980490,
+    "water_color": 2714005,
+    "water_fog_color": 2113349,
+    "grass_color": 7444052,
+    "foliage_color": 3762260
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_podzol"],
+    [
+      "gtocore:extrasolar/rg1_highlands_pine",
+      "gtocore:extrasolar/rg2_spruce",
+      "gtocore:extrasolar/rg2_pine_ferns"
+    ]
+  ]
+}

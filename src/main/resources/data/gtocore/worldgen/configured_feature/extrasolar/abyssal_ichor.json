@@ -1,0 +1,11 @@
+{
+  "type": "gtocore:deep_fluid_layer",
+  "config": {
+    "max_y": 40,
+    "upper": {
+      "Name": "gtocore:atropus_serum",
+      "Properties": { "level": "0" }
+    },
+    "lower": { "Name": "gtocore:abyssal_ichor", "Properties": { "level": "0" } }
+  }
+}

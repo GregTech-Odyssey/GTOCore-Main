@@ -1,13 +1,18 @@
 package com.gtocore.common.data;
 
 import com.gtolib.GTOCore;
+import com.gtolib.api.galaxy.LunarSurvey;
+import com.gtolib.api.galaxy.MartianSurvey;
 import com.gtolib.utils.RLUtils;
 import com.gtolib.utils.TagUtils;
 import com.gtolib.worldgen.CertusQuartzVeinGenerator;
+import com.gtolib.worldgen.LunarBauxiteOutcrop;
+import com.gtolib.worldgen.MartianScheeliteOutcrop;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.chemical.material.Material;
+import com.gregtechceu.gtceu.api.data.worldgen.BiomeWeightModifier;
 import com.gregtechceu.gtceu.api.data.worldgen.GTOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.BedrockOreDefinition;
 import com.gregtechceu.gtceu.api.data.worldgen.bedrockore.WeightedMaterial;
@@ -18,10 +23,13 @@ import com.gregtechceu.gtceu.api.data.worldgen.generator.veins.VeinedVeinGenerat
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.common.data.GTOres;
 
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 
@@ -55,20 +63,23 @@ public final class GTOOres {
         GTRegistries.ORE_VEINS.freeze();
     }
 
+    private static final TagKey<Biome> RICH_IN_BAUXITE = TagKey.create(Registries.BIOME, GTOCore.id("rich_in_bauxite"));
     private static final GTOreDefinition BAUXITE_VEIN = create("bauxite_vein", vein -> vein
             .clusterSize(UniformInt.of(32, 40)).density(0.3f).weight(40)
+            .biomeWeightModifier(new BiomeWeightModifier(() -> GTRegistries.builtinRegistry().lookupOrThrow(Registries.BIOME).getOrThrow(RICH_IN_BAUXITE), 20))
             .layer(ALL_LAYER)
             .dimensionFilter(dimensions(MOON, GANYMEDE, OTHERSIDE))
-            .heightRangeUniform(10, 80)
+            .heightRangeUniform(LunarSurvey.BAUXITE_MIN_Y, LunarSurvey.BAUXITE_MAX_Y)
             .layeredVeinGenerator(generator -> generator
                     .buildLayerPattern(config -> config
                             .layer(l -> l.weight(2).mat(Bauxite).size(1, 4))
                             .layer(l -> l.weight(1).mat(Ilmenite).size(1, 2))
                             .layer(l -> l.weight(1).mat(Aluminium).size(1, 1))
                             .build()))
-            .surfaceIndicatorGenerator(indicator -> indicator
-                    .surfaceRock(Bauxite)
-                    .placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE)));
+            .surfaceIndicatorGenerator(indicator -> {
+                indicator.surfaceRock(Bauxite).placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE);
+                vein.indicatorGenerators().add(LunarBauxiteOutcrop.INSTANCE);
+            }));
 
     private static final GTOreDefinition CHROMITE_VEIN = create("chromite_vein", vein -> vein
             .clusterSize(UniformInt.of(38, 44)).density(0.15f).weight(30)
@@ -125,18 +136,21 @@ public final class GTOOres {
                     .surfaceRock(Borax)
                     .placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE)));
 
+    private static final TagKey<Biome> RICH_IN_SCHEELITE = TagKey.create(Registries.BIOME, GTOCore.id("rich_in_scheelite"));
     private static final GTOreDefinition SCHEELITE_VEIN = create("scheelite_vein", vein -> vein
             .clusterSize(UniformInt.of(50, 64)).density(0.7f).weight(20)
+            .biomeWeightModifier(new BiomeWeightModifier(() -> GTRegistries.builtinRegistry().lookupOrThrow(Registries.BIOME).getOrThrow(RICH_IN_SCHEELITE), 10))
             .layer(ALL_LAYER)
             .dimensionFilter(dimensions(MARS, GLACIO, CERES, OTHERSIDE))
-            .heightRangeUniform(20, 60)
+            .heightRangeUniform(MartianSurvey.SCHEELITE_MIN_Y, MartianSurvey.SCHEELITE_MAX_Y)
             .dikeVeinGenerator(generator -> generator
-                    .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Scheelite, 3, 20, 60))
+                    .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Scheelite, 3, MartianSurvey.SCHEELITE_MIN_Y, MartianSurvey.SCHEELITE_MAX_Y))
                     .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Tungstate, 2, 35, 55))
                     .withBlock(new DikeVeinGenerator.DikeBlockDefinition(Lithium, 1, 20, 40)))
-            .surfaceIndicatorGenerator(indicator -> indicator
-                    .surfaceRock(Scheelite)
-                    .placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE)));
+            .surfaceIndicatorGenerator(indicator -> {
+                indicator.surfaceRock(Scheelite).placement(SurfaceIndicatorGenerator.IndicatorPlacement.ABOVE);
+                vein.indicatorGenerators().add(MartianScheeliteOutcrop.INSTANCE);
+            }));
 
     private static final GTOreDefinition SHELDONITE_VEIN = create("sheldonite_vein", vein -> vein
             .clusterSize(UniformInt.of(25, 29)).density(0.2f).weight(10)

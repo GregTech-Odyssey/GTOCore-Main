@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:cave",
+  "config": {
+    "probability": 0.16,
+    "y": {
+      "type": "minecraft:uniform",
+      "min_inclusive": {
+        "absolute": -36
+      },
+      "max_inclusive": {
+        "absolute": 28
+      }
+    },
+    "yScale": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 0.25,
+        "max_exclusive": 0.82
+      }
+    },
+    "lava_level": {
+      "above_bottom": 0
+    },
+    "replaceable": ["minecraft:tuff"],
+    "horizontal_radius_multiplier": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 0.85,
+        "max_exclusive": 1.5
+      }
+    },
+    "vertical_radius_multiplier": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 0.75,
+        "max_exclusive": 1.15
+      }
+    },
+    "floor_level": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": -0.95,
+        "max_exclusive": -0.4
+      }
+    }
+  }
+}

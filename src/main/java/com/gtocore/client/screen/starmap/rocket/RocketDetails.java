@@ -6,6 +6,8 @@ import com.gtocore.common.data.StarMapDysonSync;
 
 import com.gtolib.api.adastra.IAdDisplayTagName;
 import com.gtolib.api.data.GTODimensions;
+import com.gtolib.api.galaxy.ExtrasolarWorlds;
+import com.gtolib.api.galaxy.client.DestinationPanel;
 
 import com.gregtechceu.gtceu.uipro.Horizontal;
 import com.gregtechceu.gtceu.uipro.LayoutStyle;
@@ -56,7 +58,32 @@ final class RocketDetails {
     static void build(UIElement column, RocketMapHost host, int body) {
         var menu = host.planets();
         var catalog = host.catalog();
+        column.addChild(DestinationPanel.favoriteButton(catalog, body));
         var decorator = host.decorator();
+        var surface = catalog.observation(body);
+        if (surface != null) {
+            var environment = ExtrasolarWorlds.environment(surface);
+            var info = UIElement.section();
+            info.addChild(row(RocketLang.LABEL_SURFACE, Component.translatable(surface.id.toLanguageKey("biome").replace('/', '.'))));
+            info.addChild(row(RocketLang.LABEL_GRAVITY, Component.translatable(RocketLang.GRAVITY_VALUE, environment.gravity())));
+            info.addChild(row(RocketLang.LABEL_ATMOSPHERE, environment.oxygen() ? RocketLang.BREATHABLE : RocketLang.NO_OXYGEN));
+            info.addChild(row(RocketLang.LABEL_TEMPERATURE, Component.translatable(RocketLang.TEMPERATURE_VALUE, Math.round(environment.temperature() - 273.15))));
+            info.addChild(row(RocketLang.LABEL_SOLAR, Component.literal(String.valueOf(environment.solarPower()))));
+            int tier = decorator.requiredTier(body);
+            if (tier == 0) {
+                info.addChild(row(Component.empty(), Component.translatable("gtocore.extrasolar.remote")));
+            } else {
+                info.addChild(row(RocketLang.LABEL_TIER, Component.translatable(RocketLang.TIER_VALUE, tier)));
+            }
+            column.addChild(info);
+            if (tier != 0) {
+                column.addChild(Button.text(LayoutStyle.AUTO, RocketLang.LAND)
+                        .setVariant(UITheme.ButtonVariant.CONFIRM)
+                        .disabled(() -> !decorator.reachable(body), RocketLang.ROCKET_TOO_LOW)
+                        .setOnClientClick(() -> host.land(body)));
+            }
+            return;
+        }
         var planet = catalog.planet(body);
         var dimension = catalog.dimension(body);
         var orbit = catalog.orbit(body);
@@ -74,6 +101,17 @@ final class RocketDetails {
                 planet.oxygen() ? () -> UITheme.STATUS_TEXT_GOOD : UITheme::panelText));
         info.addChild(row(RocketLang.LABEL_TEMPERATURE, Component.translatable(RocketLang.TEMPERATURE_VALUE, planet.temperature())));
         info.addChild(row(RocketLang.LABEL_SOLAR, Component.literal(String.valueOf(planet.solarPower()))));
+        var surfaces = decorator.surfaces(body);
+        if (surfaces != null && !surfaces.isEmpty()) {
+            var biomes = UIElement.column(LayoutStyle.AUTO).layout(l -> l.gapAll(UISizes.GAP));
+            for (int i = 0; i < surfaces.size(); i++) {
+                biomes.addChild(row(i == 0 ? RocketLang.LABEL_SURFACE : Component.empty(), surfaces.get(i)));
+            }
+            boolean unlocked = decorator.unlocked(body);
+            biomes.setDisplay(unlocked);
+            info.addChild(biomes);
+            info.addSyncValue(SyncValue.ofBool(() -> decorator.unlocked(body), unlocked).onChanged(biomes::setDisplay));
+        }
         var level = menu.player().level();
         var galaxy = GTODimensions.getGalaxy(dimension);
         if (catalog.isStellar(body) && galaxy != null && galaxy == GTODimensions.getGalaxy(level.dimension())) {
@@ -120,6 +158,7 @@ final class RocketDetails {
     }
 
     static void buildRealm(UIElement column, RocketMapHost host, int realm) {
+        column.addChild(DestinationPanel.favoriteButton(host.catalog(), realm));
         column.addChild(new RealmHeader(host.catalog(), realm));
         var info = UIElement.section();
         var dimension = host.catalog().dimensionData(realm);

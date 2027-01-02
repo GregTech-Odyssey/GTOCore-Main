@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.39,
+  "downfall": 0.65,
+  "effects": {
+    "sky_color": 8100040,
+    "fog_color": 9541788,
+    "water_color": 4682407,
+    "water_fog_color": 4081751,
+    "grass_color": 9477990,
+    "foliage_color": 7764600
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_grave_pavers"],
+    ["gtocore:extrasolar/rg2_grave_marker", "gtocore:extrasolar/paver_moss"]
+  ]
+}

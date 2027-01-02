@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.36,
+  "downfall": 0.2,
+  "effects": {
+    "sky_color": 9538502,
+    "fog_color": 8814508,
+    "water_color": 6319809,
+    "water_fog_color": 2892891,
+    "grass_color": 10462154,
+    "foliage_color": 10462154
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_calcite_ribs",
+      "gtocore:extrasolar/rg4_amethyst_pockets"
+    ]
+  ]
+}

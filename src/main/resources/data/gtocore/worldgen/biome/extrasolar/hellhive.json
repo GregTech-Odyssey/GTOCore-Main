@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.45,
+  "downfall": 0.12,
+  "effects": {
+    "sky_color": 12011080,
+    "fog_color": 8727866,
+    "water_color": 9124164,
+    "water_fog_color": 4330785,
+    "grass_color": 11946569,
+    "foliage_color": 11946569
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_bone_ribs"],
+    [],
+    ["gtocore:extrasolar/rg4_hellhive_plate"],
+    [
+      "gtocore:extrasolar/scarlet_spore_caps",
+      "gtocore:extrasolar/umber_spore_caps"
+    ]
+  ]
+}

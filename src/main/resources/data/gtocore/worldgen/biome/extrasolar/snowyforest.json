@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.35,
+  "downfall": 0.4,
+  "effects": {
+    "sky_color": 9682905,
+    "fog_color": 14807033,
+    "water_color": 7445177,
+    "water_fog_color": 3429487,
+    "grass_color": 8825246,
+    "foliage_color": 5739646
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_rooted_dirt"],
+    [],
+    ["gtocore:extrasolar/imported_podzol_patch"],
+    ["gtocore:extrasolar/primeval_pine"]
+  ]
+}

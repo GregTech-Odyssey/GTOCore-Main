@@ -13,6 +13,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import it.unimi.dsi.fastutil.ints.IntArrays;
+import it.unimi.dsi.fastutil.ints.IntComparator;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
@@ -36,9 +37,11 @@ public final class BodyLayer implements CanvasLayer {
     private Handle[] anchors = new Handle[0];
     private int[] order = new int[0];
     private int revision = -1;
+    private final IntComparator farFirst;
 
     public BodyLayer(StarGeometry geometry, BodyDecorator decorator, PixelPen pen, PlanarView canvas) {
         this.geometry = geometry;
+        farFirst = (a, b) -> Float.compare(geometry.depth(b), geometry.depth(a));
         this.catalog = geometry.catalog();
         this.decorator = decorator;
         this.pen = pen;
@@ -54,6 +57,11 @@ public final class BodyLayer implements CanvasLayer {
     }
 
     @Nullable
+    public void sortByDepth() {
+        ensure();
+        IntArrays.quickSort(order, farFirst);
+    }
+
     public CanvasItem item(int body) {
         ensure();
         return body < 0 || body >= bodies.length ? null : bodies[body];
@@ -132,7 +140,7 @@ public final class BodyLayer implements CanvasLayer {
         }
         int below = y + half + 4, system = catalog.system(i);
         int starHalf = geometry.starPixels() / 2 + 1;
-        int starX = pen.x(catalog.systemX(system)), starY = pen.y(catalog.systemY(system));
+        int starX = pen.x(geometry.starX(system)), starY = pen.y(geometry.starY(system));
         int labelHalf = pen.width(name) / 2 + 2;
         boolean blocked = below - 1 < starY + starHalf && below + 9 > starY - starHalf && x - labelHalf < starX + starHalf && x + labelHalf > starX - starHalf;
         pen.label(name, x, blocked ? y - half - 12 : below, color);

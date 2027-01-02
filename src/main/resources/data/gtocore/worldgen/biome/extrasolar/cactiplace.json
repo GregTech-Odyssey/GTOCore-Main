@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 15386250,
+    "fog_color": 13998438,
+    "water_color": 3575442,
+    "water_fog_color": 1397085,
+    "grass_color": 9806416,
+    "foliage_color": 9806416
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_ferric_sand_patch"],
+    ["gtocore:extrasolar/desert_scrub", "gtocore:extrasolar/cactus_grove"]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.93,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 7587279,
+    "fog_color": 6410178,
+    "water_color": 1477285,
+    "water_fog_color": 871523
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_reef_calcite"],
+    ["gtocore:extrasolar/rg3_coral_tree", "gtocore:extrasolar/rg3_pickles"]
+  ]
+}

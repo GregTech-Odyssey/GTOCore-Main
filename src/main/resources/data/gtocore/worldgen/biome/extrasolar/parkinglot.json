@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.61,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7831177,
+    "fog_color": 11184035,
+    "water_color": 4877441,
+    "water_fog_color": 2438720
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg1_parkinglot_ground"],
+    ["gtocore:extrasolar/rg1_parkinglot_stripe"]
+  ]
+}

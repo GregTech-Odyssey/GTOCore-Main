@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.4,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1052195,
+    "fog_color": 4406373,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/buried_aether_vein",
+      "gtocore:extrasolar/strata_penumbra_shale"
+    ],
+    [],
+    ["gtocore:extrasolar/imported_penumbra_shale_patch"],
+    ["gtocore:extrasolar/shale_aether_grove"]
+  ]
+}

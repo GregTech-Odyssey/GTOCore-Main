@@ -1,0 +1,34 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.8,
+  "downfall": 0.9,
+  "effects": {
+    "sky_color": 6667689,
+    "fog_color": 13166983,
+    "water_color": 4559484,
+    "water_fog_color": 1264966,
+    "grass_color": 8768089,
+    "foliage_color": 8768089
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/fungal_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/slime_pad",
+      "gtocore:extrasolar/gel_nodules",
+      "gtocore:extrasolar/gel_fungal_patch"
+    ]
+  ]
+}

@@ -4,10 +4,12 @@ import com.gtocore.client.screen.starmap.base.PixelPen;
 
 import com.gtolib.api.wireless.energy.view.GridView;
 
+import com.gregtechceu.gtceu.uipro.animation.UIClock;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasItem;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasLayer;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasPainter;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasRect;
+import com.gregtechceu.gtceu.uipro.render.UISegments;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 
 import net.minecraft.network.chat.Component;
@@ -31,7 +33,8 @@ final class GridLinkLayer implements CanvasLayer {
     private final GridMapClient client;
     private final GridModel model;
     private final PixelPen pen;
-    private CanvasPainter painter;
+    final GridArcs arcs = new GridArcs(GridView.MAX_LINES);
+    private final float[] range = new float[2], offset = new float[2];
     private final int[] rank = new int[GridView.MAX_LINES];
     private final LineItem[] items = new LineItem[GridView.MAX_LINES];
     private List<Component> tip = Collections.emptyList();
@@ -62,6 +65,35 @@ final class GridLinkLayer implements CanvasLayer {
         return selected >= 0 && model.touches(line, selected) || client.isEmphasized(line);
     }
 
+    void prepare() {
+        var canvas = client.canvas();
+        arcs.begin(canvas.viewportWidth(), canvas.viewportHeight() - 28);
+        for (int l = 0; l < model.lineCount(); l++) {
+            if (!isShown(l)) continue;
+            int a = model.lineA(l), b = model.lineB(l);
+            if (model.marked(a) && model.marked(b) || client.projection().remote(a) && client.projection().remote(b)) continue;
+            float ax = model.endX(a), ay = model.endY(a), bx = model.endX(b), by = model.endY(b);
+            if (!UISegments.clip(ax, ay, bx, by, 0, 0, canvas.viewportWidth(), canvas.viewportHeight(), range)) continue;
+            float dx = bx - ax, dy = by - ay;
+            offset[0] = 0;
+            offset[1] = -Math.min(48, (float) Math.sqrt(dx * dx + dy * dy) * 0.14f);
+            if (!model.marked(a) && !model.marked(b)) client.projection().arch(a, b, offset);
+            arcs.add(l, ax, ay, bx, by, offset[0], offset[1]);
+        }
+        arcs.finish(UIClock.millis());
+    }
+
+    boolean crosses(int line, int l, int t, int r, int b) {
+        if (!arcs.active(line)) return false;
+        float ox = client.canvas().viewportX(), oy = client.canvas().viewportY();
+        for (int k = 1; k <= GridArcs.STEPS; k++) {
+            if (UISegments.clip(ox + arcs.x(line, k - 1), oy + arcs.y(line, k - 1), ox + arcs.x(line, k), oy + arcs.y(line, k),
+                    l, t, r, b, range))
+                return true;
+        }
+        return false;
+    }
+
     int width(int line) {
         if (client.isDimmed(line)) return 1;
         return GridStyle.width(model.level(line)) + (client.isEmphasized(line) ? 1 : 0);
@@ -72,9 +104,8 @@ final class GridLinkLayer implements CanvasLayer {
     public void draw(CanvasPainter painter, @Nullable CanvasItem hovered) {
         int count = model.lineCount();
         for (int l = 0; l < count; l++) {
-            rank[l] = !isShown(l) ? -1 : client.isEmphasized(l) ? RANKS - 1 : client.isDimmed(l) ? 0 : model.level(l) + 1;
+            rank[l] = !arcs.active(l) ? -1 : client.isEmphasized(l) ? RANKS - 1 : client.isDimmed(l) ? 0 : model.level(l) + 1;
         }
-        this.painter = painter;
         pen.begin(painter.graphics(), client.canvas());
         pen.beginFine();
         for (int r = 0; r < RANKS; r++) {
@@ -82,54 +113,30 @@ final class GridLinkLayer implements CanvasLayer {
                 if (rank[l] == r) drawLine(l);
             }
         }
-        for (int l = 0; l < count; l++) {
-            if (rank[l] > 0) ends(l);
-        }
         painter.flush();
         pen.endFine();
         pen.end();
     }
 
     private void drawLine(int line) {
-        int a = model.lineA(line), b = model.lineB(line);
-        int x0 = pen.fineX(model.worldX(a)), y0 = pen.fineY(model.worldY(a)), x1 = pen.fineX(model.worldX(b)), y1 = pen.fineY(model.worldY(b));
-        if (x0 == x1 && y0 == y1) return;
         boolean dimmed = client.isDimmed(line);
-        int level = model.level(line);
-        pen.fineLine(x0, y0, x1, y1, width(line), dimmed ? UITheme.MAP_LINK_DIM : GridStyle.color(level));
-        if (dimmed) return;
-        if (client.isEmphasized(line)) pen.fineLine(x0, y0, x1, y1, 1, GridStyle.HOVER_CORE);
-        else if (level == GridStyle.CORE) pen.fineLine(x0, y0, x1, y1, 1, UITheme.MAP_LINK_CORE);
+        int level = model.level(line), width = width(line);
+        boolean portal = client.catalog().isRealm(model.lineA(line)) != client.catalog().isRealm(model.lineB(line));
+        int color = dimmed ? UITheme.MAP_LINK_DIM : portal && level != GridStyle.CORE ? 0xFFBD89FF : GridStyle.color(level);
+        if (!dimmed) stroke(line, width + 3, 0xAA070B19);
+        stroke(line, width, color);
+        if (!dimmed && client.isEmphasized(line)) stroke(line, 1, GridStyle.HOVER_CORE);
+        else if (!dimmed && level == GridStyle.CORE) stroke(line, 1, UITheme.MAP_LINK_CORE);
     }
 
-    private void ends(int line) {
-        int a = model.lineA(line), b = model.lineB(line), size = width(line) + 2;
-        int color = client.isEmphasized(line) ? GridStyle.HOVER_CORE : GridStyle.color(model.level(line));
-        int ax = pen.fineX(model.worldX(a)), ay = pen.fineY(model.worldY(a)), bx = pen.fineX(model.worldX(b)), by = pen.fineY(model.worldY(b));
-        end(a, ax, ay, bx, by, size, color);
-        end(b, bx, by, ax, ay, size, color);
-    }
-
-    private void end(int body, int x, int y, int toX, int toY, int size, int color) {
-        int dx = toX - x, dy = toY - y, major = Math.max(Math.abs(dx), Math.abs(dy));
-        if (major == 0) return;
-        if (client.geometry().isFolded(body)) {
-            block(x, y, size + 2, UITheme.MAP_SPRITE_OUTLINE);
-            block(x, y, size, color);
-            return;
+    private void stroke(int line, int width, int color) {
+        int x = pen.fineX(arcs.x(line, 0)), y = pen.fineY(arcs.y(line, 0));
+        for (int k = 1; k <= GridArcs.STEPS; k++) {
+            int nx = pen.fineX(arcs.x(line, k)), ny = pen.fineY(arcs.y(line, k));
+            pen.fineLine(x, y, nx, ny, width, color);
+            x = nx;
+            y = ny;
         }
-        int reach = reach(body, size);
-        if (reach * 2 >= major) return;
-        block(x + Math.round((float) dx * reach / major), y + Math.round((float) dy * reach / major), size, color);
-    }
-
-    private int reach(int body, int size) {
-        return client.geometry().isFolded(body) ? size / 2 + 1 : (client.geometry().pixels(body) / 2 + 1) * pen.density() + size / 2 + 1;
-    }
-
-    private void block(int cx, int cy, int size, int color) {
-        int half = size / 2;
-        if (pen.fineVisible(cx - half, cy - half, cx - half + size, cy - half + size)) painter.fill(cx - half, cy - half, cx - half + size, cy - half + size, color);
     }
 
     @Override
@@ -161,8 +168,12 @@ final class GridLinkLayer implements CanvasLayer {
     }
 
     private float worldDistance(int line, float x, float y) {
-        int a = model.lineA(line), b = model.lineB(line);
-        return distance(x, y, model.worldX(a), model.worldY(a), model.worldX(b), model.worldY(b));
+        if (!arcs.active(line)) return Float.MAX_VALUE;
+        float best = Float.MAX_VALUE;
+        for (int i = 1; i <= GridArcs.STEPS; i++) {
+            best = Math.min(best, distance(x, y, arcs.x(line, i - 1), arcs.y(line, i - 1), arcs.x(line, i), arcs.y(line, i)));
+        }
+        return best;
     }
 
     private static float distance(float px, float py, float ax, float ay, float bx, float by) {
@@ -197,9 +208,14 @@ final class GridLinkLayer implements CanvasLayer {
         @Override
         public CanvasRect bounds() {
             if (index >= model.lineCount() || !model.isPlaced(index)) return CanvasRect.of(0, 0, 0, 0);
-            int a = model.lineA(index), b = model.lineB(index);
-            float x0 = Math.min(model.worldX(a), model.worldX(b)), y0 = Math.min(model.worldY(a), model.worldY(b));
-            return CanvasRect.of(x0, y0, Math.abs(model.worldX(a) - model.worldX(b)), Math.abs(model.worldY(a) - model.worldY(b)));
+            float l = Float.MAX_VALUE, t = Float.MAX_VALUE, r = -Float.MAX_VALUE, b = -Float.MAX_VALUE;
+            for (int k = 0; k <= GridArcs.STEPS; k++) {
+                l = Math.min(l, arcs.x(index, k));
+                t = Math.min(t, arcs.y(index, k));
+                r = Math.max(r, arcs.x(index, k));
+                b = Math.max(b, arcs.y(index, k));
+            }
+            return CanvasRect.of(l - PICK_REACH, t - PICK_REACH, r - l + 2 * PICK_REACH, b - t + 2 * PICK_REACH);
         }
 
         @Override

@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.45,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 2956855,
+    "fog_color": 6833492,
+    "water_color": 7946834,
+    "water_fog_color": 2431028
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/futentaclet10_tendril",
+      "gtocore:extrasolar/cavity_nodules"
+    ]
+  ]
+}

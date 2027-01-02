@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.55,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 1969953,
+    "fog_color": 5645879,
+    "water_color": 6297908,
+    "water_fog_color": 2493216
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_spore_mat_patch"],
+    [
+      "gtocore:extrasolar/irradiated_stalk",
+      "gtocore:extrasolar/wart_cover",
+      "gtocore:extrasolar/umber_spore_caps"
+    ]
+  ]
+}

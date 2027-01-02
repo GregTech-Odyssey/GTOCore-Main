@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 790564,
+    "fog_color": 2499905,
+    "water_color": 2382183,
+    "water_fog_color": 989499,
+    "grass_color": 5400978,
+    "foliage_color": 4492420
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_protoplasm_membrane_patch"],
+    ["gtocore:extrasolar/umber_spore_caps"]
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.5,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 7574978,
+    "fog_color": 14348026,
+    "water_color": 7255516,
+    "water_fog_color": 3627916
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_snow_block_patch"],
+    ["gtocore:extrasolar/nitrogen_frost_tree"]
+  ]
+}

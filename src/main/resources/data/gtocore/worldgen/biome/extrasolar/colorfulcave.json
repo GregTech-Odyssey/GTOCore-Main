@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.48,
+  "downfall": 0.36,
+  "effects": {
+    "sky_color": 10650316,
+    "fog_color": 7755180,
+    "water_color": 4826027,
+    "water_fog_color": 2380117,
+    "grass_color": 13074890,
+    "foliage_color": 13074890
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg5_cyan_stripes",
+      "gtocore:extrasolar/rg5_magenta_stripes"
+    ]
+  ]
+}

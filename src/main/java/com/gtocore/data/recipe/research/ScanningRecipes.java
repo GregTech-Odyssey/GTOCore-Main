@@ -4,6 +4,14 @@ import com.gtocore.api.research.ResearchPoints;
 import com.gtocore.api.research.ResearchTag;
 import com.gtocore.api.research.scanning.DataScanningManager;
 
+import com.gtolib.api.galaxy.EarthOrbitExperiments;
+import com.gtolib.api.galaxy.EarthSurvey;
+import com.gtolib.api.galaxy.ElevatorResearch;
+import com.gtolib.api.galaxy.GlacioSurvey;
+import com.gtolib.api.galaxy.IoSurvey;
+import com.gtolib.api.galaxy.LunarSurvey;
+import com.gtolib.api.galaxy.MartianSurvey;
+import com.gtolib.api.galaxy.PlanetResearchPlan;
 import com.gtolib.utils.RegistriesUtils;
 
 import net.minecraft.world.item.Items;
@@ -11,6 +19,10 @@ import net.minecraft.world.item.Items;
 import static com.gregtechceu.gtceu.api.GTValues.*;
 
 public final class ScanningRecipes {
+
+    private static void registerSample(PlanetResearchPlan plan, long points) {
+        DataScanningManager.registerDataScanning(RegistriesUtils.getItem(plan.sampleItem()), ResearchPoints.of(plan.researchTag(), points));
+    }
 
     public static void init() {
         /// 基元扫描
@@ -67,6 +79,23 @@ public final class ScanningRecipes {
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("gtceu:uv_lapotronic_battery"), ResearchPoints.of(ResearchTag.ENERGY, 20L));
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("gtceu:uhv_ultimate_battery"), ResearchPoints.of(ResearchTag.ENERGY, 40L));
 
+        registerSample(EarthSurvey.SOIL, 1);
+        registerSample(LunarSurvey.HIGHLAND, 1);
+        registerSample(LunarSurvey.WASTELAND, 1);
+        registerSample(LunarSurvey.DEEP, 2);
+        registerSample(MartianSurvey.SAND, 2);
+        registerSample(MartianSurvey.ROCK, 2);
+        registerSample(MartianSurvey.SNOW, 2);
+        registerSample(EarthOrbitExperiments.PTFE, 2);
+        registerSample(EarthOrbitExperiments.TRICHLOROSILANE, 2);
+        registerSample(EarthOrbitExperiments.YTTRIUM, 3);
+        registerSample(EarthOrbitExperiments.YBCO, 3);
+        registerSample(IoSurvey.WASTE, 4);
+        registerSample(EarthOrbitExperiments.CRYSTAL, 4);
+        registerSample(GlacioSurvey.COOLANT, 5);
+        registerSample(GlacioSurvey.FIBER, 5);
+        registerSample(ElevatorResearch.JUPITER, 6);
+        registerSample(ElevatorResearch.BARNARD, 6);
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("ad_astra:tier_1_rocket"), ResearchPoints.of(ResearchTag.INTERSTELLAR_ENGINEERING, 2L));
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("ad_astra:tier_2_rocket"), ResearchPoints.of(ResearchTag.INTERSTELLAR_ENGINEERING, 6L));
         DataScanningManager.registerDataScanning(RegistriesUtils.getItem("ad_astra:tier_3_rocket"), ResearchPoints.of(ResearchTag.INTERSTELLAR_ENGINEERING, 12L));

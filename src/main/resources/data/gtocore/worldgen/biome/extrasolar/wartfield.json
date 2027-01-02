@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 12755134,
+    "fog_color": 15382452,
+    "water_color": 3710356,
+    "water_fog_color": 1127473,
+    "grass_color": 9989203,
+    "foliage_color": 9989203
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/fungal_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_bone_matrix"],
+    [],
+    ["gtocore:extrasolar/imported_spore_mat_patch"],
+    ["gtocore:extrasolar/wart_cover", "gtocore:extrasolar/fungal_understory"]
+  ]
+}

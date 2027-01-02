@@ -1,0 +1,34 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.95,
+  "downfall": 1,
+  "effects": {
+    "sky_color": 8302282,
+    "fog_color": 11195587,
+    "water_color": 3375227,
+    "water_fog_color": 1391421,
+    "grass_color": 5480509,
+    "foliage_color": 2393155
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    ["gtocore:extrasolar/rainforest_pool"],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/strata_bog_peat"],
+    [],
+    ["gtocore:extrasolar/imported_primeval_moss_patch"],
+    [
+      "gtocore:extrasolar/rainforest_algae",
+      "gtocore:extrasolar/rainforest_lily",
+      "gtocore:extrasolar/rainforest_tree",
+      "gtocore:extrasolar/primeval_understory",
+      "gtocore:extrasolar/woodland_azalea"
+    ]
+  ]
+}

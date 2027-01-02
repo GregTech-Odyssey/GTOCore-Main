@@ -1,0 +1,15 @@
+{
+  "type": "gtocore:stepped_basin",
+  "config": {
+    "replaceable": "#gtocore:extrasolar/toxic_moon_pool_replaceables",
+    "rim": {
+      "Name": "gtocore:sludge_crust"
+    },
+    "floor": {
+      "Name": "gtocore:irradiated_leachate",
+      "Properties": {
+        "level": "0"
+      }
+    }
+  }
+}

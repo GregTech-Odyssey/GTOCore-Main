@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.78,
+  "downfall": 0.03,
+  "effects": {
+    "sky_color": 8862510,
+    "fog_color": 7422518,
+    "water_color": 8342331,
+    "water_fog_color": 3546918,
+    "grass_color": 9855047,
+    "foliage_color": 9855047
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_basalt_bands",
+      "gtocore:extrasolar/rg4_dark_clasts"
+    ]
+  ]
+}

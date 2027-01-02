@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.76,
+  "downfall": 0.18,
+  "effects": {
+    "sky_color": 9883368,
+    "fog_color": 11262697,
+    "water_color": 4492974,
+    "water_fog_color": 1523812,
+    "grass_color": 9619663,
+    "foliage_color": 9619663
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rg4_blue_ice_lenses",
+      "gtocore:extrasolar/rg4_frost_nodes"
+    ]
+  ]
+}

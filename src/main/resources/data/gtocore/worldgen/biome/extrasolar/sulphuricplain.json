@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.7,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 6183041,
+    "fog_color": 11184312,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/slope_sulfur",
+      "gtocore:extrasolar/strata_sulfur_crust"
+    ],
+    [],
+    [],
+    ["gtocore:extrasolar/hot_outcrop"]
+  ]
+}

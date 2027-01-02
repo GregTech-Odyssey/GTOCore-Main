@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 15452330,
+    "fog_color": 14859931,
+    "water_color": 3575442,
+    "water_fog_color": 1397085,
+    "grass_color": 13938288,
+    "foliage_color": 13938288
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/saltpeter_lens",
+      "gtocore:extrasolar/strata_sandstone"
+    ],
+    [],
+    [],
+    []
+  ]
+}

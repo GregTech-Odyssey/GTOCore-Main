@@ -1,0 +1,15 @@
+{
+  "type": "gtocore:stepped_basin",
+  "config": {
+    "replaceable": "#gtocore:extrasolar/infernus_pan_replaceables",
+    "rim": {
+      "Name": "gtocore:dark_scoria"
+    },
+    "floor": {
+      "Name": "minecraft:lava",
+      "Properties": {
+        "level": "0"
+      }
+    }
+  }
+}

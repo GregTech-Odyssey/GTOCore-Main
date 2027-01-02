@@ -1,0 +1,60 @@
+{
+  "feature": {
+    "type": "minecraft:tree",
+    "config": {
+      "force_dirt": false,
+      "ignore_vines": true,
+      "minimum_size": {
+        "type": "minecraft:two_layers_feature_size",
+        "limit": 1,
+        "lower_size": 0,
+        "upper_size": 1
+      },
+      "dirt_provider": {
+        "type": "minecraft:simple_state_provider",
+        "state": { "Name": "gtocore:protoplasm" }
+      },
+      "trunk_provider": {
+        "type": "minecraft:simple_state_provider",
+        "state": { "Name": "gtocore:fungal_stalk" }
+      },
+      "foliage_provider": {
+        "type": "minecraft:simple_state_provider",
+        "state": { "Name": "gtocore:scarlet_mushroom_cap" }
+      },
+      "trunk_placer": {
+        "type": "minecraft:forking_trunk_placer",
+        "base_height": 5,
+        "height_rand_a": 1,
+        "height_rand_b": 0
+      },
+      "foliage_placer": {
+        "type": "minecraft:acacia_foliage_placer",
+        "radius": 1,
+        "offset": 0
+      },
+      "decorators": []
+    }
+  },
+  "placement": [
+    { "type": "minecraft:count", "count": 2 },
+    { "type": "minecraft:in_square" },
+    { "type": "gtocore:outside_origin", "radius": 12 },
+    { "type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG" },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          { "type": "minecraft:matching_blocks", "blocks": ["minecraft:air"] },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["gtocore:protoplasm"],
+            "offset": [0, -1, 0]
+          }
+        ]
+      }
+    },
+    { "type": "minecraft:biome" }
+  ]
+}

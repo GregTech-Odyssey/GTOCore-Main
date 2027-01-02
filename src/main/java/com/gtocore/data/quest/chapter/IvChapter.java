@@ -16,6 +16,7 @@ import com.gtocore.common.data.machines.MultiBlockG;
 import com.gtocore.common.data.machines.MultiBlockH;
 import com.gtocore.common.data.machines.SpaceMultiblock;
 import com.gtocore.data.techtree.MachinesNode;
+import com.gtocore.data.techtree.SpaceNodes;
 
 import com.gtolib.api.data.Dimension;
 import com.gtolib.api.item.tool.GTOToolType;
@@ -130,10 +131,52 @@ public final class IvChapter {
                     .line("你需要先在[item]中将配方数据导出到闪存，然后把闪存放入[item]中", item(GTOMachines.DATA_EXPORT_MACHINE), item(GTResearchMachines.DATA_ACCESS_HATCH))
                     .line()
                     .line("你现在还没有能力进行研究，只能靠扫描触发{尤里卡}来解锁科技节点", YELLOW)
+                    .line("带上两支{采样管}，在外太空研究稀土和超导材料。", GOLD)
                     .line()
                     .line("{在此之后，你还会遇到更加强大的数据载体和研究仪器}", DARK_GRAY.italic()))
             .task(Task.item(GTMachines.SCANNER[GTValues.IV]), Task.item(GTItems.TOOL_DATA_STICK))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE, 2))
             .dependsOn(IV_LAUNCHER_AND_IV_SENSOR, EvChapter.NANOPROCESSOR_MAINFRAME));
+
+    public static final Quest ORBITAL_YTTRIUM = CHAPTER.quest("orbital_yttrium", q -> q
+            .at(21.25, -2.75)
+            .title("轨道稀土分离")
+            .subtitle("优先提取氧化钇")
+            .icon(GTOItems.ORBITAL_YTTRIUM_SAMPLE)
+            .desc(d -> d
+                    .line("离心分离稀土氯化物时，留出 250 mB {铽-钬氧化物溶液}。", GOLD)
+                    .line("在任意空间站的 EV 离心机中放入{HV 物品磁铁}和一支采样管。", GOLD)
+                    .line("注入溶液，收集{轨道富钇样本}。磁铁可重复使用。", YELLOW)
+                    .line()
+                    .line("把样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 3 点星际工程学识，全队解锁选择性分离。")
+                    .line()
+                    .line("将 EV 化学反应釜设为{25 号电路}。", YELLOW)
+                    .line("每批用 4000 mB 溶液和 1000 mB 草酸。")
+                    .line("固定产出{5 份氧化钇粉}。需要铽、镝或钬时仍用脱水机。", GOLD))
+            .task(Task.techNode(SpaceNodes.OrbitalYttrium))
+            .dependsOn(ASSEMBLY_LINE_RECIPE_DATA)
+            .optional());
+
+    public static final Quest ORBITAL_YBCO = CHAPTER.quest("orbital_ybco", q -> q
+            .at(22.75, -3.5)
+            .title("超导陶瓷热循环")
+            .subtitle("从热锭到淬冷试样")
+            .icon(GTOItems.ORBITAL_YBCO_SAMPLE)
+            .desc(d -> d
+                    .line("从电弧炉留出一个{热钇钡铜氧化物锭}。", GOLD)
+                    .line("在任意空间站的 EV 装罐机中放入热锭和一支采样管。")
+                    .line("注入 250 mB 氧气，封装成{轨道钇钡铜氧热样}。", YELLOW)
+                    .line()
+                    .line("可把热样带回地面，在真空冷冻机中用 1000 mB 液氮淬冷。")
+                    .line("将{淬冷试样}和样本晶片放入{扫描仪}。", GOLD, link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 3 点星际工程学识，全队解锁快速烧结。")
+                    .line()
+                    .line("电弧炉改用 1000 mB {液氧}，每批仍产出 13 个热锭。", GOLD)
+                    .line("基础耗时从 129 秒缩短到 64.5 秒。"))
+            .task(Task.techNode(SpaceNodes.OrbitalYBCO))
+            .dependsOn(ASSEMBLY_LINE_RECIPE_DATA)
+            .optional());
 
     public static final Quest COLD_ICE_FREEZER = CHAPTER.quest("cold_ice_freezer", q -> q
             .at(20, -2.5)
@@ -362,9 +405,12 @@ public final class IvChapter {
             .icon(ModItems.TIER_5_ROCKET.get())
             .desc(d -> d
                     .line("你现在能够前往T5星球")
+                    .line("带上{采样管}，在木卫一的熔岩旁采集高温岩样。", GOLD)
+                    .line("留到 LuV 研究核废料回收。")
                     .line()
                     .line("别忘了穿上{T3}器官，它需要你使用{装配线}制作{LuV部件}来合成", AQUA, GOLD, YELLOW))
             .task(Task.item(ModItems.TIER_5_ROCKET.get()), Task.item(GTOMaterials.RocketFuelH8n4c2o4.getBucket()))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE))
             .dependsOn(IV_FIELD_GENERATOR, OSTRUM_INGOT));
 
     public static final Quest BLAZE_BLAST_FURNACE = CHAPTER.quest("blaze_blast_furnace", q -> q

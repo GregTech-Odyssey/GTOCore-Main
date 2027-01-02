@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:cave",
+  "config": {
+    "probability": 0.13,
+    "y": {
+      "type": "minecraft:uniform",
+      "min_inclusive": {
+        "absolute": -42
+      },
+      "max_inclusive": {
+        "absolute": 52
+      }
+    },
+    "yScale": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 0.25,
+        "max_exclusive": 0.82
+      }
+    },
+    "lava_level": {
+      "above_bottom": 0
+    },
+    "replaceable": "#ad_astra:moon_stone_replaceables",
+    "horizontal_radius_multiplier": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 0.85,
+        "max_exclusive": 1.5
+      }
+    },
+    "vertical_radius_multiplier": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": 0.75,
+        "max_exclusive": 1.15
+      }
+    },
+    "floor_level": {
+      "type": "minecraft:uniform",
+      "value": {
+        "min_inclusive": -0.95,
+        "max_exclusive": -0.4
+      }
+    }
+  }
+}

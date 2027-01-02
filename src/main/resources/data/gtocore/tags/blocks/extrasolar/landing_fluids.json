@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "gtocore:cellular_brine",
+    "gtocore:atropus_serum",
+    "gtocore:sulfuric_brine"
+  ]
+}

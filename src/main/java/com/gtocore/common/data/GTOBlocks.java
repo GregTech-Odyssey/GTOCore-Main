@@ -35,6 +35,8 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.*;
@@ -50,6 +52,7 @@ import net.minecraftforge.common.util.TransformationHelper;
 
 import com.gto.registrate.util.entry.BlockEntry;
 import com.gto.registrate.util.nullness.NonNullBiConsumer;
+import com.gto.registrate.util.nullness.NonNullFunction;
 
 import com.hollingsworth.arsnouveau.common.block.LargeSourceJar;
 import com.hollingsworth.arsnouveau.common.block.SourceJar;
@@ -87,6 +90,8 @@ public final class GTOBlocks {
                 .item(BlockItem::new)
                 .build()
                 .register();
+        GTO.defaultCreativeTab(GTOCreativeModeTabs.GTO_MATERIAL_BLOCK);
+        GTOCrystalClusters.init();
         GTO.defaultCreativeTab(GTOCreativeModeTabs.GTO_MATERIAL_PIPE);
         registerPipeBlocks();
         GTOBlockEntities.init();
@@ -236,6 +241,206 @@ public final class GTOBlocks {
     public static final BlockEntry<Block> SATURN_RING_GRUNT = createSandBlock("saturn_ring_grunt", "土星环碎岩", GTOCore.id("block/sand/saturn_ring_grunt"));
     public static final BlockEntry<Block> GANYMEDE_GRUNT = createSandBlock("ganymede_grunt", "木卫三表皮", GTOCore.id("block/sand/titan_grunt"));
     public static final BlockEntry<Block> CERES_GRUNT = createSandBlock("ceres_grunt", "谷神星表皮", GTOCore.id("block/sand/ceres_grunt"));
+
+    public static final BlockEntry<Block> CHROMATIC_STONE = createStoneBlock("chromatic_stone", "炫彩岩", GTOCore.id("block/extrasolar/chromatic_stone"));
+    public static final BlockEntry<Block> CHROMATIC_CRUST = createStoneBlock("chromatic_crust", "炫彩岩壳", GTOCore.id("block/extrasolar/chromatic_crust"));
+    public static final BlockEntry<Block> PENUMBRA_STONE = createStoneBlock("penumbra_stone", "半影岩", GTOCore.id("block/extrasolar/penumbra_stone"));
+    public static final BlockEntry<Block> PENUMBRA_SHALE = createStoneBlock("penumbra_shale", "半影页岩", GTOCore.id("block/extrasolar/penumbra_shale"));
+    public static final BlockEntry<Block> FROSTED_REGOLITH = createSandBlock("frosted_regolith", "覆霜浮土", GTOCore.id("block/extrasolar/frosted_regolith"));
+    public static final BlockEntry<Block> CRYSTAL_CRUST = createStoneBlock("crystal_crust", "晶壳", GTOCore.id("block/extrasolar/crystal_crust"));
+    public static final BlockEntry<RotatedPillarBlock> LUNARI_STEM = planetStem("lunari_stem", "月辉晶茎", Blocks.AMETHYST_BLOCK, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> LUNARI_BUBBLE = crystalGrowth("lunari_bubble", "月辉晶泡");
+    public static final BlockEntry<Block> AETHER_SHALE = createStoneBlock("aether_shale", "以太页岩", GTOCore.id("block/extrasolar/aether_shale"));
+    public static final BlockEntry<Block> LUMINOUS_AETHER_VEIN = block("luminous_aether_vein", "发光以太脉", Block::new)
+            .initialProperties(() -> Blocks.STONE)
+            .properties(p -> p.lightLevel(state -> 15))
+            .blockstate(GTModels.cubeAllModel("luminous_aether_vein", GTOCore.id("block/extrasolar/luminous_aether_vein")))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .simpleItem()
+            .register();
+    public static final BlockEntry<RotatedPillarBlock> AETHER_STEM = planetStem("aether_stem", "以太晶茎", Blocks.AMETHYST_BLOCK, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> AETHER_CROWN = crystalGrowth("aether_crown", "以太晶冠");
+    public static final BlockEntry<Block> RED_SCORIA = createStoneBlock("red_scoria", "红色火山渣", GTOCore.id("block/extrasolar/red_scoria"));
+    public static final BlockEntry<Block> OXIDIZED_CRUST = createStoneBlock("oxidized_crust", "氧化岩壳", GTOCore.id("block/extrasolar/oxidized_crust"));
+    public static final BlockEntry<Block> COMPACTED_ASH = createSandBlock("compacted_ash", "压实火山灰", GTOCore.id("block/extrasolar/compacted_ash"));
+
+    public static final BlockEntry<SandBlock> FERRIC_SAND = block("ferric_sand", "铁质沙", p -> new SandBlock(0xB44C29, p))
+            .initialProperties(() -> Blocks.RED_SAND)
+            .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models().cubeAll(ctx.getName(), GTOCore.id("block/extrasolar/ferric_sand"))))
+            .tag(BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.SAND, BlockTags.DEAD_BUSH_MAY_PLACE_ON)
+            .simpleItem()
+            .register();
+    public static final BlockEntry<Block> DESERT_HARDPAN = terrain("desert_hardpan", "荒漠硬土", Blocks.ORANGE_TERRACOTTA, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.DEAD_BUSH_MAY_PLACE_ON);
+    public static final BlockEntry<Block> CRACKED_SILT = terrain("cracked_silt", "干裂粉砂", Blocks.CLAY, BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.DEAD_BUSH_MAY_PLACE_ON);
+    public static final BlockEntry<Block> CALICHE = terrain("caliche", "钙结岩", Blocks.CALCITE, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.DEAD_BUSH_MAY_PLACE_ON);
+    public static final BlockEntry<Block> SULFUR_CRUST = terrain("sulfur_crust", "硫黄岩壳", Blocks.SMOOTH_BASALT, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> SPORE_MAT = terrain("spore_mat", "孢子毯", Blocks.CRIMSON_NYLIUM, BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.NYLIUM);
+    public static final BlockEntry<RootsBlock> FUNGAL_TENDRILS = planetPlant("fungal_tendrils", "菌丝卷须", RootsBlock::new);
+    public static final BlockEntry<RootsBlock> SPORE_POD = planetPlant("spore_pod", "孢子荚", RootsBlock::new);
+    public static final BlockEntry<Block> SCARLET_MUSHROOM_CAP = terrain("scarlet_mushroom_cap", "绯红菌盖", Blocks.RED_MUSHROOM_BLOCK, BlockTags.MINEABLE_WITH_AXE);
+    public static final BlockEntry<Block> UMBER_MUSHROOM_CAP = terrain("umber_mushroom_cap", "赭褐菌盖", Blocks.BROWN_MUSHROOM_BLOCK, BlockTags.MINEABLE_WITH_AXE);
+    public static final BlockEntry<Block> FUNGAL_STALK = terrain("fungal_stalk", "巨菌柄", Blocks.MUSHROOM_STEM, BlockTags.MINEABLE_WITH_AXE);
+    public static final BlockEntry<Block> BOG_PEAT = terrain("bog_peat", "沼泽泥炭", Blocks.MUD, BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.DIRT);
+    public static final BlockEntry<RotatedPillarBlock> BOGWOOD = planetStem("bogwood", "沼木", Blocks.STRIPPED_DARK_OAK_LOG, BlockTags.MINEABLE_WITH_AXE);
+    public static final BlockEntry<BaseCoralPlantBlock> BOG_ALGAE = planetPlant("bog_algae", "沼泽藻", BaseCoralPlantBlock::new);
+
+    public static final BlockEntry<Block> PROTOPLASM = terrain("protoplasm", "原生质", Blocks.MOSS_BLOCK, BlockTags.MINEABLE_WITH_HOE);
+    public static final BlockEntry<Block> PROTOPLASM_MEMBRANE = terrain("protoplasm_membrane", "原生质膜", Blocks.MOSS_BLOCK, BlockTags.MINEABLE_WITH_HOE);
+    public static final BlockEntry<Block> PROTOPLASM_NODULE = terrain("protoplasm_nodule", "原生质结核", Blocks.MUSHROOM_STEM, BlockTags.MINEABLE_WITH_HOE);
+    public static final BlockEntry<Block> CLOUD_CRUST = terrain("cloud_crust", "云壳", Blocks.PACKED_ICE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> INCANDESCENT_NODULE = terrain("incandescent_nodule", "炽光结核", Blocks.GLOWSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> ORANGE_OXIDIZED_CRUST = terrain("orange_oxidized_crust", "橙色氧化岩壳", Blocks.ORANGE_TERRACOTTA, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> ESTUARY_SILT = terrain("estuary_silt", "河口粉砂", Blocks.CLAY, BlockTags.MINEABLE_WITH_SHOVEL);
+    public static final BlockEntry<Block> FROST_CORAL = terrain("frost_coral", "霜珊瑚", Blocks.CALCITE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> CRYOGENIC_NODULE = terrain("cryogenic_nodule", "低温结核", Blocks.BLUE_ICE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<RotatedPillarBlock> FROST_STEM = planetStem("frost_stem", "霜树干", Blocks.PACKED_ICE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> FROST_NEEDLES = terrain("frost_needles", "霜针叶", Blocks.GLASS, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> TOXIC_MARL = terrain("toxic_marl", "毒性泥灰岩", Blocks.GREEN_TERRACOTTA, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> LEACHED_CLAY = terrain("leached_clay", "淋滤黏土", Blocks.CLAY, BlockTags.MINEABLE_WITH_SHOVEL);
+    public static final BlockEntry<Block> SLUDGE_CRUST = terrain("sludge_crust", "污泥硬壳", Blocks.PACKED_MUD, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> DECAYING_TISSUE = terrain("decaying_tissue", "腐败组织", Blocks.NETHER_WART_BLOCK, BlockTags.MINEABLE_WITH_HOE);
+    public static final BlockEntry<Block> BONE_MATRIX = terrain("bone_matrix", "骨基质", Blocks.CALCITE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<RotatedPillarBlock> OSSIFIED_RIB = block("ossified_rib", "骨化肋骨", RotatedPillarBlock::new)
+            .initialProperties(() -> Blocks.BONE_BLOCK)
+            .blockstate((ctx, provider) -> provider.axisBlock(ctx.get(), GTOCore.id("block/extrasolar/ossified_rib"), GTOCore.id("block/extrasolar/ossified_rib_top")))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .simpleItem()
+            .register();
+    public static final BlockEntry<Block> LUMINOUS_GEL = terrain("luminous_gel", "发光凝胶", Blocks.SHROOMLIGHT, BlockTags.MINEABLE_WITH_HOE);
+
+    public static final BlockEntry<RotatedPillarBlock> PRIMEVAL_LOG = block("primeval_log", "原始林原木", RotatedPillarBlock::new)
+            .initialProperties(() -> Blocks.JUNGLE_LOG)
+            .blockstate((ctx, provider) -> provider.axisBlock(ctx.get(), GTOCore.id("block/extrasolar/primeval_log"), GTOCore.id("block/extrasolar/primeval_log_top")))
+            .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.LOGS_THAT_BURN)
+            .item(BlockItem::new)
+            .tag(ItemTags.LOGS_THAT_BURN)
+            .build()
+            .register();
+    public static final BlockEntry<LeavesBlock> PRIMEVAL_LEAVES = block("primeval_leaves", "原始林树叶", LeavesBlock::new)
+            .initialProperties(() -> Blocks.JUNGLE_LEAVES)
+            .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models()
+                    .cubeAll(ctx.getName(), GTOCore.id("block/extrasolar/primeval_leaves")).renderType("minecraft:cutout_mipped")))
+            .tag(BlockTags.MINEABLE_WITH_HOE, BlockTags.LEAVES)
+            .item(BlockItem::new)
+            .tag(ItemTags.LEAVES)
+            .build()
+            .register();
+    public static final BlockEntry<Block> PRIMEVAL_MOSS = terrain("primeval_moss", "原始林苔藓", Blocks.MOSS_BLOCK, BlockTags.MINEABLE_WITH_HOE, BlockTags.DIRT);
+    public static final BlockEntry<Block> ROOTBOUND_LOAM = terrain("rootbound_loam", "盘根沃土", Blocks.ROOTED_DIRT, BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.DIRT);
+
+    public static final BlockEntry<Block> ROSE_CELL_LAYER = terrain("rose_cell_layer", "玫红细胞层", Blocks.PINK_TERRACOTTA, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> PLASMIC_SHELF = terrain("plasmic_shelf", "原生质岩棚", Blocks.MAGENTA_TERRACOTTA, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> ABYSSAL_CRUST = terrain("abyssal_crust", "深渊岩壳", Blocks.DARK_PRISMARINE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<RotatedPillarBlock> VASCULAR_STEM = planetStem("vascular_stem", "脉管茎", Blocks.RED_NETHER_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> CRACKED_DECK_PLATE = terrain("cracked_deck_plate", "开裂甲板", Blocks.CRACKED_DEEPSLATE_TILES, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> REINFORCED_DECK_PLATE = terrain("reinforced_deck_plate", "加固甲板", Blocks.DEEPSLATE_TILES, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> BRUSHED_ALLOY_DECK = terrain("brushed_alloy_deck", "拉丝合金甲板", Blocks.POLISHED_BASALT, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> REFRACTORY_EXHAUST_BRICK = terrain("refractory_exhaust_brick", "耐火排气砖", Blocks.POLISHED_BLACKSTONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<IronBarsBlock> LATTICE_MAST = block("lattice_mast", "桁架塔柱", IronBarsBlock::new)
+            .initialProperties(() -> Blocks.IRON_BARS)
+            .blockstate((ctx, provider) -> provider.paneBlockWithRenderType(ctx.get(), GTOCore.id("block/extrasolar/lattice_mast"),
+                    GTOCore.id("block/extrasolar/lattice_mast"), "minecraft:cutout"))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .item(BlockItem::new)
+            .model((ctx, provider) -> provider.generated(ctx::getEntry, GTOCore.id("block/extrasolar/lattice_mast")))
+            .build()
+            .register();
+
+    public static final BlockEntry<Block> SPALLED_CONCRETE = weatheredGround("spalled_concrete", "剥蚀混凝土", Blocks.TUFF);
+    public static final BlockEntry<Block> COMPACTED_AGGREGATE = weatheredGround("compacted_aggregate", "压实骨料", Blocks.ANDESITE);
+    public static final BlockEntry<Block> BROKEN_PAVER = weatheredGround("broken_paver", "碎裂地砖", Blocks.CRACKED_STONE_BRICKS);
+    public static final BlockEntry<Block> OVERGROWN_PAVER = weatheredGround("overgrown_paver", "覆苔地砖", Blocks.MOSSY_STONE_BRICKS);
+    public static final BlockEntry<Block> RAIL_BED_SLAB = terrain("rail_bed_slab", "轨道基板", Blocks.SMOOTH_STONE, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> SCORCHED_PAVEMENT = weatheredGround("scorched_pavement", "焦裂路面", Blocks.CRACKED_DEEPSLATE_TILES);
+    public static final BlockEntry<Block> CLINKER_RUBBLE = weatheredGround("clinker_rubble", "炉渣碎砾", Blocks.COBBLED_DEEPSLATE);
+    public static final BlockEntry<Block> CHARRED_CORNERSTONE = terrain("charred_cornerstone", "焦黑墙角石", Blocks.CHISELED_POLISHED_BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> SPLIT_FIREBRICK = terrain("split_firebrick", "开裂耐火砖", Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> FRACTURED_CINDER_BLOCK = terrain("fractured_cinder_block", "破损炉渣砖", Blocks.CRACKED_DEEPSLATE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> SINTERED_PIER = terrain("sintered_pier", "烧结石柱", Blocks.POLISHED_BLACKSTONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> SCORCHED_PIER_CAP = terrain("scorched_pier_cap", "焦黑柱帽", Blocks.CHISELED_DEEPSLATE, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> PRECURSOR_PAVEMENT = weatheredGround("precursor_pavement", "先驱铺石", Blocks.POLISHED_DIORITE);
+    public static final BlockEntry<Block> INLAID_PRECURSOR_RING = terrain("inlaid_precursor_ring", "先驱嵌环", Blocks.CHISELED_POLISHED_BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> ETCHED_PRECURSOR_CORE = terrain("etched_precursor_core", "先驱刻纹核心", Blocks.CHISELED_STONE_BRICKS, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> BITUMINOUS_SHALE = terrain("bituminous_shale", "沥青页岩", Blocks.BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> PITCH_CRUST = terrain("pitch_crust", "沥青硬壳", Blocks.POLISHED_BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<SoulSandBlock> TAR_SLUDGE = block("tar_sludge", "焦油淤泥", SoulSandBlock::new)
+            .initialProperties(() -> Blocks.SOUL_SAND)
+            .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models().cubeAll(ctx.getName(), GTOCore.id("block/extrasolar/tar_sludge"))))
+            .tag(BlockTags.MINEABLE_WITH_SHOVEL)
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<Block> CHARTREUSE_BIOCRUST = terrain("chartreuse_biocrust", "黄绿生物结皮", Blocks.MOSS_BLOCK, BlockTags.MINEABLE_WITH_HOE);
+    public static final BlockEntry<Block> VIRIDIAN_CLAY = terrain("viridian_clay", "翠绿黏土", Blocks.CLAY, BlockTags.MINEABLE_WITH_SHOVEL);
+
+    public static final BlockEntry<Block> GLACIAL_ICE = terrain("glacial_ice", "冰川冰", Blocks.PACKED_ICE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> DENSE_GLACIAL_ICE = terrain("dense_glacial_ice", "致密冰川冰", Blocks.BLUE_ICE, BlockTags.MINEABLE_WITH_PICKAXE);
+
+    public static final BlockEntry<Block> DARK_SCORIA = terrain("dark_scoria", "暗色火山渣", Blocks.BLACKSTONE, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<Block> BANDED_BASALT = terrain("banded_basalt", "条带玄武岩", Blocks.SMOOTH_BASALT, BlockTags.MINEABLE_WITH_PICKAXE);
+    public static final BlockEntry<MagmaBlock> FISSURED_MAGMA_ROCK = block("fissured_magma_rock", "熔隙岩", MagmaBlock::new)
+            .initialProperties(() -> Blocks.MAGMA_BLOCK)
+            .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models().cubeAll(ctx.getName(), GTOCore.id("block/extrasolar/fissured_magma_rock"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .simpleItem()
+            .register();
+
+    private static BlockEntry<Block> weatheredGround(String id, String cn, Block base) {
+        return block(id, cn, Block::new)
+                .initialProperties(() -> base)
+                .blockstate(GTModels.randomRotatedModel(GTOCore.id("block/extrasolar/" + id)))
+                .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .simpleItem()
+                .register();
+    }
+
+    @SafeVarargs
+    private static BlockEntry<Block> terrain(String id, String cn, Block base, TagKey<Block>... tags) {
+        return block(id, cn, Block::new)
+                .initialProperties(() -> base)
+                .blockstate(GTModels.cubeAllModel(id, GTOCore.id("block/extrasolar/" + id)))
+                .tag(tags)
+                .simpleItem()
+                .register();
+    }
+
+    private static <T extends Block> BlockEntry<T> planetPlant(String id, String cn, NonNullFunction<BlockBehaviour.Properties, T> factory) {
+        var texture = GTOCore.id("block/extrasolar/" + id);
+        return block(id, cn, factory)
+                .initialProperties(() -> Blocks.CRIMSON_ROOTS)
+                .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models().cross(id, texture).renderType("minecraft:cutout")))
+                .tag(BlockTags.MINEABLE_WITH_HOE)
+                .item(BlockItem::new)
+                .model((ctx, provider) -> provider.withExistingParent(ctx.getName(), "minecraft:item/generated").texture("layer0", texture))
+                .build()
+                .register();
+    }
+
+    private static BlockEntry<RotatedPillarBlock> planetStem(String id, String cn, Block base, TagKey<Block> tool) {
+        var texture = GTOCore.id("block/extrasolar/" + id);
+        return block(id, cn, RotatedPillarBlock::new)
+                .initialProperties(() -> base)
+                .blockstate((ctx, provider) -> provider.axisBlock(ctx.get(), texture, texture))
+                .tag(tool)
+                .simpleItem()
+                .register();
+    }
+
+    private static BlockEntry<Block> crystalGrowth(String id, String cn) {
+        return block(id, cn, Block::new)
+                .initialProperties(() -> Blocks.AMETHYST_BLOCK)
+                .properties(BlockBehaviour.Properties::noOcclusion)
+                .blockstate((ctx, provider) -> provider.simpleBlock(ctx.get(), provider.models().getExistingFile(GTOCore.id("block/" + id))))
+                .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .simpleItem()
+                .register();
+    }
 
     public static final BlockEntry<Block> SPEEDING_PIPE = createSidedCasingBlock("speeding_pipe", "高速管道", GTOCore.id("block/casings/speeding_pipe"));
     public static final BlockEntry<Block> MOLECULAR_COIL = createSidedCasingBlock("molecular_coil", "分子线圈", GTOCore.id("block/casings/molecular_coil"));

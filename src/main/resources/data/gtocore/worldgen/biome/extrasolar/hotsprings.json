@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 8691199,
+    "fog_color": 13497071,
+    "water_color": 3523501,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/fungal_caves"]
+  },
+  "features": [
+    [],
+    ["gtocore:extrasolar/eden_pool"],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/tuff_iron", "gtocore:extrasolar/tuff_copper"],
+    [],
+    ["gtocore:extrasolar/imported_grass_block_patch"],
+    ["gtocore:extrasolar/eden_flowers"]
+  ]
+}

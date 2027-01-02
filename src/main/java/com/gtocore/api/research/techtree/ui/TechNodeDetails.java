@@ -8,6 +8,7 @@ import com.gtocore.api.research.scanning.DataScanningManager;
 import com.gtocore.api.research.techtree.TechNode;
 import com.gtocore.api.research.techtree.TechTreeManager;
 import com.gtocore.api.research.techtree.TechTreeSavedData;
+import com.gtocore.integration.emi.WildcardRecipeTooltip;
 import com.gtocore.integration.emi.research.EmiResearchHelper;
 import com.gtocore.integration.emi.research.ResearchTagEmiStack;
 import com.gtocore.integration.emi.research.TechNodeEmiStack;
@@ -37,12 +38,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import appeng.api.client.AEKeyRendering;
 import appeng.api.stacks.AEKey;
+import appeng.integration.modules.emi.EmiStackHelper;
 
 import com.lowdragmc.lowdraglib.gui.ingredient.IIngredientSlot;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
@@ -194,7 +197,7 @@ public final class TechNodeDetails {
 
         // 可解锁：配方产物取决于配方数据（两端可能不同），区块与格子照建，由服务端判定显示
         boolean hasRewards = !node.getRecipePrimaryOutputs().isEmpty() || !node.getAdditionalLines().isEmpty();
-        var rewards = UIElement.section().addChildren(TextLine.constant(LayoutStyle.AUTO, TechNode.UNLOCKABLE_LABEL), new StackGrid(node.getRecipePrimaryOutputs()));
+        var rewards = UIElement.section().addChildren(TextLine.constant(LayoutStyle.AUTO, TechNode.UNLOCKABLE_LABEL), new StackGrid(node.getRecipePrimaryOutputs(), node));
         for (var line : node.getAdditionalLines()) rewards.addChild(Label.of(TEXT_WIDTH, () -> line));
         column.addChild(rewards);
         bindDisplay(column, rewards, () -> hasRewards);
@@ -314,7 +317,7 @@ public final class TechNodeDetails {
         var text = UIElement.column(LayoutStyle.AUTO).layout(l -> l.heightAuto().flex(1))
                 .addChildren(state, Label.of(textWidth, () -> bonus));
         var row = UIElement.row(LayoutStyle.AUTO).layout(l -> l.heightAuto().gapAll(UISizes.SECTION_GAP).alignCenter());
-        if (example != null) row.addChild(new StackGrid(Collections.singletonList(example)));
+        if (example != null) row.addChild(new StackGrid(Collections.singletonList(example), null));
         return row.addChild(text);
     }
 
@@ -456,7 +459,15 @@ public final class TechNodeDetails {
         @Nullable
         private List<EmiStack> stacks;
 
-        private StackGrid(Collection<AEKey> keys) {
+        @Nullable
+        private final TechNode rewardNode;
+        @Nullable
+        private EmiStack previewStack;
+        @Nullable
+        private TooltipComponent preview;
+
+        private StackGrid(Collection<AEKey> keys, @Nullable TechNode rewardNode) {
+            this.rewardNode = rewardNode;
             this.keys = keys;
             this.count = keys.size();
             int columns = Math.min(count, UISizes.SLOTS_PER_ROW), rows = (count + UISizes.SLOTS_PER_ROW - 1) / UISizes.SLOTS_PER_ROW;
@@ -505,7 +516,13 @@ public final class TechNodeDetails {
             super.drawInForeground(graphics, mouseX, mouseY, partialTicks);
             var stack = stackAt(mouseX, mouseY);
             if (stack != null && gui != null && gui.getModularUIGui() != null) {
-                gui.getModularUIGui().setHoverTooltip(stack.getTooltipText(), ItemStack.EMPTY, null, null);
+                if (rewardNode != null && stack != previewStack) {
+                    previewStack = stack;
+                    var key = EmiStackHelper.toAEKey(stack);
+                    var id = key == null ? null : rewardNode.getRewardRecipeId(key);
+                    preview = id == null ? null : WildcardRecipeTooltip.of(id);
+                }
+                gui.getModularUIGui().setHoverTooltip(stack.getTooltipText(), ItemStack.EMPTY, null, preview);
             }
         }
 

@@ -1,0 +1,31 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.9,
+  "downfall": 0.95,
+  "effects": {
+    "sky_color": 8302282,
+    "fog_color": 11195587,
+    "water_color": 3375227,
+    "water_fog_color": 1391421,
+    "grass_color": 9881217,
+    "foliage_color": 8040516
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/rainforest_bamboo",
+      "gtocore:extrasolar/primeval_understory"
+    ]
+  ]
+}

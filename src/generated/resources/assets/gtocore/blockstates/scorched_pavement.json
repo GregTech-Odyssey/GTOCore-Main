@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "gtocore:block/scorched_pavement"
+      },
+      {
+        "model": "gtocore:block/scorched_pavement",
+        "y": 180
+      },
+      {
+        "model": "gtocore:block/scorched_pavement_mirrored"
+      },
+      {
+        "model": "gtocore:block/scorched_pavement_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

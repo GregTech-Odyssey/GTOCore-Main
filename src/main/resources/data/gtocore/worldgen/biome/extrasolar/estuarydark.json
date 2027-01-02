@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.7,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 5467011,
+    "fog_color": 8558483,
+    "water_color": 2377803,
+    "water_fog_color": 1058348
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/imported_estuary_silt_patch"],
+    ["gtocore:extrasolar/dark_estuary_grass"]
+  ]
+}

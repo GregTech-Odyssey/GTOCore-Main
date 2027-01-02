@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.55,
+  "downfall": 0.5,
+  "effects": {
+    "sky_color": 10403037,
+    "fog_color": 15914404,
+    "water_color": 3966386,
+    "water_fog_color": 1525352,
+    "grass_color": 13083455,
+    "foliage_color": 14645291
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/autumn_pumpkin", "gtocore:extrasolar/eden_oak"]
+  ]
+}

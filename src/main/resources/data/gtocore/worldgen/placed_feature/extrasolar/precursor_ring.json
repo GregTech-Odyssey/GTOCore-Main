@@ -1,0 +1,78 @@
+{
+  "feature": {
+    "type": "minecraft:disk",
+    "config": {
+      "half_height": 0,
+      "radius": 3,
+      "state_provider": {
+        "fallback": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:inlaid_precursor_ring"
+          }
+        },
+        "rules": []
+      },
+      "target": {
+        "type": "minecraft:matching_blocks",
+        "blocks": ["gtocore:precursor_pavement"]
+      }
+    }
+  },
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 2
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 8,
+      "y_spread": 0
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 20
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "absolute": 108
+      }
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:all_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": ["gtocore:precursor_pavement"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [3, 0, 0],
+            "blocks": ["gtocore:precursor_pavement"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [-3, 0, 0],
+            "blocks": ["gtocore:precursor_pavement"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 0, 3],
+            "blocks": ["gtocore:precursor_pavement"]
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "offset": [0, 0, -3],
+            "blocks": ["gtocore:precursor_pavement"]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

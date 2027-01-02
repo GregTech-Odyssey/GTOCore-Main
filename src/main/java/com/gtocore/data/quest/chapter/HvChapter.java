@@ -792,11 +792,50 @@ public final class HvChapter {
                     .line()
                     .line("其次把你的背包腾出一定的空间，记住{公司}派你去月球是去{挖矿}的，不是去{旅游}的", DARK_GREEN, YELLOW, YELLOW)
                     .line()
+                    .line("登月后记得领取{HV探矿仪}和{3支采样管}。", GOLD, GOLD)
+                    .line("去{月球高地}找铝土矿碎石，铝土矿脉分布在 Y 10–80。", YELLOW)
+                    .line("远处看到白色的{方解石带}，就去中间找露出的铝土矿。", YELLOW)
+                    .line("用{HV探矿仪}确认矿脉。铝土矿和伴生的钛铁矿都能提炼出金红石来制钛。", GOLD)
+                    .line()
                     .line("最后着陆前注意提前{打开助推器减速}，否则在有不幸的事情发生前就会有{更不幸的事情发生}", YELLOW, DARK_RED))
             .task(Task.dimension(Dimension.MOON).title("造访月球").icon(ModItems.MOON_GLOBE.get()))
-            .reward(Reward.stack(() -> QuestStacks.charged(GTItems.PROSPECTOR_HV, 1600000L), 1))
+            .reward(Reward.stack(() -> QuestStacks.charged(GTItems.PROSPECTOR_HV, 1600000L), 1), Reward.item(GTOItems.SAMPLE_TUBE, 3))
             .dependsOn(UNLOCK_MOON, ROCKET_FUEL_BUCKET, BeyondTheStarsChapter.FLESH_IS_WEAK_MACHINERY_ASCENDS, BeyondTheStarsChapter.BASIC_SPACE_SUIT)
             .mainNode());
+
+    public static final Quest LUNAR_EXPEDITION = CHAPTER.quest("lunar_expedition", q -> q
+            .at(13.5, 3.5)
+            .title("月球地质考察")
+            .subtitle("采集三种月球样本")
+            .icon(GTOItems.LUNAR_HIGHLAND_SAMPLE)
+            .desc(d -> d
+                    .line("主手拿{采样管}，对准目标方块。", GOLD)
+                    .line("{长按右键一秒}取样。每次消耗一支采样管。", YELLOW)
+                    .line()
+                    .line("在{月球高地}找白色方解石带。", GOLD)
+                    .line("用 HV 探矿仪确认矿脉。")
+                    .line("在铝土矿 4 格内采集露天月石。")
+                    .line()
+                    .line("从侧面挖开{月球荒原}的沙层。", GOLD)
+                    .line("采集低于 200 K 的月沙，上方至少保留两层月沙。")
+                    .line()
+                    .line("在{月球高地}下方 Y -48 至 -10 寻找月球深板岩。", GOLD)
+                    .line("在 Y 0 以下取样，埋深至少 8 格。")
+                    .line("露出一面，保留至少 4 块相邻深板岩。")
+                    .page()
+                    .line("将样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("扫描会{消耗样本}，为全队解锁对应工艺。", YELLOW)
+                    .line("高地岩样解锁铝土浆液快速裂化。")
+                    .line("荒原砂样解锁硼硅玻璃快速混合。")
+                    .line("两种工艺都使用 25 号电路，耗时减半。")
+                    .line("深板岩样本解锁焦煤还原钛铁矿。")
+                    .line("首次扫描岩样和砂样各得 1 点星际工程学识。")
+                    .line("深板岩样本首次扫描可得 2 点。"))
+            .task(Task.item(GTOItems.LUNAR_HIGHLAND_SAMPLE).consume(false),
+                    Task.item(GTOItems.LUNAR_WASTELAND_SAMPLE).consume(false),
+                    Task.item(GTOItems.LUNAR_DEEPSLATE_SAMPLE).consume(false))
+            .dependsOn(HEAD_TO_THE_MOON)
+            .optional());
 
     public static final Quest RAW_BAUXITE = CHAPTER.quest("raw_bauxite", q -> q
             .at(13.5, 0)

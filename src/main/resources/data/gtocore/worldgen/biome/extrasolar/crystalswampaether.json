@@ -1,0 +1,26 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.58,
+  "downfall": 0.85,
+  "effects": {
+    "sky_color": 8430017,
+    "fog_color": 7835305,
+    "water_color": 4543885,
+    "water_fog_color": 2502998
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg3_aether_silt"],
+    ["gtocore:extrasolar/rg3_wet_tree", "gtocore:extrasolar/rg3_silt_reeds"]
+  ]
+}

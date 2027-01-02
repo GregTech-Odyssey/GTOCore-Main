@@ -1,0 +1,28 @@
+{
+  "has_precipitation": true,
+  "temperature": 0.87,
+  "downfall": 0.61,
+  "effects": {
+    "sky_color": 11386320,
+    "fog_color": 16048811,
+    "water_color": 7836560,
+    "water_fog_color": 7235904,
+    "grass_color": 12632142,
+    "foliage_color": 14072905
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg2_turf"],
+    ["gtocore:extrasolar/rg2_maize"]
+  ]
+}

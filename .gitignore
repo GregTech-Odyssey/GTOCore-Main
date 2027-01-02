@@ -49,5 +49,7 @@ libs/gtonativelib*.jar
 /logs/
 /config/
 /outputs/
+/output/
 /.playwright-mcp/
 /patches/
+/docs/preview/

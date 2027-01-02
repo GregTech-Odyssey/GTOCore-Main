@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.uipro.canvas.CanvasItem;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasLayer;
 import com.gregtechceu.gtceu.uipro.canvas.CanvasPainter;
 import com.gregtechceu.gtceu.uipro.render.UIDraw;
-import com.gregtechceu.gtceu.uipro.render.UISegments;
 import com.gregtechceu.gtceu.uipro.render.UIText;
 import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
 
@@ -33,7 +32,6 @@ final class GridHoverCard implements CanvasLayer {
     private List<Component> shown = Collections.emptyList();
     private int maxWidth, generation, left, top, width, height, pathLeft, pathTop, pathRight, pathBottom;
     private final int[] box = new int[4], card = new int[4];
-    private final float[] range = new float[2];
     private int mouseX, mouseY;
     private boolean visible, hasBox;
 
@@ -134,9 +132,7 @@ final class GridHoverCard implements CanvasLayer {
     private boolean crossesLine(int l, int t, int r, int b) {
         int line = client.hoveredLine();
         if (line < 0 || client.hoveredBody() >= 0 || client.hoveredAnchor() >= 0 || !client.model().isPlaced(line)) return false;
-        var model = client.model();
-        int a = model.lineA(line), e = model.lineB(line);
-        return UISegments.clip(screenX(model.worldX(a)), screenY(model.worldY(a)), screenX(model.worldX(e)), screenY(model.worldY(e)), l, t, r, b, range);
+        return client.links().crosses(line, l, t, r, b);
     }
 
     private void box(int l, int t, int r, int b) {

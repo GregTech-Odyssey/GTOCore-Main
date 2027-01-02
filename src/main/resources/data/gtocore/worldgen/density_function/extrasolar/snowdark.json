@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:add",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": -64,
+    "to_y": 320,
+    "from_value": 2.25,
+    "to_value": -3.75
+  },
+  "argument2": {
+    "type": "minecraft:cache_2d",
+    "argument": {
+      "type": "minecraft:add",
+      "argument1": {
+        "type": "minecraft:mul",
+        "argument1": 0.375,
+        "argument2": "gtocore:extrasolar/lunar_mineral_belts"
+      },
+      "argument2": {
+        "type": "minecraft:mul",
+        "argument1": 0.125,
+        "argument2": "gtocore:extrasolar/aether_shelf"
+      }
+    }
+  }
+}

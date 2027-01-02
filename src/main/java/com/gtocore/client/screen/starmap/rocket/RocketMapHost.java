@@ -1,27 +1,18 @@
 package com.gtocore.client.screen.starmap.rocket;
 
-import com.gtocore.client.screen.starmap.base.BodyLayer;
-import com.gtocore.client.screen.starmap.base.PixelPen;
+import com.gtocore.client.screen.starmap.base.OrbitCanvas;
 import com.gtocore.client.screen.starmap.base.StarCatalog;
-import com.gtocore.client.screen.starmap.base.StarGeometry;
-import com.gtocore.client.screen.starmap.base.StarNavigator;
 import com.gtocore.client.screen.starmap.base.StarSky;
-import com.gtocore.client.screen.starmap.base.SystemLayer;
+import com.gtocore.common.data.CelestialOrbits;
 
 import com.gtolib.api.adastra.PlanetTravel;
+import com.gtolib.api.data.GTODimensions;
 import com.gtolib.api.misc.PlanetManagement;
 
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.uipro.ILayoutHost;
 import com.gregtechceu.gtceu.uipro.ILocalUI;
 import com.gregtechceu.gtceu.uipro.UIElement;
-import com.gregtechceu.gtceu.uipro.canvas.CanvasView;
-import com.gregtechceu.gtceu.uipro.elements.Dock;
-import com.gregtechceu.gtceu.uipro.elements.InfoIcon;
-import com.gregtechceu.gtceu.uipro.elements.TextLine;
-import com.gregtechceu.gtceu.uipro.render.UIText;
-import com.gregtechceu.gtceu.uipro.styletemplate.UITheme;
-import com.gregtechceu.gtceu.uipro.view.ZoomBar;
 import com.gregtechceu.gtceu.uipro.window.CardHost;
 import com.gregtechceu.gtceu.uipro.window.Popup;
 
@@ -48,11 +39,10 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
 
     private final PlanetsMenu planets;
     private final StarCatalog catalog;
-    private final StarGeometry geometry;
     private final RocketDecorator decorator;
-    private final CanvasView canvas;
+    private final OrbitCanvas canvas;
+    private final RocketMapDock dock;
     private final CardHost details;
-    private final StarNavigator navigator;
     private final StarSky sky = new StarSky();
     @Nullable
     private RocketMapScreen screen;
@@ -60,42 +50,17 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     RocketMapHost(PlanetsMenu planets, int width, int height) {
         this.planets = planets;
         StarCatalog.CatalogFilter disabled = dimension -> planets.disabledPlanets().contains(dimension.location());
-        this.catalog = StarCatalog.build(disabled.or(StarCatalog.CatalogFilter.UNREACHABLE));
-        this.geometry = new StarGeometry(catalog);
+        var filter = disabled.or(StarCatalog.CatalogFilter.UNREACHABLE);
+        this.catalog = CelestialOrbits.hasClientSeed() ? StarCatalog.rocket(filter, CelestialOrbits.clientSeed()) : StarCatalog.build(filter);
+        var here = planets.player().level().dimension();
+        if (catalog.current() < 0 && GTODimensions.isVoid(here)) catalog.addExtraRealm(here);
         setClientSideWidget();
         layout(l -> l.size(width, height));
-        details = new CardHost("starmap.details", this::createDetails);
-        decorator = new RocketDecorator(catalog, planets, details::getArgument);
-        canvas = new CanvasView("starmap", width, height);
-        canvas.setFrame(false, 0);
-        canvas.setResizable(false);
-        canvas.setRememberView(false);
-        canvas.setGrid(null);
-        canvas.setScaleRange(0.02f, 4f);
-        canvas.setMinScaleFits(true);
-        canvas.setLodThresholds(0, 0);
-        canvas.setFitPadding(StarNavigator.FIT_PADDING);
-        navigator = new StarNavigator(canvas, geometry);
-        var pen = new PixelPen();
-        var bodies = new BodyLayer(geometry, decorator, pen, canvas);
-        var systems = new SystemLayer(geometry, decorator, bodies, pen, canvas);
-        canvas.setScene(view -> view.addLayer(systems).addLayer(bodies));
-        canvas.setOnClientItemClick((item, button, worldX, worldY) -> {
-            if (button != 0) return;
-            int body = bodies.bodyOf(item);
-            if (body >= 0) select(body);
-            int anchor = bodies.anchorOf(item);
-            if (anchor >= 0) navigator.fitAnchor(anchor);
-        });
-        canvas.setOnClientBackgroundClick((worldX, worldY, button) -> {
-            if (button == 0) details.close();
-        });
-        canvas.setInitialView(navigator::initialView);
-        canvas.addFloatingCard(details);
-        var rocketText = rocketText();
-        var rocket = TextLine.constant(UIText.width(rocketText) + 2, rocketText).bindClientColor(UITheme::panelText);
-        canvas.addOverlay(new Dock().addGroup(navigator.systemButtons(decorator)).addGroup(ZoomBar.dock(canvas)).addGroup(rocket)
-                .addGroup(InfoIcon.info(RocketLang.HELP, RocketLang.HELP_KEYS, CanvasView.HELP_PAN, CanvasView.HELP_ZOOM)));
+        decorator = new RocketDecorator(catalog, planets, this::selectedBody);
+        canvas = new OrbitCanvas(width, height, catalog, decorator, this::select, this::createDetails);
+        details = canvas.cards();
+        dock = new RocketMapDock(this, canvas, details, rocketText(), width);
+        canvas.addOverlay(dock);
         addChild(canvas);
     }
 
@@ -106,6 +71,7 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     void resize(int width, int height) {
         layout(l -> l.size(width, height));
         canvas.setPreferredSize(width, height);
+        dock.resize(width);
     }
 
     StarCatalog catalog() {
@@ -125,8 +91,12 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
         return travel != null ? Component.translatable(travel.source().getTranslationKey(), travel.tier()) : RocketLang.NO_ROCKET;
     }
 
+    private int selectedBody() {
+        return details.getArgument();
+    }
+
     private void select(int body) {
-        if (details.toggle(body)) navigator.reveal(body);
+        if (details.toggle(body)) canvas.locate(body);
     }
 
     @Nullable
@@ -139,6 +109,11 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
     }
 
     void land(int body) {
+        var surface = catalog.observation(body);
+        if (surface != null) {
+            if (surface.system != 0 && decorator.reachable(body)) PlanetTravel.requestLanding(surface);
+            return;
+        }
         ResourceKey<Level> dimension = catalog.dimension(body);
         if (dimension == null) return;
         if (!GTCEu.isDev()) {
@@ -173,7 +148,6 @@ final class RocketMapHost extends UIElement implements ILocalUI, ILayoutHost {
 
     @Override
     public void drawInBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        navigator.pan(screen);
         sky.draw(graphics, getPositionX(), getPositionY(), getSizeWidth(), getSizeHeight(), canvas);
         super.drawInBackground(graphics, mouseX, mouseY, partialTicks);
     }

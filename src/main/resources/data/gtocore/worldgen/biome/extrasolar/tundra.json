@@ -1,0 +1,31 @@
+{
+  "has_precipitation": false,
+  "temperature": -0.5,
+  "downfall": 0.3,
+  "effects": {
+    "sky_color": 9291263,
+    "fog_color": 13821674,
+    "water_color": 5401515,
+    "water_fog_color": 2110529,
+    "grass_color": 10923349,
+    "foliage_color": 7384409
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/tundra_iron"],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/eden_flowers",
+      "gtocore:extrasolar/primeval_understory"
+    ]
+  ]
+}

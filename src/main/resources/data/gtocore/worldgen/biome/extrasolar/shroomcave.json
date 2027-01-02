@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.9,
+  "downfall": 0.8,
+  "effects": {
+    "sky_color": 11847397,
+    "fog_color": 8801904,
+    "water_color": 3710356,
+    "water_fog_color": 1127473,
+    "grass_color": 8038249,
+    "foliage_color": 8038249
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {
+    "air": ["gtocore:extrasolar/fungal_caves"]
+  },
+  "features": [
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/bog_fossil"],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/fungal_lichen"]
+  ]
+}

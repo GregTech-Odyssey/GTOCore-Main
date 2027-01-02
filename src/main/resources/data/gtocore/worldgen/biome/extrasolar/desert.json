@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 1.6,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 11196144,
+    "fog_color": 15653833,
+    "water_color": 4159204,
+    "water_fog_color": 329011,
+    "grass_color": 12369740,
+    "foliage_color": 11647316
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/gypsum_lens"],
+    [],
+    [],
+    ["gtocore:extrasolar/dune_cactus_patch"]
+  ]
+}

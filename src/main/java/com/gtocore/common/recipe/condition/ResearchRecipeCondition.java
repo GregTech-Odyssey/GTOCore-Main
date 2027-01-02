@@ -63,7 +63,9 @@ public class ResearchRecipeCondition extends RecipeCondition {
     @Override
     public void appendInfo(GTRecipeDefinition recipe, RecipeInfoBuilder info) {
         info.detailLink(GTOGuiTextures.RECIPE_TECH_NODE,
-                () -> Component.translatable("gtocore.emi.recipe_detail.research_node", techNode.getDisplayName()),
+                () -> Component.translatable(requiresNode ?
+                        "gtocore.emi.recipe_detail.research_node" :
+                        "gtocore.emi.recipe_detail.recipe_data", techNode.getDisplayName()),
                 () -> EmiResearchHelper.openTechNode(techNode), this::createResearchSlot);
     }
 

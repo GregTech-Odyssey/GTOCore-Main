@@ -51,7 +51,12 @@ import com.gtolib.api.lang.GTOAttributes;
 import com.gtolib.api.machine.SimpleNoEnergyMachine;
 import com.gtolib.api.machine.feature.multiblock.IParallelMachine;
 import com.gtolib.api.machine.impl.CraftingStationMachine;
+import com.gtolib.api.machine.impl.HumusSoilAcceleratorMachine;
 import com.gtolib.api.machine.impl.WorldAcceleratorMachine;
+import com.gtolib.api.machine.impl.crystal.CrystalChamberRenderer;
+import com.gtolib.api.machine.impl.crystal.CrystalChamberStructure;
+import com.gtolib.api.machine.impl.crystal.OrbitalCrystalChamber;
+import com.gtolib.api.machine.impl.orbital.OrbitalExperimentalPlatform;
 import com.gtolib.api.machine.impl.part.*;
 import com.gtolib.api.machine.part.ItemPartMachine;
 import com.gtolib.api.machine.storage.TravelAnchorRenderer;
@@ -59,6 +64,7 @@ import com.gtolib.api.machine.storage.TravelAnchorRenderer;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.feature.ICleanroomProvider;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
@@ -69,6 +75,7 @@ import com.gregtechceu.gtceu.api.tooltip.StatKind;
 import com.gregtechceu.gtceu.api.tooltip.TipRole;
 import com.gregtechceu.gtceu.api.tooltip.Tips;
 import com.gregtechceu.gtceu.client.renderer.machine.*;
+import com.gregtechceu.gtceu.common.data.GTBlocks;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
@@ -191,6 +198,51 @@ public final class GTOMachines {
                     .tips(GTMachineUtils.workableTiered(tier, V[tier], V[tier] << 6, GTORecipeTypes.VACUUM_PUMP_RECIPES, GTMachineUtils.defaultTankSizeFunction.apply(tier), true))
                     .register(),
             LV, MV, HV);
+
+    public static final MachineDefinition ORBITAL_EXPERIMENTAL_PLATFORM = machine("orbital_experimental_platform", "轨道实验平台", OrbitalExperimentalPlatform::new)
+            .langValue("Orbital Experimental Platform")
+            .tier(EV)
+            .nonYAxisRotation()
+            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+            .tieredHullRenderer(GTOCore.id("block/machine/orbital_experimental_platform"))
+            .tip(TipRole.FEATURE, "在外太空进行聚四氟乙烯耐蚀试验和三氯硅烷合成试验", "Test PTFE corrosion resistance and synthesize trichlorosilane in outer space")
+            .tip(TipRole.CONTROL, "选中耐蚀试验后可连接热管，预热至 40–60°C 再投料", "Select PTFE to enable heat pipes. Preheat to 40–60°C before starting.")
+            .tip(TipRole.STAT, "两项 EV 试验每次消耗 %s EU", "Each EV experiment costs %s EU", OrbitalExperimentalPlatform.EU_PER_ATTEMPT)
+            .tip(TipRole.CONTROL, "装入轨道晶体生长室后可控制晶体生长，由 IV 能源仓供电", "Install in the orbital crystal chamber to control growth. The IV hatch supplies power.")
+            .tips(Tips.stat(StatKind.VOLTAGE_IN, ElectricText.voltage(V[EV], EV)),
+                    Tips.energy(StatKind.ENERGY_CAPACITY, V[EV] * 64L, EV))
+            .register();
+
+    public static final MultiblockMachineDefinition ORBITAL_CRYSTAL_CHAMBER = multiblock("orbital_crystal_chamber", "轨道晶体生长室", OrbitalCrystalChamber::new)
+            .langValue("Orbital Crystal Growth Chamber")
+            .nonYAxisRotation()
+            .mountedOn(GTOMachineProtocols.STATION_JUNCTION)
+            .workableInSpace()
+            .tier(IV)
+            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+            .block(GTBlocks.CASING_TITANIUM_STABLE)
+            .structure(CrystalChamberStructure::create)
+            .tip(TipRole.FEATURE, "在外太空培育密封晶种。将三个指针保持在绿色区间。", "Grow sealed seeds in outer space. Keep all three markers in the green bands.")
+            .tip(TipRole.STAT, "底座 11 × 11，高 21 格。右侧对接环伸出 4 格。", "11 × 11 base, 21 blocks tall. The right docking ring extends 4 blocks.")
+            .tip(TipRole.FEATURE, "主机朝向右侧通道。正门对接环可扩建衔接舱。", "Face the controller into the right passage. Add a station junction at the front ring.")
+            .tip(TipRole.STAT, "在中控室安装轨道实验平台和 IV 能源仓。无需对接空间站。", "Fit an Orbital Experimental Platform and an IV energy hatch in the control room. Docking is optional.")
+            .tip(TipRole.STAT, "每秒消耗 %s EU，断电暂停", "Uses %s EU per second. Pauses without power.", OrbitalCrystalChamber.EU_PER_SECOND)
+            .renderer(CrystalChamberRenderer::new)
+            .hasTESR(true)
+            .register();
+
+    public static final MachineDefinition HUMUS_SOIL_ACCELERATOR = machine("humus_soil_accelerator", "腐殖土加速器", HumusSoilAcceleratorMachine::new)
+            .langValue("Humus Soil Accelerator")
+            .tier(LV)
+            .noneRotation()
+            .recipeType(GTRecipeTypes.DUMMY_RECIPES)
+            .tieredHullRenderer(GTOCore.id("block/machine/humus_soil_accelerator"))
+            .tip(TipRole.FEATURE, "每秒让相邻的有机堆肥熟化一个阶段，直至变成沃土", "Advances adjacent Organic Compost one stage per second until it becomes Rich Soil")
+            .tip(TipRole.STAT, "每次消耗 %s EU", "Uses %s EU per cycle", HumusSoilAcceleratorMachine.EU_PER_CYCLE)
+            .tips(Tips.stat(StatKind.VOLTAGE_IN, ElectricText.voltage(V[LV], LV)),
+                    Tips.energy(StatKind.ENERGY_CAPACITY, V[LV] * 64L, LV))
+            .register();
+
     public static final MachineDefinition[] WORLD_ACCELERATOR = GTMachineUtils.registerTieredMachines("world_accelerator",
             WorldAcceleratorMachine::new,
             (tier, builder) -> builder

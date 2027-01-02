@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:simple_block",
+  "config": {
+    "to_place": {
+      "type": "minecraft:weighted_state_provider",
+      "entries": [
+        {
+          "data": {
+            "Name": "gtocore:fungal_tendrils"
+          },
+          "weight": 3
+        },
+        {
+          "data": {
+            "Name": "gtocore:spore_pod"
+          },
+          "weight": 1
+        }
+      ]
+    }
+  }
+}

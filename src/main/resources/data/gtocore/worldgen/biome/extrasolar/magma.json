@@ -1,0 +1,30 @@
+{
+  "has_precipitation": false,
+  "temperature": 2,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 12605480,
+    "fog_color": 8924956,
+    "water_color": 4159204,
+    "water_fog_color": 329011
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/sulphuricocean_ore",
+      "gtocore:extrasolar/magma_dike",
+      "gtocore:extrasolar/magma_glass"
+    ],
+    [],
+    [],
+    []
+  ]
+}

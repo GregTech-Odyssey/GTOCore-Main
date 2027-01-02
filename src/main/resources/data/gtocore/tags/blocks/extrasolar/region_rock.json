@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "ad_astra:moon_stone",
+    "ad_astra:moon_deepslate",
+    "gtocore:banded_basalt",
+    "gtocore:bone_matrix",
+    "gtocore:glacial_ice",
+    "gtocore:dense_glacial_ice",
+    "gtocore:protoplasm",
+    "gtocore:red_scoria",
+    "gtocore:dark_scoria",
+    "gtocore:penumbra_stone",
+    "gtocore:chromatic_stone",
+    "gtocore:aether_shale",
+    "gtocore:bituminous_shale",
+    "minecraft:basalt",
+    "minecraft:calcite",
+    "minecraft:deepslate",
+    "minecraft:red_sandstone",
+    "minecraft:sandstone",
+    "minecraft:stone",
+    "minecraft:tuff",
+    "minecraft:andesite",
+    "minecraft:blackstone",
+    "minecraft:diorite"
+  ]
+}

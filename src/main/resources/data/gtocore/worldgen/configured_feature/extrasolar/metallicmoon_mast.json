@@ -1,0 +1,46 @@
+{
+  "type": "minecraft:block_column",
+  "config": {
+    "direction": "up",
+    "prioritize_tip": false,
+    "allowed_placement": {
+      "type": "minecraft:matching_blocks",
+      "blocks": ["minecraft:air"]
+    },
+    "layers": [
+      {
+        "height": {
+          "type": "minecraft:uniform",
+          "value": {
+            "min_inclusive": 4,
+            "max_inclusive": 7
+          }
+        },
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:reinforced_deck_plate"
+          }
+        }
+      },
+      {
+        "height": 1,
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:lattice_mast"
+          }
+        }
+      },
+      {
+        "height": 1,
+        "provider": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "gtocore:incandescent_nodule"
+          }
+        }
+      }
+    ]
+  }
+}

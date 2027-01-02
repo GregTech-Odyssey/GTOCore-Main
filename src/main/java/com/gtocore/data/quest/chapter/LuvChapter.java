@@ -17,6 +17,7 @@ import com.gtocore.common.data.machines.MultiBlockI;
 import com.gtocore.data.quest.QuestExternalRefs;
 import com.gtocore.data.techtree.BaseNodes;
 import com.gtocore.data.techtree.ComponentNodes;
+import com.gtocore.data.techtree.SpaceNodes;
 
 import com.gtolib.api.quest.AutoClaim;
 import com.gtolib.api.quest.Quest;
@@ -105,6 +106,26 @@ public final class LuvChapter {
             .desc(d -> d.line("你需要搭建{裂变反应堆}，用离心{核废料}来获得一点点的钋", GOLD, GOLD))
             .task(Task.item(TagPrefix.dustTiny, GTMaterials.Polonium))
             .dependsOn(IvChapter.FISSION_REACTOR));
+
+    public static final Quest IO_WASTE_RECOVERY = CHAPTER.quest("io_waste_recovery", q -> q
+            .at(4.5, -2.25)
+            .title("木卫一岩样对照试验")
+            .subtitle("批量回收核废料")
+            .icon(GTOItems.IO_WASTE_SAMPLE)
+            .desc(d -> d
+                    .line("在熔岩 1–4 格内找温度至少 500 K 的{木卫一岩石}。", GOLD)
+                    .line("目标旁至少要有 3 块木卫一岩石。")
+                    .line("主手持采样管，对准岩石长按右键一秒。")
+                    .line("把岩样带回基地，与 1 份核废料一起放入 IV 装罐机。")
+                    .line("将{对照样本}和样本晶片放入{扫描仪}。", GOLD, link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 4 点星际工程学识，全队解锁批量回收。")
+                    .line()
+                    .line("用 EV 压缩机将 9 份核废料压成一块，再送入离心机。")
+                    .line("两步共需 45 秒，直接产出{6 种整粉各 1 份}。", YELLOW)
+                    .line("总产量与逐份离心相同，省去了合并小撮粉的步骤。"))
+            .task(Task.techNode(SpaceNodes.IoWasteRecovery))
+            .dependsOn(TINY_POLONIUM_DUST)
+            .optional());
 
     public static final Quest BLOCK_CONVERSION_ROOM = CHAPTER.quest("block_conversion_room", q -> q
             .at(22, -1.5)
@@ -335,9 +356,45 @@ public final class LuvChapter {
 
     public static final Quest RAW_CRYSTAL_CHIP_PARTS = CHAPTER.quest("raw_crystal_chip_parts", q -> q
             .at(16.5, -5)
-            .desc(d -> d.line("你需要自循环来实现晶体芯片的增殖"))
+            .desc(d -> d
+                    .line("你需要自循环来实现晶体芯片的增殖")
+                    .line("留出 1 份部件原料，带上{采样管}去外太空做晶种试验。", GOLD))
             .task(Task.item(GTItems.RAW_CRYSTAL_CHIP_PART))
+            .reward(Reward.item(GTOItems.SAMPLE_TUBE))
             .dependsOn(CRYSTAL_CIRCUIT));
+
+    public static final Quest ORBITAL_CRYSTAL_GROWTH = CHAPTER.quest("orbital_crystal_growth", q -> q
+            .at(16.5, -6.5)
+            .title("轨道晶种提纯")
+            .subtitle("加快晶体芯片原料的生长")
+            .icon(GTOItems.ORBITAL_CRYSTAL_SAMPLE)
+            .desc(d -> d
+                    .line("在任意空间站的 IV 高压釜中放入采样管和 1 份{晶体芯片部件原料}。", GOLD)
+                    .line("注入 1000 mB 絮凝水，取出{密封晶种}。", YELLOW)
+                    .line("在外太空搭建[item]。底座为 11 × 11，高 21 格。", item(GTOMachines.ORBITAL_CRYSTAL_CHAMBER))
+                    .line("右侧对接环伸出 4 格。主机朝向通道，可接空间站衔接舱。")
+                    .line("正门对接环可再接一个衔接舱。两个入口都通往中控室。")
+                    .line("在中控室天窗下安装[item]和 IV 能源仓。", item(GTOMachines.ORBITAL_EXPERIMENTAL_PLATFORM))
+                    .line("从{底座下方}接线到能源仓背面。", GOLD)
+                    .line("结构成型后，在轨道实验平台选择{晶体生长}。", GOLD)
+                    .line("放入密封晶种并按{开始}。关闭界面后晶体仍会生长。", GOLD)
+                    .line("拖动滑条调节加热、提拉和旋转。蓝线表示温度将到达的位置。")
+                    .line("虚线框预告下一阶段的目标区间。")
+                    .line("共六个阶段。每阶段让三个指针同时留在绿区{连续 3 秒}。", GOLD)
+                    .line("错过一次损失 12% 纯度。温度过高时可喷冷，骤冷也会开裂。")
+                    .line("纯度达到 70% 即可获得{轨道晶种样本}。失败可取回晶种重试。", YELLOW)
+                    .line("放入空白闪存，纯度达到 90% 时会记录操作。达到 98% 可得两份样本。")
+                    .line("保留写好的闪存，按{自动}即可重复生长。每次消耗一支密封晶种。", GOLD)
+                    .line()
+                    .line("把样本和样本晶片放入{扫描仪}。", link(ResearchSystemChapter.SCANNER_IV))
+                    .line("首次扫描可得 4 点星际工程学识，全队解锁晶种快速生长。")
+                    .line()
+                    .line("回到洁净室，在高压釜中放入 1 份部件原料和 1 颗{铕粒}。", GOLD)
+                    .line("注入 1000 mB 絮凝水，得到 1 份晶体芯片原料。")
+                    .line("基础耗时从 600 秒缩短到 300 秒。刻蚀仍需无重力环境。"))
+            .task(Task.techNode(SpaceNodes.OrbitalCrystalGrowth))
+            .dependsOn(RAW_CRYSTAL_CHIP_PARTS)
+            .optional());
 
     public static final Quest HIGH_PERFORMANCE_COMPUTATION_ARRAY = CHAPTER.quest("high_performance_computation_array", q -> q
             .at(15.5, 4.5)

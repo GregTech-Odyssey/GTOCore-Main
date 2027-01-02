@@ -1,0 +1,12 @@
+{
+  "parent": "gtocore:block/machine/humus_soil_accelerator",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/ev/side",
+    "side": "gtceu:block/casings/voltage/ev/side",
+    "top": "gtceu:block/casings/voltage/ev/top",
+    "bottom": "gtceu:block/casings/voltage/ev/bottom",
+    "display": "gtocore:block/machines/world_data_scanner/overlay_front",
+    "intake": "gtocore:block/machines/crystal_exciter/overlay_side",
+    "fan": "gtocore:block/machines/world_data_scanner/overlay_top"
+  }
+}

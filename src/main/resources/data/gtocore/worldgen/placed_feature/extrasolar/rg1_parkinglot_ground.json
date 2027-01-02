@@ -1,0 +1,88 @@
+{
+  "feature": {
+    "type": "minecraft:disk",
+    "config": {
+      "half_height": 0,
+      "radius": 4,
+      "state_provider": {
+        "fallback": {
+          "type": "minecraft:simple_state_provider",
+          "state": {
+            "Name": "minecraft:gray_terracotta"
+          }
+        },
+        "rules": []
+      },
+      "target": {
+        "type": "minecraft:any_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "gtocore:extrasolar/region_ground"
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "gtocore:spalled_concrete",
+              "gtocore:compacted_aggregate",
+              "gtocore:cracked_deck_plate",
+              "gtocore:brushed_alloy_deck",
+              "gtocore:reinforced_deck_plate",
+              "gtocore:precursor_pavement",
+              "gtocore:scorched_pavement",
+              "gtocore:clinker_rubble"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "placement": [
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 8,
+      "y_spread": 0
+    },
+    {
+      "type": "gtocore:outside_origin",
+      "radius": 20
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "OCEAN_FLOOR_WG"
+    },
+    {
+      "type": "minecraft:random_offset",
+      "xz_spread": 0,
+      "y_spread": -1
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:any_of",
+        "predicates": [
+          {
+            "type": "minecraft:matching_block_tag",
+            "tag": "gtocore:extrasolar/region_ground"
+          },
+          {
+            "type": "minecraft:matching_blocks",
+            "blocks": [
+              "gtocore:spalled_concrete",
+              "gtocore:compacted_aggregate",
+              "gtocore:cracked_deck_plate",
+              "gtocore:brushed_alloy_deck",
+              "gtocore:reinforced_deck_plate",
+              "gtocore:precursor_pavement",
+              "gtocore:scorched_pavement",
+              "gtocore:clinker_rubble"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

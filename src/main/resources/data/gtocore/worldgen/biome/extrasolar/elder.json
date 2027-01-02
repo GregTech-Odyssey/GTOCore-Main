@@ -1,0 +1,28 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.52,
+  "downfall": 0.39,
+  "effects": {
+    "sky_color": 8690057,
+    "fog_color": 10267032,
+    "water_color": 5535864,
+    "water_fog_color": 2572098,
+    "grass_color": 7966826,
+    "foliage_color": 7966826
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    ["gtocore:extrasolar/rg4_calcite_ribs"],
+    [],
+    ["gtocore:extrasolar/rg4_elder_circle"],
+    ["gtocore:extrasolar/rg4_elder_marker"]
+  ]
+}

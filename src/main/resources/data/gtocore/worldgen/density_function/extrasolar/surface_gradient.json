@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:y_clamped_gradient",
+  "from_y": -64,
+  "to_y": 320,
+  "from_value": 2.7,
+  "to_value": -4.5
+}

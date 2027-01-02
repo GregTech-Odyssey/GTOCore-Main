@@ -1,0 +1,29 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.4,
+  "downfall": 0,
+  "effects": {
+    "sky_color": 9030378,
+    "fog_color": 14085627,
+    "water_color": 3324357,
+    "water_fog_color": 1655666
+  },
+  "spawners": {},
+  "spawn_costs": {},
+  "carvers": {},
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "gtocore:extrasolar/crystal_band_amethyst",
+      "gtocore:extrasolar/strata_calcite"
+    ],
+    [],
+    [],
+    []
+  ]
+}
