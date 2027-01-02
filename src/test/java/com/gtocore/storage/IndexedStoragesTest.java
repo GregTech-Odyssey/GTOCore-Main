@@ -2,6 +2,8 @@ package com.gtocore.storage;
 
 import com.gtocore.common.machine.multiblock.part.ae.IndexedStorages;
 
+import com.gtolib.api.ae2.storage.CellDataStorage;
+
 import net.minecraft.network.chat.Component;
 
 import appeng.api.config.Actionable;
@@ -21,11 +23,76 @@ import java.lang.reflect.Proxy;
 import java.util.List;
 
 import static com.gtocore.storage.CellUsageTest.FLUID;
+import static com.gtocore.storage.CellUsageTest.ITEM;
 import static org.junit.jupiter.api.Assertions.*;
 
 class IndexedStoragesTest {
 
     private static final IActionSource SOURCE = IActionSource.empty();
+
+    @Test
+    void itemRejectionStillAllowsTheLastMillibucketThenStopsScanning() {
+        var cell = new CellDataStorage();
+        cell.addBytes(FLUID, 7999);
+        var target = new BufferedStore(0, Long.MAX_VALUE) {
+            @Override
+            public boolean isTransferFull() {
+                return cell.limitByCapacity(FLUID, 1, 1) == 0;
+            }
+
+            @Override
+            public long insert(AEKey key, long requested, Actionable mode, IActionSource source) {
+                long accepted = cell.limitByCapacity(key, requested, 1);
+                if (mode == Actionable.MODULATE) cell.addBytes(key, accepted);
+                return accepted;
+            }
+        };
+        var items = new Store(1, 0) {
+            @Override
+            public void getAvailableStacks(KeyCounter out) {
+                out.add(ITEM, amount);
+            }
+        };
+        var fluid = new Store(2, 0);
+        IndexedStorages.transferFromNetwork(grid(items, fluid, unreadStore()), null, target, SOURCE);
+        assertEquals(1, items.amount);
+        assertEquals(1, fluid.amount);
+        assertEquals(1, cell.getBytes());
+        assertNull(target.pending);
+    }
+
+    @Test
+    void pendingTransferCanFillTargetBeforeScanningTheNetwork() {
+        var target = new BufferedStore(0, 1) {
+            @Override
+            public boolean isTransferFull() {
+                return amount == 1;
+            }
+        };
+        target.pending = new GenericStack(FLUID, 1);
+        IndexedStorages.transferFromNetwork(grid(unreadStore()), null, target, SOURCE);
+        assertNull(target.pending);
+        assertEquals(1, target.amount);
+    }
+
+    @Test
+    void legacyByteLimitStopsScanningWhenExhausted() {
+        var target = new Store(0, Long.MAX_VALUE);
+        IndexedStorages.transferFromNetwork(grid(unreadStore()), null, target, 0, SOURCE);
+        var fluid = new Store(8001, 0);
+        IndexedStorages.transferFromNetwork(grid(fluid, unreadStore()), null, target, 1, SOURCE);
+        assertEquals(8000, target.amount);
+        assertEquals(1, fluid.amount);
+    }
+
+    private static Store unreadStore() {
+        return new Store(1, 0) {
+            @Override
+            public void getAvailableStacks(KeyCounter out) {
+                fail("Target already full");
+            }
+        };
+    }
 
     @Test
     void rejectedReturnIsRetriedBeforeAnyNewExtraction() {
@@ -96,7 +163,7 @@ class IndexedStoragesTest {
         });
     }
 
-    private static final class BufferedStore extends Store implements IndexedStorages.TransferTarget {
+    private static class BufferedStore extends Store implements IndexedStorages.TransferTarget {
         GenericStack pending;
 
         BufferedStore(long amount, long limit) {

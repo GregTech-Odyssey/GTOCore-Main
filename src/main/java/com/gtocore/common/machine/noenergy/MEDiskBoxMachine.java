@@ -365,6 +365,11 @@ public final class MEDiskBoxMachine extends MetaMachine
 
     // ==================== 存储转移 ====================
 
+    @Override
+    public boolean isTransferFull() {
+        return IndexedStorages.isFull(cellStorage(), capacity);
+    }
+
     /// 存储转移（与存储访问仓同口径）：把网络里其它真实存储的内容搬进本箱，装不下的留在原处
     private void transferFromNetwork() {
         if (transferring || isRemote() || !isOnline) return;

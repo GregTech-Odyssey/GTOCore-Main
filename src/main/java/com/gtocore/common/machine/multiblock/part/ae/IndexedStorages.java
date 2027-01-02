@@ -1,8 +1,14 @@
 package com.gtocore.common.machine.multiblock.part.ae;
 
+import com.gtolib.api.ae2.storage.CellUsage;
+
+import net.minecraft.world.level.material.Fluids;
+
 import appeng.api.config.Actionable;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEKeyTypes;
 import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.IStorageMounts;
@@ -33,6 +39,29 @@ public final class IndexedStorages {
         GenericStack getPendingTransfer();
 
         void setPendingTransfer(@Nullable GenericStack stack);
+
+        /** 只有所有存储通道都放不下一个单位时才能停止转移。 */
+        default boolean isTransferFull() {
+            return false;
+        }
+    }
+
+    // 首次转移时 AE 已完成通道注册。若附属支持比 1 mB 更小的存储单位，继续逐键模拟。
+    private static final class CapacityProbe {
+
+        private static final AEFluidKey WATER = AEFluidKey.of(Fluids.WATER);
+        private static final boolean FLUID_IS_SMALLEST = isFluidSmallest();
+
+        private static boolean isFluidSmallest() {
+            for (var type : AEKeyTypes.getAll()) {
+                if (type.getAmountPerByte() > WATER.getAmountPerByte()) return false;
+            }
+            return true;
+        }
+    }
+
+    public static boolean isFull(CellUsage storage, double capacity) {
+        return CapacityProbe.FLUID_IS_SMALLEST && storage.limitByCapacity(CapacityProbe.WATER, 1, capacity) == 0;
     }
 
     /** 旧调用方若没有暂存槽，必须接管双方都拒收的余量。 */
@@ -68,6 +97,7 @@ public final class IndexedStorages {
             buffer.setPendingTransfer(null);
             freeBytes -= (double) accepted / key.getAmountPerByte();
         }
+        if (freeBytes <= 0 || buffer != null && buffer.isTransferFull()) return;
         var identities = new ReferenceOpenHashSet<>();
         var own = target.getResourceIdentity();
         if (own != null) identities.add(own);
@@ -109,7 +139,11 @@ public final class IndexedStorages {
                         return;
                     }
                 }
-                if (limited) usedBytes += (double) inserted / what.getAmountPerByte();
+                if (limited) {
+                    usedBytes += (double) inserted / what.getAmountPerByte();
+                    if (usedBytes >= freeBytes) return;
+                }
+                if (buffer != null && buffer.isTransferFull()) return;
             }
         }
     }

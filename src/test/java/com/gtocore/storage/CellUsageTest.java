@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class CellUsageTest {
 
-    private static final Key ITEM = new Key(8);
+    static final AEKey ITEM = new Key(8);
     static final AEKey FLUID = new Key(8000);
 
     @Test

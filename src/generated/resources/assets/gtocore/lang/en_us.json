@@ -7395,7 +7395,7 @@
   "gtocore.machine.storage_slot.machine": "Machine",
   "gtocore.machine.storage_slot.nanites": "Nanites",
   "gtocore.machine.storage_transfer": "Transfer Storage",
-  "gtocore.machine.storage_transfer.tooltip": "Moves stored resources here and skips infinite sources. Anything that doesn't fit stays in its original storage.",
+  "gtocore.machine.storage_transfer.tooltip": "Moves stored resources here and skips infinite sources. If a source refuses a return, this machine keeps the remainder and retries it first on the next transfer.",
   "gtocore.machine.structure_check": "Update structure check",
   "gtocore.machine.structure_check.checking": "Checking",
   "gtocore.machine.structure_check.click": "Click to recheck the structure",

@@ -9,6 +9,7 @@ import com.gtocore.common.machine.multiblock.part.ae.widget.AELimitItemConfigWid
 
 import com.gtolib.api.ae2.storage.BigCellDataStorage;
 import com.gtolib.api.ae2.storage.CellDataStorage;
+import com.gtolib.api.ae2.storage.CellUsage;
 import com.gtolib.api.annotation.DataGeneratorScanned;
 import com.gtolib.api.annotation.language.RegisterLanguage;
 import com.gtolib.api.machine.part.AmountConfigurationPartMachine;
@@ -227,6 +228,13 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
 
     public abstract double getBytes();
 
+    protected abstract CellUsage getCellStorage();
+
+    @Override
+    public boolean isTransferFull() {
+        return !isInfinite && IndexedStorages.isFull(getCellStorage(), capacity);
+    }
+
     public boolean hasUnlimitedCapacity() {
         return isInfinite;
     }
@@ -317,6 +325,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             }
         }
 
+        @Override
         protected CellDataStorage getCellStorage() {
             if (dataStorage != null) return dataStorage;
             if (uuid == null || isRemote()) return CellDataStorage.EMPTY;
@@ -625,6 +634,7 @@ public abstract class StorageAccessPartMachine extends AmountConfigurationPartMa
             }
         }
 
+        @Override
         public BigCellDataStorage getCellStorage() {
             if (dataStorage != null) return dataStorage;
             if (uuid == null || isRemote()) return BigCellDataStorage.EMPTY;
