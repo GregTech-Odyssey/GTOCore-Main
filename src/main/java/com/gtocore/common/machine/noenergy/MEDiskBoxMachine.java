@@ -36,6 +36,7 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.AEKeyLongMap;
 import appeng.api.stacks.AEKeyType;
+import appeng.api.stacks.GenericStack;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.storage.IStorageMounts;
 import appeng.api.storage.IStorageProvider;
@@ -45,9 +46,12 @@ import appeng.items.materials.StorageComponentItem;
 
 import com.gto.datasynclib.annotations.SaveToDisk;
 import com.gto.datasynclib.annotations.SyncToClient;
+import com.gto.datasynclib.blockentity.SaveToItem;
 
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
+import lombok.Getter;
+import lombok.Setter;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -62,7 +66,7 @@ import java.util.UUID;
  */
 @DataGeneratorScanned
 public final class MEDiskBoxMachine extends MetaMachine
-                                    implements IGridConnectedMachine, MEStorage, MEStorageProvider, IStorageProvider, IStorageMultiblock, IFancyUIMachine, IDropSaveMachine {
+                                    implements IGridConnectedMachine, IndexedStorages.TransferTarget, MEStorageProvider, IStorageProvider, IStorageMultiblock, IFancyUIMachine, IDropSaveMachine {
 
     @RegisterLanguage(cn = "存储组件", en = "Storage Component")
     private static final Component SLOT_LABEL = Component.translatable("gtocore.machine.me_disk_box.slot");
@@ -111,6 +115,13 @@ public final class MEDiskBoxMachine extends MetaMachine
     @SyncToClient
     private boolean isOnline;
     private final ConditionalSubscriptionHandler tickSubs;
+    @Getter
+    @Setter
+    @SaveToDisk
+    @SaveToItem(saveOnClone = false)
+    @Nullable
+    private GenericStack pendingTransfer;
+    private boolean transferring;
 
     /// 容量（组件字节之和）
     private double capacity;
@@ -237,7 +248,7 @@ public final class MEDiskBoxMachine extends MetaMachine
     /// 已用字节在插入/取出时增量维护，这里只把本 tick 的变更标记进存盘
     private void flushPendingChanges() {
         if (dirty) {
-            dataStorage.setDirty();
+            dataStorage.setSaveDirty();
             dirty = false;
         }
     }
@@ -295,24 +306,27 @@ public final class MEDiskBoxMachine extends MetaMachine
 
     @Override
     public long insert(AEKey what, long amount, Actionable mode, IActionSource source) {
-        if (amount == 0) return 0;
+        if (amount < 1) return 0;
         ensureIndex();
         var data = cellStorage();
         if (data == CellDataStorage.EMPTY) return 0;
-        double free = capacity - data.getBytes();
-        if (amount > free) amount = IndexedStorages.limitByBytes(amount, free, what.getAmountPerByte());
+        amount = data.limitByCapacity(what, amount, capacity);
         if (amount < 1) return 0;
-        if (mode == Actionable.MODULATE) {
-            var map = data.getStoredMap();
-            if (map == null) {
-                map = new AEKeyLongMap<>();
-                data.setStoredMap(map);
-            }
-            map.insert(what, amount);
-            data.addBytes(what, amount);
+        var map = data.getStoredMap();
+        if (mode == Actionable.SIMULATE) {
+            return map == null ? amount : Math.min(amount, Long.MAX_VALUE - map.getAmount(what));
+        }
+        if (map == null) {
+            map = new AEKeyLongMap<>();
+            data.setStoredMap(map);
+        }
+        long inserted = map.insert(what, amount, Long.MAX_VALUE);
+        if (inserted > 0) {
+            data.addBytes(what, inserted);
+            data.markChanged(what);
             dirty = true;
         }
-        return amount;
+        return inserted;
     }
 
     @Override
@@ -325,6 +339,7 @@ public final class MEDiskBoxMachine extends MetaMachine
             long extracted = map.extract(what, amount);
             if (extracted > 0) {
                 data.addBytes(what, -extracted);
+                data.markChanged(what);
                 dirty = true;
             }
             return extracted;
@@ -350,15 +365,25 @@ public final class MEDiskBoxMachine extends MetaMachine
 
     // ==================== 存储转移 ====================
 
+    @Override
+    public boolean isTransferFull() {
+        return IndexedStorages.isFull(cellStorage(), capacity);
+    }
+
     /// 存储转移（与存储访问仓同口径）：把网络里其它真实存储的内容搬进本箱，装不下的留在原处
     private void transferFromNetwork() {
-        if (isRemote() || !isOnline) return;
+        if (transferring || isRemote() || !isOnline) return;
         ensureIndex();
         var data = cellStorage();
         if (data == CellDataStorage.EMPTY) return;
         var grid = getMainNode().getGrid();
         if (grid == null) return;
-        IndexedStorages.transferFromNetwork(grid, this, this, capacity - data.getBytes(), IActionSource.ofMachine(this));
+        transferring = true;
+        try {
+            IndexedStorages.transferFromNetwork(grid, this, this, IActionSource.ofMachine(this));
+        } finally {
+            transferring = false;
+        }
         onChanged();
     }
 
