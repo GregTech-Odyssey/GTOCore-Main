@@ -163,9 +163,7 @@ final class ReconstructorGems {
     /**
      * 宝石粉碎
      */
-    static GTRecipeDefinition crush(RecipeHandlerUnit unit) {
-        RecipeBuilder builder = RecipeBuilder.ofRaw();
-
+    static GTRecipeDefinition crush(RecipeHandlerUnit unit, AEKeyLongMap<AEItemKey> inputs) {
         LongHolder totalDust = new LongHolder(0);
         unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
             var itemKey = (AEItemKey) key;
@@ -173,13 +171,14 @@ final class ReconstructorGems {
                 int dust = RARITY_TO_DUST_COUNT.getOrDefault(getRarityId(getGemRarity(itemKey.toStack(1))), 1);
                 long count = Math.min(amount, (Long.MAX_VALUE - totalDust.value) / dust);
                 if (count > 0) {
-                    builder.inputItems(KeyIngredient.exact(itemKey), count);
+                    inputs.insert(itemKey, count);
                     totalDust.value += count * dust;
                 }
             }
             return totalDust.value == Long.MAX_VALUE;
         });
         if (totalDust.value == 0) return null;
+        RecipeBuilder builder = batchRecipe(inputs);
         builder.outputItems(KeyIngredient.item(Adventure.Items.GEM_DUST.get()), totalDust.value);
         builder.duration(10);
         return builder.build();

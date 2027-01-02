@@ -143,7 +143,7 @@ final class ReconstructorAffixes {
         unit.forEachKey(AEKeyTypes.ITEMS, true, (key, amount) -> {
             var itemKey = (AEItemKey) key;
             Item item = itemKey.getItem();
-            if (amount <= 0 || item == GTItems.PROGRAMMED_CIRCUIT.asItem() ||
+            if (amount <= 0 || item == GTItems.PROGRAMMED_CIRCUIT.asItem() || item == Adventure.Items.GEM.get() ||
                     item == Adventure.Items.SIGIL_OF_REBIRTH.get() || isRarityMaterial(item))
                 return false;
             target.value = itemKey.toStack(1);

@@ -19,6 +19,7 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraftforge.registries.ForgeRegistries;
 
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKeyLongMap;
 import appeng.api.stacks.AEKeyTypes;
 
 import com.gto.datasynclib.util.holder.BooleanHolder;
@@ -78,8 +79,7 @@ final class ReconstructorEnchantments {
     /**
      * 构建附魔书合并配方
      */
-    static GTRecipeDefinition mergeBooks(RecipeHandlerUnit unit) {
-        RecipeBuilder builder = RecipeBuilder.ofRaw();
+    static GTRecipeDefinition mergeBooks(RecipeHandlerUnit unit, AEKeyLongMap<AEItemKey> inputs) {
         int maxLevel = getEnchantmentLevelCap();
         var counts = new Reference2ReferenceOpenHashMap<Enchantment, Int2LongLinkedOpenHashMap>();
         LongHolder totalBooks = new LongHolder();
@@ -95,11 +95,12 @@ final class ReconstructorEnchantments {
                 var levels = counts.computeIfAbsent(enchantment, ignored -> new Int2LongLinkedOpenHashMap(4));
                 if (addLevels(levels, level, count, maxLevel)) merged.set(true);
             });
-            builder.inputItems(KeyIngredient.exact(itemKey), count);
+            inputs.insert(itemKey, count);
             return totalBooks.value == Long.MAX_VALUE;
         });
         if (totalBooks.value < 2) return null;
 
+        RecipeBuilder builder = batchRecipe(inputs);
         // 每种附魔各取一个等级，按其中最少的副本数整批出书，避免逐本展开满级附魔。
         var enchantments = new Reference2IntLinkedOpenHashMap<Enchantment>(counts.size());
         long remainingBooks = totalBooks.value;
