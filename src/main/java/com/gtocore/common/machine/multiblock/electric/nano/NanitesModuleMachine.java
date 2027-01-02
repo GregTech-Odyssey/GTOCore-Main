@@ -59,12 +59,24 @@ public final class NanitesModuleMachine extends ElectricMultiblockMachine implem
             IdleReason.NANITES_NOT_CONNECTED.setReason(this);
             return null;
         }
-        var recipe = super.fullModifyRecipe(unit, definition);
-        if (recipe != null) {
-            NanitesIntegratedMachine.trimRecipe(recipe, controller.chance);
-            return recipe;
+        return super.fullModifyRecipe(unit, definition);
+    }
+
+    @Override
+    protected GTRecipe getRealRecipe(RecipeHandlerUnit unit, GTRecipe recipe) {
+        int chance = controller.chance;
+        if (chance == 100) {
+            NanitesIntegratedMachine.useNanitesCatalyst(recipe);
+            return super.getRealRecipe(unit, recipe);
         }
-        return null;
+        return NanitesIntegratedMachine.reservePollution(super.getRealRecipe(unit, recipe), chance);
+    }
+
+    @Override
+    public boolean handleRecipeInput(RecipeHandlerUnit unit, GTRecipe recipe) {
+        if (controller == null) return false;
+        NanitesIntegratedMachine.applyPollution(recipe, controller.chance);
+        return super.handleRecipeInput(unit, recipe);
     }
 
     @Override
