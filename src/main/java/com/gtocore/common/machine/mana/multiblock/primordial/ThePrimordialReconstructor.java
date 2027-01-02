@@ -15,6 +15,9 @@ import com.gregtechceu.gtceu.uiwidgets.multiblock.MultiblockPage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKeyLongMap;
+
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
@@ -30,6 +33,7 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
     private int circuit = 0;
     private ReconstructorDisassembly disassembly;
     private ReconstructorGems.SynthesisCache synthesis;
+    private AEKeyLongMap<AEItemKey> batchInputs;
 
     @Override
     public void customText(@NotNull List<Component> textList) {
@@ -93,13 +97,19 @@ public class ThePrimordialReconstructor extends ManaMultiblockMachine implements
                 yield disassembly.disassemble(unit, circuit);
             }
             case 5 -> ReconstructorEnchantments.makeBook(unit);
-            case 6 -> ReconstructorEnchantments.mergeBooks(unit);
+            case 6, 9 -> {
+                if (batchInputs == null) batchInputs = new AEKeyLongMap<>(4);
+                try {
+                    yield circuit == 6 ? ReconstructorEnchantments.mergeBooks(unit, batchInputs) : ReconstructorGems.crush(unit, batchInputs);
+                } finally {
+                    batchInputs.clear();
+                }
+            }
             case 7 -> ReconstructorAffixes.makeCanvas(unit);
             case 8 -> {
                 if (synthesis == null) synthesis = new ReconstructorGems.SynthesisCache();
                 yield synthesis.synthesize(unit);
             }
-            case 9 -> ReconstructorGems.crush(unit);
             case 10 -> ReconstructorEnchantments.apply(unit);
             case 11 -> ReconstructorAffixes.apply(unit);
             case 12 -> ReconstructorAffixes.upgradeRarity(unit);

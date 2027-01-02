@@ -2,11 +2,16 @@ package com.gtocore.common.machine.mana.multiblock.primordial;
 
 import com.gtolib.api.recipe.RecipeBuilder;
 
+import com.gregtechceu.gtceu.api.recipe.content.KeyIngredient;
+
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.common.crafting.IntersectionIngredient;
 import net.minecraftforge.common.crafting.StrictNBTIngredient;
+
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKeyLongMap;
 
 import dev.shadowsoffire.apotheosis.adventure.Adventure;
 import dev.shadowsoffire.apotheosis.adventure.affix.AffixHelper;
@@ -21,6 +26,12 @@ final class ReconstructorItems {
     private ReconstructorItems() {}
 
     private static final String DEFAULT_RARITY = "apotheosis:common";
+
+    static RecipeBuilder batchRecipe(AEKeyLongMap<AEItemKey> inputs) {
+        RecipeBuilder builder = RecipeBuilder.ofRaw();
+        inputs.fastForEach((key, count) -> builder.inputItems(KeyIngredient.exact(key), count));
+        return builder;
+    }
 
     static void addTargetInput(RecipeBuilder builder, ItemStack input) {
         if (input.hasTag()) {
