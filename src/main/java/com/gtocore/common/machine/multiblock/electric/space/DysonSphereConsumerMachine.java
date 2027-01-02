@@ -140,13 +140,11 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
 
         @Override
         public boolean checkMatchedRecipeAvailable(RecipeHandlerUnit unit, GTRecipeDefinition match) {
-            try {
-                return super.checkMatchedRecipeAvailable(unit, match);
-            } finally {
-                consumer.sphereRecipe = null;
-                consumer.candidateTeam = null;
-                consumer.candidateModules = 0;
-            }
+            boolean matched = super.checkMatchedRecipeAvailable(unit, match);
+            consumer.sphereRecipe = null;
+            consumer.candidateTeam = null;
+            consumer.candidateModules = 0;
+            return matched;
         }
 
         @Override
@@ -199,9 +197,8 @@ abstract class DysonSphereConsumerMachine extends ElectricMultiblockMachine {
                 var galaxy = GTODimensions.getGalaxy(consumer.getDimension());
                 var sphere = DysonSphereSavaedData.findForResume(consumer.activeTeam, galaxy);
                 int required = consumer.requiredModules;
-                // 空球可能因重启而缺失。个人进度和仍存在的队伍可以补建，解散后的归档无法自行补建或展开。
-                if (required <= 0 || (sphere == null && consumer.activeParty && DysonSphereSavaedData.disbandedParty(consumer.activeTeam)) ||
-                        (sphere != null && sphere.archived() && (sphere.folded() || sphere.count() < required))) {
+                // 归档可以恢复后再展开或补建。仅原队已解散且没有可恢复的球时才放弃已扣料的配方。
+                if (required <= 0 || (sphere == null && consumer.activeParty && DysonSphereSavaedData.disbandedParty(consumer.activeTeam))) {
                     resetRecipeLogic();
                     return;
                 }

@@ -12,13 +12,16 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 
+import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -72,8 +75,12 @@ final class DysonCommands {
                                         .executes(ctx -> info(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
                         .then(Commands.literal("legacy").requires(DysonCommands::canAssign)
                                 .executes(ctx -> legacy(ctx.getSource()))))
-                .then(Commands.literal("fold").then(galaxy().executes(ctx -> fold(ctx, true))))
-                .then(Commands.literal("unfold").then(galaxy().executes(ctx -> fold(ctx, false))))
+                .then(Commands.literal("fold").then(galaxy().executes(ctx -> fold(ctx, null, true))))
+                .then(Commands.literal("unfold").then(galaxy().executes(ctx -> fold(ctx, null, false))))
+                .then(Commands.literal("personal")
+                        .then(personal(Commands.literal("info"), (ctx, owner) -> info(ctx.getSource(), owner.getId(), Component.translatable("gtceu.dyson_sphere").append(" · ").append(owner.getName()))))
+                        .then(Commands.literal("fold").then(personal(galaxy(), (ctx, owner) -> fold(ctx, owner.getId(), true))))
+                        .then(Commands.literal("unfold").then(personal(galaxy(), (ctx, owner) -> fold(ctx, owner.getId(), false)))))
                 .then(Commands.literal("add").requires(source -> source.hasPermission(2))
                         .then(Commands.argument("count", IntegerArgumentType.integer(1, StarMapDysonSync.COMPLETE))
                                 .executes(ctx -> {
@@ -89,10 +96,28 @@ final class DysonCommands {
                         .then(galaxy().executes(ctx -> transfer(ctx.getSource(), galaxy(ctx), ctx.getSource().getPlayerOrException(), null))
                                 .then(Commands.argument("player", EntityArgument.player()).requires(source -> source.hasPermission(2))
                                         .executes(ctx -> transfer(ctx.getSource(), galaxy(ctx), EntityArgument.getPlayer(ctx, "player"), null)))))
-                .then(Commands.literal("restore").requires(source -> source.hasPermission(2))
+                .then(Commands.literal("restore").requires(DysonCommands::canAssign)
                         .then(galaxy().then(Commands.argument("archive", UuidArgument.uuid())
-                                .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> transfer(ctx.getSource(), galaxy(ctx), ctx.getSource().getPlayerOrException(), UuidArgument.getUuid(ctx, "archive")))
+                                .then(Commands.argument("player", EntityArgument.player()).requires(source -> source.hasPermission(2))
                                         .executes(ctx -> transfer(ctx.getSource(), galaxy(ctx), EntityArgument.getPlayer(ctx, "player"), UuidArgument.getUuid(ctx, "archive")))))));
+    }
+
+    @FunctionalInterface
+    private interface PersonalCommand {
+
+        int run(CommandContext<CommandSourceStack> ctx, GameProfile owner) throws CommandSyntaxException;
+    }
+
+    // 个人进度始终按玩家 UUID 保存，入队前开工的发射也会在此结算。管理员可按名字管理离线玩家。
+    private static <T extends ArgumentBuilder<CommandSourceStack, T>> T personal(T node, PersonalCommand command) {
+        return node.executes(ctx -> command.run(ctx, ctx.getSource().getPlayerOrException().getGameProfile()))
+                .then(Commands.argument("player", GameProfileArgument.gameProfile()).requires(source -> source.hasPermission(2))
+                        .executes(ctx -> {
+                            var players = GameProfileArgument.getGameProfiles(ctx, "player");
+                            if (players.size() != 1) throw EntityArgument.ERROR_NOT_SINGLE_PLAYER.create();
+                            return command.run(ctx, players.iterator().next());
+                        }));
     }
 
     private static boolean canAssign(CommandSourceStack source) {
@@ -117,8 +142,11 @@ final class DysonCommands {
     }
 
     private static int info(CommandSourceStack source, ServerPlayer player) {
-        UUID team = DysonSphereSavaedData.team(player.getUUID());
-        source.sendSuccess(() -> Component.translatable(TEAM, player.getDisplayName()), false);
+        return info(source, DysonSphereSavaedData.team(player.getUUID()), Component.translatable(TEAM, player.getDisplayName()));
+    }
+
+    private static int info(CommandSourceStack source, UUID team, Component title) {
+        source.sendSuccess(() -> title, false);
         for (var galaxy : Galaxy.all()) {
             if (galaxy != Galaxy.NONE) report(source, galaxy, DysonSphereSavaedData.find(team, galaxy));
         }
@@ -130,27 +158,23 @@ final class DysonCommands {
         for (var galaxy : Galaxy.all()) {
             if (galaxy == Galaxy.NONE) continue;
             report(source, galaxy, DysonSphereSavaedData.legacy(galaxy));
-        }
-        if (source.hasPermission(2)) {
-            for (var galaxy : Galaxy.all()) {
-                if (galaxy == Galaxy.NONE) continue;
-                DysonSphereSavaedData.forEachArchived(galaxy, (id, sphere) -> {
-                    source.sendSuccess(() -> Component.translatable(ARCHIVED, id.toString())
-                            .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,
-                                    "/gtocore space dyson restore " + galaxy.getName() + " " + id + " "))),
-                            false);
-                    report(source, galaxy, sphere);
-                });
-            }
+            DysonSphereSavaedData.forEachArchived(galaxy, (id, sphere) -> {
+                source.sendSuccess(() -> Component.translatable(ARCHIVED, id.toString())
+                        .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND,
+                                "/gtocore space dyson restore " + galaxy.getName() + " " + id))),
+                        false);
+                report(source, galaxy, sphere);
+            });
         }
         return 1;
     }
 
-    private static int fold(CommandContext<CommandSourceStack> ctx, boolean folded) throws CommandSyntaxException {
+    private static int fold(CommandContext<CommandSourceStack> ctx, @Nullable UUID personalOwner, boolean folded) throws CommandSyntaxException {
         var source = ctx.getSource();
         var galaxy = galaxy(ctx);
-        var sphere = DysonSphereSavaedData.find(DysonSphereSavaedData.team(source.getPlayerOrException().getUUID()), galaxy);
-        if (sphere == null || sphere.count() == 0) return fail(source, NO_MODULES);
+        var owner = personalOwner == null ? DysonSphereSavaedData.team(source.getPlayerOrException().getUUID()) : personalOwner;
+        var sphere = DysonSphereSavaedData.find(owner, galaxy);
+        if (sphere == null || sphere.count() == 0) return fail(source, personalOwner == null ? NO_MODULES : EMPTY);
         if (sphere.inUse()) return fail(source, "gtocore.issue.dyson_sphere_in_use");
         sphere.setFolded(folded);
         report(source, galaxy, sphere);
@@ -192,7 +216,7 @@ final class DysonCommands {
         if (sphere == null || count == 0) state = EMPTY;
         else if (sphere.inUse()) state = "gtocore.issue.dyson_sphere_in_use";
         else if (sphere.folded()) state = FOLDED;
-        else state = sphere.deployed() == 0 ? INACTIVE : DEPLOYED;
+        else state = sphere.archived() ? INACTIVE : DEPLOYED;
         source.sendSuccess(() -> Component.translatable(STATUS, Component.translatable(galaxy.getTranslationKey()), galaxy.getName(),
                 count, sphere == null ? 0 : sphere.damage(), Component.translatable(state)), false);
     }

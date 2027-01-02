@@ -259,9 +259,9 @@ public final class GTOConfig {
 
         @Configurable
         @Configurable.Comment({ "由服务端决定戴森球遮光效果，星图始终显示本队进度。",
-                "FULL 完整遮光，EXEMPT_OVERWORLD 主世界豁免，VISUAL_ONLY 仅显示本队特效，OFF 关闭特效和遮光。",
+                "FULL 完整遮光，EXEMPT_OVERWORLD 仅在主世界关闭特效和遮光（不含轨道），VISUAL_ONLY 仅显示本队特效，OFF 关闭特效和遮光。",
                 "The server controls shading. The star map always shows your team's progress.",
-                "FULL affects all planets. EXEMPT_OVERWORLD excludes the Overworld. VISUAL_ONLY shows your team's effects without affecting gameplay. OFF disables shading and effects." })
+                "FULL affects all planets. EXEMPT_OVERWORLD disables shading and effects in the Overworld only, excluding its orbit. VISUAL_ONLY shows your team's effects without affecting gameplay. OFF disables shading and effects." })
         @RegisterLanguage(namePrefix = "config.gtocore.option", en = "Dyson Sphere Shading", cn = "戴森球遮光模式")
         public DysonSphereMode dysonSphereMode = FMLEnvironment.dist.isClient() ? DysonSphereMode.FULL : DysonSphereMode.VISUAL_ONLY;
 

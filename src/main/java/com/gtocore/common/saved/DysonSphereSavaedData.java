@@ -152,11 +152,6 @@ public final class DysonSphereSavaedData extends SavedData {
         return Mods.FTBTEAMS.isLoaded() && Teams.disbanded(team);
     }
 
-    public static boolean wasArchived(UUID team, Galaxy galaxy) {
-        var data = INSTANCE.galaxies.get(galaxy);
-        return data != null && (data.archived.containsKey(team) || data.recipients.containsKey(team));
-    }
-
     private void archive(UUID team) {
         for (var data : galaxies.values()) {
             var sphere = data.active.remove(team);
@@ -164,9 +159,9 @@ public final class DysonSphereSavaedData extends SavedData {
             // 归档与恢复沿用同一个球。运行中的机器仍须结算损耗并自行释放占用。
             data.updateMaximum(sphere.deployed(), 0);
             sphere.active = false;
+            setDirty();
             if (sphere.count == 0 && !data.receivesLaunches(team)) continue;
             data.archived.put(team, sphere);
-            setDirty();
         }
     }
 
