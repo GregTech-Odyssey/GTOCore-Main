@@ -47,7 +47,7 @@ public class ExportOnlyAEFluidSlot extends ExportOnlyAESlot {
     @Nullable
     public AEFluidKey key() {
         var s = this.stock;
-        return s != null && s.amount() > 0 && s.what() instanceof AEFluidKey k ? k : null;
+        return s != null && s.amount() > 0 && config != null && config.what() == s.what() && s.what() instanceof AEFluidKey k ? k : null;
     }
 
     public long extract(long amount, boolean simulate, boolean notify) {

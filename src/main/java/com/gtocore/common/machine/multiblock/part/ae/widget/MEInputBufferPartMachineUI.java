@@ -1,23 +1,30 @@
 package com.gtocore.common.machine.multiblock.part.ae.widget;
 
 import com.gtocore.common.machine.multiblock.part.ae.MEInputBufferPartMachine;
+import com.gtocore.common.machine.multiblock.part.ae.MEInputBufferPartMachine.RestockMode;
 import com.gtocore.common.machine.multiblock.part.ae.MEPatternPartUI;
 
 import com.gtolib.api.ae2.MEHatchCapacity;
 
 import com.gregtechceu.gtceu.uipro.UIElement;
+import com.gregtechceu.gtceu.uipro.elements.ButtonGroup;
 import com.gregtechceu.gtceu.uipro.elements.ItemSlot;
 import com.gregtechceu.gtceu.uipro.elements.Switch;
-import com.gregtechceu.gtceu.uipro.elements.TextField;
+import com.gregtechceu.gtceu.uipro.elements.ae.AEKeySlot;
+import com.gregtechceu.gtceu.uipro.elements.ae.PhantomAEKeySlot;
 import com.gregtechceu.gtceu.uipro.styletemplate.UISizes;
 
 import net.minecraft.network.chat.Component;
 
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEItemKey;
+
+import java.util.List;
+
 import static com.gtocore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine.*;
 
 /**
- * ME 输入总成的单槽配置：物品、流体、电路三个输入区块，外加补货条件（低存量触发、发信合成、请求合成）、
- * 被动输入乘数，以及样板的物品/流体配置。
+ * ME 输入总成的单槽配置，包括特殊输入、补货条件、输入乘数与样板配置。
  */
 public final class MEInputBufferPartMachineUI {
 
@@ -41,23 +48,34 @@ public final class MEInputBufferPartMachineUI {
                 () -> MEPatternPartUI.circuitOf(circuitStorage),
                 slot::setCircuitConfiguration));
 
-        // 补货条件：低存量阈值只在开关打开时生效，关闭时记为 -1
         var restock = UIElement.section(column.getContentWidth());
         column.addChild(restock);
         int width = restock.getContentWidth();
-        var threshold = MEPatternPartUI.longField(0, () -> Math.max(slot.minThreshold, 0), value -> {
-            if (slot.minThreshold >= 0) slot.setMinThreshold(value);
-        }, 0);
-        threshold.layout(l -> l.flexGrow(1));
-        threshold.setHoverTooltips(Component.translatable(LOW_STOCK_TRIGGERING_THRESHOLD));
-        restock.addChildren(
-                MEPatternPartUI.labeledRow(width, LOW_STOCK_TRIGGERING_MODE, LOW_STOCK_TRIGGERING_MODE_TOOLTIP,
-                        Switch.of(() -> slot.minThreshold >= 0, enabled -> slot.setMinThreshold(enabled ? 0 : -1))),
-                UIElement.row(TextField.HEIGHT).layout(l -> l.width(width)).addChild(threshold),
-                MEPatternPartUI.labeledRow(width, EMITTING_CRAFTING_MODE, EMITTING_CRAFTING_MODE_TOOLTIP,
-                        Switch.of(slot::isEmitterMode, slot::setEmitterMode)
-                                .disabled(() -> !slot.canUseEmitterMode(), EMITTING_CRAFTING_MODE_NEED_PATTERN)),
-                MEPatternPartUI.labeledRow(width, REQUEST_CRAFTING_WHEN_INSUFFICIENT, null,
+        var modes = RestockMode.values();
+        var labels = new String[] { ALWAYS_RESTOCK, LOW_STOCK_TRIGGERING_MODE, HIGH_STOCK, EMITTING_CRAFTING_MODE };
+        var mode = ButtonGroup.single(modes.length, i -> Component.translatable(labels[i]),
+                () -> slot.getMode().ordinal(), i -> slot.setMode(modes[i])).compact()
+                .optionDisabled(i -> modes[i] == RestockMode.EMITTER && slot.reportingKey == null, EMITTING_CRAFTING_MODE_NEED_PATTERN)
+                .optionTooltips(i -> switch (modes[i]) {
+                    case ALWAYS -> List.of(Component.translatable(ALWAYS_RESTOCK));
+                    case LOW -> List.of(Component.translatable(LOW_STOCK_TRIGGERING_MODE_TOOLTIP));
+                    case HIGH -> List.of(Component.translatable(HIGH_STOCK_TOOLTIP), Component.translatable(HIGH_STOCK_PAUSE));
+                    case EMITTER -> List.of(Component.translatable(EMITTING_CRAFTING_MODE_TOOLTIP));
+                });
+        var monitor = PhantomAEKeySlot.of(slot::getMonitorKey, slot::setMonitorKey,
+                key -> key instanceof AEItemKey || key instanceof AEFluidKey).xeiPhantom();
+        var threshold = MEPatternPartUI.longField(width - 3 * UISizes.SLOT_SIZE - UISizes.GAP,
+                () -> Math.max(slot.minThreshold, 0), slot::setMinThreshold, 0);
+        threshold.setHoverTooltips(Component.translatable(STOCK_UNITS));
+        restock.addChildren(mode,
+                MEPatternPartUI.labeledRow(width, MONITOR_KEY, MONITOR_KEY_TOOLTIP, monitor)
+                        .disabled(() -> !slot.monitorsStock(), null),
+                MEPatternPartUI.labeledRow(width, MONITORED_KEY, null, AEKeySlot.display(slot::getMonitoredKey)),
+                MEPatternPartUI.labeledRow(width, STOCK_THRESHOLD, STOCK_UNITS, threshold)
+                        .disabled(() -> !slot.monitorsStock(), null),
+                MEPatternPartUI.labeledRow(width, KEEP_STOCK, KEEP_STOCK_TOOLTIP,
+                        Switch.of(slot::isKeepStock, slot::setKeepStock).disabled(() -> !slot.canKeepStock(), Component.translatable(KEEP_STOCK_TOOLTIP))),
+                MEPatternPartUI.labeledRow(width, REQUEST_CRAFTING_WHEN_INSUFFICIENT, REQUEST_CRAFTING_TOOLTIP,
                         Switch.of(() -> slot.useRequest, slot::setUseRequest)));
 
         var multiplier = MEPatternPartUI.section(column, PASSIVE_INPUT_MULTIPLIER);

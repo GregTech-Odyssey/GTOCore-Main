@@ -51,10 +51,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
     @Override
     public boolean updateEmpty() {
         for (var i : inventory) {
-            if (i.config == null) continue;
-            var stock = i.stock;
-            if (stock == null || stock.amount() == 0) continue;
-            return false;
+            if (i.key() != null) return false;
         }
         return true;
     }
@@ -77,7 +74,6 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
         if (!prepare(true)) return 0;
         long total = 0;
         for (var i : inventory) {
-            if (i.config == null) continue;
             var key = i.key();
             if (key != null && KeyIngredient.accepts(ingredient, key.uid, key)) {
                 long a = i.stock.amount();
@@ -121,6 +117,7 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
                 long want = taken[s];
                 if (want <= 0) continue;
                 var slot = inventory[s];
+                if (slot.key() == null) return false;
                 long available = slot.extract(want, true, false);
                 if (available < want) {
                     var stock = slot.stock;
@@ -181,7 +178,6 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
     public boolean forEachKey(AEKeyType type, KeyVisitor visitor) {
         if (!prepare(true)) return false;
         for (var i : inventory) {
-            if (i.config == null) continue;
             var key = i.key();
             if (key != null && visitor.visit(key, i.stock.amount())) return true;
         }
@@ -192,7 +188,6 @@ public class ExportOnlyAEFluidList extends NotifiableContentHandler implements I
     public void fillSearchMap(@NotNull GTRecipeType type, @NotNull IntLongMap map) {
         if (!prepare(false)) return;
         for (var i : inventory) {
-            if (i.config == null) continue;
             var key = i.key();
             if (key != null) type.convertKey(key, i.stock.amount(), map);
         }
